@@ -4,7 +4,7 @@
 
 Ega: "To'lov chekini saqlash" (to'lovni yoqishdan oldingi tayyorgarlik).
 
-- **Migratsiya 0095** (`payment_receipts`): Payme `SetFiscalData` yuborgan chek — to'lov (PERFORM) yoki qaytarish (CANCEL),
+- **Migratsiya 0095** (ega ruxsati bilan prod'da qo'llandi va tekshirildi, 2026-11-28; `APPLIED_UNTIL = 95`) (`payment_receipts`): Payme `SetFiscalData` yuborgan chek — to'lov (PERFORM) yoki qaytarish (CANCEL),
   OFD holati, terminal, chek raqami, fiskal belgi, havola, sana. Yozish — faqat server; o'qish — to'lov egasi va
   `settings.manage` admin. Havola bazada ham tekshiriladi: faqat `https://…soliq.uz/`. To'lov o'chsa — chek ham.
 - `/api/payments/payme` SetFiscalData: chekni saqlaydi (qayta yuborilsa — o'sha qator yangilanadi); saqlanmasa
