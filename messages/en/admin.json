@@ -599,7 +599,10 @@
       "by_day": "By day",
       "none_days": "No payments in the last {days} days.",
       "recent": "Recent payments"
-    }
+    },
+    "receipt": "Receipt",
+    "receipt_failed": "Receipt error",
+    "receipt_no_link": "No link"
   },
   "search": {
     "title": "Search analytics",

@@ -223,5 +223,9 @@
     "cta_worker": "E'lon berish (ish izlayman)"
   },
   "contact_title": "Raqamni ochish",
-  "in_telegram_note": "Bu pullik xizmatni Telegram ichida xarid qilib bo'lmaydi. Qolgan barcha imkoniyatlar ishlayveradi."
+  "in_telegram_note": "Bu pullik xizmatni Telegram ichida xarid qilib bo'lmaydi. Qolgan barcha imkoniyatlar ishlayveradi.",
+  "receipt": {
+    "open": "Chekni ko'rish",
+    "refund": "Qaytarish cheki"
+  }
 }

@@ -1,5 +1,18 @@
 # O'zgarishlar jurnali
 
+## 2026-11-28 · Payme fiskal cheklari saqlanadi (0095) (`feat/payme-fiscal-receipts`)
+
+Ega: "To'lov chekini saqlash" (to'lovni yoqishdan oldingi tayyorgarlik).
+
+- **Migratsiya 0095** (ega ruxsati bilan prod'da qo'llandi va tekshirildi, 2026-11-28; `APPLIED_UNTIL = 95`) (`payment_receipts`): Payme `SetFiscalData` yuborgan chek — to'lov (PERFORM) yoki qaytarish (CANCEL),
+  OFD holati, terminal, chek raqami, fiskal belgi, havola, sana. Yozish — faqat server; o'qish — to'lov egasi va
+  `settings.manage` admin. Havola bazada ham tekshiriladi: faqat `https://…soliq.uz/`. To'lov o'chsa — chek ham.
+- `/api/payments/payme` SetFiscalData: chekni saqlaydi (qayta yuborilsa — o'sha qator yangilanadi); saqlanmasa
+  Payme'ga xato qaytadi (keyin qayta yuboradi — chek yo'qolmaydi). Begona havola saqlanmaydi.
+- «To'lovlarim»: Payme to'lovida «Chekni ko'rish» / «Qaytarish cheki» (yangi oynada, soliq.uz).
+- Admin «To'lovlar»: «Chek» ustuni — havola, «Chek xatosi» (sababi bilan) yoki «—».
+- Testlar: SQL (`payment_receipts.test.sql` — RLS, havola tekshiruvi, takror), unit (fiscal, route), e2e (`payme-receipts`).
+
 ## 2026-11-28 · Kirill yozuvidagi maxfiylik siyosati to'ldirildi (`fix/oz-privacy-sync`)
 
 Frankfurt tayyorgarligi paytida topildi. Migratsiya yo'q.

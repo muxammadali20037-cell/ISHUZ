@@ -8,6 +8,7 @@ import { DaysToggle } from "@/features/admin/components/daily-charts";
 import { DailyBarChart } from "@/features/admin/components/charts";
 import { parseDays, type SearchParams } from "@/features/admin/queries/shared";
 import { revenueReport, revenueSince, type RevenuePayment } from "@/features/admin/revenue";
+import { loadReceipts } from "@/features/billing/receipts";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/misc";
 
@@ -42,6 +43,8 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
       .limit(REPORT_LIMIT),
   ]);
   const rows = recent.data ?? [];
+  // Payme fiskal cheklari (0095): havola — soliq.uz; ro'yxatdan o'tmagani — xato belgisi
+  const receipts = await loadReceipts(supabase, rows.filter((r) => r.provider === "payme" && (r.status === "paid" || r.status === "cancelled")).map((r) => r.id));
   const periodRows = (period.data ?? []) as RevenuePayment[];
   const report = revenueReport(periodRows, days, now);
   const money = (n: number) => formatMoney(n, locale);
@@ -147,7 +150,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
           <table className="w-full text-sm">
             <thead className="bg-secondary/60 text-left text-xs text-muted-foreground">
               <tr>
-                {["order", "purpose", "amount", "provider", "status", "date"].map((h) => (
+                {["order", "purpose", "amount", "provider", "status", "date", "receipt"].map((h) => (
                   <th key={h} className="px-4 py-2.5 font-medium">
                     {t(`admin.payments.${h}`)}
                   </th>
@@ -167,6 +170,25 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
                     </Badge>
                   </td>
                   <td className="px-4 py-2.5 whitespace-nowrap text-muted-foreground">{formatDateTime(r.paid_at ?? r.created_at, locale)}</td>
+                  <td className="px-4 py-2.5 whitespace-nowrap" data-receipt-cell>
+                    {(receipts.get(r.id) ?? []).length ? (
+                      <span className="flex flex-col gap-1">
+                        {(receipts.get(r.id) ?? []).map((c) =>
+                          c.url ? (
+                            <a key={c.type} href={c.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary-ink underline-offset-2 hover:underline" data-receipt={c.type}>
+                              {t(c.type === "CANCEL" ? "billing.receipt.refund" : "billing.receipt.open")}
+                            </a>
+                          ) : (
+                            <Badge key={c.type} variant={c.ok ? "default" : "destructive"} size="sm" title={c.message ?? undefined}>
+                              {t(c.ok ? "admin.payments.receipt_no_link" : "admin.payments.receipt_failed")}
+                            </Badge>
+                          ),
+                        )}
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

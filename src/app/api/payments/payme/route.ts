@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyPaymeAuth } from "@/features/billing/providers";
-import { paymeDetail } from "@/features/billing/fiscal";
+import { paymeDetail, paymeReceipt } from "@/features/billing/fiscal";
 import { getServerEnv } from "@/lib/env";
 import type { Json } from "@/types/database.types";
 
@@ -10,7 +10,7 @@ import type { Json } from "@/types/database.types";
  * payme_check_perform / payme_create / payme_perform / payme_cancel / payme_check / payme_statement.
  * Javob har doim HTTP 200 (Payme talabi).
  * Fiskal chek: CheckPerformTransaction javobida `detail` (IKPU va qadoq kodi Vercel env'da bo'lsa — fiscal.ts);
- * SetFiscalData — Payme chek ro'yxatdan o'tganini xabar qiladi: tranzaksiya bor bo'lsa "success" (docs/PAYMENTS_LAUNCH.md).
+ * SetFiscalData — Payme chek ro'yxatdan o'tganini xabar qiladi: chek `payment_receipts` ga saqlanadi (docs/PAYMENTS_LAUNCH.md).
  */
 type RpcId = string | number | null;
 
@@ -75,19 +75,27 @@ export async function POST(req: Request) {
       break;
     }
     case "SetFiscalData": {
-      // Payme chekni soliq tizimida ro'yxatdan o'tkazgach yuboradi (PERFORM yoki CANCEL). Chek ma'lumoti (QR havola) hozircha
-      // saqlanmaydi — Payme kabinetida turadi; javob — tranzaksiya bor-yo'qligi
+      // Payme chekni soliq tizimida (OFD) ro'yxatdan o'tkazgach yuboradi: PERFORM — to'lov, CANCEL — qaytarish.
+      // Chek `payment_receipts` ga yoziladi (0095): foydalanuvchi «To'lovlarim»da, admin «To'lovlar»da havolasini ko'radi.
       const txn = str(p.id);
       const type = p.type === "PERFORM" || p.type === "CANCEL" ? p.type : null;
-      if (!txn || !type || typeof p.fiscal_data !== "object" || p.fiscal_data === null) return rpcError(id, -32602, "Invalid params");
+      if (!txn || !type || typeof p.fiscal_data !== "object" || p.fiscal_data === null || Array.isArray(p.fiscal_data)) return rpcError(id, -32602, "Invalid params");
       const { data: found, error } = await admin.from("payments").select("id").eq("provider", "payme").eq("provider_txn_id", txn).maybeSingle();
       if (error) {
         console.error("[payme] SetFiscalData", error.message);
         return rpcError(id, -32400, "System error");
       }
       if (!found) return rpcError(id, -32001, "Receipt not found");
-      const status = (p.fiscal_data as Record<string, unknown>).status_code;
-      console.info("[payme] fiscal", type, typeof status === "number" ? status : "?");
+      const receipt = paymeReceipt(p.fiscal_data as Record<string, unknown>);
+      const saved = await admin
+        .from("payment_receipts")
+        .upsert({ payment_id: found.id, type, ...receipt, received_at: new Date().toISOString() }, { onConflict: "payment_id,type" });
+      if (saved.error) {
+        // saqlanmadi — xato qaytaramiz, Payme keyinroq qayta yuboradi (chek yo'qolmaydi)
+        console.error("[payme] SetFiscalData save", saved.error.message);
+        return rpcError(id, -32400, "System error");
+      }
+      console.info("[payme] fiscal", type, receipt.status_code ?? "?");
       return reply(id, { result: { success: true } });
     }
     case "GetStatement": {
