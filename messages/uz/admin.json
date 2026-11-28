@@ -599,7 +599,10 @@
       "by_day": "Kunlar bo'yicha",
       "none_days": "Oxirgi {days} kunda to'lov bo'lmagan.",
       "recent": "Oxirgi to'lovlar"
-    }
+    },
+    "receipt": "Chek",
+    "receipt_failed": "Chek xatosi",
+    "receipt_no_link": "Havolasiz"
   },
   "search": {
     "title": "Qidiruv tahlili",

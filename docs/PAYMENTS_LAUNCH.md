@@ -27,8 +27,10 @@ Kalitlar faqat Vercel'ga (Production; sinov uchun Preview) — chatga yuborilmay
 
 - **Payme:** `PAYME_FISCAL_CODE` va `PAYME_FISCAL_PACKAGE_CODE` qo'yilsa, CheckPerformTransaction javobida `detail` ketadi:
   bitta xizmat qatori (masalan «Ish topdim: vakansiya e'lonini joylash (Tezkor)»), narx tiyinda, soni 1, IKPU, qadoq
-  kodi, QQS. Payme chekni ro'yxatdan o'tkazgach `SetFiscalData` yuboradi — tranzaksiya bo'lsa `success` qaytadi
-  (chek havolasi Payme kabinetida; bizda saqlash — keyingi ish, migratsiya kerak).
+  kodi, QQS. Payme chekni ro'yxatdan o'tkazgach `SetFiscalData` yuboradi — chek `payment_receipts` jadvaliga (0095)
+  saqlanadi: foydalanuvchi «To'lovlarim»da «Chekni ko'rish» (ofd.soliq.uz), admin «To'lovlar»da havola yoki «Chek xatosi»
+  (OFD ro'yxatdan o'tkazmagan — sababi ustiga olib borilganda). Havola faqat soliq.uz dagi https bo'lsa saqlanadi.
+  Saqlab bo'lmasa — Payme'ga xato qaytadi va u keyinroq qayta yuboradi.
   Kod noto'g'ri formatda bo'lsa (17 raqam emas) — detail yuborilmaydi, to'lov ishlayveradi.
 - **Click:** fiskal ma'lumot alohida API orqali yuboriladi (merchant_user_id kerak) — kalitlar kelgach qo'shiladi.
   Hozircha Click'ni faqat chek masalasi buxgalter bilan hal bo'lgach yoqing.

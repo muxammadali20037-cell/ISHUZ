@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isMissingRelation } from "@/features/saved/missing";
 import type { Database } from "@/types/database.types";
 import { rowStatus, type PaymentRowStatus } from "./pricing";
+import { loadReceipts, type Receipt } from "./receipts";
 import type { WalletInfo } from "./types";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -40,6 +41,8 @@ export interface PaymentRow {
   vacancyId: string | null;
   workerId: string | null;
   bonus: number;
+  /** fiskal cheklar (Payme): havola — soliq.uz */
+  receipts: Receipt[];
 }
 
 /** "To'lovlarim": o'z to'lovlari (RLS), to'ldirish bonuslari, hamyon */
@@ -60,6 +63,8 @@ export async function getBillingPage(): Promise<{ walletState: "ready" | "disabl
     const { data } = await supabase.from("wallet_ledger").select("payment_id, delta").eq("kind", "bonus").in("payment_id", rows.map((r) => r.id));
     for (const b of data ?? []) if (b.payment_id) bonuses.set(b.payment_id, (bonuses.get(b.payment_id) ?? 0) + b.delta);
   }
+  // cheklar faqat Payme/Click orqali to'langan yoki qaytarilganlarda bo'ladi
+  const receipts = await loadReceipts(supabase, rows.filter((r) => r.provider === "payme" && (r.status === "paid" || r.status === "cancelled")).map((r) => r.id));
   return {
     walletState: state,
     wallet,
@@ -74,6 +79,7 @@ export async function getBillingPage(): Promise<{ walletState: "ready" | "disabl
       vacancyId: r.vacancy_id,
       workerId: r.worker_id,
       bonus: bonuses.get(r.id) ?? 0,
+      receipts: receipts.get(r.id) ?? [],
     })),
   };
 }

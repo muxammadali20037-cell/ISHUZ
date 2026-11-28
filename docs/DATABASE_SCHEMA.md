@@ -134,11 +134,12 @@ Ustunlar: `ust.` — ustunlar soni, `RLS` — qator darajasidagi himoya, `sit.` 
 | `security_restrictions` | 12 | ha | 1 | 1 | 3 |
 | `verification_requests` | 13 | ha | 5 | 3 | 5 |
 
-## To'lov (4)
+## To'lov (5)
 
 | Jadval | ust. | RLS | sit. | FK | ind. |
 | --- | --- | --- | --- | --- | --- |
 | `billing_usage` | 4 | ha | 1 | 1 | 1 |
+| `payment_receipts` | 11 | ha | 1 | 1 | 1 |
 | `payments` | 18 | ha | 1 | 3 | 6 |
 | `wallet_ledger` | 6 | ha | 1 | 2 | 3 |
 | `wallets` | 3 | ha | 1 | 1 | 1 |

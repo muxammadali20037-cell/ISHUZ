@@ -223,5 +223,9 @@
     "cta_worker": "Post a listing (looking for work)"
   },
   "contact_title": "Unlock number",
-  "in_telegram_note": "This paid service can't be purchased inside Telegram. Everything else works as usual."
+  "in_telegram_note": "This paid service can't be purchased inside Telegram. Everything else works as usual.",
+  "receipt": {
+    "open": "View receipt",
+    "refund": "Refund receipt"
+  }
 }

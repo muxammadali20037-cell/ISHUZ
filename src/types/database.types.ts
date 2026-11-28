@@ -2500,6 +2500,54 @@ export type Database = {
           },
         ];
       };
+      payment_receipts: {
+        Row: {
+          fiscal_sign: string | null;
+          message: string | null;
+          payment_id: string;
+          qr_code_url: string | null;
+          receipt_date: string | null;
+          receipt_id: string | null;
+          received_at: string;
+          status_code: number | null;
+          terminal_id: string | null;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          fiscal_sign?: string | null;
+          message?: string | null;
+          payment_id: string;
+          qr_code_url?: string | null;
+          receipt_date?: string | null;
+          receipt_id?: string | null;
+          received_at?: string;
+          status_code?: number | null;
+          terminal_id?: string | null;
+          type: string;
+        };
+        Update: {
+          fiscal_sign?: string | null;
+          message?: string | null;
+          payment_id?: string;
+          qr_code_url?: string | null;
+          receipt_date?: string | null;
+          receipt_id?: string | null;
+          received_at?: string;
+          status_code?: number | null;
+          terminal_id?: string | null;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_receipts_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       payments: {
         Row: {
           amount: number;

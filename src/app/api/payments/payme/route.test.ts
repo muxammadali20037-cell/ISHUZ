@@ -10,6 +10,7 @@ const env = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 const rpc = vi.hoisted(() => vi.fn());
 const row = vi.hoisted(() => ({ value: null as unknown, error: null as unknown }));
 const eqs = vi.hoisted(() => [] as unknown[][]);
+const upserts = vi.hoisted(() => ({ calls: [] as { table: string; row: Record<string, unknown>; opts: unknown }[], error: null as unknown }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/env", () => ({ getServerEnv: () => env.value }));
@@ -20,7 +21,11 @@ vi.mock("@/lib/supabase/admin", () => ({
       eq: (...args: unknown[]) => (eqs.push(args), q),
       maybeSingle: async () => ({ data: row.value, error: row.error }),
     };
-    return { rpc, from: () => q };
+    return {
+      rpc,
+      from: (table: string) =>
+        table === "payment_receipts" ? { upsert: async (r: Record<string, unknown>, opts: unknown) => (upserts.calls.push({ table, row: r, opts }), { error: upserts.error }) } : q,
+    };
   },
 }));
 
@@ -43,6 +48,8 @@ describe("Payme Merchant API", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     eqs.length = 0;
+    upserts.calls.length = 0;
+    upserts.error = null;
     env.value = { PAYME_KEY: KEY };
     row.value = null;
     row.error = null;
@@ -118,8 +125,26 @@ describe("Payme Merchant API", () => {
     expect((await call({ id: 10, method: "SetFiscalData", params })).json).toEqual({ jsonrpc: "2.0", id: 10, result: { success: true } });
     expect(eqs).toContainEqual(["provider_txn_id", "t1"]);
     row.value = null;
+    upserts.calls.length = 0;
     expect((await call({ id: 11, method: "SetFiscalData", params })).json.error.code).toBe(-32001);
     expect((await call({ id: 12, method: "SetFiscalData", params: { ...params, type: "OTHER" } })).json.error.code).toBe(-32602);
     expect((await call({ id: 13, method: "SetFiscalData", params: { id: "t1", type: "CANCEL" } })).json.error.code).toBe(-32602);
+  });
+
+  it("SetFiscalData: chek saqlanadi (to'lov + tur bo'yicha bitta qator); begona havola saqlanmaydi; saqlanmasa — Payme qayta yuboradi", async () => {
+    row.value = { id: "p1" };
+    const qr = "https://ofd.soliq.uz/check?t=EZ1&r=2421&c=20231122153012&s=5143";
+    const fiscal_data = { receipt_id: 2421, status_code: 0, terminal_id: "EZ1", fiscal_sign: "5143", qr_code_url: qr, date: "20231122153012" };
+    expect((await call({ id: 20, method: "SetFiscalData", params: { id: "t1", type: "PERFORM", fiscal_data } })).json.result).toEqual({ success: true });
+    expect(upserts.calls).toHaveLength(1);
+    expect(upserts.calls[0]).toMatchObject({
+      row: { payment_id: "p1", type: "PERFORM", status_code: 0, receipt_id: "2421", terminal_id: "EZ1", fiscal_sign: "5143", qr_code_url: qr, receipt_date: "20231122153012" },
+      opts: { onConflict: "payment_id,type" },
+    });
+    await call({ id: 21, method: "SetFiscalData", params: { id: "t1", type: "CANCEL", fiscal_data: { ...fiscal_data, qr_code_url: "https://evil.example/x" } } });
+    expect(upserts.calls[1]!.row).toMatchObject({ type: "CANCEL", qr_code_url: null });
+    upserts.error = { message: "relation does not exist" };
+    expect((await call({ id: 22, method: "SetFiscalData", params: { id: "t1", type: "PERFORM", fiscal_data } })).json.error.code).toBe(-32400);
+    expect((await call({ id: 23, method: "SetFiscalData", params: { id: "t1", type: "PERFORM", fiscal_data: [1] } })).json.error.code).toBe(-32602);
   });
 });

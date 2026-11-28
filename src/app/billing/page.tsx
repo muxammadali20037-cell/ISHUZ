@@ -26,7 +26,7 @@ const TONES = { paid: "success", pending: "warning", unpaid: "default", cancelle
 
 /**
  * /billing — "To'lovlarim": hamyon (balans, to'ldirish — bonus bilan) va to'lovlar tarixi (chek: xizmat, summa, usul,
- * sana, buyurtma raqami). 0063 bazada hali yo'q bo'lsa — faqat tarix va "tez orada" izohi. RLS: faqat o'z to'lovlari.
+ * sana, buyurtma raqami; Payme fiskal cheki bo'lsa — soliq.uz havolasi). 0063 bazada hali yo'q bo'lsa — faqat tarix va "tez orada" izohi. RLS: faqat o'z to'lovlari.
  */
 export default async function BillingPage() {
   await requireSession("/billing");
@@ -86,6 +86,25 @@ export default async function BillingPage() {
                         {p.provider ? ` · ${t(`billing.wallet.methods.${p.provider}`)}` : ""}
                       </p>
                       {p.bonus > 0 ? <p className="text-sm font-semibold text-success">{t("billing.wallet.bonus", { amount: money(p.bonus) })}</p> : null}
+                      {p.receipts.some((r) => r.url) ? (
+                        <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                          {p.receipts.map((r) =>
+                            r.url ? (
+                              <a
+                                key={r.type}
+                                href={r.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-semibold text-primary-ink underline-offset-2 hover:underline"
+                                data-receipt={r.type}
+                              >
+                                <ReceiptText className="size-4" aria-hidden />
+                                {t(r.type === "CANCEL" ? "billing.receipt.refund" : "billing.receipt.open")}
+                              </a>
+                            ) : null,
+                          )}
+                        </p>
+                      ) : null}
                     </div>
                     <div className="shrink-0 text-right">
                       <p className={topup && p.status === "paid" ? "font-bold text-success tabular" : "font-bold tabular"}>
