@@ -60,6 +60,8 @@ db-schemas = "public"
 db-anon-role = "anon"
 jwt-secret = "$SECRET"
 server-port = $PGRST_PORT
+# Supabase'dagi kabi (API → Max rows = 1000): bir javobda ko'pi bilan 1000 qator — katta hisobotlar sahifalab o'qishi sinaladi
+db-max-rows = 1000
 CONF
 
 ANON_KEY="$(E2E_JWT_SECRET=$SECRET node e2e/stack/jwt.mjs role anon)"

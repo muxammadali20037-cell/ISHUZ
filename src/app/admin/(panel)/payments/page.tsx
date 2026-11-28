@@ -8,12 +8,13 @@ import { DaysToggle } from "@/features/admin/components/daily-charts";
 import { DailyBarChart } from "@/features/admin/components/charts";
 import { parseDays, type SearchParams } from "@/features/admin/queries/shared";
 import { revenueReport, revenueSince, type RevenuePayment } from "@/features/admin/revenue";
+import { readAll } from "@/lib/supabase/read-all";
 import { loadReceipts } from "@/features/billing/receipts";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/misc";
 
-/** hisobot oralig'idagi to'lovlar (Payme/Click; hamyon — ichki) — hali kam, xavfsiz chegara bilan */
-const REPORT_LIMIT = 5000;
+/** hisobot oralig'idagi to'lovlar (Payme/Click; hamyon — ichki): sahifalab o'qiladi (PostgREST bir so'rovda 1000 qator), xavfsiz chegara */
+const REPORT_LIMIT = 50_000;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -34,18 +35,27 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
   const supabase = await createClient();
   const [recent, period] = await Promise.all([
     supabase.from("payments").select("id, order_no, purpose, amount, status, provider, created_at, paid_at").order("created_at", { ascending: false }).limit(200),
-    supabase
-      .from("payments")
-      .select("amount, purpose, provider, status, paid_at, cancelled_at")
-      .not("paid_at", "is", null)
-      .or(`paid_at.gte.${since},cancelled_at.gte.${since}`)
-      .order("paid_at", { ascending: false })
-      .limit(REPORT_LIMIT),
+    // avval `.limit(5000)` edi — PostgREST baribir 1000 tasini berardi va 1000 dan ko'p to'lovda tushum kam ko'rinardi
+    readAll<RevenuePayment>(
+      "payments",
+      (from, to) =>
+        supabase
+          .from("payments")
+          .select("amount, purpose, provider, status, paid_at, cancelled_at")
+          .not("paid_at", "is", null)
+          .or(`paid_at.gte."${since}",cancelled_at.gte."${since}"`)
+          .order("id")
+          .range(from, to),
+      REPORT_LIMIT,
+    ).then(
+      (r) => ({ ...r, error: null as string | null }),
+      (e: unknown) => ({ rows: [] as RevenuePayment[], capped: false, error: e instanceof Error ? e.message : String(e) }),
+    ),
   ]);
   const rows = recent.data ?? [];
   // Payme fiskal cheklari (0095): havola — soliq.uz; ro'yxatdan o'tmagani — xato belgisi
   const receipts = await loadReceipts(supabase, rows.filter((r) => r.provider === "payme" && (r.status === "paid" || r.status === "cancelled")).map((r) => r.id));
-  const periodRows = (period.data ?? []) as RevenuePayment[];
+  const periodRows = period.rows;
   const report = revenueReport(periodRows, days, now);
   const money = (n: number) => formatMoney(n, locale);
   const pending = rows.filter((r) => r.status === "pending").length;
@@ -61,7 +71,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
   return (
     <div>
       <AdminPageHeader title={t("admin.payments.title")} subtitle={t("admin.payments.subtitle")} />
-      <QueryError message={recent.error?.message ?? period.error?.message ?? null} />
+      <QueryError message={recent.error?.message ?? period.error ?? null} />
 
       <section className="mb-6 space-y-4" data-revenue-report>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -142,6 +152,11 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
           )}
         </div>
         <p className="text-xs text-muted-foreground">{t("admin.payments.total_note")}</p>
+        {period.capped ? (
+          <p className="text-xs font-semibold text-warning" data-revenue-capped>
+            {t("admin.payments.report.capped", { count: REPORT_LIMIT.toLocaleString("ru-RU") })}
+          </p>
+        ) : null}
       </section>
 
       <h2 className="mb-3 text-lg font-bold">{t("admin.payments.report.recent")}</h2>

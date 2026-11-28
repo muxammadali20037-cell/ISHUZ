@@ -1,5 +1,16 @@
 # O'zgarishlar jurnali
 
+## 2026-11-28 · Daromad hisoboti 1000 dan ko'p to'lovni ham sanaydi (`fix/revenue-report-paging`)
+
+Migratsiya yo'q.
+
+- Admin «To'lovlar» hisoboti `.limit(5000)` bilan o'qirdi, lekin Supabase (PostgREST) bir javobda ko'pi bilan 1000 qator
+  beradi — davrda 1000 dan ko'p to'lov bo'lsa tushum va to'lovlar soni jimgina kam ko'rinardi. Endi sahifalab o'qiladi
+  (50 000 tagacha; undan oshsa — ogohlantirish).
+- Umumiy yordamchi `src/lib/supabase/read-all.ts` (haftalik hisobot ham shundan foydalanadi) + unit testlar.
+- E2E stendi Supabase'dagi kabi `db-max-rows = 1000` bilan ishlaydi — bunday xatolar endi testda ko'rinadi
+  (yangi test: 1 200 ta to'lov → 120 000 so'm; eski kodda 100 000 chiqib, test yiqildi).
+
 ## 2026-11-28 · Payme fiskal cheklari saqlanadi (0095) (`feat/payme-fiscal-receipts`)
 
 Ega: "To'lov chekini saqlash" (to'lovni yoqishdan oldingi tayyorgarlik).

@@ -598,7 +598,8 @@
       "none": "No payments in this period",
       "by_day": "By day",
       "none_days": "No payments in the last {days} days.",
-      "recent": "Recent payments"
+      "recent": "Recent payments",
+      "capped": "Too many payments in this period — the report covers the first {count}. Choose a shorter period."
     },
     "receipt": "Receipt",
     "receipt_failed": "Receipt error",
