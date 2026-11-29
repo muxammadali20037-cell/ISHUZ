@@ -26,11 +26,11 @@ Brend: **«Ish topdim»**, paket: `uz.ishtopdim.app` (Vercel'da `ANDROID_PACKAGE
 ## 0. Chiqarishdan oldin tekshiruv ro'yxati
 
 - [ ] Brend nomi va paket nomi tanlandi
-- [ ] O'z domeningiz ulandi (`APP_URL`, `NEXT_PUBLIC_APP_URL`)
+- [x] O'z domeningiz ulandi (`APP_URL`, `NEXT_PUBLIC_APP_URL` = `https://ishtopdim.uz`, 2026-11-29)
 - [ ] Vercel env: `SUPPORT_EMAIL` (majburiy — Play va huquqiy sahifalar uchun), `LEGAL_OPERATOR` (MChJ/YaTT nomi, STIR, manzil — kompaniya ochilgach)
 - [ ] `https://SAYT/privacy`, `/cookies`, `/terms`, `/account-deletion` ochiladi va email ko'rinadi
 - [ ] Ilova ichida AI yordamchi (matn) ishlaydi; ovozli kiritish TWA (Chrome) ichida ishlaydi — Play tekshiruvchisi uchun «Microphone — only on tap, not stored» izohi tayyor (pastda)
-- [ ] Tekshiruvchi (Google reviewer) uchun test kirish: Vercel env `STORE_REVIEW_PHONE` va `STORE_REVIEW_CODE` (pastdagi «Tekshiruvchi uchun test kirish» bo'limi)
+- [x] Tekshiruvchi (Google reviewer) uchun test kirish: Vercel env `STORE_REVIEW_PHONE` va `STORE_REVIEW_CODE` (2026-11-25; pastdagi «Tekshiruvchi uchun test kirish» bo'limi)
 - [ ] 12 ta tester Gmail manzili (shaxsiy hisob uchun)
 
 ## Ilovada to'lovlar (muhim)
@@ -57,13 +57,13 @@ Payme/Click tugmasi ilovada bo'lsa, ilova rad etilishi yoki o'chirilishi mumkin.
 
 ## 2. Android paketini (.aab) yasash — PWABuilder
 
-1. Sayt Vercel'da ishlab turgan bo'lsin (masalan `https://ishtopdim.uz`).
+1. Sayt o'z domenida ishlab turgan bo'lsin: `https://ishtopdim.uz` (2026-11-29 dan ulangan). Ilova shu domenni ochadi — keyin domen o'zgarsa ilovani qayta yig'ish kerak bo'ladi.
 2. <https://www.pwabuilder.com> → sayt manzilini kiriting → **Package for stores** → **Android**.
 3. Sozlamalar:
    - **Package ID:** `uz.ishtopdim.app`
    - **Start URL:** `/?app=android` (ilova ichida to'lov tugmalarini yashirish uchun)
    - **App name:** `Ish topdim`, **Launcher name:** `Ish topdim`
-   - **Theme / navigation color:** `#276fe5`, **background:** `#f4f6fa` (manifest bilan bir xil)
+   - **Theme / navigation color:** `#0b57f0`, **background:** `#f5f7fd` (manifest bilan bir xil — PWABuilder o'zi oladi)
    - **Signing key:** "Create new" (yangi kalit).
 4. **Download** → zip ichida `.aab`, `signing.keystore` va `signing-key-info.txt` bo'ladi.
    ⚠️ `signing.keystore` va parolni **xavfsiz joyda saqlang**. Yo'qolsa, ilovani yangilab bo'lmaydi. Uni repoga qo'ymang.

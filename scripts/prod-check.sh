@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prod holatini TASHQARIDAN tekshirish (faqat o'qiydi, hech narsani o'zgartirmaydi).
 #
-#   bash scripts/prod-check.sh                       # https://ishuz.vercel.app
+#   bash scripts/prod-check.sh                       # https://ishtopdim.uz
 #   BASE=http://localhost:3300 bash scripts/prod-check.sh
 #
 # Ixtiyoriy muhit o'zgaruvchilari (qiymatlar hech qachon chop etilmaydi):
@@ -11,7 +11,7 @@
 # Chiqish kodi: 0 — hammasi PASS yoki WARN; 1 — kamida bitta FAIL.
 set -u
 
-BASE="${BASE:-https://ishuz.vercel.app}"
+BASE="${BASE:-https://ishtopdim.uz}"
 BASE="${BASE%/}"
 UA="ishuz-prod-check/1"
 TMP="$(mktemp -d)"
