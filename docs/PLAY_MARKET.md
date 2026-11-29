@@ -65,8 +65,13 @@ Payme/Click tugmasi ilovada bo'lsa, ilova rad etilishi yoki o'chirilishi mumkin.
    - **App name:** `Ish topdim`, **Launcher name:** `Ish topdim`
    - **Theme / navigation color:** `#0b57f0`, **background:** `#f5f7fd` (manifest bilan bir xil — PWABuilder o'zi oladi)
    - **Signing key:** "Create new" (yangi kalit).
+   - **Location delegation:** yoqilgan (sayt «Joylashuvimni aniqlash», xarita va «yaqinimda» uchun GPS so'raydi; Data safety'da aniq joylashuv allaqachon bor).
+   - **Notification delegation:** yoqilgan. **Google Play billing:** o'chiq (ilova ichida hech narsa sotilmaydi).
 4. **Download** → zip ichida `.aab`, `signing.keystore` va `signing-key-info.txt` bo'ladi.
    ⚠️ `signing.keystore` va parolni **xavfsiz joyda saqlang**. Yo'qolsa, ilovani yangilab bo'lmaydi. Uni repoga qo'ymang.
+
+**Holat (2026-11-29):** paket yasaldi (versiya `1.0.0.0`, version code `1`, key alias `ishtopdim`).
+Zip egasining kompyuterida, kalit faqat egasida. Keyingi yangilanishda version code'ni oshiring va **shu kalit** bilan imzolang («Use mine»).
 
 ## 3. Play Console'da ilova yaratish
 
@@ -203,7 +208,7 @@ images and texts in the app; reports go to our moderation queue».
 
 1. **Testing → Closed testing** → yangi track → `.aab` ni yuklang → testerlar ro'yxati (Gmail) → Review'ga yuboring.
 2. **Setup → App signing** → **App signing key certificate** dagi **SHA-256** ni nusxalang.
-   PWABuilder bergan `signing-key-info.txt` dagi SHA-256 ni ham oling.
+   **Upload key certificate** dagi SHA-256 ni ham oling (u `signing-key-info.txt` dagi bilan bir xil — faylni hech kimga yubormang, unda parol bor).
 3. Vercel → Settings → Environment Variables:
    `ANDROID_SHA256_CERT_FINGERPRINTS` = `AA:BB:...,CC:DD:...` (ikkalasi, vergul bilan).
    Paket nomi boshqa bo'lsa — `ANDROID_PACKAGE_NAME`. Keyin **Redeploy** qiling.
