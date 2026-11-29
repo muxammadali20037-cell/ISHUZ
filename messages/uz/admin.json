@@ -598,7 +598,8 @@
       "none": "Bu davrda to'lov yo'q",
       "by_day": "Kunlar bo'yicha",
       "none_days": "Oxirgi {days} kunda to'lov bo'lmagan.",
-      "recent": "Oxirgi to'lovlar"
+      "recent": "Oxirgi to'lovlar",
+      "capped": "Davrda to'lovlar juda ko'p — hisobot birinchi {count} tasi bo'yicha. Qisqaroq davrni tanlang."
     },
     "receipt": "Chek",
     "receipt_failed": "Chek xatosi",

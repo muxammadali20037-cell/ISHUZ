@@ -1,28 +1,13 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { readAll } from "@/lib/supabase/read-all";
 import { distinctVisitors, isReportTime, paymentKpis, weekRange, weeklyDedupeKey, type PaidRow, type WeekRange, type WeeklyKpis } from "./weekly";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
-/** PostgREST bir so'rovda ko'pi bilan 1000 qator beradi — sahifalab o'qiladi */
-const PAGE = 1000;
 /** Tashrifchilar uchun o'qiladigan hodisalar chegarasi (oshsa — "kamida" deb ko'rsatiladi) */
 const VISITOR_ROWS = 50_000;
-
-type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
-
-/** Sahifalab o'qish: `page(from, to)` har safar yangi so'rov qaytaradi (barqaror tartib bilan). `capped` — chegaraga yetdi */
-async function readAll<T>(name: string, page: (from: number, to: number) => Page<T>, cap: number): Promise<{ rows: T[]; capped: boolean }> {
-  const rows: T[] = [];
-  for (let from = 0; from < cap; from += PAGE) {
-    const { data, error } = await page(from, Math.min(from + PAGE, cap) - 1);
-    if (error) throw new Error(`${name}: ${error.message}`);
-    rows.push(...(data ?? []));
-    if ((data?.length ?? 0) < PAGE) return { rows, capped: false };
-  }
-  return { rows, capped: true };
-}
 
 /** Hafta raqamlari — faqat sonlar (shaxsiy ma'lumot chiqmaydi). Service role bilan: cron va admin paneli (ruxsat tekshirilgach) */
 export async function computeWeekly(admin: Admin, range: WeekRange): Promise<WeeklyKpis> {

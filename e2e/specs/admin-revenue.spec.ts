@@ -65,3 +65,18 @@ test("to'lov bo'lmagan davr — bo'sh holat, xato yo'q", async ({ page, context 
   await expect(report.locator("[data-revenue-days]")).toContainText("Oxirgi 30 kunda to'lov bo'lmagan.");
   await expect(report.locator('[data-revenue-by="purpose"]')).toContainText("Bu davrda to'lov yo'q");
 });
+
+test("1000 dan ko'p to'lov — hammasi sanaladi (PostgREST bir so'rovda 1000 qator beradi)", async ({ page, context }) => {
+  // 1 200 ta Click to'lovi × 100 so'm = 120 000 so'm (avval 1000 tasi — 100 000 ko'rinardi)
+  await sql(
+    `insert into public.payments (profile_id, purpose, amount, status, provider, paid_at)
+     select $1, 'wallet_topup', 100, 'paid', 'click', now() - (g || ' seconds')::interval from generate_series(1, 1200) g`,
+    [USERS.employer],
+  );
+  await loginAs(context, USERS.workerB, "aal2");
+  await page.goto("/admin/payments?days=7");
+  const report = page.locator("[data-revenue-report]");
+  await expect(report.locator('[data-revenue-stat="net"]')).toContainText("120 000 so'm");
+  await expect(report.locator('[data-revenue-stat="count"]')).toContainText("1 200");
+  await expect(report.locator("[data-revenue-capped]")).toHaveCount(0);
+});
