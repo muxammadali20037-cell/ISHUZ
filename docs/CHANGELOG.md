@@ -1,5 +1,21 @@
 # O'zgarishlar jurnali
 
+## 2026-11-29 · RLS tezligi: 13 ta siyosat (0096) (`perf/rls-initplan-rest`)
+
+Supabase maslahatchisi tahlili (xavfsizlik va tezlik). Ma'lumot va mantiq o'zgarmaydi.
+
+- **Migratsiya 0096**: 13 ta RLS siyosatida `auth.uid()`, `is_admin()`, `is_active_user()`, `has_admin_permission()`
+  `(select …)` ichiga olindi — har qatorda emas, so'rov boshida bir marta hisoblanadi (auth_rls_initplan, 0055 davomi).
+  Uchta kam chaqiriladigan funksiyaga `search_path` (moderation_internal, payme_error, trg_master_listing_touch).
+- **Topilgan tuzoq**: o'z jadvalini ichki so'rov bilan o'qiydigan jadvallarning SELECT siyosatida `(select …)` bo'lsa,
+  Postgres «infinite recursion detected in policy» beradi (sinovda vacancies UPDATE'da chiqdi). Shuning uchun 5 ta SELECT
+  siyosati ataylab o'zgartirilmadi (vacancies_read_own, worker_profiles_read, employer_profiles_read, contacts_own,
+  company_members_read) — test ularni ichki so'rovsiz qolishini ham tekshiradi.
+- Yangi test `rls_initplan.test.sql`: public sxemada o'ralmagan `auth.uid()` faqat shu 5 ta istisnoda bo'lishi mumkin.
+- Ataylab qoldirildi: `normalize_search_text`, `profession_relation` (IMMUTABLE, har qatorda chaqiriladi — SET inline'ni
+  o'chiradi va sekinlashtiradi); `rls_enabled_no_policy` (faqat server jadvallari); 29 ta indekssiz tashqi kalit
+  (ma'lumot hali kam — o'sganda qaraladi); xavfsizlik ruxsatlari ro'yxati — `security_hardening` testi nazoratida.
+
 ## 2026-11-29 · O'z domeni ishtopdim.uz — tayyorgarlik (`feat/domain-ishtopdim`)
 
 Ega domen oldi (ACDN, 2026-11-28). Vercel'ga `ishtopdim.uz` va `www.ishtopdim.uz` (→ 308) qo'shildi. Migratsiya yo'q.
