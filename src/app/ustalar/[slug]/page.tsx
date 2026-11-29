@@ -264,12 +264,7 @@ export default async function MasterDetailPage({ params }: { params: Params }) {
                   >
                     <div className="flex items-center justify-between gap-3">
                       <span className="font-bold">
-                        {[
-                          r.author?.first_name,
-                          r.author?.last_name?.slice(0, 1),
-                        ]
-                          .filter(Boolean)
-                          .join(" ") || "—"}
+                        {r.author_name || "—"}
                       </span>
                       <span
                         className="inline-flex items-center gap-0.5 text-warning"

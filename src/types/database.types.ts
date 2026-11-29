@@ -5592,6 +5592,10 @@ export type Database = {
         Args: { p_id: string; p_kind: string };
         Returns: undefined;
       };
+      master_listing_is_active: {
+        Args: { p_listing_id: string };
+        Returns: boolean;
+      };
       master_listing_public: {
         Args: { p_slug: string };
         Returns: {
@@ -5683,6 +5687,16 @@ export type Database = {
       master_review_add: {
         Args: { p_listing: string; p_rating: number; p_text?: string };
         Returns: string;
+      };
+      master_reviews_public: {
+        Args: { p_limit?: number; p_listing_id: string };
+        Returns: {
+          author_name: string;
+          created_at: string;
+          id: string;
+          rating: number;
+          text: string;
+        }[];
       };
       match_explain: {
         Args: { p_vacancy_id: string; p_worker_id: string };

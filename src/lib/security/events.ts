@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { toReasonCode } from "./codes";
 
 export type SecuritySeverity = "info" | "low" | "medium" | "high" | "critical";
 export type SecurityAction = "logged" | "observed" | "throttled" | "challenged" | "restricted" | "blocked" | "sessions_revoked" | "lifted";
@@ -33,16 +34,18 @@ export function requestIdOf(headers: Headers): string | null {
  * Hech qachon xato tashlamaydi: jurnal ishlamasa asosiy oqim to'xtamasin (hodisa baribir server logiga tushadi).
  */
 export async function logSecurityEvent(e: SecurityEventInput): Promise<string | null> {
+  // reason_code CHECK (^[a-z0-9_.]{2,64}$): chaqiruvchi xato matnini bergan bo'lsa ham hodisa yo'qolmasin
+  const reason = toReasonCode(e.reason);
   // strukturali log: faqat kodlar, PII yo'q
   console.warn(
-    JSON.stringify({ sec: e.type, severity: e.severity, reason: e.reason, action: e.action ?? "logged", route: e.route ?? null, request_id: e.requestId ?? null }),
+    JSON.stringify({ sec: e.type, severity: e.severity, reason, action: e.action ?? "logged", route: e.route ?? null, request_id: e.requestId ?? null }),
   );
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
   try {
     const { data, error } = await createAdminClient().rpc("security_log_event", {
       p_event_type: e.type,
       p_severity: e.severity,
-      p_reason_code: e.reason,
+      p_reason_code: reason,
       p_actor_id: e.actorId ?? undefined,
       p_subject_hash: e.subjectHash ?? undefined,
       p_route: e.route ?? undefined,

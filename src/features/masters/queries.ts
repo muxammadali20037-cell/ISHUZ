@@ -13,8 +13,8 @@ import {
   type MasterDetail,
   type MasterPublic,
   type MasterRequest,
-  type MasterReview,
   type MyMasterListing,
+  type PublicMasterReview,
 } from "./types";
 
 /** Xizmat kategoriyalari (12 ta) — ma'lumotnoma kabi keshlanadi (1 soat, admin o'zgartirsa "reference" tegi) */
@@ -161,34 +161,24 @@ export const getMasterBySlug = cache(
   },
 );
 
+/**
+ * Faol e'lon sharhlari (0097: master_reviews_public) — mehmon ham, kirgan ham bir xil ko'radi.
+ * Muallif "Ism F." ko'rinishida; telefon va profil id qaytmaydi.
+ */
 export async function getMasterReviews(
   listingId: string,
   limit = 20,
-): Promise<
-  Array<
-    MasterReview & {
-      author: { first_name: string | null; last_name: string | null } | null;
-    }
-  >
-> {
+): Promise<PublicMasterReview[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("master_reviews")
-    .select(
-      "*, author:profiles!master_reviews_author_profile_id_fkey(first_name, last_name)",
-    )
-    .eq("listing_id", listingId)
-    .order("created_at", { ascending: false })
-    .limit(limit);
+  const { data, error } = await supabase.rpc("master_reviews_public", {
+    p_listing_id: listingId,
+    p_limit: limit,
+  });
   if (error) {
     console.error("[masters] reviews", error.message);
     return [];
   }
-  return (data ?? []) as Array<
-    MasterReview & {
-      author: { first_name: string | null; last_name: string | null } | null;
-    }
-  >;
+  return data ?? [];
 }
 
 /** Egasining e'lonlari (barcha holatlar). Aniq filtr: admin RLS bo'yicha hammasini ko'radi — kabinetda faqat o'ziniki */

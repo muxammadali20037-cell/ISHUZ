@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSafeInternalPath, safeInternalPath } from "./safe-path";
+import { isMalformedRequestPath, isSafeInternalPath, safeInternalPath } from "./safe-path";
 
 describe("safeInternalPath", () => {
   it("ichki yo'l, so'rov va # saqlanadi", () => {
@@ -36,5 +36,20 @@ describe("safeInternalPath", () => {
     expect(isSafeInternalPath("//evil.uz?vacancy=1")).toBe(false);
     expect(isSafeInternalPath("/\\evil.uz?vacancy=1")).toBe(false);
     expect(isSafeInternalPath("/a/../b")).toBe(false);
+  });
+});
+
+describe("isMalformedRequestPath", () => {
+  it("teskari chiziqli yo'llar (skaner) — 404", () => {
+    expect(isMalformedRequestPath("/about%5C")).toBe(true);
+    expect(isMalformedRequestPath("/about%5c")).toBe(true);
+    expect(isMalformedRequestPath("/auth/admin/havola%5C%5C%5C")).toBe(true);
+    expect(isMalformedRequestPath("/ustalar\\")).toBe(true);
+  });
+  it("oddiy yo'llar o'tadi", () => {
+    expect(isMalformedRequestPath("/")).toBe(false);
+    expect(isMalformedRequestPath("/jobs/sotuvchi-kerak-5c")).toBe(false);
+    expect(isMalformedRequestPath("/ustalar/santexnik-toshkent")).toBe(false);
+    expect(isMalformedRequestPath("/search")).toBe(false);
   });
 });

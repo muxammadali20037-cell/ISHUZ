@@ -1,5 +1,27 @@
 # O'zgarishlar jurnali
 
+## 2026-11-30 · Prod jurnalidagi xatolar tuzatildi (0097) (`fix/prod-errors`)
+
+So'nggi 7 kunlik Vercel xato jurnali va Supabase maslahatchisi tahlili bo'yicha.
+
+- **Usta sharhlari mehmonga ko'rinmasdi** (`[masters] reviews permission denied for table master_listings`):
+  `master_reviews_read` siyosati anon'da huquqi yo'q `master_listings`'ni o'qirdi. **Migratsiya 0097** (prod'ga ega ruxsati bilan):
+  `master_listing_is_active(uuid)` (SECURITY DEFINER, faqat ha/yo'q) siyosatda ishlatiladi; sahifa endi
+  `master_reviews_public(listing, limit)` dan oladi — muallif hamma uchun bir xil «Ism F.» (avval mehmonga «—»),
+  faqat faol e'lon, bloklangan muallif sharhi yo'q. Anon'ga `master_listings` huquqi berilmadi (telefon maxfiyligi).
+  Testlar: `masters.test.sql` (mehmon o'qiydi / yashirilgan e'lon ko'rinmaydi / muallif o'zinikini ko'radi),
+  `security_hardening` ruxsat ro'yxati, e2e `masters.spec.ts` (mehmon sharh va ismni ko'radi).
+- **Teskari chiziqli yo'llar 500 berardi** (skanerlar: `/about%5C` → `MODULE_NOT_FOUND`): proxy endi darhol 404 qaytaradi
+  (`isMalformedRequestPath`).
+- **Xavfsizlik jurnaliga yozuv tushmasdi** (`[security] log_event 23514`): `reason_code` CHECK `^[a-z0-9_.]{2,64}$`, chaqiruvchi esa
+  xato matnini berardi. `logSecurityEvent` endi har qanday matnni kodga keltiradi (`toReasonCode`).
+- **Telegram (brauzer) orqali kirish ba'zan uzilardi** («verifyOtp: Email link is invalid or has expired», 2026-11-20 va 11-27):
+  bir vaqtdagi ikkinchi magic-link oldingisini bekor qiladi — shunda bir marta yangi havola bilan qayta urinadi.
+- **Kasb rasmlari: provayder limiti (429)** — 2026-11-20…26 da 78 ta 429 (eski provayder; 27-noyabrdan beri OpenAI bilan xatosiz).
+  Endi limit kelsa shu chaqiruvdagi qolgan kasblar urinilmaydi va jurnalga xato emas, kasb id'siz ogohlantirish yoziladi.
+- **/jobs qidiruvi**: 2026-11-29 da ikki marta statement timeout (o'rtacha 7–100 ms; atrofda qulf/vakuum yo'q — vaqtinchalik).
+  `57014` bo'lsa so'rov bir marta qayta yuboriladi (`retryOnStatementTimeout`), foydalanuvchiga xato sahifasi chiqmaydi.
+
 ## 2026-11-29 · RLS tezligi: 13 ta siyosat (0096) (`perf/rls-initplan-rest`)
 
 Supabase maslahatchisi tahlili (xavfsizlik va tezlik). Ma'lumot va mantiq o'zgarmaydi.

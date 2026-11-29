@@ -126,8 +126,11 @@ async function produce(nodeId: string, prompt: string, provider: Provider): Prom
     return { ok: true, url };
   } catch (e) {
     const msg = (e instanceof Error ? e.message : String(e)).slice(0, 300);
-    console.error("[profession-images]", nodeId, msg);
     const outage = isProviderOutage(msg);
+    // provayder band/limit (429, 5xx) — bizning xato emas: ogohlantirish, kasb id'siz (jurnalda har kasb uchun alohida
+    // xato guruhi ochilmasin; 2026-11-20…26 da Gemini limiti 80 ta shunday yozuv bergan)
+    if (outage) console.warn("[profession-images] provider_unavailable", msg);
+    else console.error("[profession-images]", nodeId, msg);
     const { data: cur } = await admin.from("profession_images").select("attempts, image_url").eq("node_id", nodeId).maybeSingle();
     const patch: { status: string; last_error: string; updated_at: string; attempts?: number } = { status: cur?.image_url ? "ready" : "failed", last_error: msg, updated_at: new Date().toISOString() };
     if (outage && cur && typeof cur.attempts === "number") patch.attempts = Math.max(0, cur.attempts - 1);
@@ -165,6 +168,11 @@ export async function ensureProfessionImages(nodeIds: Array<string | null | unde
     const res = await produce(nodeId, prompt, provider);
     if (res.ok) stats.generated++;
     else stats.failed++;
+    // provayder limiti/uzilishi — shu chaqiruvdagi qolgan kasblarni urinmaymiz (keyingi cron'da yana navbat)
+    if (!res.ok && res.error === "provider_unavailable") {
+      stats.skipped += todo.length - todo.indexOf(nodeId) - 1;
+      break;
+    }
   }
   return stats;
 }

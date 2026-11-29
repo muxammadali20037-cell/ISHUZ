@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/env", () => ({ getServerEnv: () => ({ SUPABASE_SERVICE_ROLE_KEY: "test-service-role-secret" }) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 
-const { generateLoginCode, hashLoginCode, loginCodeMatches, normalizeContactPhone, telegramEmail } = await import("./telegram-session");
+const { generateLoginCode, hashLoginCode, loginCodeMatches, normalizeContactPhone, startSessionForProfile, telegramEmail } = await import("./telegram-session");
+const { createClient } = await import("@/lib/supabase/server");
 
 describe("normalizeContactPhone", () => {
   it("Telegram kontakt formatlarini E.164 ga keltiradi", () => {
@@ -37,5 +39,39 @@ describe("login kodlari", () => {
   });
   it("telegramEmail barqaror", () => {
     expect(telegramEmail(42)).toBe("tg_42@telegram.ishuz.local");
+  });
+});
+
+describe("startSessionForProfile — magic-link poygasi", () => {
+  type VerifyResult = { error: { message: string } | null };
+  function setup(verifyResults: VerifyResult[]) {
+    const generateLink = vi.fn(async () => ({ data: { properties: { hashed_token: `h${generateLink.mock.calls.length}` } }, error: null }));
+    const admin = {
+      auth: { admin: { getUserById: async () => ({ data: { user: { email: "u@example.test", banned_until: null } }, error: null }), generateLink } },
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { is_blocked: false } }) }) }) }),
+    };
+    const verifyOtp = vi.fn(async () => verifyResults.shift() ?? { error: null });
+    vi.mocked(createClient).mockResolvedValue({ auth: { verifyOtp } } as never);
+    return { admin: admin as never, generateLink, verifyOtp };
+  }
+
+  it("havola bekor bo'lgan bo'lsa bir marta yangi havola bilan qayta urinadi", async () => {
+    const { admin, generateLink, verifyOtp } = setup([{ error: { message: "Email link is invalid or has expired" } }, { error: null }]);
+    await expect(startSessionForProfile(admin, "p1")).resolves.toBeUndefined();
+    expect(generateLink).toHaveBeenCalledTimes(2);
+    expect(verifyOtp).toHaveBeenCalledTimes(2);
+  });
+
+  it("ikkinchi urinish ham muvaffaqiyatsiz bo'lsa — xato (cheksiz aylanmaydi)", async () => {
+    const expired = { error: { message: "Email link is invalid or has expired" } };
+    const { admin, generateLink } = setup([expired, expired, expired]);
+    await expect(startSessionForProfile(admin, "p1")).rejects.toThrow("verifyOtp: Email link is invalid or has expired");
+    expect(generateLink).toHaveBeenCalledTimes(2);
+  });
+
+  it("boshqa xatoda qayta urinmaydi", async () => {
+    const { admin, generateLink } = setup([{ error: { message: "Request rate limit reached" } }]);
+    await expect(startSessionForProfile(admin, "p1")).rejects.toThrow("verifyOtp: Request rate limit reached");
+    expect(generateLink).toHaveBeenCalledTimes(1);
   });
 });
