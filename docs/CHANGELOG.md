@@ -4,7 +4,7 @@
 
 Supabase maslahatchisi tahlili (xavfsizlik va tezlik). Ma'lumot va mantiq o'zgarmaydi.
 
-- **Migratsiya 0096**: 13 ta RLS siyosatida `auth.uid()`, `is_admin()`, `is_active_user()`, `has_admin_permission()`
+- **Migratsiya 0096** (ega ruxsati bilan prod'da qo'llandi, 2026-11-29; `APPLIED_UNTIL = 96`): 13 ta RLS siyosatida `auth.uid()`, `is_admin()`, `is_active_user()`, `has_admin_permission()`
   `(select …)` ichiga olindi — har qatorda emas, so'rov boshida bir marta hisoblanadi (auth_rls_initplan, 0055 davomi).
   Uchta kam chaqiriladigan funksiyaga `search_path` (moderation_internal, payme_error, trg_master_listing_touch).
 - **Topilgan tuzoq**: o'z jadvalini ichki so'rov bilan o'qiydigan jadvallarning SELECT siyosatida `(select …)` bo'lsa,
