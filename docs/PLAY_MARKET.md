@@ -230,6 +230,11 @@ Kodda tayyor:
 
 Sizning qadamlaringiz:
 
+**Holat (2026-11-30):** 1–4 bajarildi. Google Search Console (`https://ishtopdim.uz/`, URL prefix, ikromovvich@gmail.com) tasdiqlandi, `sitemap.xml` yuborildi.
+Yandex Webmaster tasdiqlandi (egasi — Ibroximjonov Muxammadali). Yandex'ning Sitemap vositasi vaqtincha «faqat o'qish» rejimida edi —
+`robots.txt` dagi `Sitemap:` qatori orqali o'zi topadi; vosita ishlaganda `sitemap.xml` ni qo'lda ham qo'shing.
+Meta-teglar Vercel env'da (`GOOGLE_SITE_VERIFICATION`, `YANDEX_VERIFICATION`) — o'chirmang, aks holda tasdiq bekor bo'ladi.
+
 1. **Google Search Console** — <https://search.google.com/search-console> → Add property → **URL prefix** → `https://SAYT` → **HTML tag** usuli.
    `content="..."` ichidagi kodni Vercel env **`GOOGLE_SITE_VERIFICATION`** ga yozing → Redeploy → **Verify**.
 2. Search Console → **Sitemaps** → `sitemap.xml` → Submit.
