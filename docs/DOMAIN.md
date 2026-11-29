@@ -9,9 +9,16 @@ ochilmay qoladi). Vercel loyihasiga qo'shilgan (2026-11-29): `ishtopdim.uz` — 
 |---|---|---|
 | A | `@` | `216.150.1.1` |
 | A | `@` | `216.150.16.1` |
-| CNAME | `www` | `4badee235607de34.vercel-dns-016.com.` |
+| A | `www` | `216.150.1.1` |
+| A | `www` | `216.150.16.1` |
 
-`@` va `www` uchun boshqa (eski, «parking») A/CNAME yozuvlari bo'lsa — o'chiring. Yangi yozuvlar odatda 5–30 daqiqada
+`@` va `www` uchun boshqa (eski, «parking») A/CNAME yozuvlari bo'lsa — o'chiring. `www` uchun CNAME
+(`4badee235607de34.vercel-dns-016.com.`) ham bo'ladi, lekin ACDN kabineti oxiridagi nuqtani olib tashlab, qiymatga
+`.ishtopdim.uz` qo'shib yubordi — shuning uchun A yozuvlari ishlatildi.
+
+**Holat (2026-11-29):** DNS ishlayapti (`ishtopdim.uz` va `www`), SSL bor; `APP_URL`/`NEXT_PUBLIC_APP_URL` =
+`https://ishtopdim.uz` (oldingi — `https://ishuz.vercel.app`), Supabase Site URL/Redirect URLs va BotFather `/setdomain` —
+ega bajardi. Google orqali kirish hali sozlanmagan (Frankfurt'dan keyin — darhol yangi domen bilan). Yangi yozuvlar odatda 5–30 daqiqada
 ishlaydi; Vercel SSL sertifikatini o'zi chiqaradi. Tekshiruv (Claude): Vercel'da domen «Valid Configuration», `https://ishtopdim.uz/api/health` → ok.
 
 ## 2. Saytni yangi domenga o'tkazish (DNS ishlagach)
