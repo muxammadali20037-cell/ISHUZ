@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-11-29 · O'z domeni ishtopdim.uz — tayyorgarlik (`feat/domain-ishtopdim`)
+
+Ega domen oldi (ACDN, 2026-11-28). Vercel'ga `ishtopdim.uz` va `www.ishtopdim.uz` (→ 308) qo'shildi. Migratsiya yo'q.
+
+- `src/lib/canonical-host.ts`: APP_URL o'z domeniga almashtirilgach eski `*.vercel.app` dagi sahifalar 308 bilan yangi
+  domenga o'tadi (yo'l va so'rov saqlanadi). `/api/*`, `/_next/*`, `/.well-known/*`, POST va preview deploylar — tegilmaydi
+  (Telegram, Payme/Click, pg_cron qayta yo'naltirishga ergashmaydi). APP_URL hali Vercel manzili bo'lsa — hech narsa qilmaydi.
+- Mini App manzili: o'z domeni Vercel'ga qo'shilishi bilan `VERCEL_PROJECT_PRODUCTION_URL` darhol unga o'tadi — DNS
+  tayyor bo'lmasa Mini App ochilmay qolardi. Endi o'z domeniga faqat APP_URL orqali o'tiladi.
+- Telegram kanal matnlaridagi sayt manzili — `NEXT_PUBLIC_APP_URL` dan (qo'lda yozilgan `ishuz.vercel.app` o'rniga).
+- `docs/DOMAIN.md` — DNS yozuvlari va yangi domenga o'tish tartibi (kim nima qiladi).
+
 ## 2026-11-28 · Daromad hisoboti 1000 dan ko'p to'lovni ham sanaydi (`fix/revenue-report-paging`)
 
 Migratsiya yo'q.

@@ -8,6 +8,7 @@ import { safeInternalPath } from "@/lib/security/safe-path";
 import { SEARCH_URL_HEADER } from "@/features/find/params";
 import { ADMIN_LINK_PATH } from "@/features/auth/admin-login";
 import { MAINTENANCE_RETRY_SECONDS, maintenanceBody, maintenanceOn, maintenanceOpen } from "@/lib/maintenance";
+import { canonicalRedirect } from "@/lib/canonical-host";
 
 /** Login talab qiladigan yo'llar */
 const PROTECTED_PREFIXES = [
@@ -42,6 +43,17 @@ export async function proxy(request: NextRequest) {
 
   // Alohida admin host: asosiy saytda /admin yo'q (404), admin hostda faqat panel va kirish
   const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").split(",")[0]!.trim();
+
+  // Eski Vercel manzili (ishuz.vercel.app) → o'z domeni (APP_URL o'z domeniga almashtirilgach; /api tegilmaydi)
+  const canonical = canonicalRedirect({
+    host,
+    pathname: request.nextUrl.pathname,
+    search: request.nextUrl.search,
+    method: request.method,
+    appUrl: process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL,
+    vercelEnv: process.env.VERCEL_ENV,
+  });
+  if (canonical) return NextResponse.redirect(canonical, 308);
   const adminRoute = adminHostRoute(host, request.nextUrl.pathname, process.env.ADMIN_HOST);
   if (adminRoute.kind === "not_found") {
     return new NextResponse("Not found", { status: 404, headers: { "X-Robots-Tag": NOINDEX, "Content-Type": "text/plain; charset=utf-8" } });

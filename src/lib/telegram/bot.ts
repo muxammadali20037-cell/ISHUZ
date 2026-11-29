@@ -65,7 +65,9 @@ export function miniAppBaseUrl(): string {
   if (!prod) return appUrl;
   try {
     const host = new URL(appUrl).host;
-    if (host.endsWith(".vercel.app") && host !== prod) return `https://${prod}`;
+    // faqat ikkalasi ham Vercel manzili bo'lsa: o'z domeni (ishtopdim.uz) qo'shilgach VERCEL_PROJECT_PRODUCTION_URL darhol
+    // shu domenga o'tadi — DNS hali ishlamasa Mini App ochilmay qolardi. O'z domeniga o'tish — APP_URL orqali (ataylab)
+    if (host.endsWith(".vercel.app") && prod.endsWith(".vercel.app") && host !== prod) return `https://${prod}`;
   } catch {
     /* noto'g'ri APP_URL — production domeni */
     return `https://${prod}`;
