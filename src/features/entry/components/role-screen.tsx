@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getT } from "@/lib/i18n/server";
 import type { AppMode } from "@/features/mode/mode";
 import { EntryBack, EntryHeading, EntryScreen } from "./entry-screen";
@@ -13,6 +14,7 @@ export async function RoleScreen({
   backHref,
   error,
   welcome = false,
+  aside,
 }: {
   mode: AppMode | null;
   next: string;
@@ -20,10 +22,12 @@ export async function RoleScreen({
   error?: boolean;
   /** xush kelibsiz ekranidagi "Boshlash"dan (02 → 04) */
   welcome?: boolean;
+  /** kirish oqimida — kompyuterdagi chap brend paneli */
+  aside?: ReactNode;
 }) {
   const { t, locale } = await getT();
   return (
-    <EntryScreen className="sm:max-w-2xl" left={<EntryBack href={backHref} label={t("common.actions.back")} />}>
+    <EntryScreen aside={aside} className={aside ? "sm:max-w-2xl lg:max-w-md" : "sm:max-w-2xl"} left={<EntryBack href={backHref} label={t("common.actions.back")} />}>
       <EntryHeading className="pt-2" title={t("welcome.entry.role.title")} subtitle={t("welcome.entry.role.subtitle")} />
       {error ? (
         <p className="mt-4 rounded-xl bg-destructive/10 p-3 text-center text-sm font-medium text-destructive" role="alert">

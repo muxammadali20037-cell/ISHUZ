@@ -1,5 +1,19 @@
 # O'zgarishlar jurnali
 
+## 2026-11-30 · Kirish oynasi kompyuterda: chapda brend paneli (`feat/auth-desktop-panel`)
+
+Ega: "kirish oynasini kompyuterda ideal qilish kerak, juda prostoy bo'lib qolgan".
+
+- Katta ekranda (lg, 1024 px+) kirish oqimi (rol tanlash → kirish usuli → telefon/kod) ikki ustun: chapda to'q navy panel
+  (`.hero-navy`, bosh sahifa sarlavhasi bilan bir xil), o'ngda — avvalgi forma, balandligi mazmunga qarab, markazda.
+  Telefon va planshetda o'zgarish yo'q.
+- Panel (`features/entry/components/entry-aside.tsx`): logo (bosh sahifaga), rolga mos sarlavha (ish izlovchi / ish beruvchi /
+  hali tanlanmagan), kirgandan keyin nima qila olishi — 3 ta faqat mavjud imkoniyat; pastda bazadagi eng yangi 3 ta vakansiya
+  va faol vakansiyalar soni (soxta raqam yo'q; 0 yoki xato — ko'rsatilmaydi; past ekranda (<760 px) ro'yxat yashiriladi).
+  Admin panelga kirishda panel yo'q.
+- `EntryScreen` ga ixtiyoriy `aside`; yangi matnlar `auth.panel.*` (uz, oz, ru, en).
+- Tekshiruv: a11y (30/30, jumladan 1440 px da 44×44 bosish maydoni), entry/auth/telegram/google e2e, brend testlari.
+
 ## 2026-11-30 · Kirill nomli usta e'lonlari ochilmasdi (`fix/master-unicode-slug`)
 
 - **Xato**: usta e'loni manzili sarlavhadan yasaladi va kirill sarlavha kirillcha qoladi (`кондиционер-устаси-…`), lekin
