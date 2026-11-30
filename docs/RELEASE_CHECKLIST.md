@@ -69,10 +69,10 @@ Qaytarish (faqat favqulodda, ega ruxsati bilan): `supabase/rollbacks/00NN_*.down
 `main` ga birlashtirish → Vercel deploy. Deploy "Ready" bo'lgach:
 
 ```
-curl https://ishuz.vercel.app/api/health
+curl https://ishtopdim.uz/api/health
 # {"status":"ok","db":{"ok":true,...},"release":"<commit>"}
 
-curl -H "Authorization: Bearer $CRON_SECRET" "https://ishuz.vercel.app/api/health?deep=1"
+curl -H "Authorization: Bearer $CRON_SECRET" "https://ishtopdim.uz/api/health?deep=1"
 # "schema":{"ok":true,"missing":[],"errors":[]}
 ```
 
@@ -86,7 +86,7 @@ robots/sitemap/manifest/assetlinks, Telegram webhook va to'lov kirish nuqtalari,
 
 - **Sentry**: sentry.io da bepul loyiha (platforma: Next.js) → DSN ni Vercel → Project → Settings → Environment Variables
   ga `SENTRY_DSN` nomi bilan (Production) qo'shing → qayta deploy. DSN bo'lmasa monitoring o'chiq, sayt ishlayveradi.
-- **Uptime**: istalgan bepul uptime xizmati (masalan UptimeRobot) → `https://ishuz.vercel.app/api/health`, har 5 daqiqa,
+- **Uptime**: istalgan bepul uptime xizmati (masalan UptimeRobot) → `https://ishtopdim.uz/api/health`, har 5 daqiqa,
   kalit so'z `"status":"ok"`.
 
 ## 6. Reliz cheklisti (har safar)

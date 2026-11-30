@@ -32,8 +32,21 @@ Kalitlar faqat Vercel'ga (Production; sinov uchun Preview) — chatga yuborilmay
   (OFD ro'yxatdan o'tkazmagan — sababi ustiga olib borilganda). Havola faqat soliq.uz dagi https bo'lsa saqlanadi.
   Saqlab bo'lmasa — Payme'ga xato qaytadi va u keyinroq qayta yuboradi.
   Kod noto'g'ri formatda bo'lsa (17 raqam emas) — detail yuborilmaydi, to'lov ishlayveradi.
-- **Click:** fiskal ma'lumot alohida API orqali yuboriladi (merchant_user_id kerak) — kalitlar kelgach qo'shiladi.
-  Hozircha Click'ni faqat chek masalasi buxgalter bilan hal bo'lgach yoqing.
+- **Click:** fiskal ma'lumot alohida API orqali yuboriladi — kalitlar va quyidagi javoblar kelgach qo'shiladi.
+  Hozircha Click'ni faqat chek masalasi hal bo'lgach yoqing (Payme o'zi chek chiqaradi — birinchi navbatda Payme).
+
+  **Click fiskal chek — o'rganilgan tartib (docs.click.uz, 2026-11-29):**
+  - So'rov: `POST https://api.click.uz/v2/merchant/payment/ofd_data/submit_items`, sarlavha
+    `Auth: merchant_user_id:sha1(timestamp + secret_key):timestamp` (timestamp — soniyalarda, 10 raqam).
+  - Tana: `service_id`, `payment_id` (Click'dagi to'lov ID — Complete so'rovidagi `click_paydoc_id`), `items[]`:
+    `Name` (63 belgigacha), `SPIC` (IKPU, 17 raqam), `Units`, `PackageCode`, `Price` va `VAT` — tiyinda, `Amount`,
+    `VATPercent`, `CommissionInfo` (sotuvchining `TIN` yoki `PINFL`); to'lov turi: `received_card` / `received_ecash` /
+    `received_cash` (tiyin). Javob: `error_code`, `error_note`.
+  - Bizga kerak bo'ladi: (1) `click_paydoc_id` ni Complete paytida saqlash — kichik migratsiya; (2) Vercel'da
+    `CLICK_MERCHANT_USER_ID`; (3) YaTT STIR yoki JShShIR (`CommissionInfo`); (4) IKPU va qadoq kodi (Payme bilan bir xil).
+  - **Click menejeridan so'rash kerak:** onlayn karta/hamyon to'lovi uchun `received_card` yoki `received_ecash`
+    to'ldiriladimi; chek havolasini (ofd.soliq.uz) qaysi so'rov bilan olamiz (hujjatda «Retrieving fiscal data» yo'li
+    ko'rsatilmagan); test (sandbox) rejimi bormi.
 - Hamyonni to'ldirish chekda «xizmatlar uchun oldindan to'lov» bo'lib chiqadi — buxgalter bilan tasdiqlang.
 
 ## 4. Sinov (Preview muhitida, `PAYME_TEST=1` va test kaliti bilan)

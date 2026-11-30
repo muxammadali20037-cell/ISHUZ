@@ -3,6 +3,13 @@
 Kod tayyor. Tugma saytda **o'zi chiqmaydi** — Supabase'da Google yoqilgandan keyin 5 daqiqa ichida paydo bo'ladi.
 Yoqilmaguncha hech narsa o'zgarmaydi.
 
+**Holat (2026-11-30): YOQILGAN, Frankfurt loyihasida.** Google Cloud loyihasi `ish-topdim` («Ish topdim», egasining
+Google hisobi): brending (ishtopdim.uz, /privacy, /terms; logo yo'q), Audience — External, **In production**; OAuth client
+«Ish topdim web» (origin `https://ishtopdim.uz`, redirect `https://mbgynirgqejymcuqcudq.supabase.co/auth/v1/callback`).
+Supabase (`mbgynirgqejymcuqcudq`): Google provider ENABLED (ko'chirish kuni ega saqladi, Claude API orqali tekshirdi).
+User support email hozircha egasining shaxsiy Gmail'i — ishtopdim.uz@gmail.com'ni loyihaga Owner qilib qo'shib,
+Branding'da almashtirish mumkin.
+
 Quyidagi ishlarni faqat egasi qiladi (Google hisobi va Supabase paroli kerak). Client Secret'ni hech kimga
 (jumladan Claude'ga) yubormang — uni faqat Supabase'ga qo'yasiz.
 
@@ -14,9 +21,9 @@ Quyidagi ishlarni faqat egasi qiladi (Google hisobi va Supabase paroli kerak). C
    - App name: `Ish topdim`
    - User support email: o'zingizning emailingiz (keyin ochiladigan support email bilan almashtirasiz)
    - Logo: hozircha **qo'ymang** (logo qo'yilsa Google tekshiruvi talab qilinadi, bir necha kun)
-   - App home page: `https://ishuz.vercel.app`
-   - Privacy policy: `https://ishuz.vercel.app/privacy`
-   - Terms of service: `https://ishuz.vercel.app/terms`
+   - App home page: `https://ishtopdim.uz`
+   - Privacy policy: `https://ishtopdim.uz/privacy`
+   - Terms of service: `https://ishtopdim.uz/terms`
    - Developer contact: o'zingizning emailingiz
 4. **Audience** → User type: **External**. Keyin **Publish app** (holat «In production» bo'lsin).
    «Testing» holatida faqat qo'lda qo'shilgan 100 ta odam kira oladi.
@@ -26,7 +33,7 @@ Quyidagi ishlarni faqat egasi qiladi (Google hisobi va Supabase paroli kerak). C
 ## 2. Google Cloud — kalit (OAuth client)
 
 1. **Clients → Create client** → Application type: **Web application**, Name: `Ish topdim web`.
-2. **Authorized JavaScript origins** → `https://ishuz.vercel.app`
+2. **Authorized JavaScript origins** → `https://ishtopdim.uz`
 3. **Authorized redirect URIs** → aynan shu manzil (bitta harf farq qilsa ishlamaydi):
 
    ```
@@ -60,7 +67,7 @@ Quyidagi ishlarni faqat egasi qiladi (Google hisobi va Supabase paroli kerak). C
 
 ## 5. Tekshirish
 
-5 daqiqa kuting → <https://ishuz.vercel.app/auth> → «Google orqali kirish» tugmasi chiqadi → bosing → hisobni tanlang →
+5 daqiqa kuting → <https://ishtopdim.uz/auth> → «Google orqali kirish» tugmasi chiqadi → bosing → hisobni tanlang →
 saytga qaytasiz. Ismingiz Google'dan olinadi; rasmingiz olinmaydi; email hech kimga ko'rinmaydi.
 
 ## Bilib qo'ying

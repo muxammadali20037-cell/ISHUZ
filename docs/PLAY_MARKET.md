@@ -26,11 +26,11 @@ Brend: **«Ish topdim»**, paket: `uz.ishtopdim.app` (Vercel'da `ANDROID_PACKAGE
 ## 0. Chiqarishdan oldin tekshiruv ro'yxati
 
 - [ ] Brend nomi va paket nomi tanlandi
-- [ ] O'z domeningiz ulandi (`APP_URL`, `NEXT_PUBLIC_APP_URL`)
+- [x] O'z domeningiz ulandi (`APP_URL`, `NEXT_PUBLIC_APP_URL` = `https://ishtopdim.uz`, 2026-11-29)
 - [ ] Vercel env: `SUPPORT_EMAIL` (majburiy — Play va huquqiy sahifalar uchun), `LEGAL_OPERATOR` (MChJ/YaTT nomi, STIR, manzil — kompaniya ochilgach)
 - [ ] `https://SAYT/privacy`, `/cookies`, `/terms`, `/account-deletion` ochiladi va email ko'rinadi
 - [ ] Ilova ichida AI yordamchi (matn) ishlaydi; ovozli kiritish TWA (Chrome) ichida ishlaydi — Play tekshiruvchisi uchun «Microphone — only on tap, not stored» izohi tayyor (pastda)
-- [ ] Tekshiruvchi (Google reviewer) uchun test kirish: Vercel env `STORE_REVIEW_PHONE` va `STORE_REVIEW_CODE` (pastdagi «Tekshiruvchi uchun test kirish» bo'limi)
+- [x] Tekshiruvchi (Google reviewer) uchun test kirish: Vercel env `STORE_REVIEW_PHONE` va `STORE_REVIEW_CODE` (2026-11-25; pastdagi «Tekshiruvchi uchun test kirish» bo'limi)
 - [ ] 12 ta tester Gmail manzili (shaxsiy hisob uchun)
 
 ## Ilovada to'lovlar (muhim)
@@ -57,16 +57,21 @@ Payme/Click tugmasi ilovada bo'lsa, ilova rad etilishi yoki o'chirilishi mumkin.
 
 ## 2. Android paketini (.aab) yasash — PWABuilder
 
-1. Sayt Vercel'da ishlab turgan bo'lsin (masalan `https://ishtopdim.uz`).
+1. Sayt o'z domenida ishlab turgan bo'lsin: `https://ishtopdim.uz` (2026-11-29 dan ulangan). Ilova shu domenni ochadi — keyin domen o'zgarsa ilovani qayta yig'ish kerak bo'ladi.
 2. <https://www.pwabuilder.com> → sayt manzilini kiriting → **Package for stores** → **Android**.
 3. Sozlamalar:
    - **Package ID:** `uz.ishtopdim.app`
    - **Start URL:** `/?app=android` (ilova ichida to'lov tugmalarini yashirish uchun)
    - **App name:** `Ish topdim`, **Launcher name:** `Ish topdim`
-   - **Theme / navigation color:** `#276fe5`, **background:** `#f4f6fa` (manifest bilan bir xil)
+   - **Theme / navigation color:** `#0b57f0`, **background:** `#f5f7fd` (manifest bilan bir xil — PWABuilder o'zi oladi)
    - **Signing key:** "Create new" (yangi kalit).
+   - **Location delegation:** yoqilgan (sayt «Joylashuvimni aniqlash», xarita va «yaqinimda» uchun GPS so'raydi; Data safety'da aniq joylashuv allaqachon bor).
+   - **Notification delegation:** yoqilgan. **Google Play billing:** o'chiq (ilova ichida hech narsa sotilmaydi).
 4. **Download** → zip ichida `.aab`, `signing.keystore` va `signing-key-info.txt` bo'ladi.
    ⚠️ `signing.keystore` va parolni **xavfsiz joyda saqlang**. Yo'qolsa, ilovani yangilab bo'lmaydi. Uni repoga qo'ymang.
+
+**Holat (2026-11-29):** paket yasaldi (versiya `1.0.0.0`, version code `1`, key alias `ishtopdim`).
+Zip egasining kompyuterida, kalit faqat egasida. Keyingi yangilanishda version code'ni oshiring va **shu kalit** bilan imzolang («Use mine»).
 
 ## 3. Play Console'da ilova yaratish
 
@@ -203,7 +208,7 @@ images and texts in the app; reports go to our moderation queue».
 
 1. **Testing → Closed testing** → yangi track → `.aab` ni yuklang → testerlar ro'yxati (Gmail) → Review'ga yuboring.
 2. **Setup → App signing** → **App signing key certificate** dagi **SHA-256** ni nusxalang.
-   PWABuilder bergan `signing-key-info.txt` dagi SHA-256 ni ham oling.
+   **Upload key certificate** dagi SHA-256 ni ham oling (u `signing-key-info.txt` dagi bilan bir xil — faylni hech kimga yubormang, unda parol bor).
 3. Vercel → Settings → Environment Variables:
    `ANDROID_SHA256_CERT_FINGERPRINTS` = `AA:BB:...,CC:DD:...` (ikkalasi, vergul bilan).
    Paket nomi boshqa bo'lsa — `ANDROID_PACKAGE_NAME`. Keyin **Redeploy** qiling.
@@ -224,6 +229,11 @@ Kodda tayyor:
 - Bosh sahifada hudud va kasb bo'yicha havolalar, sayt nomi va qidiruv (Organization/WebSite JSON-LD).
 
 Sizning qadamlaringiz:
+
+**Holat (2026-11-30):** 1–4 bajarildi. Google Search Console (`https://ishtopdim.uz/`, URL prefix, egasining Google hisobi) tasdiqlandi, `sitemap.xml` yuborildi.
+Yandex Webmaster tasdiqlandi (egasi — Ibroximjonov Muxammadali). Yandex'ning Sitemap vositasi vaqtincha «faqat o'qish» rejimida edi —
+`robots.txt` dagi `Sitemap:` qatori orqali o'zi topadi; vosita ishlaganda `sitemap.xml` ni qo'lda ham qo'shing.
+Meta-teglar Vercel env'da (`GOOGLE_SITE_VERIFICATION`, `YANDEX_VERIFICATION`) — o'chirmang, aks holda tasdiq bekor bo'ladi.
 
 1. **Google Search Console** — <https://search.google.com/search-console> → Add property → **URL prefix** → `https://SAYT` → **HTML tag** usuli.
    `content="..."` ichidagi kodni Vercel env **`GOOGLE_SITE_VERIFICATION`** ga yozing → Redeploy → **Verify**.
