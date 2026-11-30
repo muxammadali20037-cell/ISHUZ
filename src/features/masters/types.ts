@@ -18,6 +18,9 @@ export type MasterDetail =
 export type MyMasterListing = Tables<"master_listings">;
 export type MasterRequest = Tables<"master_requests">;
 export type MasterReview = Tables<"master_reviews">;
+/** E'lon sahifasidagi sharh (0097: master_reviews_public) — muallif "Ism F.", shaxsiy maydonlarsiz */
+export type PublicMasterReview =
+  Database["public"]["Functions"]["master_reviews_public"]["Returns"][number];
 
 export const MASTER_STATUSES: MasterListingStatus[] = [
   "draft",

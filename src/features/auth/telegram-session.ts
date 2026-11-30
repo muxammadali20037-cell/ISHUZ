@@ -146,11 +146,17 @@ export async function startSessionForProfile(admin: AdminClient, profileId: stri
     }
     if (error) throw new Error(`updateUserById: ${error.message}`);
   }
-  const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: "magiclink", email });
-  if (linkErr || !link.properties?.hashed_token) throw new Error(`generateLink: ${linkErr?.message ?? "no token"}`);
   const supabase = await createClient();
-  const { error: verifyErr } = await supabase.auth.verifyOtp({ token_hash: link.properties.hashed_token, type: "magiclink" });
-  if (verifyErr) throw new Error(`verifyOtp: ${verifyErr.message}`);
+  // Bir vaqtda ikkinchi kirish (masalan, Telegram'dagi "open" havolasi va brauzerdagi holat so'rovi) yangi magic-link
+  // yaratsa, oldingisi bekor bo'ladi va verifyOtp "Email link is invalid or has expired" beradi (prod: 2026-11-20, 11-27).
+  // Shunday holatda bir marta yangi havola bilan qayta urinamiz.
+  for (let attempt = 1; ; attempt++) {
+    const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+    if (linkErr || !link.properties?.hashed_token) throw new Error(`generateLink: ${linkErr?.message ?? "no token"}`);
+    const { error: verifyErr } = await supabase.auth.verifyOtp({ token_hash: link.properties.hashed_token, type: "magiclink" });
+    if (!verifyErr) break;
+    if (attempt >= 2 || !/invalid or has expired/i.test(verifyErr.message)) throw new Error(`verifyOtp: ${verifyErr.message}`);
+  }
   // kirishdan oldin shu qurilmada tanlangan rejim ("Ish qidiryapman"/"Xodim qidiryapman") profilga yoziladi —
   // aks holda kirgandan keyin eski faol rol ustun kelib, e'lon berish oldidan yana tasdiq so'ralardi
   const mode = parseMode((await cookies()).get(MODE_COOKIE)?.value);

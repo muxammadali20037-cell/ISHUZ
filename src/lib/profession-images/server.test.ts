@@ -39,7 +39,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   }),
 }));
 
-const { generateProfessionImage, imageGenConfig } = await import("./server");
+const { ensureProfessionImages, generateProfessionImage, imageGenConfig } = await import("./server");
 
 describe("kasb rasmi (generateProfessionImage)", () => {
   beforeEach(() => {
@@ -95,6 +95,21 @@ describe("kasb rasmi (generateProfessionImage)", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response('{"error":{"code":"rate_limit_exceeded"}}', { status: 429 })));
     expect(await generateProfessionImage("n1", "u1")).toEqual({ ok: false, error: "provider_unavailable" });
     expect(updates.at(-1)).toMatchObject({ status: "failed", attempts: 0 });
+  });
+
+  it("fonda: provayder limiti (429) — qolgan kasblar shu safar urinilmaydi, xato emas ogohlantirish", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response('{"error":{"code":"rate_limit_exceeded"}}', { status: 429 })));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const stats = await ensureProfessionImages(["n1", "n2", "n3"], 3);
+    // (birinchi fetch — tayyor rasmlarni o'qish, PostgREST) — provayderga faqat bitta so'rov
+    const providerCalls = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes("/v1/images/generations"));
+    expect(providerCalls).toHaveLength(1);
+    expect(stats).toEqual({ generated: 0, failed: 1, skipped: 2 });
+    expect(warn).toHaveBeenCalledWith("[profession-images] provider_unavailable", "provider_http_429_rate_limit_exceeded");
+    expect(error).not.toHaveBeenCalled();
+    warn.mockRestore();
+    error.mockRestore();
   });
 
   it("kalit yo'q — not_configured, bazaga ham so'rov yo'q", async () => {

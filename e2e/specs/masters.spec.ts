@@ -384,6 +384,11 @@ test("usta e'lon joylaydi → moderatsiya → admin tasdiqlaydi → katalogda; t
   await client.reload();
   await expect(client.locator("[data-masters-reviews]")).toContainText("Tez keldi, toza ishladi.");
   await expect(client.locator("[data-masters-detail] header")).toContainText("5.0 (1 baho)");
+  // 0097: tizimga kirmagan mehmon ham sharhni va muallif ismini ko'radi
+  // (avval "permission denied for table master_listings" — mehmonga ro'yxat bo'sh chiqardi)
+  await guest.reload();
+  await expect(guest.locator("[data-masters-reviews]")).toContainText("Tez keldi, toza ishladi.");
+  await expect(guest.locator("[data-masters-reviews] li").first()).toContainText("Dilnoza");
   // egasi o'ziga sharh yoza olmaydi (forma yo'q)
   await page.goto(`/ustalar/${row!.slug}`);
   await expect(page.locator("[data-masters-review]")).toHaveCount(0);

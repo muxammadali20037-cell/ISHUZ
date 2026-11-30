@@ -4,7 +4,7 @@ import { prefCookie } from "@/lib/security/cookies";
 import { LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
 import { ANDROID_APP, APP_COOKIE, isAndroidAppLaunch } from "@/lib/app-platform";
 import { adminHostRoute } from "@/lib/admin-host";
-import { safeInternalPath } from "@/lib/security/safe-path";
+import { isMalformedRequestPath, safeInternalPath } from "@/lib/security/safe-path";
 import { SEARCH_URL_HEADER } from "@/features/find/params";
 import { ADMIN_LINK_PATH } from "@/features/auth/admin-login";
 import { MAINTENANCE_RETRY_SECONDS, maintenanceBody, maintenanceOn, maintenanceOpen } from "@/lib/maintenance";
@@ -39,6 +39,11 @@ export async function proxy(request: NextRequest) {
       status: 503,
       headers: { "Content-Type": contentType, "Retry-After": String(MAINTENANCE_RETRY_SECONDS), "Cache-Control": "no-store", "X-Robots-Tag": NOINDEX },
     });
+  }
+
+  // Teskari chiziqli yo'l (skanerlar: /about%5C) — Next.js 500 bermasligi uchun darhol 404
+  if (isMalformedRequestPath(request.nextUrl.pathname)) {
+    return new NextResponse("Not found", { status: 404, headers: { "X-Robots-Tag": NOINDEX, "Content-Type": "text/plain; charset=utf-8" } });
   }
 
   // Alohida admin host: asosiy saytda /admin yo'q (404), admin hostda faqat panel va kirish

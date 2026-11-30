@@ -24,3 +24,12 @@ export function safeInternalPath(input: string | null | undefined, fallback = "/
 export function isSafeInternalPath(input: string): boolean {
   return safeInternalPath(input, "\u0000") === input;
 }
+
+/**
+ * So'rov yo'lida teskari chiziq ("\\" yoki kodlangan "%5C") — saytda bunday sahifa yo'q. Skanerlar (`/about%5C`,
+ * `/auth/admin/havola%5C%5C%5C`) shunday yuboradi va Next.js 404 o'rniga 500 beradi (MODULE_NOT_FOUND:
+ * ".next/server/pages/about%5C.js"). Proxy bunday yo'lga darhol 404 qaytaradi.
+ */
+export function isMalformedRequestPath(pathname: string): boolean {
+  return /\\|%5c/i.test(pathname);
+}
