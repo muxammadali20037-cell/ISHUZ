@@ -11,6 +11,7 @@ import { isAdminPath } from "@/lib/admin-host";
 import { adminUiEnabled } from "@/lib/features";
 import { ADMIN_LOGIN_PATH } from "@/features/auth/admin-login";
 import { googleLoginEnabled } from "@/features/auth/google-login";
+import { EntryAside } from "@/features/entry/components/entry-aside";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -37,7 +38,7 @@ export default async function AuthPage({ searchParams }: { searchParams: Promise
   const adminLogin = isAdminPath(next.split("?")[0] ?? "");
   if (!adminLogin && role !== "1") {
     const after = new URLSearchParams({ next, role: "1", ...(phone ? { phone } : {}) });
-    return <RoleScreen mode={mode} next={`/auth?${after.toString()}`} backHref="/" />;
+    return <RoleScreen mode={mode} next={`/auth?${after.toString()}`} backHref="/" aside={<EntryAside mode={mode} />} />;
   }
   const botUsername = getServerEnv().TELEGRAM_BOT_USERNAME?.replace(/^@/, "") || null;
   return (
@@ -50,6 +51,8 @@ export default async function AuthPage({ searchParams }: { searchParams: Promise
       adminEmailHref={adminLogin && adminUiEnabled() ? `${ADMIN_LOGIN_PATH}?next=${encodeURIComponent(next)}` : null}
       google={google && !adminLogin}
       googleFailed={googleParam === "failed"}
+      // admin panelga kirishda brend paneli yo'q (alohida admin domeni, ommaviy vakansiyalar ko'rsatilmaydi)
+      aside={adminLogin ? undefined : <EntryAside mode={mode} />}
     />
   );
 }
