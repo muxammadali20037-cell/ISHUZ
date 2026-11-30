@@ -141,12 +141,17 @@ test("rus tilida — matnlar ruscha", async ({ page, context }) => {
   await expect(card(page)).toContainText("Ищу работу");
 });
 
-test("video-tushuntirish ochiq — tanishuv kutadi; «Ovozsiz» ko'rilib yopilgach boshlanadi va u ham jim", async ({ page, context }) => {
+test("video-tushuntirish hali ko'rilmagan yoki ochiq — tanishuv kutadi; «Ovozsiz» ko'rilib yopilgach boshlanadi va u ham jim", async ({ page, context }) => {
   await asGuest(context);
   await asMode(context, "worker");
   await context.clearCookies({ name: "ib_tour" });
   await context.clearCookies({ name: "ib_intro_v" });
   await page.goto("/");
+  // birinchi marta video yig'ilgan (2026-11-30) — ko'rilmaguncha tanishuv boshlanmaydi
+  await expect(page.locator("[data-intro-pending]")).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(card(page)).toHaveCount(0);
+  await page.locator("[data-intro-open]").click();
   const intro = page.locator("[data-intro]");
   await expect(intro).toHaveAttribute("data-intro-phase", "ask");
   await page.waitForTimeout(1500);

@@ -97,8 +97,8 @@ export function AppTour() {
         timer = window.setTimeout(start, 400);
         return;
       }
-      // chat tepasidagi video-tushuntirish ochiq — avval u (ovozli tushuntirish), tugagach yoki yopilgach — tugmalar
-      if (document.querySelector("[data-intro]")) {
+      // video-tushuntirish ochiq yoki hali ko'rilmagan (yig'ilgan tugma) — avval u, tugagach yoki yopilgach — tugmalar
+      if (document.querySelector("[data-intro], [data-intro-pending]")) {
         waiting = true;
         return;
       }

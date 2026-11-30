@@ -6,6 +6,8 @@ import { EMPTY_FIND, findHref } from "@/features/find/params";
 import { PLACE_COOKIE, parsePlace } from "@/features/find/place";
 import { placeOptions, runQuick } from "@/features/find/quick-core";
 import { NO_FILTERS, type QuickList, type QuickMode, type QuickOption } from "@/features/find/quick-types";
+import { getJobSections, getWorkerSections } from "@/features/landing/sections";
+import { quickCountsFrom, type QuickCounts } from "./quick-counts";
 
 /** Bosh sahifada ko'rsatiladigan eng yangi e'lonlar soni */
 const LATEST = 2;
@@ -26,6 +28,8 @@ export interface HomeData {
   place: string;
   /** eng yangi haqiqiy e'lonlar — sahifa ko'rsatilgach oqim bilan keladi (kutilmaydi); xato yoki bo'sh — null */
   latest: Promise<HomeLatest | null>;
+  /** tezkor bo'limlardagi sonlar (butun O'zbekiston; 10 daqiqa keshda); o'qilmadi — null, tugmalar sonsiz */
+  counts: QuickCounts | null;
 }
 
 /**
@@ -35,11 +39,15 @@ export interface HomeData {
 export async function homeData(appMode: AppMode | null, session: SessionContext | null, cookie: (name: string) => string | undefined): Promise<HomeData | null> {
   const mode: QuickMode = appMode === "employer" ? "workers" : "jobs";
   // hududlar o'qilmadi (texnik xato) — bosh ekran avvalgi ko'rinishda (ikki tugma va yozish maydoni), sahifa yiqilmaydi
-  const places = await placeOptions(mode).catch(() => null);
+  const [places, jobs, workers] = await Promise.all([
+    placeOptions(mode).catch(() => null),
+    mode === "jobs" ? getJobSections(null, null) : Promise.resolve(null),
+    mode === "workers" ? getWorkerSections(null, null) : Promise.resolve(null),
+  ]);
   if (!places || places.length < 2) return null;
   const remembered = parsePlace(cookie(PLACE_COOKIE))?.region;
   const place = remembered && places.some((p) => p.value === remembered) ? remembered : "all";
-  return { mode, places, place, latest: homeLatest(mode, session) };
+  return { mode, places, place, latest: homeLatest(mode, session), counts: quickCountsFrom(mode, jobs, workers) };
 }
 
 async function homeLatest(mode: QuickMode, session: SessionContext | null): Promise<HomeLatest | null> {
