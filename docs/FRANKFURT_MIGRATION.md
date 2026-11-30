@@ -28,7 +28,8 @@ Hammasi `.github/workflows/region-migrate.yml` da: qo'lda ishga tushadi, eski ba
 
 **Holat (2026-11-30):** ISHUZ-EU (`mbgynirgqejymcuqcudq`) bo'sh, `pg_cron`/`pg_net` yoqilgan; Auth URL'lar sozlangan;
 Google Cloud'da yangi callback qo'shilgan; GitHub: `NEW_SUPABASE_DB_URL`, `NEW_SUPABASE_SERVICE_KEY`, `OLD_SUPABASE_SERVICE_KEY`,
-o'zgaruvchilar `NEW_SUPABASE_URL`, `APP_URL`. Qolgan: ISHUZ-EU'da Google provider (Client Secret — ega), keyin sinov.
+o'zgaruvchilar `NEW_SUPABASE_URL`, `APP_URL`. **Sinov o'tdi (2026-11-30, run 46375998171):** sxema 1:1 (8 bo'lim, 349 funksiya),
+123 jadval / 8727 qator 1:1, 113 fayl (12 bucket) 1:1. Qolgan: ISHUZ-EU'da Google provider (Client Secret — ega), yakuniy vaqt.
 
 1. **Yangi loyiha.** supabase.com/dashboard → New project → nomi `ISHUZ-EU`, hudud **Central EU (Frankfurt)**,
    kuchli parol (parol menejerda saqlang). Bepul tarifda 2 ta loyiha mumkin — eski loyiha ko'chirishdan keyin ham bir
@@ -54,6 +55,11 @@ GitHub → Actions → **Region migration** → Run workflow: `mode = rehearse`,
 Natija (Summary): sxema bir xilmi, har jadvaldagi qatorlar soni (eski ↔ yangi), fayllar soni. Eski sayt shu payt ham
 ishlaydi, shuning uchun tez o'zgaradigan jadvallarda (analitika, bildirishnomalar) kichik farq bo'lishi normal.
 Xato chiqsa — tuzatib, qayta ishga tushiriladi: har safar yangi bazaning ma'lumoti eski bazadan qaytadan yoziladi.
+Sinovda yangi bazaning cron vazifalari **o'chiq** qoladi (aks holda ular ham prod saytni `/api/cron/*` chaqirib, ishni ikki
+baravar qiladi); `mode = final` ularni yoqadi. Sxema solishtirishda funksiya matnidagi izohlar, bo'sh qatorlar va CRLF
+hisobga olinmaydi (prod'dagi ba'zi migratsiyalar SQL Editor orqali qo'llangan — kod bir xil).
+Service kalitlardagi ortiqcha qator tashlanishi avtomatik olib tashlanadi; kalit noto'g'ri bo'lsa (anon, boshqa loyiha,
+ikki qator matn) fayllar qadami aniq sabab bilan to'xtaydi.
 
 Sinovdan keyin tekshiruv (Claude): yangi loyihaga ulangan preview-deploy (Vercel Preview muhiti kalitlari bilan) —
 kirish (telefon/Telegram/Google), vakansiya, ishchi e'loni, rasm, admin panel.
@@ -68,11 +74,14 @@ kirish (telefon/Telegram/Google), vakansiya, ishchi e'loni, rasm, admin panel.
    Shu bilan birga (Claude, alohida PR): `vercel.json` da `"regions": ["bom1"]` → `["fra1"]` — sayt funksiyalari bazaga
    yaqin ishlaydi (Mumbai–Frankfurt orasida har so'rovga ~120 ms yo'qolmaydi). PR ko'chirishdan oldin tayyor turadi,
    kalitlar almashgach birlashtiriladi.
+   Kalitlar almashgach (Claude): **eski loyihadagi cron vazifalari o'chiriladi** (`cron.alter_job(..., active := false)`) —
+   aks holda eski loyiha ham saytning `/api/cron/*` manzillarini chaqirib turadi (tick ikki baravar).
 4. Tekshiruv (Claude): sayt ochiladi, kirish, e'lonlar, rasmlar, admin, cron (`/api/cron/*` ishlayapti), xatolar yo'q.
 5. GitHub sirida `SUPABASE_DB_URL` ni yangi loyihanikiga almashtiring (kunlik zaxira endi Frankfurt'dan).
 
 **Qaytarish (biror narsa ishlamasa):** Vercel kalitlarini eski qiymatlarga qaytarib Redeploy — eski loyiha o'zgarmagan,
-sayt avvalgidek ishlaydi (ko'chirish payti yozilgan narsa yo'q, chunki sayt texnik ishlarda edi).
+sayt avvalgidek ishlaydi (ko'chirish payti yozilgan narsa yo'q, chunki sayt texnik ishlarda edi). Eski loyihaning cron'i
+o'chirilgan bo'lsa — qayta yoqiladi (`active := true`).
 
 ## 5. Keyin
 
