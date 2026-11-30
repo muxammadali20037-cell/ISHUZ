@@ -132,7 +132,11 @@ jobs:
                     for r in select schemaname, tablename from pg_tables where schemaname = 'public' loop
                       execute format('truncate table %I.%I cascade', r.schemaname, r.tablename);
                     end loop;
-                    delete from auth.identities; delete from auth.users;
+                    -- replica rejimida FK kaskadlari ishlamaydi: auth'ning har bir jadvali alohida tozalanadi (mfa_factors va h.k.)
+                    for r in select tablename from pg_tables where schemaname = 'auth' and tablename <> 'schema_migrations'
+                               and has_table_privilege(format('%I.%I', schemaname, tablename), 'DELETE') loop
+                      execute format('delete from auth.%I', r.tablename);
+                    end loop;
                   end \$\$;"
             echo "\\i mig/data.sql"
             echo "commit;"
