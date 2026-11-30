@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { retryOnStatementTimeout } from "@/lib/supabase/retry";
 import { createPublicClient, PUBLIC_FEED_TAG, type ReadClient } from "@/lib/supabase/public";
 import { normalizeVacancySlug } from "./slug";
 import { getBenefits, getCategories, getDistricts, getRegions, getSubcategories } from "@/lib/reference";
@@ -139,7 +140,7 @@ async function rpcSearch(supabase: ReadClient, args: SearchVacanciesArgs) {
 export async function searchVacancies(params: JobsSearchParams): Promise<JobsSearchResult> {
   const { args, smart } = await resolveSearch(params, PAGE_SIZE);
   const supabase = await createClient();
-  const { data, error } = await rpcSearch(supabase, args);
+  const { data, error } = await retryOnStatementTimeout(() => rpcSearch(supabase, args));
   if (error) {
     console.error("[jobs] search_vacancies", error.message);
     throw new Error("search_failed");

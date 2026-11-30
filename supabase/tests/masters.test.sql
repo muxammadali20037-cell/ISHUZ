@@ -127,11 +127,24 @@ select pg_temp.fails($$insert into public.master_reviews (listing_id, author_pro
 select pg_temp.fails($$select public.master_review_add((select id from public.master_listings_public(p_limit => 60) where is_demo limit 1), 5, 'demo')$$, 'demo e''longa sharh yo''q', 'master_listing_not_found');
 select pg_temp.anon();
 select pg_temp.fails($$select public.master_review_add((select id from public.master_listings_public(p_limit => 1)), 5)$$, 'mehmon sharh yoza olmaydi', '42501');
+-- 0097: mehmon faol e'lon sharhlarini o'qiy oladi (avval "permission denied for table master_listings")
+select pg_temp.ok((select count(*) from public.master_reviews) = 1, 'mehmon faol e''lon sharhini jadvaldan o''qiydi');
+select pg_temp.ok((select count(*) from public.master_reviews_public((select id from public.master_listings_public(p_limit => 60) where slug = 'usta-test-1'))) = 1, 'mehmon sharhlar ro''yxatini oladi');
+select pg_temp.ok((select author_name from public.master_reviews_public((select id from public.master_listings_public(p_limit => 60) where slug = 'usta-test-1'))) = 'Mijoz M.', 'muallif nomi "Ism F." (familiya to''liq emas)');
+select pg_temp.fails($$select phone from public.master_listings limit 1$$, 'mehmon master_listings jadvalini to''g''ridan-to''g''ri o''qiy olmaydi', '42501');
 
 -- ===== 7. Egasi faol e'lonni tahrirlasa — qayta moderatsiya; yashirish/qaytarish erkin; rad etish sababi =====
 select pg_temp.login('c7600000-0000-0000-0000-00000000000a');
 update public.master_listings set status = 'hidden' where slug = 'usta-test-1';
 select pg_temp.ok((select status from public.master_listings where slug = 'usta-test-1') = 'hidden', 'egasi yashirdi');
+select pg_temp.superuser();
+select pg_temp.anon();
+select pg_temp.ok((select count(*) from public.master_reviews) = 0, 'yashirilgan e''lon sharhi mehmonga ko''rinmaydi');
+select pg_temp.superuser();
+select pg_temp.ok((select count(*) from public.master_reviews_public((select id from public.master_listings where slug = 'usta-test-1'))) = 0, 'yashirilgan e''lon sharhlari ro''yxatda yo''q');
+select pg_temp.login('c7600000-0000-0000-0000-00000000000b');
+select pg_temp.ok((select count(*) from public.master_reviews) = 1, 'muallif o''z sharhini yashirilgan e''londa ham ko''radi');
+select pg_temp.login('c7600000-0000-0000-0000-00000000000a');
 update public.master_listings set status = 'active' where slug = 'usta-test-1';
 select pg_temp.ok((select status from public.master_listings where slug = 'usta-test-1') = 'active', 'o''zgarishsiz qaytardi — moderatsiyasiz');
 update public.master_listings set title = 'Santexnik — yangi sarlavha' where slug = 'usta-test-1';

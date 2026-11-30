@@ -4,6 +4,11 @@
  * Fayllar — public/media/kanal (sayt orqali ochiq; Telegram ularni URL bo'yicha o'zi yuklab oladi: video ≤ 20 MB, rasm ≤ 5 MB).
  * Matnlar — kanal tilida (o'zbekcha), admin yuborishdan oldin tahrirlay oladi.
  */
+import { siteHost } from "@/lib/canonical-host";
+
+/** Matnlardagi sayt manzili — NEXT_PUBLIC_APP_URL dan (o'z domeniga o'tganda o'zi yangilanadi) */
+const SITE = siteHost(process.env.NEXT_PUBLIC_APP_URL) ?? "ishtopdim.uz";
+
 export type ChannelMediaId = "telegram_free" | "manifest" | "how_video" | "how_it_works" | "together";
 
 export interface ChannelMedia {
@@ -31,7 +36,7 @@ Bizga qo‘shiling:
 ✅ Ish izlayotgan tanishlaringizga ulashing
 ✅ Ishchi qidirayotgan tadbirkorlarga tavsiya qiling
 
-🌐 Sayt: ishuz.vercel.app
+🌐 Sayt: ${SITE}
 📸 Instagram: @ishtopdim
 🤖 CV bot: @ishberuvchi_bot
 💬 Fikringizni izohlarda yozing.
@@ -62,7 +67,7 @@ const HOW_VIDEO_CAPTION = `ISH TOPDIM qanday ishlaydi? — 1 daqiqada 👇
 
 Videoda — saytning haqiqiy ekranlari, e’lonlar namuna sifatida.
 
-🌐 Sayt: ishuz.vercel.app
+🌐 Sayt: ${SITE}
 💬 Savollaringizni izohlarda yozing.
 
 #IshTopdim`;
@@ -77,7 +82,7 @@ Telegram bot @ishberuvchi_bot orqali 2 daqiqada CV tuzish mumkin.
 
 Savollaringiz bo‘lsa — izohlarda yozing.
 
-🌐 ishuz.vercel.app`;
+🌐 ${SITE}`;
 
 const TOGETHER_CAPTION = `Biz hammasini noldan boshlayapmiz — va bu yo‘lni yolg‘iz bosib o‘tmoqchi emasmiz. 🤝
 

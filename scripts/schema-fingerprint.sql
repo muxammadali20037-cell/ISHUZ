@@ -1,9 +1,14 @@
 -- Sxema "barmoq izi": ikki bazaning public sxemasi bir xilligini solishtirish uchun (pg_dump versiyasiga bog'liq emas).
 -- Qatorlar: ustunlar, funksiyalar (matn xeshi va huquqlari), siyosatlar, triggerlar, indekslar, cheklovlar, jadval huquqlari, enum'lar.
+-- Funksiya matni xeshdan oldin tekislanadi: CR (Windows SQL Editor), "--" izohlar, qator oxiridagi bo'shliqlar va bo'sh
+-- qatorlar olib tashlanadi — prod'dagi ba'zi migratsiyalar izohsiz/CRLF bilan qo'llangan, kod esa bir xil.
 select 'col|' || c.table_name || '.' || c.column_name || '|' || c.udt_name || '|' || c.is_nullable || '|' || coalesce(c.column_default, '')
   from information_schema.columns c where c.table_schema = 'public'
 union all
-select 'fn|' || p.oid::regprocedure::text || '|' || md5(pg_get_functiondef(p.oid)) || '|' || coalesce(p.proacl::text, '')
+select 'fn|' || p.oid::regprocedure::text || '|'
+       || md5(regexp_replace(regexp_replace(regexp_replace(replace(pg_get_functiondef(p.oid), chr(13), ''),
+                '--[^\n]*', '', 'g'), '[ \t]+\n', E'\n', 'g'), '\n+', E'\n', 'g'))
+       || '|' || coalesce(p.proacl::text, '')
   from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind in ('f', 'p')
 union all
 select 'pol|' || tablename || '.' || policyname || '|' || cmd || '|' || roles::text || '|' || md5(coalesce(qual, '') || '|' || coalesce(with_check, ''))

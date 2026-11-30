@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, KeyRound, MessageSquareText, Phone, Send, Smartphone } from "lucide-react";
@@ -84,7 +84,10 @@ export function LoginMethods({
   adminEmailHref = null,
   google = false,
   googleFailed = false,
+  aside,
 }: {
+  /** kompyuterdagi chap brend paneli (server EntryAside) */
+  aside?: ReactNode;
   next: string;
   phoneHref: string;
   botUsername: string | null;
@@ -101,7 +104,7 @@ export function LoginMethods({
   return (
     <TelegramGate next={next}>
       {(failed) => (
-        <EntryScreen left={backHref ? <EntryBack href={backHref} label={t("common.actions.back")} /> : null}>
+        <EntryScreen aside={aside} left={backHref ? <EntryBack href={backHref} label={t("common.actions.back")} /> : null}>
           <div className="flex flex-1 flex-col">
             <div className="flex flex-col items-center pt-6 text-center">
               <BrandMark className="size-16" sizes="64px" />
@@ -196,15 +199,15 @@ export function LoginMethods({
  * 8–9-ekranlar: telefon raqam → kod (Telegram bot orqali, SMS emas) → tasdiqlash. Kod faqat serverda tekshiriladi
  * (muddat, urinishlar soni, tezlik cheklovi — /api/auth/phone-code/*). Telegram Mini App ichida — avtomatik kirish.
  */
-export function PhoneLogin({ next, botUsername, initialPhone, backHref }: { next: string; botUsername: string | null; initialPhone?: string | null; backHref: string }) {
+export function PhoneLogin({ next, botUsername, initialPhone, backHref, aside }: { next: string; botUsername: string | null; initialPhone?: string | null; backHref: string; aside?: ReactNode }) {
   return (
     <TelegramGate next={next}>
-      {(failed) => <PhoneLoginInner next={next} botUsername={botUsername} initialPhone={initialPhone} backHref={backHref} tgFailed={failed} />}
+      {(failed) => <PhoneLoginInner next={next} botUsername={botUsername} initialPhone={initialPhone} backHref={backHref} tgFailed={failed} aside={aside} />}
     </TelegramGate>
   );
 }
 
-function PhoneLoginInner({ next, botUsername, initialPhone, backHref, tgFailed }: { next: string; botUsername: string | null; initialPhone?: string | null; backHref: string; tgFailed: boolean }) {
+function PhoneLoginInner({ next, botUsername, initialPhone, backHref, tgFailed, aside }: { next: string; botUsername: string | null; initialPhone?: string | null; backHref: string; tgFailed: boolean; aside?: ReactNode }) {
   const { t, locale } = useT();
   const router = useRouter();
   const [step, setStep] = useState<Step>("phone");
@@ -321,6 +324,7 @@ function PhoneLoginInner({ next, botUsername, initialPhone, backHref, tgFailed }
         noValidate
       >
         <EntryScreen
+          aside={aside}
           left={back}
           footer={
             <Button type="submit" size="lg" fullWidth loading={pending} disabled={code.length !== CODE_LENGTH} className="h-14 text-base font-bold">
@@ -366,7 +370,7 @@ function PhoneLoginInner({ next, botUsername, initialPhone, backHref, tgFailed }
 
   if (step === "link") {
     return (
-      <EntryScreen left={back}>
+      <EntryScreen aside={aside} left={back}>
         <div className="pt-4">
           <EntryIcon>
             <Send />
@@ -402,6 +406,7 @@ function PhoneLoginInner({ next, botUsername, initialPhone, backHref, tgFailed }
   return (
     <form onSubmit={sendCode} noValidate>
       <EntryScreen
+        aside={aside}
         left={back}
         footer={
           <>

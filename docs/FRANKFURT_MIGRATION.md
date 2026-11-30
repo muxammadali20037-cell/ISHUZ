@@ -26,6 +26,11 @@ Hammasi `.github/workflows/region-migrate.yml` da: qo'lda ishga tushadi, eski ba
 
 ## 2. Ega tayyorlaydi (bir marta, ~20 daqiqa)
 
+**Holat (2026-11-30):** ISHUZ-EU (`mbgynirgqejymcuqcudq`) bo'sh, `pg_cron`/`pg_net` yoqilgan; Auth URL'lar sozlangan;
+Google Cloud'da yangi callback qo'shilgan; GitHub: `NEW_SUPABASE_DB_URL`, `NEW_SUPABASE_SERVICE_KEY`, `OLD_SUPABASE_SERVICE_KEY`,
+o'zgaruvchilar `NEW_SUPABASE_URL`, `APP_URL`. **Sinov o'tdi (2026-11-30, run 46375998171):** sxema 1:1 (8 bo'lim, 349 funksiya),
+123 jadval / 8727 qator 1:1, 113 fayl (12 bucket) 1:1. Qolgan: ISHUZ-EU'da Google provider (Client Secret — ega), yakuniy vaqt.
+
 1. **Yangi loyiha.** supabase.com/dashboard → New project → nomi `ISHUZ-EU`, hudud **Central EU (Frankfurt)**,
    kuchli parol (parol menejerda saqlang). Bepul tarifda 2 ta loyiha mumkin — eski loyiha ko'chirishdan keyin ham bir
    muddat turadi.
@@ -34,11 +39,12 @@ Hammasi `.github/workflows/region-migrate.yml` da: qo'lda ishga tushadi, eski ba
    - `NEW_SUPABASE_DB_URL` — yangi loyiha → Connect → **Session pooler** satri, `[YOUR-PASSWORD]` o'rniga parol;
    - `NEW_SUPABASE_SERVICE_KEY` — yangi loyiha → Settings → API Keys → `service_role` (yoki secret) kaliti;
    - `OLD_SUPABASE_SERVICE_KEY` — eski loyihaning shu kaliti (Vercel'dagi `SUPABASE_SERVICE_ROLE_KEY` bilan bir xil);
-   - `CRON_SECRET` — Vercel'dagi `CRON_SECRET` bilan bir xil;
-   - **Variables** bo'limida: `NEW_SUPABASE_URL` = `https://<yangi-ref>.supabase.co`.
+   - `CRON_SECRET` — **ixtiyoriy** (2026-11-30): berilmasa, ish eski bazaning vault'idagi `ishuz_cron_secret` ni oladi
+     (pg_cron hozir aynan shu bilan saytga murojaat qiladi) — qiymat logga chiqmaydi;
+   - **Variables** bo'limida: `NEW_SUPABASE_URL` = `https://<yangi-ref>.supabase.co`, `APP_URL` = `https://ishtopdim.uz`.
    `SUPABASE_DB_URL` (eski) zaxira uchun allaqachon bor.
 4. **Auth sozlamalari** (yangi loyiha → Authentication):
-   - URL Configuration: Site URL va Redirect URLs — eski loyihadagidek (`https://ishuz.vercel.app`, `https://ishuz.vercel.app/**`);
+   - URL Configuration: Site URL `https://ishtopdim.uz`, Redirect URLs `https://ishtopdim.uz/**` va `https://ishuz.vercel.app/**`;
    - Providers → Google: eski loyihadagi Client ID va Client Secret (docs/GOOGLE_LOGIN.md §3);
    - Google Cloud Console → o'sha OAuth client → Authorized redirect URIs ga qo'shing:
      `https://<yangi-ref>.supabase.co/auth/v1/callback` (eskisi ham ko'chirish tugaguncha qolsin).
@@ -49,6 +55,11 @@ GitHub → Actions → **Region migration** → Run workflow: `mode = rehearse`,
 Natija (Summary): sxema bir xilmi, har jadvaldagi qatorlar soni (eski ↔ yangi), fayllar soni. Eski sayt shu payt ham
 ishlaydi, shuning uchun tez o'zgaradigan jadvallarda (analitika, bildirishnomalar) kichik farq bo'lishi normal.
 Xato chiqsa — tuzatib, qayta ishga tushiriladi: har safar yangi bazaning ma'lumoti eski bazadan qaytadan yoziladi.
+Sinovda yangi bazaning cron vazifalari **o'chiq** qoladi (aks holda ular ham prod saytni `/api/cron/*` chaqirib, ishni ikki
+baravar qiladi); `mode = final` ularni yoqadi. Sxema solishtirishda funksiya matnidagi izohlar, bo'sh qatorlar va CRLF
+hisobga olinmaydi (prod'dagi ba'zi migratsiyalar SQL Editor orqali qo'llangan — kod bir xil).
+Service kalitlardagi ortiqcha qator tashlanishi avtomatik olib tashlanadi; kalit noto'g'ri bo'lsa (anon, boshqa loyiha,
+ikki qator matn) fayllar qadami aniq sabab bilan to'xtaydi.
 
 Sinovdan keyin tekshiruv (Claude): yangi loyihaga ulangan preview-deploy (Vercel Preview muhiti kalitlari bilan) —
 kirish (telefon/Telegram/Google), vakansiya, ishchi e'loni, rasm, admin panel.
@@ -72,10 +83,13 @@ kirish (telefon/Telegram/Google), vakansiya, ishchi e'loni, rasm, admin panel.
    (Mumbaydagi `bom1` emas); bazaga so'rov vaqti (`db.ms`) kichik; sayt ochiladi, kirish (telefon/Telegram/Google),
    e'lonlar, rasmlar, admin, cron (`/api/cron/*`), xatolar yo'q.
 6. **Ega:** GitHub sirida `SUPABASE_DB_URL` ni yangi loyihanikiga almashtiring (kunlik zaxira endi Frankfurt'dan).
+7. **Claude:** eski loyihadagi cron vazifalarini o'chiradi (`cron.alter_job(..., active := false)`) — aks holda eski loyiha
+   ham saytning `/api/cron/*` manzillarini chaqirib turadi (tick ikki baravar).
 
 **Qaytarish (biror narsa ishlamasa):** Vercel kalitlarini eski qiymatlarga qaytarib, Claude `feat/frankfurt-cutover`
 commit'ini qaytaradi (revert — hudud `bom1`, siyosatda yana Mumbay) → yangi deploy. Eski loyiha o'zgarmagan, sayt
-avvalgidek ishlaydi (ko'chirish payti yozilgan narsa yo'q, chunki sayt texnik ishlarda edi).
+avvalgidek ishlaydi (ko'chirish payti yozilgan narsa yo'q, chunki sayt texnik ishlarda edi). Eski loyihaning cron'i
+o'chirilgan bo'lsa — qayta yoqiladi (`active := true`).
 
 ## 5. Keyin
 

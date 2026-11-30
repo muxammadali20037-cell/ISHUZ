@@ -384,6 +384,11 @@ test("usta e'lon joylaydi → moderatsiya → admin tasdiqlaydi → katalogda; t
   await client.reload();
   await expect(client.locator("[data-masters-reviews]")).toContainText("Tez keldi, toza ishladi.");
   await expect(client.locator("[data-masters-detail] header")).toContainText("5.0 (1 baho)");
+  // 0097: tizimga kirmagan mehmon ham sharhni va muallif ismini ko'radi
+  // (avval "permission denied for table master_listings" — mehmonga ro'yxat bo'sh chiqardi)
+  await guest.reload();
+  await expect(guest.locator("[data-masters-reviews]")).toContainText("Tez keldi, toza ishladi.");
+  await expect(guest.locator("[data-masters-reviews] li").first()).toContainText("Dilnoza");
   // egasi o'ziga sharh yoza olmaydi (forma yo'q)
   await page.goto(`/ustalar/${row!.slug}`);
   await expect(page.locator("[data-masters-review]")).toHaveCount(0);
@@ -563,4 +568,25 @@ test("admin: demo e'lonlarni bir bosishda olib tashlaydi va qaytaradi; haqiqiy e
   await controls.getByRole("button", { name: "Demo e'lonlarni qaytarish" }).click();
   await expect(controls).toContainText("48 ta demo e'lon qo'shildi");
   expect((await sql<{ n: string }>("select count(*)::text as n from public.master_listings where is_demo"))[0]!.n).toBe("48");
+});
+
+test("kirill nomli e'lon sahifasi ochiladi (avval faqat lotin slug qabul qilinib, 404 berardi)", async ({ context, page }) => {
+  // prod 2026-11-30: 7 ta faol e'londan 3 tasi kirill sarlavhali ("кондиционер-устаси-…") va hech kimga ochilmasdi
+  const slug = "кондиционер-устаси-e2e0cyr1";
+  await sql("delete from public.master_listings where slug = $1", [slug]);
+  await sql(
+    `insert into public.master_listings (owner_profile_id, category_id, slug, display_name, title, description, status, published_at)
+     select $2, c.id, $1, 'Анвар уста', 'Кондиционер устаси', 'Кондиционер ўрнатиш, тозалаш ва таъмирлаш. Тез ва сифатли.', 'active', now()
+     from public.master_categories c order by c.sort_order limit 1`,
+    [slug, USERS.workerA],
+  );
+  try {
+    await asGuest(context);
+    const res = await page.goto(`/ustalar/${encodeURIComponent(slug)}`);
+    expect(res?.status()).toBe(200);
+    await expect(page.locator("[data-masters-detail] h1")).toContainText("Анвар уста");
+    await expect(page.locator("[data-masters-detail]")).toContainText("Кондиционер устаси");
+  } finally {
+    await sql("delete from public.master_listings where slug = $1", [slug]);
+  }
 });

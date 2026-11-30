@@ -1,14 +1,106 @@
 # O'zgarishlar jurnali
 
-## Frankfurt ko'chirish kuni · Sayt va baza Germaniyada (`feat/frankfurt-cutover`)
+## 2026-11-30 · Frankfurt ko'chirish kuni: sayt va baza Germaniyada (`feat/frankfurt-cutover`)
 
-Oldindan tayyorlangan; ko'chirish kuni (docs/FRANKFURT_MIGRATION.md §4, 4-qadam) birlashtiriladi. Migratsiya yo'q.
+Ega: "hozir, kunduzi" (2026-11-30). Ko'chirish kuni (docs/FRANKFURT_MIGRATION.md §4, 4-qadam) birlashtiriladi. Migratsiya yo'q.
 
+- Huquqiy matnlar sanasi (`updated`) → 2026-11-30 (4 tilda); `docs/GOOGLE_LOGIN.md` — yangi callback.
 - `vercel.json`: sayt funksiyalari `bom1` (Mumbay) → `fra1` (Frankfurt) — yangi baza bilan bir hududda.
 - Maxfiylik siyosati (4 til): «Serverlar Germaniyada (Frankfurt) joylashgan»; Vercel — «server qismi Germaniyada».
 - Test: `vercel.json` hududi va siyosatdagi shahar mos kelishi shart (biri o'zgarib, ikkinchisi unutilsa CI to'xtaydi).
 - README, SCALE, PROJECT_AUDIT, THREAT_MODEL — yangi hudud; FRANKFURT_MIGRATION — ko'chirish kuni tartibi aniqlashtirildi
   (ega kalitlarni almashtiradi, Redeploy'siz → Claude PR'ni birlashtiradi → hammasi bitta deploy'da).
+
+## 2026-11-30 · Frankfurt: sinov ko'chirish o'tdi (`chore/migrate-cron-secret-from-vault`)
+
+Ega: "frankfurtga ko'chiraylik", "qolganini o'zing qil".
+
+- **Natija** (ISHUZ-EU, `mode = rehearse`): sxema 1:1 (ustunlar, 349 funksiya, siyosatlar, triggerlar, indekslar, cheklovlar,
+  huquqlar, enum'lar), 123 jadval / 8727 qator 1:1, 113 fayl 12 bucket'da 1:1. Prod faqat o'qildi.
+- `CRON_SECRET` GitHub sirida bo'lmasa — eski bazaning vault'idan olinadi (qiymat maskalanadi).
+- Sxema barmoq izi funksiya matnini tekislaydi (CRLF, `--` izohlar, bo'sh qatorlar): prod'dagi 121 ta "farq" shundan edi, kod bir xil.
+- Qayta ishga tushirish: replica rejimida FK kaskadlari ishlamagani uchun `auth.mfa_factors` qolib ketib, ikkinchi yuklash
+  yiqilardi — endi auth'ning har jadvali alohida tozalanadi (mahalliy bazada ketma-ket 2 marta sinaldi).
+- Fayllar qadami: `tee` xatoni yashirardi (`pipefail` yo'q edi) — endi xato bo'lsa ish qizil tugaydi va yakuniy rejimda kalit
+  almashtirish to'xtatiladi; service kalitlardagi ortiqcha qator tashlanishi olib tashlanadi, format/rol/loyiha tekshiriladi,
+  kalit qiymati hech qayerga chiqmaydi.
+- Sinovda yangi bazaning cron'i o'chiq (u ham prod saytni chaqirayotgan edi — 07:35–07:50 UTC orasida tick ikki baravar
+  ishladi; topilgach darhol to'xtatildi). `mode = final` cron'ni yoqadi; eski loyiha cron'ini o'chirish — yakuniy qadamlar ro'yxatida.
+
+## 2026-11-30 · Kirish oynasi kompyuterda: chapda brend paneli (`feat/auth-desktop-panel`)
+
+Ega: "kirish oynasini kompyuterda ideal qilish kerak, juda prostoy bo'lib qolgan".
+
+- Katta ekranda (lg, 1024 px+) kirish oqimi (rol tanlash → kirish usuli → telefon/kod) ikki ustun: chapda to'q navy panel
+  (`.hero-navy`, bosh sahifa sarlavhasi bilan bir xil), o'ngda — avvalgi forma, balandligi mazmunga qarab, markazda.
+  Telefon va planshetda o'zgarish yo'q.
+- Panel (`features/entry/components/entry-aside.tsx`): logo (bosh sahifaga), rolga mos sarlavha (ish izlovchi / ish beruvchi /
+  hali tanlanmagan), kirgandan keyin nima qila olishi — 3 ta faqat mavjud imkoniyat; pastda bazadagi eng yangi 3 ta vakansiya
+  va faol vakansiyalar soni (soxta raqam yo'q; 0 yoki xato — ko'rsatilmaydi; past ekranda (<760 px) ro'yxat yashiriladi).
+  Admin panelga kirishda panel yo'q.
+- `EntryScreen` ga ixtiyoriy `aside`; yangi matnlar `auth.panel.*` (uz, oz, ru, en).
+- Tekshiruv: a11y (30/30, jumladan 1440 px da 44×44 bosish maydoni), entry/auth/telegram/google e2e, brend testlari.
+
+## 2026-11-30 · Kirill nomli usta e'lonlari ochilmasdi (`fix/master-unicode-slug`)
+
+- **Xato**: usta e'loni manzili sarlavhadan yasaladi va kirill sarlavha kirillcha qoladi (`кондиционер-устаси-…`), lekin
+  sahifa slug'ni faqat lotin (`^[a-z0-9-]+$`) deb tekshirardi va Next.js'dan kelgan foiz-kodlangan parametrni (`%D0%BA…`)
+  dekodlamasdi — bunday e'lonlar hammaga **404** berardi (vakansiyalarda shu xato avval `normalizeVacancySlug` bilan tuzatilgan).
+  Prod'da (2026-11-30) 7 ta faol e'londan 3 tasi shunday edi; katalogda ko'rinardi, bosilganda ochilmasdi.
+  (0097 tekshiruvidan keyin prod'ni ko'rib chiqishda topildi; vakansiya va kompaniya sahifalarida bu muammo yo'q.)
+- **Tuzatish**: slug yasash, dekodlash va tekshirish bitta joyda (`features/masters/slug.ts`, `normalizeMasterSlug`): bir xil alifbo (lotin + `а-я ё ў қ ғ ҳ`).
+  Slug'lar o'zgarmaydi — eski havolalar ishlayveradi. Testlar: `slug.test.ts` (yasalgan har qanday slug ochiladi),
+  e2e `masters.spec.ts` (kirill nomli e'lon mehmonga 200 va sarlavha bilan ochiladi; tuzatishsiz stendda 404 bilan yiqildi).
+
+## 2026-11-30 · Prod jurnalidagi xatolar tuzatildi (0097) (`fix/prod-errors`)
+
+So'nggi 7 kunlik Vercel xato jurnali va Supabase maslahatchisi tahlili bo'yicha.
+
+- **Usta sharhlari mehmonga ko'rinmasdi** (`[masters] reviews permission denied for table master_listings`):
+  `master_reviews_read` siyosati anon'da huquqi yo'q `master_listings`'ni o'qirdi. **Migratsiya 0097** (ega ruxsati bilan prod'da qo'llandi, 2026-11-30; `APPLIED_UNTIL = 97`):
+  `master_listing_is_active(uuid)` (SECURITY DEFINER, faqat ha/yo'q) siyosatda ishlatiladi; sahifa endi
+  `master_reviews_public(listing, limit)` dan oladi — muallif hamma uchun bir xil «Ism F.» (avval mehmonga «—»),
+  faqat faol e'lon, bloklangan muallif sharhi yo'q. Anon'ga `master_listings` huquqi berilmadi (telefon maxfiyligi).
+  Testlar: `masters.test.sql` (mehmon o'qiydi / yashirilgan e'lon ko'rinmaydi / muallif o'zinikini ko'radi),
+  `security_hardening` ruxsat ro'yxati, e2e `masters.spec.ts` (mehmon sharh va ismni ko'radi).
+- **Teskari chiziqli yo'llar 500 berardi** (skanerlar: `/about%5C` → `MODULE_NOT_FOUND`): proxy endi darhol 404 qaytaradi
+  (`isMalformedRequestPath`).
+- **Xavfsizlik jurnaliga yozuv tushmasdi** (`[security] log_event 23514`): `reason_code` CHECK `^[a-z0-9_.]{2,64}$`, chaqiruvchi esa
+  xato matnini berardi. `logSecurityEvent` endi har qanday matnni kodga keltiradi (`toReasonCode`).
+- **Telegram (brauzer) orqali kirish ba'zan uzilardi** («verifyOtp: Email link is invalid or has expired», 2026-11-20 va 11-27):
+  bir vaqtdagi ikkinchi magic-link oldingisini bekor qiladi — shunda bir marta yangi havola bilan qayta urinadi.
+- **Kasb rasmlari: provayder limiti (429)** — 2026-11-20…26 da 78 ta 429 (eski provayder; 27-noyabrdan beri OpenAI bilan xatosiz).
+  Endi limit kelsa shu chaqiruvdagi qolgan kasblar urinilmaydi va jurnalga xato emas, kasb id'siz ogohlantirish yoziladi.
+- **/jobs qidiruvi**: 2026-11-29 da ikki marta statement timeout (o'rtacha 7–100 ms; atrofda qulf/vakuum yo'q — vaqtinchalik).
+  `57014` bo'lsa so'rov bir marta qayta yuboriladi (`retryOnStatementTimeout`), foydalanuvchiga xato sahifasi chiqmaydi.
+
+## 2026-11-29 · RLS tezligi: 13 ta siyosat (0096) (`perf/rls-initplan-rest`)
+
+Supabase maslahatchisi tahlili (xavfsizlik va tezlik). Ma'lumot va mantiq o'zgarmaydi.
+
+- **Migratsiya 0096** (ega ruxsati bilan prod'da qo'llandi, 2026-11-29; `APPLIED_UNTIL = 96`): 13 ta RLS siyosatida `auth.uid()`, `is_admin()`, `is_active_user()`, `has_admin_permission()`
+  `(select …)` ichiga olindi — har qatorda emas, so'rov boshida bir marta hisoblanadi (auth_rls_initplan, 0055 davomi).
+  Uchta kam chaqiriladigan funksiyaga `search_path` (moderation_internal, payme_error, trg_master_listing_touch).
+- **Topilgan tuzoq**: o'z jadvalini ichki so'rov bilan o'qiydigan jadvallarning SELECT siyosatida `(select …)` bo'lsa,
+  Postgres «infinite recursion detected in policy» beradi (sinovda vacancies UPDATE'da chiqdi). Shuning uchun 5 ta SELECT
+  siyosati ataylab o'zgartirilmadi (vacancies_read_own, worker_profiles_read, employer_profiles_read, contacts_own,
+  company_members_read) — test ularni ichki so'rovsiz qolishini ham tekshiradi.
+- Yangi test `rls_initplan.test.sql`: public sxemada o'ralmagan `auth.uid()` faqat shu 5 ta istisnoda bo'lishi mumkin.
+- Ataylab qoldirildi: `normalize_search_text`, `profession_relation` (IMMUTABLE, har qatorda chaqiriladi — SET inline'ni
+  o'chiradi va sekinlashtiradi); `rls_enabled_no_policy` (faqat server jadvallari); 29 ta indekssiz tashqi kalit
+  (ma'lumot hali kam — o'sganda qaraladi); xavfsizlik ruxsatlari ro'yxati — `security_hardening` testi nazoratida.
+
+## 2026-11-29 · O'z domeni ishtopdim.uz — tayyorgarlik (`feat/domain-ishtopdim`)
+
+Ega domen oldi (ACDN, 2026-11-28). Vercel'ga `ishtopdim.uz` va `www.ishtopdim.uz` (→ 308) qo'shildi. Migratsiya yo'q.
+
+- `src/lib/canonical-host.ts`: APP_URL o'z domeniga almashtirilgach eski `*.vercel.app` dagi sahifalar 308 bilan yangi
+  domenga o'tadi (yo'l va so'rov saqlanadi). `/api/*`, `/_next/*`, `/.well-known/*`, POST va preview deploylar — tegilmaydi
+  (Telegram, Payme/Click, pg_cron qayta yo'naltirishga ergashmaydi). APP_URL hali Vercel manzili bo'lsa — hech narsa qilmaydi.
+- Mini App manzili: o'z domeni Vercel'ga qo'shilishi bilan `VERCEL_PROJECT_PRODUCTION_URL` darhol unga o'tadi — DNS
+  tayyor bo'lmasa Mini App ochilmay qolardi. Endi o'z domeniga faqat APP_URL orqali o'tiladi.
+- Telegram kanal matnlaridagi sayt manzili — `NEXT_PUBLIC_APP_URL` dan (qo'lda yozilgan `ishuz.vercel.app` o'rniga).
+- `docs/DOMAIN.md` — DNS yozuvlari va yangi domenga o'tish tartibi (kim nima qiladi).
 
 ## 2026-11-28 · Daromad hisoboti 1000 dan ko'p to'lovni ham sanaydi (`fix/revenue-report-paging`)
 

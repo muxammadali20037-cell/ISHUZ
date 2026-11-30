@@ -30,8 +30,10 @@ Quyidagi ishlarni faqat egasi qiladi (Google hisobi va Supabase paroli kerak). C
 3. **Authorized redirect URIs** → aynan shu manzil (bitta harf farq qilsa ishlamaydi):
 
    ```
-   https://oquqqubmicldvreeqgsg.supabase.co/auth/v1/callback
+   https://mbgynirgqejymcuqcudq.supabase.co/auth/v1/callback
    ```
+
+   (2026-11-30 dan — Frankfurt loyihasi. Eski `oquqqubmicldvreeqgsg` manzili eski loyiha o'chirilgach olib tashlanadi.)
 
 4. **Create** → chiqqan **Client ID** va **Client secret**ni nusxalang.
 
@@ -63,7 +65,7 @@ saytga qaytasiz. Ismingiz Google'dan olinadi; rasmingiz olinmaydi; email hech ki
 
 ## Bilib qo'ying
 
-- Google oynasida «oquqqubmicldvreeqgsg.supabase.co ga davom etish» deb yozadi — bu normal (Supabase sizning kirish
+- Google oynasida «mbgynirgqejymcuqcudq.supabase.co ga davom etish» deb yozadi — bu normal (Supabase sizning kirish
   xizmatingiz). Uni «ishuz…» qilish uchun Supabase'ning pullik «Custom domain» xizmati kerak.
 - Telegram ichida (Mini App) va Instagram/Facebook/Telegram ichki brauzerida tugma ko'rinmaydi: Google bunday
   oynalarda kirishni o'zi bloklaydi (`disallowed_useragent`). U yerda Telegram/telefon orqali kiriladi.

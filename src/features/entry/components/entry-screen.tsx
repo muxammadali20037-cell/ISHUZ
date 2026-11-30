@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils";
  * Kirish oqimi ekranlari uchun umumiy qolip (mobil ilova kabi): tepada — orqaga / o'tkazib yuborish, o'rtada — asosiy mazmun,
  * pastda — asosiy tugma (yopishqoq, safe-area va klaviatura ustida). Kompyuterda — markazdagi telefon kengligidagi karta.
  * Pastki menyu va sayt sarlavhasi yo'q: foydalanuvchi bitta ishga e'tibor beradi.
+ *
+ * `aside` (kirish oqimi, 2026-11-30): katta ekranda (lg+) chapda to'q brend paneli, o'ngda — shu karta (balandligi mazmunga
+ * qarab, markazda). Telefon va planshetda panel ko'rinmaydi — ko'rinish avvalgidek.
  */
 export function EntryScreen({
   left,
@@ -14,19 +17,23 @@ export function EntryScreen({
   footer,
   children,
   className,
+  aside,
 }: {
   left?: ReactNode;
   right?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** katta ekrandagi chap panel (EntryAside) */
+  aside?: ReactNode;
 }) {
-  return (
-    <div className="flex min-h-dvh flex-col bg-background sm:items-center sm:justify-center sm:bg-secondary sm:py-8">
+  const screen = (
+    <div className={cn("flex min-h-dvh flex-col bg-background sm:items-center sm:justify-center sm:bg-secondary sm:py-8", aside && "lg:bg-background lg:px-10 lg:py-12")}>
       <div
         className={cn(
           "flex w-full flex-1 flex-col pt-[max(0.5rem,var(--safe-top))] sm:max-w-md sm:flex-none sm:rounded-2xl sm:border sm:border-border sm:bg-background sm:shadow-sm",
           "sm:min-h-[min(760px,calc(100dvh-4rem))]",
+          aside && "lg:min-h-0 lg:bg-card lg:pb-8",
           className,
         )}
       >
@@ -35,8 +42,17 @@ export function EntryScreen({
           <div className="flex min-w-11 items-center justify-end">{right}</div>
         </header>
         <main className="flex min-h-0 flex-1 flex-col px-5">{children}</main>
-        {footer ? <div className="sticky bottom-0 z-10 bg-background px-5 pb-[max(1rem,var(--safe-bottom))] pt-3 sm:rounded-b-2xl">{footer}</div> : null}
+        {footer ? (
+          <div className={cn("sticky bottom-0 z-10 bg-background px-5 pb-[max(1rem,var(--safe-bottom))] pt-3 sm:rounded-b-2xl", aside && "lg:bg-card")}>{footer}</div>
+        ) : null}
       </div>
+    </div>
+  );
+  if (!aside) return screen;
+  return (
+    <div className="lg:grid lg:min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <aside className="hero-navy hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto">{aside}</aside>
+      {screen}
     </div>
   );
 }
