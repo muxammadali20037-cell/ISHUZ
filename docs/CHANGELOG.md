@@ -1,5 +1,16 @@
 # O'zgarishlar jurnali
 
+## 2026-11-30 · Frankfurt ko'chirish kuni: sayt va baza Germaniyada (`feat/frankfurt-cutover`)
+
+Ega: "hozir, kunduzi" (2026-11-30). Ko'chirish kuni (docs/FRANKFURT_MIGRATION.md §4, 4-qadam) birlashtiriladi. Migratsiya yo'q.
+
+- Huquqiy matnlar sanasi (`updated`) → 2026-11-30 (4 tilda); `docs/GOOGLE_LOGIN.md` — yangi callback.
+- `vercel.json`: sayt funksiyalari `bom1` (Mumbay) → `fra1` (Frankfurt) — yangi baza bilan bir hududda.
+- Maxfiylik siyosati (4 til): «Serverlar Germaniyada (Frankfurt) joylashgan»; Vercel — «server qismi Germaniyada».
+- Test: `vercel.json` hududi va siyosatdagi shahar mos kelishi shart (biri o'zgarib, ikkinchisi unutilsa CI to'xtaydi).
+- README, SCALE, PROJECT_AUDIT, THREAT_MODEL — yangi hudud; FRANKFURT_MIGRATION — ko'chirish kuni tartibi aniqlashtirildi
+  (ega kalitlarni almashtiradi, Redeploy'siz → Claude PR'ni birlashtiradi → hammasi bitta deploy'da).
+
 ## 2026-11-30 · Frankfurt: sinov ko'chirish o'tdi (`chore/migrate-cron-secret-from-vault`)
 
 Ega: "frankfurtga ko'chiraylik", "qolganini o'zing qil".
