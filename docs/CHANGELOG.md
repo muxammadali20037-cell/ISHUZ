@@ -1,5 +1,62 @@
 # O'zgarishlar jurnali
 
+## 2026-11-30 · Birinchi ekran telefonda: hech narsa tugmalarni yopmaydi (`fix/first-screen`)
+
+Ega: "saytni qulay qilish" → telefonda mehmon / ish izlovchi / ish beruvchi yo'llari ko'rib chiqildi; ega 1–3 ni tanladi.
+
+- **Cookie eslatmasi** pastdagi suzuvchi oyna emas — sahifa oqimida, kontent tepasida, ixcham (AppFrame). Avval telefonda
+  vakansiyadagi «Ariza yuborish» panelini (z-index 40 > 30) va bosh sahifadagi «Qidirish» tugmasini yopib turardi.
+  Matn qisqardi (4 tilda, ma'nosi o'sha: zarur cookie, til/rol/hudud, reklama kuzatuvi yo'q).
+- **Video-tushuntirish** birinchi tashrifda ham yig'ilgan: sarlavha ostida kichik «▶ Qanday ishlaydi? · 0:29» (avval —
+  287 px balandlikdagi oyna birinchi ekranning yarmini egallardi). Tugmalar bilan tanishuv video ko'rilmaguncha
+  boshlanmaydi (`data-intro-pending`).
+- **Tezkor bo'limlar** bazadagi son bilan («Yangi vakansiyalar · 21»); e'loni yo'q bo'lim («Kunlik ishlar», «Masofaviy» —
+  bosilsa "e'lon yo'q" chiqardi) ko'rsatilmaydi. Sonlar — 0066 `vacancy_section_counts` / `worker_section_counts`
+  (10 daqiqa kesh); o'qilmasa tugmalar avvalgidek, sonsiz. Migratsiya yo'q.
+- Testlar: `quick-counts.test.ts`; e2e — cookie eslatmasi oqimda va sarlavhadan yuqorida, «Qidirish» birinchi ekranda;
+  video yig'ilgan, bosilsa ochiladi; tanishuv kutadi.
+
+## 2026-11-30 · Frankfurt ko'chirish kuni: sayt va baza Germaniyada (`feat/frankfurt-cutover`)
+
+Ega: "hozir, kunduzi" (2026-11-30). Ko'chirish kuni (docs/FRANKFURT_MIGRATION.md §4, 4-qadam) birlashtiriladi. Migratsiya yo'q.
+
+- Huquqiy matnlar sanasi (`updated`) → 2026-11-30 (4 tilda); `docs/GOOGLE_LOGIN.md` — yangi callback.
+- `vercel.json`: sayt funksiyalari `bom1` (Mumbay) → `fra1` (Frankfurt) — yangi baza bilan bir hududda.
+- Maxfiylik siyosati (4 til): «Serverlar Germaniyada (Frankfurt) joylashgan»; Vercel — «server qismi Germaniyada».
+- Test: `vercel.json` hududi va siyosatdagi shahar mos kelishi shart (biri o'zgarib, ikkinchisi unutilsa CI to'xtaydi).
+- README, SCALE, PROJECT_AUDIT, THREAT_MODEL — yangi hudud; FRANKFURT_MIGRATION — ko'chirish kuni tartibi aniqlashtirildi
+  (ega kalitlarni almashtiradi, Redeploy'siz → Claude PR'ni birlashtiradi → hammasi bitta deploy'da).
+
+## 2026-11-30 · Frankfurt: sinov ko'chirish o'tdi (`chore/migrate-cron-secret-from-vault`)
+
+Ega: "frankfurtga ko'chiraylik", "qolganini o'zing qil".
+
+- **Natija** (ISHUZ-EU, `mode = rehearse`): sxema 1:1 (ustunlar, 349 funksiya, siyosatlar, triggerlar, indekslar, cheklovlar,
+  huquqlar, enum'lar), 123 jadval / 8727 qator 1:1, 113 fayl 12 bucket'da 1:1. Prod faqat o'qildi.
+- `CRON_SECRET` GitHub sirida bo'lmasa — eski bazaning vault'idan olinadi (qiymat maskalanadi).
+- Sxema barmoq izi funksiya matnini tekislaydi (CRLF, `--` izohlar, bo'sh qatorlar): prod'dagi 121 ta "farq" shundan edi, kod bir xil.
+- Qayta ishga tushirish: replica rejimida FK kaskadlari ishlamagani uchun `auth.mfa_factors` qolib ketib, ikkinchi yuklash
+  yiqilardi — endi auth'ning har jadvali alohida tozalanadi (mahalliy bazada ketma-ket 2 marta sinaldi).
+- Fayllar qadami: `tee` xatoni yashirardi (`pipefail` yo'q edi) — endi xato bo'lsa ish qizil tugaydi va yakuniy rejimda kalit
+  almashtirish to'xtatiladi; service kalitlardagi ortiqcha qator tashlanishi olib tashlanadi, format/rol/loyiha tekshiriladi,
+  kalit qiymati hech qayerga chiqmaydi.
+- Sinovda yangi bazaning cron'i o'chiq (u ham prod saytni chaqirayotgan edi — 07:35–07:50 UTC orasida tick ikki baravar
+  ishladi; topilgach darhol to'xtatildi). `mode = final` cron'ni yoqadi; eski loyiha cron'ini o'chirish — yakuniy qadamlar ro'yxatida.
+
+## 2026-11-30 · Kirish oynasi kompyuterda: chapda brend paneli (`feat/auth-desktop-panel`)
+
+Ega: "kirish oynasini kompyuterda ideal qilish kerak, juda prostoy bo'lib qolgan".
+
+- Katta ekranda (lg, 1024 px+) kirish oqimi (rol tanlash → kirish usuli → telefon/kod) ikki ustun: chapda to'q navy panel
+  (`.hero-navy`, bosh sahifa sarlavhasi bilan bir xil), o'ngda — avvalgi forma, balandligi mazmunga qarab, markazda.
+  Telefon va planshetda o'zgarish yo'q.
+- Panel (`features/entry/components/entry-aside.tsx`): logo (bosh sahifaga), rolga mos sarlavha (ish izlovchi / ish beruvchi /
+  hali tanlanmagan), kirgandan keyin nima qila olishi — 3 ta faqat mavjud imkoniyat; pastda bazadagi eng yangi 3 ta vakansiya
+  va faol vakansiyalar soni (soxta raqam yo'q; 0 yoki xato — ko'rsatilmaydi; past ekranda (<760 px) ro'yxat yashiriladi).
+  Admin panelga kirishda panel yo'q.
+- `EntryScreen` ga ixtiyoriy `aside`; yangi matnlar `auth.panel.*` (uz, oz, ru, en).
+- Tekshiruv: a11y (30/30, jumladan 1440 px da 44×44 bosish maydoni), entry/auth/telegram/google e2e, brend testlari.
+
 ## 2026-11-30 · Kirill nomli usta e'lonlari ochilmasdi (`fix/master-unicode-slug`)
 
 - **Xato**: usta e'loni manzili sarlavhadan yasaladi va kirill sarlavha kirillcha qoladi (`кондиционер-устаси-…`), lekin

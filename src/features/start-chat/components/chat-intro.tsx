@@ -36,10 +36,16 @@ function remember() {
 
 type Phase = "ask" | "playing" | "paused" | "ended";
 
-export function ChatIntro({ seen }: { seen: boolean }) {
+/**
+ * `collapsed` — birinchi marta ham yig'ilgan holda (kichik "▶ Qanday ishlaydi?" tugmasi): ega, 2026-11-30 — telefonda katta
+ * oyna birinchi ekranni egallab, qidiruvni pastga surib qo'yardi. Hali ko'rilmagan bo'lsa tugmada `data-intro-pending`:
+ * tugmalar bilan tanishuv (app-tour) video ko'rilmaguncha boshlanmaydi.
+ */
+export function ChatIntro({ seen, collapsed = false, className }: { seen: boolean; collapsed?: boolean; className?: string }) {
   const { t, locale } = useT();
   const voice = VOICE[locale === "oz" ? "uz" : locale];
-  const [open, setOpen] = useState(!seen);
+  const [open, setOpen] = useState(!seen && !collapsed);
+  const [done, setDone] = useState(seen);
   const [phase, setPhase] = useState<Phase>("ask");
   const [time, setTime] = useState(0);
   const [muted, setMuted] = useState(true);
@@ -54,6 +60,7 @@ export function ChatIntro({ seen }: { seen: boolean }) {
     stopClock();
     setPhase("ended");
     setTime(TOTAL);
+    setDone(true);
     remember();
   }, []);
 
@@ -132,6 +139,7 @@ export function ChatIntro({ seen }: { seen: boolean }) {
     setOpen(false);
     setPhase("ask");
     setTime(0);
+    setDone(true);
     remember();
   };
 
@@ -143,8 +151,9 @@ export function ChatIntro({ seen }: { seen: boolean }) {
           setOpen(true);
           setPhase("ask");
         }}
-        className="press mx-auto flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-bold text-foreground shadow-sm hover:border-primary/50"
+        className={cn("press mx-auto flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-bold text-foreground shadow-sm hover:border-primary/50", className)}
         data-intro-open
+        data-intro-pending={done ? undefined : ""}
       >
         <span className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
           <Play className="size-3.5" aria-hidden />
@@ -158,7 +167,7 @@ export function ChatIntro({ seen }: { seen: boolean }) {
   const progress = Math.min(1, time / TOTAL);
 
   return (
-    <section className="overflow-hidden rounded-xl border border-navy-line bg-navy text-navy-foreground shadow-md" aria-label={t("easy.intro.title")} data-intro data-intro-phase={phase}>
+    <section className="w-full overflow-hidden rounded-xl border border-navy-line bg-navy text-navy-foreground shadow-md" aria-label={t("easy.intro.title")} data-intro data-intro-phase={phase}>
       {voice ? <audio ref={audio} src={voice} preload="none" onEnded={finish} /> : null}
       <div className="relative h-44 sm:h-52">
         <Scene index={scene} key={scene} />

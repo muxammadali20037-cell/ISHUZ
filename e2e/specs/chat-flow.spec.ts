@@ -118,10 +118,17 @@ test("e'lon niyati, rol shu suhbatda tanlanmagan — ikkala variant (rejimdan ta
   await expect(post.locator("[data-guided-post-to='employer']")).toBeVisible();
 });
 
-test("video-tushuntirish: birinchi marta ochiq, ko'rsatiladi (yozuv almashadi), yopilsa — «Qanday ishlaydi?» va eslab qolinadi", async ({ page, context }) => {
+test("video-tushuntirish: birinchi marta — sarlavha ostida kichik tugma (qidiruv birinchi ekranda), bosilsa ochiladi, yopilsa eslab qolinadi", async ({ page, context }) => {
   await asGuest(context);
   await context.clearCookies({ name: "ib_intro_v" });
   await page.goto("/");
+  // ega, 2026-11-30: katta oyna birinchi ekranni egallamasin — yig'ilgan "▶ Qanday ishlaydi?" tugmasi, qidiruv ko'rinadi
+  await expect(page.locator("[data-intro]")).toHaveCount(0);
+  const chip = page.locator("[data-intro-open]");
+  await expect(chip).toBeVisible();
+  await expect(chip).toHaveAttribute("data-intro-pending", "");
+  await expect(page.locator("[data-home-submit]")).toBeInViewport();
+  await chip.click();
   const intro = page.locator("[data-intro]");
   await expect(intro).toBeVisible();
   await expect(intro.locator("[data-intro-ask]")).toBeVisible();
@@ -138,6 +145,7 @@ test("video-tushuntirish: birinchi marta ochiq, ko'rsatiladi (yozuv almashadi), 
   await expect(page.locator("form[data-home-search]")).toBeVisible();
   await intro.locator("[data-intro-close]").click();
   await expect(page.locator("[data-intro-open]")).toBeVisible();
+  await expect(page.locator("[data-intro-pending]")).toHaveCount(0);
   expect((await context.cookies()).find((c) => c.name === "ib_intro_v")?.value).toBe("1");
   await page.reload();
   await expect(page.locator("[data-intro]")).toHaveCount(0);

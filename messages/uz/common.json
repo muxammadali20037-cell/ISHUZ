@@ -245,7 +245,7 @@
   "report_login": "Shikoyat yuborish uchun kiring",
   "cookies": {
     "title": "Cookie haqida eslatma",
-    "text": "Sayt ishlashi va tanlovlaringizni (til, rol, hudud) eslab qolish uchun cookie ishlatamiz. Reklama kuzatuvchilari yo'q.",
+    "text": "Cookie faqat sayt ishlashi va tanlovlaringiz (til, rol, hudud) uchun. Reklama kuzatuvi yo'q.",
     "more": "Batafsil",
     "ok": "Tushunarli"
   },

@@ -149,6 +149,7 @@ export function StartChat({
             place={home.place}
             action={action}
             introSeen={introSeen}
+            counts={home.counts}
             latest={
               <Suspense fallback={null}>
                 <Latest promise={home.latest} />
@@ -158,7 +159,8 @@ export function StartChat({
         ) : empty ? (
           // bo'sh holat: video-tushuntirish, sarlavha va ikki katta tugma (ketma-ketlik shu yerdan boshlanadi)
           <div className="flex flex-1 flex-col gap-4 py-4" data-guided-empty>
-            <ChatIntro seen={introSeen} />
+            {/* zaxira holat (bosh ekran ma'lumoti o'qilmadi): bosh ekrandagidek — birinchi marta ham kichik tugma (2026-11-30) */}
+            <ChatIntro seen={introSeen} collapsed />
             <h1 className="mx-auto mt-1 max-w-xs text-center text-2xl font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere] sm:max-w-md sm:text-3xl">{t("easy.guided.hello")}</h1>
             <RoleStart chat={chat} onPick={chat.start} />
           </div>
@@ -455,6 +457,7 @@ export function StartHome({ mode, home, introSeen = false, imageEnabled = false 
           place={home.place}
           action="/chat"
           introSeen={introSeen}
+          counts={home.counts}
           latest={
             <Suspense fallback={null}>
               <Latest promise={home.latest} />

@@ -16,7 +16,8 @@ name: Region migration (Mumbai → Frankfurt)
 #   NEW_SUPABASE_DB_URL        — YANGI loyiha (Session pooler, parol bilan)
 #   OLD_SUPABASE_SERVICE_KEY   — eski loyiha service_role (secret) kaliti — fayllarni o'qish uchun
 #   NEW_SUPABASE_SERVICE_KEY   — yangi loyiha service_role (secret) kaliti — fayllarni yozish uchun
-#   CRON_SECRET                — Vercel'dagi CRON_SECRET bilan bir xil (pg_cron → sayt)
+#   CRON_SECRET                — ixtiyoriy: Vercel'dagi CRON_SECRET bilan bir xil (pg_cron → sayt). Berilmasa — eski bazaning
+#                                vault'idagi `ishuz_cron_secret` olinadi (pg_cron hozir aynan shu bilan saytga murojaat qiladi)
 # O'zgaruvchi (Variables): NEW_SUPABASE_URL — https://<yangi-ref>.supabase.co
 
 on:
@@ -60,7 +61,7 @@ jobs:
       - name: Sozlama va tasdiq
         run: |
           missing=""
-          for k in OLD_DB_URL NEW_DB_URL OLD_SUPABASE_SERVICE_KEY NEW_SUPABASE_SERVICE_KEY CRON_SECRET NEW_SUPABASE_URL; do
+          for k in OLD_DB_URL NEW_DB_URL OLD_SUPABASE_SERVICE_KEY NEW_SUPABASE_SERVICE_KEY NEW_SUPABASE_URL; do
             [ -n "${!k}" ] || missing="$missing $k"
           done
           if [ -n "$missing" ]; then echo "::error::Yetishmayapti:$missing (docs/FRANKFURT_MIGRATION.md §2)"; exit 1; fi
@@ -131,7 +132,11 @@ jobs:
                     for r in select schemaname, tablename from pg_tables where schemaname = 'public' loop
                       execute format('truncate table %I.%I cascade', r.schemaname, r.tablename);
                     end loop;
-                    delete from auth.identities; delete from auth.users;
+                    -- replica rejimida FK kaskadlari ishlamaydi: auth'ning har bir jadvali alohida tozalanadi (mfa_factors va h.k.)
+                    for r in select tablename from pg_tables where schemaname = 'auth' and tablename <> 'schema_migrations'
+                               and has_table_privilege(format('%I.%I', schemaname, tablename), 'DELETE') loop
+                      execute format('delete from auth.%I', r.tablename);
+                    end loop;
                   end \$\$;"
             echo "\\i mig/data.sql"
             echo "commit;"
@@ -141,11 +146,29 @@ jobs:
       - name: Manzillar, vault va cron
         run: |
           # OLD_REF, NEW_REF, APP_URL, CRON_SECRET — muhitdan (\getenv); buyruq satrida sir yo'q
+          if [ -z "$CRON_SECRET" ]; then
+            # GitHub sirida yo'q — eski bazaning vault'idan (pg_cron hozir shu bilan saytga murojaat qiladi, javoblar 200).
+            # Qiymat hech qayerga chiqarilmaydi va darhol maskalanadi.
+            CRON_SECRET="$(psql "$OLD_DB_URL" -At -c "select decrypted_secret from vault.decrypted_secrets where name = 'ishuz_cron_secret'")"
+            if [ -z "$CRON_SECRET" ]; then echo "::error::CRON_SECRET yo'q: GitHub sirida ham, eski bazaning vault'ida ham"; exit 1; fi
+            echo "::add-mask::$CRON_SECRET"
+            export CRON_SECRET
+            echo "CRON_SECRET: eski bazaning vault'idan olindi" >> "$GITHUB_STEP_SUMMARY"
+          fi
           psql "$NEW_DB_URL" -v ON_ERROR_STOP=1 -q -f scripts/migrate/post-restore.sql
-          psql "$NEW_DB_URL" -At -c "select count(*) || ' ta cron vazifa' from cron.job" >> "$GITHUB_STEP_SUMMARY"
+          # sinovda yangi bazaning cron'i o'chiq: aks holda u ham prod saytni (/api/cron/*) chaqirib, ishni ikki baravar qiladi
+          if [ "$MODE" = "final" ]; then cron_active=true; else cron_active=false; fi
+          psql "$NEW_DB_URL" -v ON_ERROR_STOP=1 -q -c "select cron.alter_job(jobid, active := $cron_active) from cron.job" > /dev/null
+          psql "$NEW_DB_URL" -At -c "select count(*) || ' ta cron vazifa, yoqilgan: ' || count(*) filter (where active) from cron.job" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fayllar (Storage)
-        run: node scripts/migrate/storage-copy.mjs | tee mig/storage.txt
+        # pipefail: skript xato bilan chiqsa ham `tee` qadamni yashil qilib yubormasin; jadvallar soni baribir tekshiriladi
+        run: |
+          set -o pipefail
+          if ! node scripts/migrate/storage-copy.mjs 2>&1 | tee mig/storage.txt; then
+            echo "STORAGE_FAILED=1" >> "$GITHUB_ENV"
+            echo "::error::Fayllar to'liq ko'chmadi — Summary'dagi \"Fayllar\" bo'limini ko'ring"
+          fi
 
       - name: Tekshiruv — jadvallar soni
         run: |
@@ -155,4 +178,7 @@ jobs:
           { echo "#### Fayllar"; echo '```'; tail -n 20 mig/storage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           if [ "$MODE" = "final" ] && ! diff -q mig/old.counts mig/new.counts > /dev/null; then
             echo "::error::Yakuniy ko'chirishda sonlar mos emas — Vercel kalitlarini ALMASHTIRMANG"; exit 1
+          fi
+          if [ -n "${STORAGE_FAILED:-}" ]; then
+            echo "::error::Fayllar ko'chmadi — Vercel kalitlarini ALMASHTIRMANG; sababini tuzatib qayta ishga tushiring"; exit 1
           fi
