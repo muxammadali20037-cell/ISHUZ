@@ -5,7 +5,7 @@
 So'nggi 7 kunlik Vercel xato jurnali va Supabase maslahatchisi tahlili bo'yicha.
 
 - **Usta sharhlari mehmonga ko'rinmasdi** (`[masters] reviews permission denied for table master_listings`):
-  `master_reviews_read` siyosati anon'da huquqi yo'q `master_listings`'ni o'qirdi. **Migratsiya 0097** (prod'ga ega ruxsati bilan):
+  `master_reviews_read` siyosati anon'da huquqi yo'q `master_listings`'ni o'qirdi. **Migratsiya 0097** (ega ruxsati bilan prod'da qo'llandi, 2026-11-30; `APPLIED_UNTIL = 97`):
   `master_listing_is_active(uuid)` (SECURITY DEFINER, faqat ha/yo'q) siyosatda ishlatiladi; sahifa endi
   `master_reviews_public(listing, limit)` dan oladi — muallif hamma uchun bir xil «Ism F.» (avval mehmonga «—»),
   faqat faol e'lon, bloklangan muallif sharhi yo'q. Anon'ga `master_listings` huquqi berilmadi (telefon maxfiyligi).
