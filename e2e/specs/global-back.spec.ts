@@ -14,12 +14,8 @@ test("'Orqaga' — oldingi sahifaga; bosh sahifada va pastki menyu bo'limlarida 
   // Profil — pastki menyu bo'limi (2026-11-20): "Orqaga" yo'q
   await page.goto("/cabinet");
   await expect(page.getByRole("link", { name: "Orqaga" })).toHaveCount(0);
-  // 2026-11-21: havolalar — Profildagi yig'ma "Boshqa sozlamalar" ichida (yopiq bo'lsa — ochiladi)
-  const saved = async () => {
-    const toggle = page.locator("main [data-fold='more'] [data-fold-toggle]");
-    if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
-    return page.locator("main [data-cabinet-links]").getByRole("link", { name: "Saqlanganlar", exact: true });
-  };
+  // 2026-11-30: ish izlovchida «Saqlanganlar» — Profilning asosiy ro'yxatida (yig'ma ichida emas)
+  const saved = async () => page.locator("main [data-cabinet-main]").getByRole("link", { name: "Saqlanganlar", exact: true });
   // sayt ichida o'tish — "Orqaga" aynan oldingi sahifaga qaytaradi
   await (await saved()).click();
   await page.waitForURL(/\/saved$/);
