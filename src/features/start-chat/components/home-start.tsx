@@ -14,6 +14,7 @@ import { employerQuickFilters, seekerQuickFilters } from "@/features/landing/qui
 import { ChatIntro } from "./chat-intro";
 import { StartTile } from "./start-tile";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
+import { quickChip, type QuickCounts } from "../quick-counts";
 
 const noopSubscribe = () => () => {};
 
@@ -44,6 +45,7 @@ export function HomeStart({
   action,
   latest,
   introSeen,
+  counts = null,
 }: {
   act: HomeActions;
   mode: QuickMode;
@@ -57,6 +59,8 @@ export function HomeStart({
   latest: ReactNode;
   /** video-tushuntirish ko'rilgan (cookie) */
   introSeen: boolean;
+  /** tezkor bo'limlardagi sonlar: 0 — tugma yashiriladi (bo'sh sahifaga olib bormaydi) */
+  counts?: QuickCounts | null;
 }) {
   const { t } = useT();
   const [q, setQ] = useState("");
@@ -68,15 +72,18 @@ export function HomeStart({
 
   return (
     <div className="flex flex-1 flex-col gap-5 py-4" data-guided-empty data-home-start={mode}>
-      {/* birinchi marta — ovozli video-tushuntirish tepada ochiq (ega, 2026-11-22); ko'rilgach — pastda kichik tugma */}
-      {introSeen ? null : (
-        <div className="mx-auto w-full max-w-2xl">
-          <ChatIntro seen={false} />
-        </div>
-      )}
       <div className="space-y-1.5">
         <h1 className="text-3xl font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-4xl xl:text-5xl">{t("easy.guided.home.title")}</h1>
         <p className="text-lg leading-snug text-muted-foreground">{t("easy.guided.home.subtitle")}</p>
+        {/*
+          video-tushuntirish: birinchi marta — sarlavha ostida kichik "▶ Qanday ishlaydi?" tugmasi (ega, 2026-11-30: katta oyna
+          telefonda birinchi ekranni egallab, qidiruvni pastga surardi; avval — 2026-11-22, tepada ochiq oyna); ko'rilgach — pastda
+        */}
+        {introSeen ? null : (
+          <div className="flex flex-col items-start pt-1.5">
+            <ChatIntro seen={false} collapsed className="mx-0" />
+          </div>
+        )}
       </div>
 
       <form
@@ -150,7 +157,7 @@ export function HomeStart({
         <StartTile icon={Plus} label={t("easy.guided.home.post")} tone="yellow" disabled={act.pending} onClick={act.post} data-guided-start="post" data-tour="post" />
       </div>
 
-      <QuickLinks mode={mode} />
+      <QuickLinks mode={mode} counts={counts} />
 
       {latest}
 
@@ -164,7 +171,7 @@ export function HomeStart({
 }
 
 /** Tezkor bo'limlar — mavjud sahifalar (qidiruv natijalari, talabalar, ustalar); hammasi oddiy havola */
-function QuickLinks({ mode }: { mode: QuickMode }) {
+function QuickLinks({ mode, counts }: { mode: QuickMode; counts: QuickCounts | null }) {
   const { t } = useT();
   const everywhere = { region: null, district: null };
   const seek = Object.fromEntries(seekerQuickFilters(everywhere).map((f) => [f.key, f.href]));
@@ -184,8 +191,10 @@ function QuickLinks({ mode }: { mode: QuickMode }) {
           { key: "near", href: hire.near!, label: t("easy.sections.near_workers"), icon: MapPin },
           { key: "masters", href: "/ustalar", label: t("masters.name"), icon: Hammer },
         ];
-  // "Universal ustalar" hozircha yashirin (ega, 2026-11-24)
-  const links = MASTERS_ENABLED ? all : all.filter((l) => l.key !== "masters");
+  // "Universal ustalar" hozircha yashirin (ega, 2026-11-24); e'loni yo'q bo'lim — ko'rsatilmaydi, bori — soni bilan (2026-11-30)
+  const links = (MASTERS_ENABLED ? all : all.filter((l) => l.key !== "masters"))
+    .map((l) => ({ ...l, chip: quickChip(counts, l.key) }))
+    .filter((l) => !l.chip.hidden);
   return (
     <nav aria-label={t("easy.guided.home.quick_label")}>
       <ul className="flex flex-wrap gap-2" data-home-quick>
@@ -200,6 +209,7 @@ function QuickLinks({ mode }: { mode: QuickMode }) {
             >
               <l.icon className="size-4 shrink-0 text-primary-ink" aria-hidden />
               <span className="min-w-0 [overflow-wrap:anywhere]">{l.label}</span>
+              {l.chip.count !== null ? <span className="shrink-0 font-semibold text-muted-foreground" data-home-quick-count>· {l.chip.count}</span> : null}
             </Link>
           </li>
         ))}

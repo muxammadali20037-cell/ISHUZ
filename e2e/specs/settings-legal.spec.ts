@@ -130,7 +130,7 @@ test("cookie siyosati: sahifa 4 tilda, footer'da havola; maxfiylik siyosati AI y
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "Cookie fayllari" })).toHaveAttribute("href", "/cookies");
 });
 
-test("cookie eslatmasi: birinchi tashrifda pastki menyu ustida, ekranni to'smaydi; 'Tushunarli' → 1 yil ko'rinmaydi", async ({ browser, baseURL }) => {
+test("cookie eslatmasi: birinchi tashrifda sahifa oqimida, kontent tepasida — hech narsani to'smaydi; 'Tushunarli' → 1 yil ko'rinmaydi", async ({ browser, baseURL }) => {
   // playwright'da navigator.webdriver=true — eslatma ko'rsatilmaydi (testlar uchun); shu testda u o'chiriladi
   const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, locale: "uz-UZ" });
   await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false, configurable: true }));
@@ -143,12 +143,19 @@ test("cookie eslatmasi: birinchi tashrifda pastki menyu ustida, ekranni to'smayd
   const notice = page.locator("[data-cookie-notice]");
   await expect(notice).toBeVisible();
   await expect(notice.getByRole("link", { name: "Batafsil" })).toHaveAttribute("href", "/cookies");
-  // pastki menyu bilan ustma-ust emas: eslatmaning pasti menyuning tepasidan yuqorida
+  // hech narsani to'smaydi (ega, 2026-11-30): sahifa oqimida, kontent tepasida — suzuvchi emas, sarlavhadan yuqorida,
+  // pastki menyu bilan ustma-ust emas
+  expect(await notice.evaluate((el) => getComputedStyle(el).position)).not.toBe("fixed");
   const nav = page.getByRole("navigation").last();
-  const [n, b] = await Promise.all([notice.boundingBox(), nav.boundingBox()]);
+  const h1 = page.getByRole("heading", { level: 1 });
+  await expect(h1).toBeVisible();
+  const [n, b, h] = await Promise.all([notice.boundingBox(), nav.boundingBox(), h1.boundingBox()]);
   expect(n!.y + n!.height).toBeLessThanOrEqual(b!.y + 1);
-  // sahifa mazmuni bosiladi (eslatma faqat pastda)
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(n!.y + n!.height).toBeLessThanOrEqual(h!.y + 1);
+  // qidiruv tugmasi birinchi ekranda (telefon, 390×844)
+  const submit = page.locator("[data-home-submit]");
+  const s = await submit.boundingBox();
+  expect(s!.y + s!.height).toBeLessThanOrEqual(844);
   await notice.getByRole("button", { name: "Tushunarli" }).click();
   await expect(notice).toHaveCount(0);
   const consent = (await ctx.cookies()).find((c) => c.name === "ib_consent");

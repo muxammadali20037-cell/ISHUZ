@@ -1,5 +1,21 @@
 # O'zgarishlar jurnali
 
+## 2026-11-30 · Birinchi ekran telefonda: hech narsa tugmalarni yopmaydi (`fix/first-screen`)
+
+Ega: "saytni qulay qilish" → telefonda mehmon / ish izlovchi / ish beruvchi yo'llari ko'rib chiqildi; ega 1–3 ni tanladi.
+
+- **Cookie eslatmasi** pastdagi suzuvchi oyna emas — sahifa oqimida, kontent tepasida, ixcham (AppFrame). Avval telefonda
+  vakansiyadagi «Ariza yuborish» panelini (z-index 40 > 30) va bosh sahifadagi «Qidirish» tugmasini yopib turardi.
+  Matn qisqardi (4 tilda, ma'nosi o'sha: zarur cookie, til/rol/hudud, reklama kuzatuvi yo'q).
+- **Video-tushuntirish** birinchi tashrifda ham yig'ilgan: sarlavha ostida kichik «▶ Qanday ishlaydi? · 0:29» (avval —
+  287 px balandlikdagi oyna birinchi ekranning yarmini egallardi). Tugmalar bilan tanishuv video ko'rilmaguncha
+  boshlanmaydi (`data-intro-pending`).
+- **Tezkor bo'limlar** bazadagi son bilan («Yangi vakansiyalar · 21»); e'loni yo'q bo'lim («Kunlik ishlar», «Masofaviy» —
+  bosilsa "e'lon yo'q" chiqardi) ko'rsatilmaydi. Sonlar — 0066 `vacancy_section_counts` / `worker_section_counts`
+  (10 daqiqa kesh); o'qilmasa tugmalar avvalgidek, sonsiz. Migratsiya yo'q.
+- Testlar: `quick-counts.test.ts`; e2e — cookie eslatmasi oqimda va sarlavhadan yuqorida, «Qidirish» birinchi ekranda;
+  video yig'ilgan, bosilsa ochiladi; tanishuv kutadi.
+
 ## 2026-11-30 · Frankfurt ko'chirish kuni: sayt va baza Germaniyada (`feat/frankfurt-cutover`)
 
 Ega: "hozir, kunduzi" (2026-11-30). Ko'chirish kuni (docs/FRANKFURT_MIGRATION.md §4, 4-qadam) birlashtiriladi. Migratsiya yo'q.

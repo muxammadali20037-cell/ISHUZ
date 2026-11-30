@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { TopBar, type TopBarProps } from "./top-bar";
 import { BottomNav, SideNav } from "./app-shell";
 import { GlobalBack } from "./global-back";
+import { CookieNotice } from "./cookie-notice";
 
 /** Qobiq ma'lumoti (serverda Shell tayyorlaydi): yuqori panel va pastki menyu */
 export interface FrameChrome {
@@ -80,7 +81,11 @@ export function AppFrame({
       {/* kompyuterda sahifa tepasida kichik "‹ Orqaga" (telefonda — yuqori panelda); bosh sahifada yo'q; menyusiz ustalarda —
           pastki katta "Orqaga" tugmasi bor. <main> dan tashqarida: navigatsiya, sahifa mazmuni emas */}
       {hideNav ? null : <GlobalBack />}
-      <main className={cn("min-w-0 flex-1", hideNav || footer ? "" : "page-with-tabbar md:pb-8", side && "lg:pt-2")}>{children}</main>
+      <main className={cn("min-w-0 flex-1", hideNav || footer ? "" : "page-with-tabbar md:pb-8", side && "lg:pt-2")}>
+        {/* cookie eslatmasi — oqimda, kontent tepasida: hech bir tugmani to'smaydi (ega, 2026-11-30) */}
+        {skeleton ? null : <CookieNotice />}
+        {children}
+      </main>
       {footer}
       {chrome && !hideNav ? <BottomNav role={chrome.top.role} mode={chrome.top.mode} counts={chrome.top.counts} /> : null}
       {extras}
