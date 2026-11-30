@@ -25,9 +25,47 @@ if (process.env.OLD_SUPABASE_URL === process.env.NEW_SUPABASE_URL) {
   process.exit(2);
 }
 
+/** Xabarlarda kalit qiymati hech qachon chiqmasin (log maskalanadi, Summary esa kafolatlanmagan). */
+const secrets = [process.env.OLD_SUPABASE_SERVICE_KEY, process.env.NEW_SUPABASE_SERVICE_KEY]
+  .flatMap((v) => [v, v?.replace(/\s+/g, ""), ...(v?.split(/\s+/) ?? [])])
+  .filter((v) => v && v.length >= 8);
+const redact = (msg) => secrets.reduce((m, s) => m.split(s).join("***"), String(msg));
+const fail = (msg, code = 1) => {
+  console.error(redact(msg));
+  process.exit(code);
+};
+process.on("unhandledRejection", (e) => fail(`Kutilmagan xato: ${e instanceof Error ? e.message : e}`));
+
+/**
+ * Sirdagi kalitni tozalash va tekshirish. Kalitda bo'sh joy bo'lmaydi — nusxalashda qo'shilib qolgan qator
+ * tashlanishi (CRLF) olib tashlanadi. Eski JWT kalit bo'lsa: roli service_role va loyihasi URL bilan bir xilligi
+ * tekshiriladi. Kalitning o'zi chiqarilmaydi.
+ */
+function serviceKey(name, url) {
+  const raw = process.env[name];
+  const key = raw.replace(/\s+/g, "");
+  const hint = `${name} sirini qayta kiriting: Supabase → Project Settings → API Keys → secret (yoki service_role) kalitni "Copy" bilan, bitta qator, boshqa matnsiz`;
+  if (/^sb_secret_[\w-]+$/.test(key)) {
+    /* yangi format — oflayn tekshirib bo'lmaydi */
+  } else if (/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key)) {
+    let payload = {};
+    try {
+      payload = JSON.parse(Buffer.from(key.split(".")[1], "base64url").toString("utf8"));
+    } catch {
+      fail(`${name}: kalitni o'qib bo'lmadi. ${hint}`, 2);
+    }
+    if (payload.role !== "service_role") fail(`${name}: bu "${payload.role ?? "?"}" kalit, service_role kerak. ${hint}`, 2);
+    if (payload.ref && !url.includes(`${payload.ref}.`)) fail(`${name}: kalit boshqa loyihaga tegishli (${payload.ref}). ${hint}`, 2);
+  } else {
+    fail(`${name}: kalit formati noto'g'ri (bir nechta qator yoki ortiqcha matn bo'lishi mumkin). ${hint}`, 2);
+  }
+  if (key !== raw) console.log(`${name}: ortiqcha bo'sh joy/qator tashlanishi olib tashlandi`);
+  return key;
+}
+
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
-const oldDb = createClient(process.env.OLD_SUPABASE_URL, process.env.OLD_SUPABASE_SERVICE_KEY, opts);
-const newDb = createClient(process.env.NEW_SUPABASE_URL, process.env.NEW_SUPABASE_SERVICE_KEY, opts);
+const oldDb = createClient(process.env.OLD_SUPABASE_URL, serviceKey("OLD_SUPABASE_SERVICE_KEY", process.env.OLD_SUPABASE_URL), opts);
+const newDb = createClient(process.env.NEW_SUPABASE_URL, serviceKey("NEW_SUPABASE_SERVICE_KEY", process.env.NEW_SUPABASE_URL), opts);
 
 /** papkalar ichigacha barcha fayllar: { path, size, mimetype, cacheControl } */
 async function listAll(db, bucket, prefix = "") {
@@ -64,10 +102,7 @@ async function copyOne(bucket, f, existing) {
 }
 
 const { data: buckets, error } = await oldDb.storage.listBuckets();
-if (error) {
-  console.error(`Eski loyiha bucket'lari: ${error.message}`);
-  process.exit(1);
-}
+if (error) fail(`Eski loyiha bucket'lari: ${error.message}`);
 let ok = true;
 const rows = [];
 for (const b of buckets) {

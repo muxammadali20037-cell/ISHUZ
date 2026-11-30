@@ -155,7 +155,13 @@ jobs:
           psql "$NEW_DB_URL" -At -c "select count(*) || ' ta cron vazifa' from cron.job" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fayllar (Storage)
-        run: node scripts/migrate/storage-copy.mjs | tee mig/storage.txt
+        # pipefail: skript xato bilan chiqsa ham `tee` qadamni yashil qilib yubormasin; jadvallar soni baribir tekshiriladi
+        run: |
+          set -o pipefail
+          if ! node scripts/migrate/storage-copy.mjs 2>&1 | tee mig/storage.txt; then
+            echo "STORAGE_FAILED=1" >> "$GITHUB_ENV"
+            echo "::error::Fayllar to'liq ko'chmadi — Summary'dagi \"Fayllar\" bo'limini ko'ring"
+          fi
 
       - name: Tekshiruv — jadvallar soni
         run: |
@@ -165,4 +171,7 @@ jobs:
           { echo "#### Fayllar"; echo '```'; tail -n 20 mig/storage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           if [ "$MODE" = "final" ] && ! diff -q mig/old.counts mig/new.counts > /dev/null; then
             echo "::error::Yakuniy ko'chirishda sonlar mos emas — Vercel kalitlarini ALMASHTIRMANG"; exit 1
+          fi
+          if [ -n "${STORAGE_FAILED:-}" ]; then
+            echo "::error::Fayllar ko'chmadi — Vercel kalitlarini ALMASHTIRMANG; sababini tuzatib qayta ishga tushiring"; exit 1
           fi
