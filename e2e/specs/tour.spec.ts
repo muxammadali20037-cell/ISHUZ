@@ -166,3 +166,14 @@ test("video-tushuntirish hali ko'rilmagan yoki ochiq — tanishuv kutadi; «Ovoz
   await expect(card(page)).toHaveAttribute("data-tour-card", "B2");
   await expect(page.locator("[data-tour-spot='start-workers']")).toBeVisible();
 });
+
+test("chatda (ish boshlangan) tanishuv o'zi chiqmaydi — savolni yopmaydi; bosh sahifada chiqadi (2026-11-30)", async ({ page, context }) => {
+  await asGuest(context);
+  await asMode(context, "worker");
+  await context.clearCookies({ name: "ib_tour" });
+  await page.goto("/chat");
+  await page.waitForTimeout(2000);
+  await expect(card(page)).toHaveCount(0);
+  await page.goto("/");
+  await expect(card(page)).toHaveAttribute("data-tour-card", "B0");
+});

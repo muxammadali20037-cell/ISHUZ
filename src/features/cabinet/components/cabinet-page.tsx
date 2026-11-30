@@ -2,7 +2,7 @@ import { getServerEnv } from "@/lib/env";
 import { socialLinks } from "@/lib/social";
 import { SocialLinks } from "@/components/shared/social-links";
 import Link from "next/link";
-import { BadgeCheck, Bell, BellRing, Bookmark, ChevronRight, Languages, LifeBuoy, LogIn, LogOut, MessageCircle, Pencil, PhoneOff, Settings, ShieldCheck, UserRound, Wallet, Wrench } from "lucide-react";
+import { BadgeCheck, Bell, BellRing, Bookmark, ChevronRight, Languages, LifeBuoy, LogIn, LogOut, MessageCircle, Pencil, PhoneOff, Send, Settings, ShieldCheck, UserRound, Wallet, Wrench } from "lucide-react";
 import type { TFunction } from "@/lib/i18n/translate";
 import { getT } from "@/lib/i18n/server";
 import type { SessionContext } from "@/features/auth/session";
@@ -51,11 +51,21 @@ export async function CabinetPage({ session, mode }: { session: SessionContext |
   // ismni o'zgartirish: ish izlovchi — shaxsiy ma'lumotlar, faqat ish beruvchi — kompaniya sozlamalari (/profile/edit shunga yo'naltiradi)
   const editHref = !session.workerId && session.employerId ? "/company/settings" : "/profile/edit";
   // qolgan hamma narsa — bitta yig'ma "Boshqa sozlamalar" ichida (hech narsa yo'qolmaydi)
+  // ish izlovchiga eng kerakli uchtasi — asosiy ro'yxatda (ega, 2026-11-30: Profil deyarli bo'sh edi, "Yuborgan arizalarim"
+  // umuman yo'q edi); ish beruvchida — avvalgidek yig'ma ichida
+  const seekerRows: { href: string; label: string; icon: typeof Bell; row: string }[] = employer
+    ? []
+    : [
+        { href: "/applications", label: t("easy.cabinet.links.applications"), icon: Send, row: "applications" },
+        { href: "/saved", label: t("easy.cabinet.links.saved"), icon: Bookmark, row: "saved" },
+        ...(session.workerOnboarded ? [{ href: "/profile", label: t("easy.cabinet.links.profile"), icon: UserRound, row: "profile" }] : []),
+      ];
+  const inMain = new Set(seekerRows.map((r) => r.href));
   const links: { href: string; label: string; icon: typeof Bell; show: boolean }[] = [
-    { href: "/saved", label: t("easy.cabinet.links.saved"), icon: Bookmark, show: true },
+    { href: "/saved", label: t("easy.cabinet.links.saved"), icon: Bookmark, show: !inMain.has("/saved") },
     { href: "/messages", label: t("easy.cabinet.links.messages"), icon: MessageCircle, show: true },
     { href: "/cabinet/alerts", label: t("easy.cabinet.links.alerts"), icon: BellRing, show: true },
-    { href: "/profile", label: t("easy.cabinet.links.profile"), icon: UserRound, show: !!(session.workerOnboarded || session.employerId) },
+    { href: "/profile", label: t("easy.cabinet.links.profile"), icon: UserRound, show: !!(session.workerOnboarded || session.employerId) && !inMain.has("/profile") },
     { href: "/cabinet/verification", label: t("easy.cabinet.links.verification"), icon: ShieldCheck, show: !!session.employerId || vacancies.length > 0 },
     { href: "/notifications", label: t("easy.cabinet.links.notifications"), icon: Bell, show: true },
     { href: "/billing", label: t("easy.cabinet.links.billing"), icon: Wallet, show: !employer },
@@ -124,6 +134,15 @@ export async function CabinetPage({ session, mode }: { session: SessionContext |
       ) : null}
 
       <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm" data-cabinet-main>
+        {seekerRows.map((r) => (
+          <li key={r.href}>
+            <Link href={r.href} data-cabinet-row={r.row} className="press flex min-h-14 items-center gap-3 px-4 py-3 text-base font-semibold hover:bg-secondary/60">
+              <r.icon className="size-6 shrink-0 text-primary-ink" aria-hidden />
+              <span className="flex-1">{r.label}</span>
+              <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+            </Link>
+          </li>
+        ))}
         <li>
           <Link href="/settings" data-cabinet-row="language" className="press flex min-h-14 items-center gap-3 px-4 py-3 text-base font-semibold hover:bg-secondary/60">
             <Languages className="size-6 shrink-0 text-primary-ink" aria-hidden />

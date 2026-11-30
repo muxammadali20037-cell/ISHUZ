@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, Sheet } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { applyToVacancy } from "../actions";
+import { chooseMode } from "@/features/mode/actions";
 import { ApplySteps } from "./apply-steps";
 import { errorMessage } from "../i18n-helpers";
 import type { VacancyViewerState } from "../types";
@@ -76,9 +77,15 @@ export function VacancyActions({ vacancy, viewer, layout = "card" }: VacancyActi
 
   // kirish yoki profil to'ldirishdan keyin — aynan shu vakansiyaga, ariza oynasi ochiq holda (F1)
   const applyReturn = encodeURIComponent(`${detailPath}?apply=1`);
+  // ariza yuborayotgan odam — ish izlovchi: kirishda "Ish yoki ishchi qidiryapsizmi?" qayta so'ralmaydi, darhol kirish usuli
+  // (ega, 2026-11-30). Rejim (cookie) avval yoziladi — kirgach ilova ish izlovchi rejimida ochiladi.
+  const toAuth = async () => {
+    await chooseMode("worker").catch(() => null);
+    router.push(`/auth?next=${applyReturn}&role=1`);
+  };
   const onApplyClick = () => {
     if (viewer.kind === "guest") {
-      router.push(`/auth?next=${applyReturn}`);
+      void toAuth();
       return;
     }
     if (viewer.kind === "no_worker" && !viewer.quickApply) {
@@ -106,7 +113,7 @@ export function VacancyActions({ vacancy, viewer, layout = "card" }: VacancyActi
           toast.info(t("jobs.apply.errors.already_applied"));
           return;
         case "not_authenticated":
-          router.push(`/auth?next=${applyReturn}`);
+          void toAuth();
           return;
         case "worker_profile_required":
           router.push(`/onboarding/worker?next=${applyReturn}`);

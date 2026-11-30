@@ -40,7 +40,15 @@
     "title": "Your phone number",
     "why": "Employers will contact you on this number.",
     "other_way": "Enter the number manually",
-    "employer_hint": "Candidates will call this number."
+    "employer_hint": "Candidates will call this number.",
+    "bot_button": "Send via Telegram",
+    "bot_hint": "Telegram opens: tap «✅ Confirm», then «📱 Send number». No SMS code needed.",
+    "bot_wait_title": "Send your number in Telegram",
+    "bot_wait": "In the bot tap «✅ Confirm», then «📱 Send number». Come back to this page — it continues by itself.",
+    "bot_not_yet": "The number hasn't arrived yet. Check that you tapped «📱 Send number» in the bot, or tap the button again.",
+    "bot_check": "I sent it — check",
+    "bot_failed": "Couldn't open the Telegram link. Please try again in a moment.",
+    "bot_rate_limited": "Too many attempts. Please try again in an hour."
   },
   "guest_hint": "Sign in to see the employer's phone number. Sign-in is via Telegram and takes a minute.",
   "guest_login": "Sign in",

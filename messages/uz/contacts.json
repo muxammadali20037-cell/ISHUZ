@@ -40,7 +40,15 @@
     "title": "Telefon raqamingiz",
     "why": "Ish beruvchilar siz bilan shu raqam orqali bog'lanadi.",
     "other_way": "Raqamni qo'lda kiritish",
-    "employer_hint": "Nomzodlar shu raqamga qo'ng'iroq qiladi."
+    "employer_hint": "Nomzodlar shu raqamga qo'ng'iroq qiladi.",
+    "bot_button": "Telegram orqali yuborish",
+    "bot_hint": "Telegram ochiladi: «✅ Tasdiqlash», keyin «📱 Raqamni yuborish». SMS kod kerak emas.",
+    "bot_wait_title": "Telegram'da raqamingizni yuboring",
+    "bot_wait": "Botda «✅ Tasdiqlash», so'ng «📱 Raqamni yuborish» ni bosing. Keyin shu sahifaga qayting — o'zi davom etadi.",
+    "bot_not_yet": "Raqam hali kelmadi. Botda «📱 Raqamni yuborish» ni bosganingizni tekshiring yoki tugmani qayta bosing.",
+    "bot_check": "Yubordim — tekshirish",
+    "bot_failed": "Telegram havolasini ochib bo'lmadi. Birozdan keyin qayta urinib ko'ring.",
+    "bot_rate_limited": "Juda ko'p urinish. Bir soatdan keyin qayta urinib ko'ring."
   },
   "guest_hint": "Ish beruvchining telefon raqamini ko'rish uchun kiring. Kirish Telegram orqali, bir daqiqa.",
   "guest_login": "Kirish",

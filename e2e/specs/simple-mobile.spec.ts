@@ -97,7 +97,7 @@ test("'Yordamchi': alohida to'liq ekran (menyular yo'q); bugungi ishlar yopiq �
   await expect(page.locator("[data-ai-brief] li").first()).toBeVisible();
 });
 
-test("Profil — sodda (2026-11-21, master prompt): ism, telefon, til, chiqish; qolgani — yig'ma «Boshqa sozlamalar» ichida", async ({ page, context }) => {
+test("Profil — sodda (2026-11-21, master prompt): ism, telefon, arizalar, saqlanganlar, til, chiqish; qolgani — yig'ma «Boshqa sozlamalar» ichida", async ({ page, context }) => {
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await page.goto("/cabinet");
@@ -108,7 +108,11 @@ test("Profil — sodda (2026-11-21, master prompt): ism, telefon, til, chiqish; 
   await expect(card).toContainText("Ish izlovchi");
   await expect(card.locator("[data-profile-phone]")).toBeVisible();
   await expect(card.getByRole("link", { name: "Ismni o'zgartirish" })).toHaveAttribute("href", "/profile/edit");
-  // asosiy qatorlar: til (joriy til nomi bilan); ish izlovchida to'lovlar qatori yo'q
+  // asosiy qatorlar: ish izlovchiga — yuborgan arizalar va saqlanganlar (ega, 2026-11-30: avval Profil deyarli bo'sh edi),
+  // til (joriy til nomi bilan); ish izlovchida to'lovlar qatori yo'q
+  await expect(page.locator("[data-cabinet-row='applications']")).toHaveAttribute("href", "/applications");
+  await expect(page.locator("[data-cabinet-row='applications']")).toContainText("Yuborgan arizalarim");
+  await expect(page.locator("[data-cabinet-row='saved']")).toHaveAttribute("href", "/saved");
   await expect(page.locator("[data-cabinet-row='language']")).toContainText("O'zbekcha");
   await expect(page.locator("[data-cabinet-row='billing']")).toHaveCount(0);
   // faqat bitta yig'ma bo'lim — "Boshqa sozlamalar", yopiq
@@ -120,10 +124,10 @@ test("Profil — sodda (2026-11-21, master prompt): ism, telefon, til, chiqish; 
   await expect(links).toBeHidden();
   // chiqish — hech narsani ochmasdan ko'rinadi
   await expect(page.locator("[data-cabinet-logout]")).toBeVisible();
-  // "Boshqa sozlamalar" ichida hech narsa yo'qolmagan: rol, saqlanganlar, sozlamalar, yordam
+  // "Boshqa sozlamalar" ichida hech narsa yo'qolmagan: rol, sozlamalar, yordam (saqlanganlar — endi asosiy ro'yxatda, takror yo'q)
   await more.locator("[data-fold-toggle]").click();
   await expect(more.locator("[data-role-switch]")).toContainText("Ish beruvchiga o'tish");
-  await expect(links.getByRole("link", { name: "Saqlanganlar" })).toBeVisible();
+  await expect(links.getByRole("link", { name: "Saqlanganlar" })).toHaveCount(0);
   await expect(links.getByRole("link", { name: "Sozlamalar" })).toBeVisible();
   await expect(links.getByRole("link", { name: "Yordam", exact: true })).toHaveAttribute("href", "/help");
   const main = page.locator("main");

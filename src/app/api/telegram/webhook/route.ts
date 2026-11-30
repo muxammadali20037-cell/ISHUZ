@@ -78,10 +78,34 @@ async function handleLink(admin: Admin, chatId: number, from: { id: number; user
     if (r.previous_telegram_user_id && r.previous_telegram_user_id !== from.id) {
       await sendTelegramHtml(r.previous_telegram_user_id, `⚠️ ${escapeHtml(t2("notifications.telegram.relinked_old"))}`).catch(() => null);
     }
+    await phoneAfterLink(admin, chatId, from.id, r.profile_id, t2);
     return;
   }
   const key = r.status === "used" ? "link_used" : r.status === "expired" ? "link_expired" : r.status === "linked_elsewhere" ? "link_elsewhere" : "link_invalid";
   await sendTelegramMessage(chatId, tt(key));
+}
+
+/**
+ * Bog'langandan keyin: profilda telefon yo'q bo'lsa (Google orqali kirgan ishchi telefon qadamida — ega, 2026-11-30, SMS
+ * provayder yo'q) — Telegram allaqachon bilgan raqam darhol yoziladi, bilmasa «📱 Raqamni yuborish» so'raladi (kontakt
+ * kelgach `message.contact` yozadi). Sayt raqam paydo bo'lguncha kutadi (TelegramBotPhone).
+ */
+async function phoneAfterLink(admin: Admin, chatId: number, telegramUserId: number, profileId: string, t: ReturnType<typeof makeT>) {
+  const [{ data: own }, { data: tg }] = await Promise.all([
+    admin.from("profile_contacts").select("phone").eq("profile_id", profileId).maybeSingle(),
+    admin.from("telegram_accounts").select("phone").eq("telegram_user_id", telegramUserId).maybeSingle(),
+  ]);
+  if (own?.phone) return;
+  const known = tg?.phone ?? null;
+  if (known && UZ_PHONE.test(known)) {
+    const { data: taken } = await admin.from("profile_contacts").select("profile_id").eq("phone", known).maybeSingle();
+    if (!taken) {
+      await admin.from("profile_contacts").update({ phone: known, phone_verified_at: new Date().toISOString() }).eq("profile_id", profileId);
+      await sendTelegramMessage(chatId, escapeHtml(t("notifications.telegram.phone_linked", { phone: formatPhone(known) })));
+      return;
+    }
+  }
+  await sendTelegramMessage(chatId, escapeHtml(t("notifications.telegram.share_phone_for_profile")), shareContactKeyboard(t("notifications.telegram.share_phone_button")));
 }
 
 /**

@@ -15,6 +15,7 @@ import { toast } from "@/components/ui/toast";
 import { Question, QuestionProgress, useQuestionFlow } from "@/components/shared/question-flow";
 import { savePersonal, sendPhoneChangeCode, verifyPhoneChangeCode } from "../../actions";
 import { TelegramPhoneShare } from "@/features/contacts/telegram-phone-share";
+import { TelegramBotPhone } from "@/features/contacts/telegram-bot-phone";
 import { useTelegram } from "@/lib/telegram/provider";
 import { onboardingPersonalSchema, type OnboardingPersonalInput } from "../../schema";
 import type { DraftContacts, DraftProfile } from "../../types";
@@ -74,8 +75,13 @@ export function Step1Personal({ profile, contacts }: { userId: string; profile: 
 
 /**
  * Telefon: bor bo'lsa faqat o'qish (RLS o'zgartirishga yo'l qo'ymaydi).
- * Yo'q bo'lsa (Telegram orqali kirganlar) — Supabase Auth "phone change" OTP orqali qo'shiladi.
+ * Yo'q bo'lsa (Google / Telegram orqali kirganlar) — Telegram tasdiqlagan raqam: Telegram ilovasi ichida bitta tugma
+ * (requestContact), brauzerda — bot orqali (bir martalik bog'lash havolasi, bot raqam so'raydi). Supabase "phone change"
+ * SMS kodi faqat SMS provayder ulangan bo'lsa (NEXT_PUBLIC_SMS_OTP=1): hozir provayder yo'q — avval bu yo'l doim xato
+ * berib, Google orqali kirgan ishchilar shu qadamda qolib ketardi (ega, 2026-11-30).
  */
+const SMS_ENABLED = process.env.NEXT_PUBLIC_SMS_OTP === "1";
+
 export function PhoneField({ contacts }: { contacts: DraftContacts | null }) {
   const { t } = useT();
   const router = useRouter();
@@ -94,7 +100,7 @@ export function PhoneField({ contacts }: { contacts: DraftContacts | null }) {
 
   const { webApp } = useTelegram();
   const tgShare = !!webApp?.requestContact;
-  const [showSms, setShowSms] = useState(!tgShare);
+  const [showSms, setShowSms] = useState(false);
 
   if (contacts?.phone) {
     return (
@@ -149,6 +155,11 @@ export function PhoneField({ contacts }: { contacts: DraftContacts | null }) {
     });
   };
 
+  const onShared = () => {
+    toast.success(t("onboarding.worker.personal.phone_verified"));
+    router.refresh();
+  };
+
   if (!showSms) {
     return (
       <div className="space-y-4">
@@ -156,15 +167,12 @@ export function PhoneField({ contacts }: { contacts: DraftContacts | null }) {
           <h2 className="text-2xl font-extrabold leading-tight tracking-tight">{t("contacts.share.title")}</h2>
           <p className="mt-1 text-muted-foreground">{t("contacts.share.why")}</p>
         </div>
-        <TelegramPhoneShare
-          onShared={() => {
-            toast.success(t("onboarding.worker.personal.phone_verified"));
-            router.refresh();
-          }}
-        />
-        <button type="button" onClick={() => setShowSms(true)} className="w-full text-center text-sm font-medium text-muted-foreground hover:text-foreground">
-          {t("contacts.share.other_way")}
-        </button>
+        {tgShare ? <TelegramPhoneShare onShared={onShared} /> : <TelegramBotPhone onShared={onShared} />}
+        {SMS_ENABLED ? (
+          <button type="button" onClick={() => setShowSms(true)} className="w-full text-center text-sm font-medium text-muted-foreground hover:text-foreground">
+            {t("contacts.share.other_way")}
+          </button>
+        ) : null}
       </div>
     );
   }
