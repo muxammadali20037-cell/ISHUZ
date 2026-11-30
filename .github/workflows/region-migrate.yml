@@ -16,7 +16,8 @@ name: Region migration (Mumbai → Frankfurt)
 #   NEW_SUPABASE_DB_URL        — YANGI loyiha (Session pooler, parol bilan)
 #   OLD_SUPABASE_SERVICE_KEY   — eski loyiha service_role (secret) kaliti — fayllarni o'qish uchun
 #   NEW_SUPABASE_SERVICE_KEY   — yangi loyiha service_role (secret) kaliti — fayllarni yozish uchun
-#   CRON_SECRET                — Vercel'dagi CRON_SECRET bilan bir xil (pg_cron → sayt)
+#   CRON_SECRET                — ixtiyoriy: Vercel'dagi CRON_SECRET bilan bir xil (pg_cron → sayt). Berilmasa — eski bazaning
+#                                vault'idagi `ishuz_cron_secret` olinadi (pg_cron hozir aynan shu bilan saytga murojaat qiladi)
 # O'zgaruvchi (Variables): NEW_SUPABASE_URL — https://<yangi-ref>.supabase.co
 
 on:
@@ -60,7 +61,7 @@ jobs:
       - name: Sozlama va tasdiq
         run: |
           missing=""
-          for k in OLD_DB_URL NEW_DB_URL OLD_SUPABASE_SERVICE_KEY NEW_SUPABASE_SERVICE_KEY CRON_SECRET NEW_SUPABASE_URL; do
+          for k in OLD_DB_URL NEW_DB_URL OLD_SUPABASE_SERVICE_KEY NEW_SUPABASE_SERVICE_KEY NEW_SUPABASE_URL; do
             [ -n "${!k}" ] || missing="$missing $k"
           done
           if [ -n "$missing" ]; then echo "::error::Yetishmayapti:$missing (docs/FRANKFURT_MIGRATION.md §2)"; exit 1; fi
@@ -141,6 +142,15 @@ jobs:
       - name: Manzillar, vault va cron
         run: |
           # OLD_REF, NEW_REF, APP_URL, CRON_SECRET — muhitdan (\getenv); buyruq satrida sir yo'q
+          if [ -z "$CRON_SECRET" ]; then
+            # GitHub sirida yo'q — eski bazaning vault'idan (pg_cron hozir shu bilan saytga murojaat qiladi, javoblar 200).
+            # Qiymat hech qayerga chiqarilmaydi va darhol maskalanadi.
+            CRON_SECRET="$(psql "$OLD_DB_URL" -At -c "select decrypted_secret from vault.decrypted_secrets where name = 'ishuz_cron_secret'")"
+            if [ -z "$CRON_SECRET" ]; then echo "::error::CRON_SECRET yo'q: GitHub sirida ham, eski bazaning vault'ida ham"; exit 1; fi
+            echo "::add-mask::$CRON_SECRET"
+            export CRON_SECRET
+            echo "CRON_SECRET: eski bazaning vault'idan olindi" >> "$GITHUB_STEP_SUMMARY"
+          fi
           psql "$NEW_DB_URL" -v ON_ERROR_STOP=1 -q -f scripts/migrate/post-restore.sql
           psql "$NEW_DB_URL" -At -c "select count(*) || ' ta cron vazifa' from cron.job" >> "$GITHUB_STEP_SUMMARY"
 

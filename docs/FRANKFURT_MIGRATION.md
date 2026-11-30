@@ -26,6 +26,10 @@ Hammasi `.github/workflows/region-migrate.yml` da: qo'lda ishga tushadi, eski ba
 
 ## 2. Ega tayyorlaydi (bir marta, ~20 daqiqa)
 
+**Holat (2026-11-30):** ISHUZ-EU (`mbgynirgqejymcuqcudq`) bo'sh, `pg_cron`/`pg_net` yoqilgan; Auth URL'lar sozlangan;
+Google Cloud'da yangi callback qo'shilgan; GitHub: `NEW_SUPABASE_DB_URL`, `NEW_SUPABASE_SERVICE_KEY`, `OLD_SUPABASE_SERVICE_KEY`,
+o'zgaruvchilar `NEW_SUPABASE_URL`, `APP_URL`. Qolgan: ISHUZ-EU'da Google provider (Client Secret — ega), keyin sinov.
+
 1. **Yangi loyiha.** supabase.com/dashboard → New project → nomi `ISHUZ-EU`, hudud **Central EU (Frankfurt)**,
    kuchli parol (parol menejerda saqlang). Bepul tarifda 2 ta loyiha mumkin — eski loyiha ko'chirishdan keyin ham bir
    muddat turadi.
@@ -34,11 +38,12 @@ Hammasi `.github/workflows/region-migrate.yml` da: qo'lda ishga tushadi, eski ba
    - `NEW_SUPABASE_DB_URL` — yangi loyiha → Connect → **Session pooler** satri, `[YOUR-PASSWORD]` o'rniga parol;
    - `NEW_SUPABASE_SERVICE_KEY` — yangi loyiha → Settings → API Keys → `service_role` (yoki secret) kaliti;
    - `OLD_SUPABASE_SERVICE_KEY` — eski loyihaning shu kaliti (Vercel'dagi `SUPABASE_SERVICE_ROLE_KEY` bilan bir xil);
-   - `CRON_SECRET` — Vercel'dagi `CRON_SECRET` bilan bir xil;
-   - **Variables** bo'limida: `NEW_SUPABASE_URL` = `https://<yangi-ref>.supabase.co`.
+   - `CRON_SECRET` — **ixtiyoriy** (2026-11-30): berilmasa, ish eski bazaning vault'idagi `ishuz_cron_secret` ni oladi
+     (pg_cron hozir aynan shu bilan saytga murojaat qiladi) — qiymat logga chiqmaydi;
+   - **Variables** bo'limida: `NEW_SUPABASE_URL` = `https://<yangi-ref>.supabase.co`, `APP_URL` = `https://ishtopdim.uz`.
    `SUPABASE_DB_URL` (eski) zaxira uchun allaqachon bor.
 4. **Auth sozlamalari** (yangi loyiha → Authentication):
-   - URL Configuration: Site URL va Redirect URLs — eski loyihadagidek (`https://ishuz.vercel.app`, `https://ishuz.vercel.app/**`);
+   - URL Configuration: Site URL `https://ishtopdim.uz`, Redirect URLs `https://ishtopdim.uz/**` va `https://ishuz.vercel.app/**`;
    - Providers → Google: eski loyihadagi Client ID va Client Secret (docs/GOOGLE_LOGIN.md §3);
    - Google Cloud Console → o'sha OAuth client → Authorized redirect URIs ga qo'shing:
      `https://<yangi-ref>.supabase.co/auth/v1/callback` (eskisi ham ko'chirish tugaguncha qolsin).
