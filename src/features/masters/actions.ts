@@ -36,6 +36,7 @@ import { getDistricts, getRegions } from "@/lib/reference";
 import { checkStoredPhotos } from "@/features/moderation/service";
 import { attachDraftImage } from "@/features/listing-image/server";
 import { postListingNow } from "@/features/telegram-channel/autopost";
+import { masterSlug } from "./slug";
 
 /**
  * "Universal ustalar" — server amallari. Yozish faqat egasi nomidan (RLS + triggerlar), holat o'tishlari bazada tekshiriladi;
@@ -44,16 +45,6 @@ import { postListingNow } from "@/features/telegram-channel/autopost";
 
 async function ipKey(): Promise<string> {
   return subjectHash("ip", ipBucket(requestIp(await headers())));
-}
-
-function slugFor(title: string, id: string): string {
-  const base = title
-    .toLowerCase()
-    .replace(/[ʻʼ'’`]/g, "")
-    .replace(/[^a-z0-9а-яёўқғҳ]+/giu, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
-  return `${base || "usta"}-${id.slice(0, 8)}`;
 }
 
 function revalidateMasters() {
@@ -154,7 +145,7 @@ export async function saveMasterListing(
       ...row,
       id,
       owner_profile_id: session.userId,
-      slug: slugFor(v.title, id),
+      slug: masterSlug(v.title, id),
       status: v.submit ? "pending_review" : "draft",
     })
     .select("id, status")
@@ -223,7 +214,7 @@ export async function publishMasterQuick(
   const { error } = await supabase.from("master_listings").insert({
     id,
     owner_profile_id: session.userId,
-    slug: slugFor(title, id),
+    slug: masterSlug(title, id),
     status: "pending_review",
     category_id: category.id,
     display_name: displayName,

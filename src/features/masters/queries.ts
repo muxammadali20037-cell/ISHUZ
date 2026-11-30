@@ -7,6 +7,7 @@ import { createPublicClient, REFERENCE_CACHE } from "@/lib/supabase/public";
 import { getRegions } from "@/lib/reference";
 import type { MasterSearchParams } from "./schema";
 import { understandMasterQuery } from "./understand";
+import { normalizeMasterSlug } from "./slug";
 import {
   MASTER_PAGE_SIZE,
   type MasterCategory,
@@ -147,8 +148,9 @@ export async function searchMasters(
 
 /** Bitta e'lon (faqat faol); topilmasa null */
 export const getMasterBySlug = cache(
-  async (slug: string): Promise<MasterDetail | null> => {
-    if (!/^[a-z0-9-]{3,140}$/.test(slug)) return null;
+  async (rawSlug: string): Promise<MasterDetail | null> => {
+    const slug = normalizeMasterSlug(rawSlug);
+    if (!slug) return null;
     const { data, error } = await createPublicClient().rpc(
       "master_listing_public",
       { p_slug: slug },

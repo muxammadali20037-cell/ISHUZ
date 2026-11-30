@@ -1,5 +1,16 @@
 # O'zgarishlar jurnali
 
+## 2026-11-30 · Kirill nomli usta e'lonlari ochilmasdi (`fix/master-unicode-slug`)
+
+- **Xato**: usta e'loni manzili sarlavhadan yasaladi va kirill sarlavha kirillcha qoladi (`кондиционер-устаси-…`), lekin
+  sahifa slug'ni faqat lotin (`^[a-z0-9-]+$`) deb tekshirardi va Next.js'dan kelgan foiz-kodlangan parametrni (`%D0%BA…`)
+  dekodlamasdi — bunday e'lonlar hammaga **404** berardi (vakansiyalarda shu xato avval `normalizeVacancySlug` bilan tuzatilgan).
+  Prod'da (2026-11-30) 7 ta faol e'londan 3 tasi shunday edi; katalogda ko'rinardi, bosilganda ochilmasdi.
+  (0097 tekshiruvidan keyin prod'ni ko'rib chiqishda topildi; vakansiya va kompaniya sahifalarida bu muammo yo'q.)
+- **Tuzatish**: slug yasash, dekodlash va tekshirish bitta joyda (`features/masters/slug.ts`, `normalizeMasterSlug`): bir xil alifbo (lotin + `а-я ё ў қ ғ ҳ`).
+  Slug'lar o'zgarmaydi — eski havolalar ishlayveradi. Testlar: `slug.test.ts` (yasalgan har qanday slug ochiladi),
+  e2e `masters.spec.ts` (kirill nomli e'lon mehmonga 200 va sarlavha bilan ochiladi; tuzatishsiz stendda 404 bilan yiqildi).
+
 ## 2026-11-30 · Prod jurnalidagi xatolar tuzatildi (0097) (`fix/prod-errors`)
 
 So'nggi 7 kunlik Vercel xato jurnali va Supabase maslahatchisi tahlili bo'yicha.
