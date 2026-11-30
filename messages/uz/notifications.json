@@ -124,7 +124,8 @@
     "web_login_cancelled": "Kirish bekor qilindi.",
     "web_login_used": "Bu kirish so'rovi allaqachon ishlatilgan. Saytda «Telegram orqali kirish»ni qayta bosing.",
     "web_login_expired": "Kirish so'rovi muddati tugagan (5 daqiqa). Saytda «Telegram orqali kirish»ni qayta bosing.",
-    "web_login_invalid": "Kirish havolasi noto'g'ri. Saytda «Telegram orqali kirish»ni qayta bosing."
+    "web_login_invalid": "Kirish havolasi noto'g'ri. Saytda «Telegram orqali kirish»ni qayta bosing.",
+    "share_phone_for_profile": "Ish beruvchilar siz bilan bog'lanishi uchun telefon raqamingizni yuboring — pastdagi tugmani bosing 👇"
   },
   "listing": {
     "listing_expiring_title": "E'loningiz ertaga tugaydi",

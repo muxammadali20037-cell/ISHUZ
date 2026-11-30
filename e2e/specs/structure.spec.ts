@@ -102,11 +102,13 @@ test.describe("tuzilma", () => {
     await expect(main.getByRole("heading", { level: 2, name: "Jasur Ishchi" })).toBeVisible();
     await expect(main.locator("[data-profile-card]")).toContainText("Ish izlovchi");
     await expect(main.locator("[data-profile-phone]")).toBeVisible();
+    // 2026-11-30 (ega: "Qulaylik 4–6"): ish izlovchiga «Yuborgan arizalarim» va «Saqlanganlar» — asosiy ro'yxatda,
+    // yig'mada takrorlanmaydi; takliflar yo'q (2026-11-21: "bog'lanish faqat telefon orqali")
+    await expect(main.locator("[data-cabinet-main]").getByRole("link", { name: "Yuborgan arizalarim" })).toHaveAttribute("href", "/applications");
+    await expect(main.locator("[data-cabinet-main]").getByRole("link", { name: "Saqlanganlar", exact: true })).toHaveAttribute("href", "/saved");
     await main.locator("[data-fold='more'] [data-fold-toggle]").click();
-    await expect(main.locator("[data-cabinet-links]").getByRole("link", { name: "Saqlanganlar", exact: true })).toHaveAttribute("href", "/saved");
-    // arizalar va takliflar yo'q (2026-11-21: "bog'lanish faqat telefon orqali")
-    await expect(main.locator("[data-cabinet-links]").getByRole("link", { name: "Yuborgan arizalarim" })).toHaveCount(0);
-    await expect(main.locator("[data-cabinet-links]").getByRole("link", { name: "Ishga takliflar" })).toHaveCount(0);
+    await expect(main.locator("[data-cabinet-links]").getByRole("link", { name: "Saqlanganlar", exact: true })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: "Ishga takliflar" })).toHaveCount(0);
   });
 
   test("rol tanlash: ikki ingichka tugma (rasmsiz), bitta bosish, tanlov qurilmada saqlanadi", async ({ page, context }) => {

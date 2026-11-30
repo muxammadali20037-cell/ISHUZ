@@ -1,5 +1,25 @@
 # O'zgarishlar jurnali
 
+## 2026-11-30 · Telefon qadami Telegram orqali; ariza, kabinet, tanishuv qulayroq (`fix/phone-via-telegram`)
+
+Ega: "SMS yo'lini tuzatish", "Qulaylik 4–6 + tanishuv oynasi". Migratsiya yo'q.
+
+- **Telefon qadami (berk yo'l edi).** SMS provayder yo'q — Google orqali kirgan ishchi «Kod yuborish»da to'xtab qolardi.
+  Endi saytda «Telegram orqali raqamni yuborish»: bot ochiladi (0085 bog'lash havolasi `sub_<token>`), bog'langach
+  Telegram bilgan raqam darhol yoziladi, bilmasa bot «📱 Raqamni yuborish» tugmasini beradi. Sayt raqam paydo
+  bo'lguncha 3 soniyada bir tekshiradi («Yubordim — tekshirish» tugmasi ham bor). SMS yo'li faqat
+  `NEXT_PUBLIC_SMS_OTP=1` bo'lsa ko'rinadi. Band raqam boshqa profilga yozilmaydi.
+- **Ariza (4).** Mehmon «Ariza yuborish»ni bossa — «Ish yoki ishchi qidiryapsizmi?» qayta so'ralmaydi: rol «ish izlovchi»
+  bo'lib, darhol kirish usuli ochiladi; kirgach o'sha vakansiyaga, ariza oynasi bilan qaytadi.
+- **Kasblar tartibi (5).** Bosh sahifa takliflarida ko'p qidiriladigan kasblar oldinda (Sotuvchi, Haydovchi, Oshpaz…),
+  `common-professions.ts` — 30 ta; qolganlari alifbo bo'yicha.
+- **Kabinet (6).** Ish izlovchi uchun tepada: «Yuborgan arizalarim», «Saqlanganlar», «Profilim (batafsil)» — pastki
+  ro'yxatda takrorlanmaydi.
+- **Tanishuv oynasi** o'zi faqat bosh sahifada boshlanadi (boshqa sahifada birinchi kirishda chiqib, ishni to'sardi);
+  «Yordam»dan qo'lda ochish o'zgarmadi.
+- Testlar: `link-phone.test.ts` (raqam yo'q — so'raladi / Telegram bilsa — yoziladi / band — so'raladi / bor — tegilmaydi),
+  `common-professions.test.ts`; e2e — `onboarding-phone.spec.ts` (yangi), journey-apply, simple-mobile, tour.
+
 ## 2026-11-30 · Birinchi ekran telefonda: hech narsa tugmalarni yopmaydi (`fix/first-screen`)
 
 Ega: "saytni qulay qilish" → telefonda mehmon / ish izlovchi / ish beruvchi yo'llari ko'rib chiqildi; ega 1–3 ni tanladi.

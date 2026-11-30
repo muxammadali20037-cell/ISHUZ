@@ -8,6 +8,7 @@ import { searchProfessions } from "@/features/professions/queries";
 import { isProhibitedProfession } from "@/features/moderation/policy";
 import { withWorkerExtraKeys } from "@/features/find/worker-extras";
 import type { WorkerExtraKey } from "@/features/post/requirements";
+import { byCommonness } from "./common-professions";
 
 export interface ChatProfession {
   id: string;
@@ -44,8 +45,10 @@ const popular = unstable_cache(
     const topIds = [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, POPULAR_MAX).map(([id]) => id);
     const [byId, common] = await Promise.all([
       topIds.length ? db.from("profession_nodes").select("id, name_uz, name_ru, name_en, selectable").in("id", topIds) : Promise.resolve({ data: [] as Node[] }),
-      db.from("profession_nodes").select("id, name_uz, name_ru, name_en, selectable").eq("is_popular", true).eq("selectable", true).eq("is_active", true).order("sort_order").order("name_uz").limit(POPULAR_MAX),
+      db.from("profession_nodes").select("id, name_uz, name_ru, name_en, selectable").eq("is_popular", true).eq("selectable", true).eq("is_active", true).limit(500),
     ]);
+    // daraxt tartibi (sort_order) — ota guruh ichidagi tartib, ommaboplik emas: eng ko'p uchraydigan ishlar birinchi
+    common.data?.sort(byCommonness);
     const nodes = new Map<string, Node>();
     for (const id of topIds) {
       const n = (byId.data ?? []).find((x) => x.id === id);

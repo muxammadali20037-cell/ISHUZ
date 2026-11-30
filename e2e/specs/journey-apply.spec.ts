@@ -58,6 +58,10 @@ for (const vp of VIEWPORTS) {
     await page.getByRole("button", { name: "Ariza yuborish" }).last().click();
     await page.waitForURL(/\/auth\?next=/);
     expect(new URL(page.url()).searchParams.get("next")).toBe(`${jobUrl}?apply=1`);
+    // ariza yuborayotgan — ish izlovchi: "Ish yoki ishchi qidiryapsizmi?" qayta so'ralmaydi, darhol kirish usuli (2026-11-30)
+    await expect(page.getByRole("heading", { name: "Ish yoki ishchi qidiryapsizmi?" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Kirish usuli" })).toBeVisible();
+    expect((await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("worker");
 
     // 4. kirdi → qaytdi → ariza oynasi o'zi ochiq → "Ariza yuborildi" → arizani ko'rish
     await loginAs(context, USERS.workerB);

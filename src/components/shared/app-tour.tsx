@@ -82,6 +82,9 @@ export function AppTour() {
   useEffect(() => {
     if (pathname !== "/" && pathname !== "/chat") return;
     const forced = new URLSearchParams(window.location.search).get("tour") === "1";
+    // o'zi boshlanishi — faqat bosh sahifada (ega, 2026-11-30): chatda odam ish boshlab qo'ygan («Ish qidiryapman»ni bosgan) —
+    // tanishuv oynasi savolni yopib qo'yardi. Chatda faqat so'ralganda (?tour=1, yordam sahifasidan)
+    if (!forced && pathname !== "/") return;
     if (!forced && tourSeen(readCookie(TOUR_COOKIE), panel)) return;
     let tries = 0;
     let timer = 0;

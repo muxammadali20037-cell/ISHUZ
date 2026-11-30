@@ -1,7 +1,9 @@
 "use server";
 
+import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { getServerEnv } from "@/lib/env";
 import type { ActionResult } from "@/features/auth/actions";
 import { getSession } from "@/features/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -44,4 +46,23 @@ export async function getMyPhone(): Promise<string | null> {
   const supabase = await createClient();
   const { data } = await supabase.from("profile_contacts").select("phone").eq("profile_id", session.userId).maybeSingle();
   return data?.phone ?? null;
+}
+
+/**
+ * Brauzerda (Telegram ilovasidan tashqarida) telefonni tasdiqlash: bir martalik /start havolasi (15 daqiqa, faqat xeshi
+ * bazada — 0051 create_telegram_link_token, rolsiz: obuna emas, faqat bog'lash). Bot avval qaysi hisob ekanini ko'rsatib
+ * tasdiq so'raydi, so'ng raqam so'raydi («📱 Raqamni yuborish») — Telegram tasdiqlagan raqam profilga yoziladi.
+ * SMS provayder yo'q (ega, 2026-11-30: SMS yo'li doim xato berardi — Google orqali kirganlar telefon qadamida qolib ketardi).
+ */
+export async function telegramPhoneLink(): Promise<ActionResult<{ url: string }>> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "not_authenticated" };
+  const { TELEGRAM_BOT_USERNAME } = getServerEnv();
+  if (!TELEGRAM_BOT_USERNAME) return { ok: false, error: "generic" };
+  const token = randomBytes(32).toString("base64url");
+  const hash = createHash("sha256").update(token).digest("hex");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_telegram_link_token", { p_token_hash: hash });
+  if (error) return { ok: false, error: /rate_limited/.test(error.message) ? "rate_limited" : code(error.message) };
+  return { ok: true, data: { url: `https://t.me/${TELEGRAM_BOT_USERNAME.replace(/^@/, "")}?start=sub_${token}` } };
 }
