@@ -1,5 +1,21 @@
 # O'zgarishlar jurnali
 
+## 2026-11-30 · Frankfurt: sinov ko'chirish o'tdi (`chore/migrate-cron-secret-from-vault`)
+
+Ega: "frankfurtga ko'chiraylik", "qolganini o'zing qil".
+
+- **Natija** (ISHUZ-EU, `mode = rehearse`): sxema 1:1 (ustunlar, 349 funksiya, siyosatlar, triggerlar, indekslar, cheklovlar,
+  huquqlar, enum'lar), 123 jadval / 8727 qator 1:1, 113 fayl 12 bucket'da 1:1. Prod faqat o'qildi.
+- `CRON_SECRET` GitHub sirida bo'lmasa — eski bazaning vault'idan olinadi (qiymat maskalanadi).
+- Sxema barmoq izi funksiya matnini tekislaydi (CRLF, `--` izohlar, bo'sh qatorlar): prod'dagi 121 ta "farq" shundan edi, kod bir xil.
+- Qayta ishga tushirish: replica rejimida FK kaskadlari ishlamagani uchun `auth.mfa_factors` qolib ketib, ikkinchi yuklash
+  yiqilardi — endi auth'ning har jadvali alohida tozalanadi (mahalliy bazada ketma-ket 2 marta sinaldi).
+- Fayllar qadami: `tee` xatoni yashirardi (`pipefail` yo'q edi) — endi xato bo'lsa ish qizil tugaydi va yakuniy rejimda kalit
+  almashtirish to'xtatiladi; service kalitlardagi ortiqcha qator tashlanishi olib tashlanadi, format/rol/loyiha tekshiriladi,
+  kalit qiymati hech qayerga chiqmaydi.
+- Sinovda yangi bazaning cron'i o'chiq (u ham prod saytni chaqirayotgan edi — 07:35–07:50 UTC orasida tick ikki baravar
+  ishladi; topilgach darhol to'xtatildi). `mode = final` cron'ni yoqadi; eski loyiha cron'ini o'chirish — yakuniy qadamlar ro'yxatida.
+
 ## 2026-11-30 · Kirish oynasi kompyuterda: chapda brend paneli (`feat/auth-desktop-panel`)
 
 Ega: "kirish oynasini kompyuterda ideal qilish kerak, juda prostoy bo'lib qolgan".
