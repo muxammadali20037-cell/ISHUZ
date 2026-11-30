@@ -18,7 +18,7 @@ ochilmay qoladi). Vercel loyihasiga qo'shilgan (2026-11-29): `ishtopdim.uz` — 
 
 **Holat (2026-11-29):** DNS ishlayapti (`ishtopdim.uz` va `www`), SSL bor; `APP_URL`/`NEXT_PUBLIC_APP_URL` =
 `https://ishtopdim.uz` (oldingi — `https://ishuz.vercel.app`), Supabase Site URL/Redirect URLs va BotFather `/setdomain` —
-ega bajardi. Google orqali kirish hali sozlanmagan (Frankfurt'dan keyin — darhol yangi domen bilan). Yangi yozuvlar odatda 5–30 daqiqada
+ega bajardi. Google orqali kirish 2026-11-30 yoqildi (`docs/GOOGLE_LOGIN.md`). Yangi yozuvlar odatda 5–30 daqiqada
 ishlaydi; Vercel SSL sertifikatini o'zi chiqaradi. Tekshiruv (Claude): Vercel'da domen «Valid Configuration», `https://ishtopdim.uz/api/health` → ok.
 
 ## 2. Saytni yangi domenga o'tkazish (DNS ishlagach)
@@ -34,6 +34,10 @@ ishlaydi; Vercel SSL sertifikatini o'zi chiqaradi. Tekshiruv (Claude): Vercel'da
    qo'shing; Application home page / Privacy policy havolalarini yangi domenga o'zgartiring. Callback manzili (Supabase)
    o'zgarmaydi.
 5. **Claude (ega ruxsati bilan):** bazadagi `ishuz_app_url` (vault) → `https://ishtopdim.uz` — pg_cron chaqiruvlari
-   yangi manzilga; Telegram webhook — `/api/telegram/setup` orqali yangi manzilga (eski manzil ham ishlayveradi, shoshilinch emas).
+   yangi manzilga; Telegram webhook — `/api/telegram/setup` orqali yangi manzilga.
+   **Bajarildi (2026-11-30):** vault `ishuz_app_url` = `https://ishtopdim.uz`; webhook → `https://ishtopdim.uz/api/telegram/webhook`
+   (setup javobi: webhook, menyu tugmasi, buyruqlar — ok). Sabab: 27-noyabrdan beri botga yozilgan xabarlar saytga
+   yetib kelmagan (`telegram_updates` bo'sh, 29–30-noyabrdagi 6 ta «Telegram orqali kirish» urinishining birortasi
+   tasdiqlanmagan) — eski manzil ishlayveradi degan taxmin noto'g'ri chiqdi. Tekshiruv: `telegram_updates.received_at` yangilanadi.
 6. **Keyin:** Payme/Click kabinetlarida endpoint manzillari — `https://ishtopdim.uz/api/payments/...`; Google Play ilovasi
    (TWA) — `ishtopdim.uz` bilan yig'iladi (`/.well-known/assetlinks.json` yangi domenda ham ochiladi).

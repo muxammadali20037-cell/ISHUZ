@@ -3,16 +3,12 @@
 Kod tayyor. Tugma saytda **o'zi chiqmaydi** — Supabase'da Google yoqilgandan keyin 5 daqiqa ichida paydo bo'ladi.
 Yoqilmaguncha hech narsa o'zgarmaydi.
 
-**Holat (2026-11-30): YOQILGAN.** Google Cloud loyihasi `ish-topdim` («Ish topdim», ikromovvich@gmail.com):
-brending (ishtopdim.uz, /privacy, /terms; logo yo'q), Audience — External, **In production**; OAuth client «Ish topdim web»
-(origin `https://ishtopdim.uz`, redirect `https://oquqqubmicldvreeqgsg.supabase.co/auth/v1/callback`).
-Supabase: Google ENABLED, Site URL `https://ishtopdim.uz`, Redirect URLs `https://ishtopdim.uz/**`, `https://ishuz.vercel.app/**`.
-Prod'da tekshirildi: /auth → «Войти через Google» → Google hisob tanlash oynasi (xatosiz).
-User support email hozircha ikromovvich@gmail.com — ishtopdim.uz@gmail.com'ni loyihaga Owner qilib qo'shib, Branding'da almashtirish mumkin.
-
-**Frankfurt'ga ko'chganda:** Google Cloud → Clients → «Ish topdim web» → Authorized redirect URIs'ga
-`https://mbgynirgqejymcuqcudq.supabase.co/auth/v1/callback` qo'shiladi, Branding → Authorized domains'ga
-`mbgynirgqejymcuqcudq.supabase.co`; yangi Supabase loyihasida Google provider'ga o'sha Client ID/Secret qo'yiladi.
+**Holat (2026-11-30): YOQILGAN, Frankfurt loyihasida.** Google Cloud loyihasi `ish-topdim` («Ish topdim», egasining
+Google hisobi): brending (ishtopdim.uz, /privacy, /terms; logo yo'q), Audience — External, **In production**; OAuth client
+«Ish topdim web» (origin `https://ishtopdim.uz`, redirect `https://mbgynirgqejymcuqcudq.supabase.co/auth/v1/callback`).
+Supabase (`mbgynirgqejymcuqcudq`): Google provider ENABLED (ko'chirish kuni ega saqladi, Claude API orqali tekshirdi).
+User support email hozircha egasining shaxsiy Gmail'i — ishtopdim.uz@gmail.com'ni loyihaga Owner qilib qo'shib,
+Branding'da almashtirish mumkin.
 
 Quyidagi ishlarni faqat egasi qiladi (Google hisobi va Supabase paroli kerak). Client Secret'ni hech kimga
 (jumladan Claude'ga) yubormang — uni faqat Supabase'ga qo'yasiz.
