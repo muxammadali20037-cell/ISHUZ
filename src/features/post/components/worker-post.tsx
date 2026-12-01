@@ -13,7 +13,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Eye, RotateCcw } from "lucide-r
 import { AiAvatar } from "@/components/shared/ai-avatar";
 import { useT } from "@/lib/i18n/client";
 import { callAction } from "@/lib/action-call";
-import { normalizePhone, formatPhone, formatMoney } from "@/lib/format";
+import { normalizePhone } from "@/lib/format";
 import type { Category, District, Region } from "@/lib/reference";
 import { Input, Textarea } from "@/components/ui/input";
 import { ProfessionPicker } from "@/features/professions/components/profession-picker";
@@ -55,14 +55,15 @@ import {
   CustomProfessionCard,
   FieldError,
   LocalChangesNotice,
-  ReviewRow,
   WizardFrame,
   professionLabels,
   scrollToError,
 } from "./wizard-frame";
 import { parseWorkerAge, withPersonLine, workerPersonLine } from "../requirements";
 
-const TOTAL = 4;
+/** 2026-12-01 (ega): 4 qadam → 2 qadam — 1) kasb va joy bitta oynada; 2) o'zingiz haqingizda + "Joylash" (alohida
+ * "Tekshirish" qadami yo'q: rasm, kanal va raqam eslatmalari 2-qadam oxirida) */
+const TOTAL = 2;
 const PATH = "/post/worker";
 
 const emptyDraft = (): WorkerDraft => ({
@@ -108,7 +109,7 @@ const FIELD_ERROR = {
 } as const;
 
 /**
- * "Ish qidiryapman": 1/4 Kasb → 2/4 Hudud → 3/4 O'zingiz haqingizda → 4/4 Tekshirish va joylash.
+ * "Ish qidiryapman": 1/2 Kasb va joy → 2/2 O'zingiz haqingizda va joylash.
  * Hisob faqat joylashda kerak; javoblar shu qurilmada saqlanadi va kirgandan keyin shu qadamga qaytiladi.
  */
 export function WorkerPost({
@@ -142,7 +143,7 @@ export function WorkerPost({
 }) {
   // shu e'lonning manzili (kirishdan keyin qaytish, qadam havolalari): asosiy / yangi / tahrirlanayotgan e'lon
   const path = listingId ? `${PATH}?listing=${listingId}&` : newListing ? `${PATH}?new=1&` : `${PATH}?`;
-  const { t, name, tEnum, locale } = useT();
+  const { t, name, tEnum } = useT();
   const router = useRouter();
   const {
     draft,
@@ -182,6 +183,21 @@ export function WorkerPost({
   // "Yordamchi bilan to'ldirish" ochilganmi (ega, 2026-11-15: avval katta karta kasb savolidan oldin turardi — chalkash)
   const [chatOpen, setChatOpen] = useState(false);
   const chatWasActive = useRef(false);
+  // kasb tanlangach — joy bo'limiga silliq o'tish (qayta ochilgan qoralamada emas, faqat tanlash paytida)
+  const placeRef = useRef<HTMLDivElement>(null);
+  const placeNext = useRef(false);
+  const choiceKey = draft.profession?.id ?? draft.custom?.text ?? null;
+  useEffect(() => {
+    if (!placeNext.current || !choiceKey) return;
+    placeNext.current = false;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => placeRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
+  }, [choiceKey]);
+  const focusField = (id: string) => {
+    const el = document.getElementById(id);
+    el?.scrollIntoView({ block: "center" });
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus();
+  };
   // suhbat "Qaytadan boshlash" bilan to'xtatilsa — oddiy tanlovga (kasblar ro'yxati) qaytiladi
   const onChatActive = useCallback((active: boolean) => {
     if (!active && chatWasActive.current) setChatOpen(false);
@@ -202,7 +218,7 @@ export function WorkerPost({
     about: c.about,
   });
 
-  const { category, professionName, professionTrail } = professionLabels(
+  const { category, professionName } = professionLabels(
     draft,
     categories,
     name,
@@ -251,11 +267,11 @@ export function WorkerPost({
     const e: Errors = {};
     if (s >= 1 && !draft.profession && !draft.custom)
       e.profession = t("easy.fields.profession");
-    if (s >= 2 && (!draft.place.regionId || !draft.place.districtChosen))
+    if (s >= 1 && (!draft.place.regionId || !draft.place.districtChosen))
       e.place = draft.place.regionId
         ? t("easy.fields.district")
         : t("easy.fields.region");
-    if (s >= 3) {
+    if (s >= 2) {
       if (draft.firstName.trim().length < 2)
         e.firstName = t("easy.fields.first_name");
       // 2026-11-18 (ega): e'londagi raqam majburiy va qo'lda yoziladi (kirgan foydalanuvchi ham) — hammaga ko'rinadi
@@ -269,13 +285,11 @@ export function WorkerPost({
   };
 
   const stepOf = (e: Errors) =>
-    e.profession
+    e.profession || e.place
       ? 1
-      : e.place
+      : e.firstName || e.phone || e.about || e.experience || e.age
         ? 2
-        : e.firstName || e.phone || e.about || e.experience || e.age
-          ? 3
-          : null;
+        : null;
 
   const next = () => {
     const e = validate(step);
@@ -290,7 +304,7 @@ export function WorkerPost({
   };
 
   const publish = () => {
-    const e = validate(3);
+    const e = validate(TOTAL);
     const bad = stepOf(e);
     if (bad) {
       goTo(bad);
@@ -334,7 +348,7 @@ export function WorkerPost({
         const key = `easy.errors.${res.ok ? "generic" : res.error}`;
         const msg = t(key);
         setErrors({ form: msg === key ? t("easy.errors.generic") : msg });
-        if (!res.ok && res.error === "phone_required") goTo(3);
+        if (!res.ok && res.error === "phone_required") goTo(2);
         scrollToError();
         return;
       }
@@ -355,12 +369,12 @@ export function WorkerPost({
 
   // moderator belgilagan maydonlar → qaysi qadam va qaysi maydonda xato ko'rsatiladi
   const FLAG_TO_FIELD: Record<string, { field: keyof Errors; step: number }> = {
-    name: { field: "firstName", step: 3 },
+    name: { field: "firstName", step: 2 },
     title: { field: "profession", step: 1 },
     profession: { field: "profession", step: 1 },
-    description: { field: "about", step: 3 },
-    experience: { field: "about", step: 3 },
-    photo: { field: "about", step: 3 },
+    description: { field: "about", step: 2 },
+    experience: { field: "about", step: 2 },
+    photo: { field: "about", step: 2 },
   };
   const editFlagged = (fields: string[]) => {
     const hits = fields.map(
@@ -369,7 +383,7 @@ export function WorkerPost({
     const e: Errors = { form: t("easy.moderation.edit_hint") };
     for (const h of hits) e[h.field] = t("easy.moderation.field_flagged");
     setResult(null);
-    goTo(Math.min(...hits.map((h) => h.step), 3));
+    goTo(Math.min(...hits.map((h) => h.step), 2));
     setErrors(e);
     scrollToError();
   };
@@ -454,21 +468,18 @@ export function WorkerPost({
   // AI qoralamasi: yetishmayotgan majburiy maydonlar → qisqa savollar (bosilsa o'sha qadamga o'tadi)
   const aiQuestions = (() => {
     if (draft.source !== "ai") return [];
-    const e = validate(3);
+    const e = validate(TOTAL);
     const q: { label: string; onClick: () => void }[] = [];
     if (e.profession) q.push({ label: e.profession, onClick: () => goTo(1) });
-    if (e.place) q.push({ label: e.place, onClick: () => goTo(2) });
+    if (e.place) q.push({ label: e.place, onClick: () => goTo(1) });
+    // 2-qadam maydonlari shu sahifada — bosilsa o'sha maydonga o'tadi
+    const fieldId = { firstName: "first-name", phone: "phone", about: "about", experience: "exp-label" } as const;
     for (const k of ["firstName", "phone", "about", "experience"] as const)
-      if (e[k]) q.push({ label: e[k]!, onClick: () => goTo(3) });
+      if (e[k]) q.push({ label: e[k]!, onClick: () => focusField(fieldId[k]) });
     return q;
   })();
 
-  const stepNames = [
-    t("easy.wizard.steps.profession"),
-    t("easy.wizard.steps.location"),
-    t("easy.wizard.steps.about"),
-    t("easy.wizard.steps.review"),
-  ];
+  const stepNames = [t("easy.wizard.steps.profession_place"), t("easy.wizard.steps.about")];
   const loginHref = `/auth?${new URLSearchParams({ next: `${path}step=${step}` }).toString()}`;
   const hasAnswers = !!(
     draft.profession ||
@@ -510,10 +521,10 @@ export function WorkerPost({
           onDiscard={() => (reset(), setErrors({}), go(1, true))}
         />
       ) : null}
-      {step > 1 && step < TOTAL && (draft.profession || draft.custom) ? (
+      {step === 2 && (draft.profession || draft.custom) ? (
         <ChosenLine
-          label={t("easy.wizard.steps.profession")}
-          value={professionTrail}
+          label={t("easy.wizard.steps.profession_place")}
+          value={[professionName, draft.place.regionId ? placeLabel(draft.place, regions, districts, name, t) : null].filter(Boolean).join(" · ")}
         />
       ) : null}
 
@@ -566,6 +577,7 @@ export function WorkerPost({
                 onChange={(p) => {
                   update({ profession: p, custom: null });
                   setErrors({});
+                  placeNext.current = !!p;
                 }}
                 onCustom={
                   customAllowed
@@ -581,7 +593,7 @@ export function WorkerPost({
                           },
                         });
                         setErrors({});
-                        goTo(2);
+                        placeNext.current = true;
                       }
                     : undefined
                 }
@@ -604,6 +616,28 @@ export function WorkerPost({
                 }
               />
               <FieldError message={errors.profession} />
+              {/* 2026-12-01 (ega): joy — kasb bilan bitta oynada (alohida qadam emas); kasb tanlangach ko'rinadi */}
+              {draft.profession || draft.custom ? (
+                <div ref={placeRef} className="scroll-mt-24 space-y-4 pt-4" data-worker-place>
+                  <h2 className="text-2xl font-extrabold leading-tight">{t("easy.location.worker_title")}</h2>
+                  <RegionPicker
+                    regions={regions}
+                    districts={districts}
+                    value={draft.place}
+                    onChange={(place) => (update({ place }), setErrors({}))}
+                    invalid={!!errors.place}
+                  />
+                  <FieldError message={errors.place} />
+                  {draft.place.regionId ? (
+                    <BigCheckbox
+                      id="remote-ok"
+                      checked={draft.remoteOk}
+                      onChange={(v) => update({ remoteOk: v })}
+                      title={t("easy.location.worker_remote")}
+                    />
+                  ) : null}
+                </div>
+              ) : null}
               {hasAnswers ? (
                 <button
                   type="button"
@@ -620,34 +654,11 @@ export function WorkerPost({
       ) : null}
 
       {step === 2 ? (
-        <section className="space-y-4">
-          <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">
-            {t("easy.location.worker_title")}
-          </h1>
-          <RegionPicker
-            regions={regions}
-            districts={districts}
-            value={draft.place}
-            onChange={(place) => (update({ place }), setErrors({}))}
-            invalid={!!errors.place}
-          />
-          <FieldError message={errors.place} />
-          {draft.place.regionId ? (
-            <BigCheckbox
-              id="remote-ok"
-              checked={draft.remoteOk}
-              onChange={(v) => update({ remoteOk: v })}
-              title={t("easy.location.worker_remote")}
-            />
-          ) : null}
-        </section>
-      ) : null}
-
-      {step === 3 ? (
         <section className="space-y-6">
           <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">
             {t("easy.worker.about_title")}
           </h1>
+          {draft.source === "ai" ? <AiReadyBanner questions={aiQuestions} onEdit={() => goTo(1)} /> : null}
           <div>
             <label
               htmlFor="first-name"
@@ -833,17 +844,7 @@ export function WorkerPost({
               </div>
             ) : null}
           </div>
-        </section>
-      ) : null}
-
-      {step === TOTAL ? (
-        <section className="space-y-5">
-          <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">
-            {t("easy.worker.review_title")}
-          </h1>
-          {draft.source === "ai" ? (
-            <AiReadyBanner questions={aiQuestions} onEdit={() => goTo(3)} />
-          ) : null}
+          {/* oxirgi qism (avval alohida "Tekshirish" qadami edi): e'lon rasmi, kanal va raqam eslatmalari, kirish */}
           {imageEnabled && viewer.loggedIn ? (
             // e'lon rasmi — joylashdan OLDIN (ega, 2026-11-22: "ma'qul kelsa joylash kerak")
             <ListingImageDraft entity="worker" professionId={draft.profession?.id ?? null} title={professionName} value={draft.image ?? null} onChange={(image) => update({ image })} />
@@ -861,87 +862,6 @@ export function WorkerPost({
               </p>
             </div>
           )}
-          <div className="rounded-2xl border border-border bg-card px-4">
-            <ReviewRow
-              label={t("easy.wizard.steps.profession")}
-              onChange={() => goTo(1)}
-              changeLabel={t("easy.wizard.change")}
-            >
-              {/* asosiysi — kasb nomi; soha yo'li ostida kichik (uzun "A › B › C" uch qatorga cho'zilmaydi) */}
-              {professionName || "—"}
-              {professionTrail && professionTrail !== professionName ? (
-                <span className="block text-base font-normal text-muted-foreground">
-                  {professionTrail}
-                </span>
-              ) : null}
-            </ReviewRow>
-            <ReviewRow
-              label={t("easy.wizard.steps.location")}
-              onChange={() => goTo(2)}
-              changeLabel={t("easy.wizard.change")}
-            >
-              {placeLabel(draft.place, regions, districts, name, t)}
-              {draft.remoteOk ? (
-                <span className="block text-base font-normal text-muted-foreground">
-                  {t("easy.location.worker_remote")}
-                </span>
-              ) : null}
-            </ReviewRow>
-            <ReviewRow
-              label={t("easy.worker.first_name")}
-              onChange={() => goTo(3)}
-              changeLabel={t("easy.wizard.change")}
-            >
-              {[draft.firstName, draft.lastName]
-                .filter((x) => x.trim())
-                .join(" ") || "—"}
-            </ReviewRow>
-            <ReviewRow
-              label={t("easy.worker.phone")}
-              onChange={() => goTo(3)}
-              changeLabel={t("easy.wizard.change")}
-            >
-              <span className="tabular">
-                {phone ? formatPhone(phone) : "—"}
-              </span>
-            </ReviewRow>
-            <ReviewRow
-              label={t("easy.worker.about")}
-              onChange={() => goTo(3)}
-              changeLabel={t("easy.wizard.change")}
-            >
-              <span className="whitespace-pre-line font-normal">
-                {draft.about || "—"}
-              </span>
-            </ReviewRow>
-            <ReviewRow
-              label={t("easy.worker.experience")}
-              onChange={() => goTo(3)}
-              changeLabel={t("easy.wizard.change")}
-            >
-              {draft.experience
-                ? t(`easy.worker.exp.${draft.experience}`)
-                : "—"}
-            </ReviewRow>
-            {draft.salary || draft.schedule ? (
-              <ReviewRow
-                label={t("easy.worker.more")}
-                onChange={() => goTo(3)}
-                changeLabel={t("easy.wizard.change")}
-              >
-                {[
-                  parseMoney(draft.salary)
-                    ? formatMoney(parseMoney(draft.salary), locale)
-                    : null,
-                  draft.schedule
-                    ? tEnum("work_schedule", draft.schedule)
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </ReviewRow>
-            ) : null}
-          </div>
           {/* shaffoflik: e'lon kanalga ham tushadi (telegram-channel/autopost.ts) — kasb, joy, tajriba, maosh va raqam (2026-11-20) */}
           <p data-channel-note className="rounded-xl bg-secondary px-4 py-3 text-sm text-muted-foreground">
             {t("easy.worker.channel_note")}

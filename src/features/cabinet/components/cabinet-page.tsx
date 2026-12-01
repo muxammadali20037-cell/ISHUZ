@@ -121,7 +121,7 @@ export async function CabinetPage({ session, mode }: { session: SessionContext |
 
       {noPhone ? (
         <Link
-          href={noPhone.primary ? "/post/worker?step=3" : `/post/worker?listing=${noPhone.id}&step=3`}
+          href={noPhone.primary ? "/post/worker?step=2" : `/post/worker?listing=${noPhone.id}&step=2`}
           role="status"
           data-cabinet-phone-missing
           className="press flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning-soft p-4 text-base hover:bg-warning-soft/70"

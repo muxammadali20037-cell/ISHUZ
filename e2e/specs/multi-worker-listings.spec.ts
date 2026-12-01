@@ -40,14 +40,12 @@ test("ishchi: ikkinchi e'lon alohida joylanadi; ikkalasi E'lonlarimda, har birin
 
   // bo'sh forma: asosiy e'lonning kasbi va matni ko'chmaydi
   await pickProfession(page, "Haydovchi", "Haydovchi");
-  await next(page);
   await pickWholeRegion(page);
   await next(page);
   await expect(page.locator("#about")).toHaveValue("");
   await page.locator("#phone").fill("935556677");
   await page.locator("#about").fill("Yengil avtomobilda 4 yil haydovchi bo'lib ishlaganman");
   await page.getByRole("radio", { name: "3 yildan ko'p" }).click();
-  await next(page);
   await page.getByRole("button", { name: /^E'lonni joylash/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: /joylandi/i })).toBeVisible({ timeout: 30_000 });
 
@@ -76,7 +74,7 @@ test("ishchi: ikkinchi e'lon alohida joylanadi; ikkalasi E'lonlarimda, har birin
   await page.goto(`/post/worker?listing=${extra}`);
   await formReady(page);
   await expect(page.getByText("E'lonni o'zgartirish").first()).toBeVisible();
-  await page.goto(`/post/worker?listing=${extra}&step=3`);
+  await page.goto(`/post/worker?listing=${extra}&step=2`);
   await formReady(page);
   await expect(page.locator("#about")).toHaveValue("Yengil avtomobilda 4 yil haydovchi bo'lib ishlaganman");
 

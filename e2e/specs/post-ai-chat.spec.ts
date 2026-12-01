@@ -80,14 +80,15 @@ test("mehmon: 'kuryerlikdan ish qidirmoqchiman' → kasb variantlari → joy, ta
   await expect(summary).toContainText("Smenali");
   await summary.getByRole("button", { name: "Tekshirish va joylash" }).click();
 
-  // tekshirish sahifasi: hammasi qoralamada, "AI tayyorladi" belgisi, hech narsa o'zi joylanmagan
-  await expect(page.getByRole("heading", { name: "E'loningizni tekshiring" })).toBeVisible();
+  // oxirgi qadam (2026-12-01: alohida "Tekshirish" yo'q — maydonlar to'ldirilgan holda ochiladi), "AI tayyorladi" belgisi,
+  // hech narsa o'zi joylanmagan
+  await expect(page.getByRole("heading", { name: "O'zingiz haqingizda" })).toBeVisible();
   const main = page.getByRole("main");
   await expect(main).toContainText("Yordamchi e'loningizni tayyorladi");
   await expect(main).toContainText("Moto kuryer");
   await expect(main).toContainText("Chilonzor tumani");
-  await expect(main).toContainText("Aziz");
-  await expect(main).toContainText("Moto kuryer bo'lib ishlamoqchiman. Tajribam: 1–3 yil. Ish joyi: Toshkent shahri, Chilonzor tumani. Qulay grafik: Smenali.");
+  await expect(page.locator("#first-name")).toHaveValue("Aziz");
+  await expect(page.locator("#about")).toHaveValue("Moto kuryer bo'lib ishlamoqchiman. Tajribam: 1–3 yil. Ish joyi: Toshkent shahri, Chilonzor tumani. Qulay grafik: Smenali.");
   await expect(page.getByRole("button", { name: "Kirish va e'lonni joylash" })).toBeVisible();
 });
 

@@ -64,7 +64,6 @@ function paymeParams(url: string) {
 async function postWorkerListing(page: Page) {
   await page.goto("/post/worker");
   await pickProfession(page, "Buxgalter", "Buxgalter");
-  await next(page);
   await pickWholeRegion(page);
   await next(page);
   await page.getByLabel("Ismingiz").fill("Anvar");
@@ -72,7 +71,6 @@ async function postWorkerListing(page: Page) {
   await page.locator("#about").fill("Buxgalteriya, 1C, soliq hisobotlari, 5 yil tajriba");
   // 2026-11-18 (ega): e'londagi raqam majburiy va qo'lda yoziladi (kirgan foydalanuvchi ham)
   await page.locator("#phone").fill("90 123 45 67");
-  await next(page);
   await page.getByRole("button", { name: /joylash/i }).last().click();
 }
 

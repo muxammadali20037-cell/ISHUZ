@@ -131,14 +131,12 @@ test("e'lon joylash: internet uzilsa — tushunarli xato, tugma qayta ishlaydi, 
   await loginAs(context, USERS.workerB);
   await page.goto("/post/worker");
   await pickProfession(page, "Buxgalter", "Buxgalter");
-  await next(page);
   await pickWholeRegion(page);
   await next(page);
   await page.locator("#about").fill("Buxgalteriya hisobi, soliq hisobotlari, 1C bilan 5 yil ishlaganman");
   await page.getByRole("radio", { name: "3 yildan ko'p" }).click();
   // 2026-11-18 (ega): e'londagi raqam majburiy va qo'lda yoziladi
   await page.locator("#phone").fill("90 123 45 67");
-  await next(page);
   // server action so'rovi tarmoqda uziladi
   await page.route("**/post/worker**", (route) => (route.request().method() === "POST" ? route.abort("internetdisconnected") : route.continue()));
   const publish = page.getByRole("button", { name: /E'lonni joylash/ });
@@ -243,7 +241,7 @@ test("bosish va yozish: vizual javob kechikishi (CPU 4×)", async ({ page, conte
   await input.pressSequentially("Buxgalter", { delay: 120 });
   await page.getByRole("button").filter({ hasText: "Tanlash" }).first().waitFor();
   await page.getByRole("button").filter({ hasText: "Tanlash" }).first().click();
-  await page.getByRole("button", { name: /^Davom etish/ }).click();
+  // joy — shu oynada, kasb tanlangach ko'rinadi (2026-12-01)
   await page.getByRole("radio", { name: /^Butun (viloyat|shahar)/ }).or(page.getByRole("button", { name: /^Toshkent shahri/ })).first().waitFor();
   await page.waitForTimeout(500);
   const ev = await page.evaluate(() => (window as unknown as { __ev: { name: string; d: number }[] }).__ev);

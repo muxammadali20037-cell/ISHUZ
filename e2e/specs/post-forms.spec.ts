@@ -39,11 +39,15 @@ test("ishchi: ism va tajriba xatosi tuzatilgach yo'qoladi", async ({ page, conte
   await asGuest(context);
   await asMode(context, "worker");
   await page.goto("/post/worker");
+  // 2 qadam (2026-12-01): kasb va joy bitta oynada → o'zingiz haqingizda + joylash
+  await expect(page.getByText("1/2 — Kasb va joy")).toBeVisible();
   await pickProfession(page, "Buxgalter", "Buxgalter");
-  await next(page);
+  await expect(page.locator("[data-worker-place]")).toBeVisible();
   await pickWholeRegion(page);
   await next(page);
-  await next(page);
+  await expect(page.getByText("2/2 — O'zingiz haqingizda")).toBeVisible();
+  await expect(page.locator("main p", { hasText: /^Kasb va joy:/ })).toContainText("Buxgalter · Toshkent shahri");
+  await page.getByRole("button", { name: "Kirish va e'lonni joylash" }).click();
   await expect(page.getByText(/Ismingizni yozing/)).toBeVisible();
   await page.getByLabel("Ismingiz").fill("Botir");
   await expect(page.getByText(/Ismingizni yozing/)).toHaveCount(0);

@@ -24,20 +24,19 @@ test("ishchi: 'Kasbim topilmadi' → asl nom + soha → joylandi, bazada custom 
   await page.getByText("Qaysi sohaga eng yaqin?").locator("xpath=following-sibling::*[1]").getByRole("button").first().click();
   await page.getByRole("button", { name: "Saqlash va davom etish" }).click();
 
-  // 2-qadam: hudud
+  // joy — shu oynada (2026-12-01: kasb va joy bitta qadamda)
   await expect(page.getByText(/Qo'lda yozilgan/).first()).toBeVisible();
   await pickWholeRegion(page);
   await next(page);
 
-  // 3-qadam: o'zi haqida
+  // 2-qadam: o'zi haqida
   await page.locator("#about").fill("Uyda va ofislarda kaktus va sukkulentlarni parvarish qilaman, 4 yil tajriba");
   // 2026-11-18 (ega): e'londagi raqam majburiy va qo'lda yoziladi (kirgan foydalanuvchi ham)
   await page.locator("#phone").fill("90 123 45 67");
   await page.getByRole("radio", { name: "3 yildan ko'p" }).click();
-  await next(page);
 
-  // 4-qadam: tekshirish — custom belgi bilan, katalog kasbi deb ko'rsatilmaydi
-  await expect(page.getByText(`${NAME} (Qo'lda yozilgan)`).first()).toBeVisible();
+  // custom belgi bilan, katalog kasbi deb ko'rsatilmaydi (yuqoridagi "Kasb va joy" qatori)
+  await expect(page.getByText(new RegExp(`${NAME}`)).first()).toBeVisible();
   await page.getByRole("button", { name: /E'lonni joylash|O'zgarishlarni saqlash/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: /joylandi|saqlandi/i })).toBeVisible({ timeout: 30_000 });
 
