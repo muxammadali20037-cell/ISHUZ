@@ -1,5 +1,16 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Vakansiya sahifasidan «Reklama uchun tayyor» bloki olib tashlandi (`fix/remove-promo-panel`)
+
+Ega: "Shu qator oyna nima keragi bor" → "Butunlay olib tashla".
+
+- Ish beruvchining vakansiyani boshqarish sahifasi (`/employer/vacancies/[id]`) endi «E'lon ko'rinishi» bilan tugaydi:
+  reklama rasmi (post/story), tayyor matn, «Rasmni yuklab olish», «Matnni nusxalash», «Telegramda ulashish» yo'q.
+  `features/promo/promo-panel.tsx` o'chirildi.
+- Rasm API (`/api/promo/vacancy/<slug>`, `/api/promo/worker/<id>`) qoladi — Telegram kanal posti va havola
+  oldindan ko'rinishi (og:image) uchun ishlatiladi.
+- Test: `tariffs.spec.ts` — sahifada blok va tugmalari yo'q; `promo-image.spec.ts` (rasm API) o'zgarmay o'tadi.
+
 ## 2026-12-01 · Ish beruvchini tasdiqlash o'chirildi (`fix/verification-off`)
 
 Ega: "Shu narsani nima keragi bor — tekshiruv, tasdiqlash" → "O'chir".
