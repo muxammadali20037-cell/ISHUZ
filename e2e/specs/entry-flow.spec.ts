@@ -125,38 +125,29 @@ test.describe("kirish oqimi", () => {
     await page.waitForURL("**/start/til");
   });
 
-  test("kirish: avval rol (har safar, oxirgi tanlov belgilangan, bitta bosish), keyin usul — faqat ishlaydiganlari (Google yo'q, bot sozlanmagan — Telegram ham yo'q)", async ({ page, context }) => {
+  test("kirish — bitta oyna (2026-12-01): rol so'ralmaydi, faqat ishlaydigan usullar (Google bor, bot sozlanmagan — Telegram yo'q), telefon — havola", async ({ page, context }) => {
     await asGuest(context);
     await context.clearCookies({ name: "ib_mode" });
     await page.goto("/auth");
-    // manzil o'zgarmaydi, birinchi ko'rinish — rol (rasmsiz, ingichka tugmalar)
-    await expect(page.getByRole("heading", { level: 1, name: "Ish yoki ishchi qidiryapsizmi?" })).toBeVisible();
     expect(path(page)).toBe("/auth");
-    await expect(page.getByRole("button", { name: "Davom etish" })).toHaveCount(0);
-    await expect(page.locator("main img")).toHaveCount(0);
-    await page.getByRole("button", { name: /^Ishchi qidiryapman/ }).click();
-    await page.waitForURL(/\/auth\?next=%2Fstart&role=1$/);
-    expect(await cookie(context, "ib_mode")).toBe("employer");
-
+    // rol oynasi yo'q — darhol kirish usuli; tugmalarda faqat nomi, "kod va parolsiz" — bitta qatorda
+    await expect(page.getByRole("heading", { name: "Ish yoki ishchi qidiryapsizmi?" })).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1, name: "Xush kelibsiz!" })).toBeVisible();
+    await expect(page.getByText("Telegram yoki Google bilan bir bosishda — kod va parolsiz.")).toBeVisible();
     const methods = page.getByRole("navigation", { name: "Kirish usuli" });
     await expect(methods.getByRole("link")).toHaveCount(1);
     // Google orqali kirish (2026-11-26): stendda Supabase'da yoqilgan — tugma bor (google-login.spec.ts)
-    await expect(methods.locator("[data-google-login]")).toHaveText(/Google orqali kirish/);
+    await expect(methods.locator("[data-google-login]")).toHaveText("Google orqali kirish");
     await expect(page.getByRole("link", { name: "Kirmasdan e'lonlarni ko'rish" })).toHaveAttribute("href", "/");
-    // rol tanlangan — raqam ekraniga to'g'ridan-to'g'ri
-    await methods.getByRole("link", { name: /Telefon raqam orqali kirish/ }).click();
+    // rol tanlanmagan bo'lsa ham — to'g'ridan-to'g'ri raqam ekraniga (rol kirgandan keyin ism bilan birga so'raladi)
+    await methods.getByRole("link", { name: "Telefon raqam orqali kirish" }).click();
     await page.waitForURL(/\/auth\/telefon\?next=%2Fstart$/);
     await expect(page.getByRole("heading", { level: 1, name: "Telefon raqamingizni kiriting" })).toBeVisible();
     await expect(page.getByText("Tasdiqlash kodini Telegram orqali yuboramiz (SMS emas).")).toBeVisible();
-    // orqaga — kirish usuliga (rol qayta so'ralmaydi)
-    await expect(page.getByRole("link", { name: "Orqaga" })).toHaveAttribute("href", "/auth?next=%2Fstart&role=1");
-
-    // keyingi kirishda ham rol so'raladi — oxirgi tanlov belgilangan, bir bosishda davom etadi
-    await page.goto("/auth");
-    await expect(page.getByRole("heading", { level: 1, name: "Ish yoki ishchi qidiryapsizmi?" })).toBeVisible();
-    await expect(page.locator("[data-role-choice='employer']")).toContainText("Oxirgi tanlovingiz");
-    await expect(page.locator("[data-role-choice='worker']")).not.toContainText("Oxirgi tanlovingiz");
+    await expect(page.getByRole("link", { name: "Orqaga" })).toHaveAttribute("href", "/auth?next=%2Fstart");
+    // eski ?role=1 havolasi — o'sha oyna
+    await page.goto("/auth?next=%2Fstart&role=1");
+    await expect(page.getByRole("heading", { level: 1, name: "Xush kelibsiz!" })).toBeVisible();
   });
 
   test("admin panelga kirish: rol so'ralmaydi — kirish usulidan to'g'ridan-to'g'ri raqam ekraniga", async ({ page, context }) => {
@@ -360,7 +351,7 @@ test.describe("kirish oqimi", () => {
       await page.setViewportSize({ width, height: 700 });
       await asGuest(context);
       await asMode(context, "worker");
-      const screens = ["/start/til", "/start/tanishtiruv", "/auth", "/auth?role=1", "/start/rol", "/auth/telefon"];
+      const screens = ["/start/til", "/start/tanishtiruv", "/auth", "/start/rol", "/auth/telefon"];
       for (const url of screens) {
         await page.goto(url);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

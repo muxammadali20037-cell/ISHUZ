@@ -480,7 +480,8 @@ function Latest({ promise }: { promise: Promise<HomeLatest | null> }) {
       <h2 id="home-latest" className="text-xl font-extrabold">
         {t(jobs ? "easy.guided.home.latest_jobs" : "easy.guided.home.latest_workers")}
       </h2>
-      <CardList list={data.list} saved={data.saved} limit={2} wide />
+      {/* 2026-12-01 (ega: "professional emas"): kompyuterda 6 ta, uch ustunda (ish e'lonlari sayti kabi); telefonda 3 ta */}
+      <CardList list={data.list} saved={data.saved} limit={6} wide />
       <Link
         href={data.allHref}
         prefetch={false}
@@ -504,7 +505,7 @@ function CardList({ list, saved, limit, wide }: { list: QuickList; saved: string
     return ai ? { src: ai, ai: true } : null;
   };
   return (
-    <ul className={cn("grid grid-cols-1 gap-3", wide && "items-start lg:grid-cols-2 lg:gap-4")} data-guided-cards>
+    <ul className={cn("grid grid-cols-1 gap-3", wide && "items-start sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 max-sm:[&>li:nth-child(n+4)]:hidden")} data-guided-cards>
       {list.jobs.slice(0, limit).map((job) => (
         <li key={job.id}>
           <AiJobCard job={job} saved={saved.includes(job.id)} image={jobImage(job.id)} />

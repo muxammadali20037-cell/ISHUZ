@@ -1,5 +1,25 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Bosh sahifa — oq kartalar, bitta ko'k tugma; kirish — bitta oyna (`feat/simple-login-home`)
+
+Ega bosh sahifa va kirish oynasining rasmini yubordi: "sayt professional emas", "kirishda yozuvlar ko'p, soddalashtir".
+U ikkita variantni tanladi: bosh sahifada «A — oq, bitta ko'k», kirishda esa rol oynasi olib tashlanadi. Migratsiya yo'q.
+
+- **Bosh sahifa:** uchta tugma `look="flat"` (`start-tile.tsx`) bilan chiziladi — nur, shisha va gradient yo'q.
+  «Ishchi qidiryapman» va «Ish qidiryapman» — oq karta, chegara va rangli belgi. «E'lon berish» — bitta to'liq ko'k tugma
+  (avval sariq edi). Sarlavha biroz kichraydi (`text-3xl sm:text-4xl`). Oxirgi e'lonlar 6 ta: kompyuterda 3 ustun,
+  telefonda 3 ta.
+- **Kirish (`/auth`):** rol oynasi («Ish yoki ishchi qidiryapsizmi?») endi so'ralmaydi — darhol kirish usullari. Yangi
+  foydalanuvchidan rol keyingi oynada, ism bilan birga so'raladi (`/start/salom`). Qaytgan foydalanuvchi oxirgi rolida
+  ochiladi. Eski `?role=1` havolalari ham shu oynani ochadi.
+- Tugmalarda faqat nomi qoldi («Telegram orqali kirish», «Google orqali kirish»). Sarlavha ostida bitta qator: «Telegram
+  yoki Google bilan bir bosishda — kod va parolsiz.» Telegram bor joyda telefon raqam orqali kirish oddiy havola bo'lib
+  turadi.
+- `phoneLoginHref` endi rolni qabul qilmaydi. `role=1` quyidagi joylardan olib tashlandi: Google qaytish yo'li,
+  «Ariza yuborish», raqam oynasining «Orqaga» havolasi, `/start/rol`.
+- Sinovlar: `auth-links.test.ts`; `entry-flow.spec.ts` (bitta oyna: rol sarlavhasi yo'q, bitta havola, eski `?role=1`),
+  `chat-flow.spec.ts` (oq kartalar, ko'k «E'lon berish»), `google-login.spec.ts`, `admin-password.spec.ts`.
+
 ## 2026-12-01 · Google natijasida sayt nomi va logotip; /jobs sarlavhasi va tavsifi (`feat/google-appearance`)
 
 Ega Google natijasining rasmini yubordi: "ko'rinishini professionallashtirish kerak". Natijada sayt nomi o'rnida

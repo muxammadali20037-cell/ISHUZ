@@ -73,7 +73,7 @@ export function HomeStart({
   return (
     <div className="flex flex-1 flex-col gap-5 py-4" data-guided-empty data-home-start={mode}>
       <div className="space-y-1.5">
-        <h1 className="text-3xl font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-4xl xl:text-5xl">{t("easy.guided.home.title")}</h1>
+        <h1 className="text-3xl font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{t("easy.guided.home.title")}</h1>
         <p className="text-lg leading-snug text-muted-foreground">{t("easy.guided.home.subtitle")}</p>
         {/*
           video-tushuntirish: birinchi marta — sarlavha ostida kichik "▶ Qanday ishlaydi?" tugmasi (ega, 2026-11-30: katta oyna
@@ -152,9 +152,9 @@ export function HomeStart({
         (guided.ts commitRole). "E'lon berish"da rol tanlangan bo'lsa kimligi so'ralmaydi, mehmonda — so'raladi.
       */}
       <div className="grid gap-2 sm:gap-2.5 lg:grid-cols-3" data-guided-starts data-guided-starts-role={role ?? undefined}>
-        <StartTile icon={UsersRound} label={t("easy.guided.start_workers")} tone="navy" disabled={act.pending} onClick={() => act.start("workers")} data-guided-start="workers" data-tour="start-workers" />
-        <StartTile icon={BriefcaseBusiness} label={t("easy.guided.start_jobs")} tone="green" disabled={act.pending} onClick={() => act.start("jobs")} data-guided-start="jobs" data-tour="start-jobs" />
-        <StartTile icon={Plus} label={t("easy.guided.home.post")} tone="yellow" disabled={act.pending} onClick={act.post} data-guided-start="post" data-tour="post" />
+        <StartTile look="flat" icon={UsersRound} label={t("easy.guided.start_workers")} tone="navy" disabled={act.pending} onClick={() => act.start("workers")} data-guided-start="workers" data-tour="start-workers" />
+        <StartTile look="flat" icon={BriefcaseBusiness} label={t("easy.guided.start_jobs")} tone="green" disabled={act.pending} onClick={() => act.start("jobs")} data-guided-start="jobs" data-tour="start-jobs" />
+        <StartTile look="flat" icon={Plus} label={t("easy.guided.home.post")} tone="yellow" disabled={act.pending} onClick={act.post} data-guided-start="post" data-tour="post" />
       </div>
 
       <QuickLinks mode={mode} counts={counts} />

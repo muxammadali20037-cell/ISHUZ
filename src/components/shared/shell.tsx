@@ -46,7 +46,7 @@ export async function Shell({
       role,
       mode,
       counts: session ? unread : undefined,
-      site: !session && !mode ? { pricing: billingEnabled(), registerHref: phoneLoginHref({ next: "/start", mode: null }) } : null,
+      site: !session && !mode ? { pricing: billingEnabled(), registerHref: phoneLoginHref({ next: "/start" }) } : null,
       place,
       // telefonda bosh sahifa sarlavhasidagi qidiruv (TopBar faqat "/" da ko'rsatadi); kesh — admin o'zgartirsa yangilanadi
       search: home ? { ai: home.aiButton } : null,

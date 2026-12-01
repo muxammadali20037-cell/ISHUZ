@@ -12,6 +12,9 @@ const TONE: Record<StartTileTone, { box: string; glow: string; glow2: string; li
   yellow: { box: "border-highlight bg-highlight text-highlight-foreground", glow: "bg-card opacity-70", glow2: "bg-card/40", line: "bg-card/70", badge: "bg-card/80 text-highlight-foreground ring-card" },
 };
 
+/** "flat" ko'rinishida belgi doirasi (ish beruvchi — ko'k, ish izlovchi — yashil); asosiy amal — to'liq ko'k tugma */
+const FLAT_ICON: Record<StartTileTone, string> = { navy: "bg-primary-soft text-primary-ink", green: "bg-success-soft text-success", yellow: "bg-primary-foreground/15 text-primary-foreground" };
+
 /** "glow" ko'rinishida tugma ostidan taraladigan nur rangi */
 const GLOW: Record<StartTileTone, string> = { navy: "bg-primary", green: "bg-success", yellow: "bg-highlight" };
 
@@ -38,9 +41,38 @@ export function StartTile({
    * glow — kirish menyusi (ega, 2026-11-27: "bu oynada nur soyadan chiqsin, rang yo'q bo'lsin — yashil, ko'k kerak emas,
    * rang orqa fondan nur orqali chiqsin"): tugmaning o'zi oq (bg-card), rang faqat ostidagi soyadan taralgan yumshoq nurda
    */
-  look?: "solid" | "glow";
+  /**
+   * flat — bosh sahifa (ega, 2026-12-01: "sayt professional emas"): nur, shisha va gradient yo'q. Oq karta, chegara, rangli
+   * belgi doirasi; sariq ("E'lon berish") — yagona asosiy rang ko'kda to'liq tugma
+   */
+  look?: "solid" | "glow" | "flat";
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
   const c = TONE[tone];
+  if (look === "flat") {
+    const primary = tone === "yellow";
+    return (
+      <button
+        type="button"
+        className={cn(
+          "press flex min-h-14 w-full min-w-0 items-center gap-3 rounded-xl border px-4 py-2 text-left text-base font-bold leading-tight transition-colors [overflow-wrap:anywhere] disabled:opacity-60 sm:min-h-16 sm:text-lg",
+          primary ? "border-primary bg-primary text-primary-foreground hover:bg-primary-hover" : "border-border bg-card text-foreground hover:border-primary/50",
+          className,
+        )}
+        data-tile-look="flat"
+        {...props}
+      >
+        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", FLAT_ICON[tone])} aria-hidden>
+          {busy ? <Loader2 className="size-5 animate-spin" /> : <Icon className="size-5" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block" data-tile-label>
+            {label}
+          </span>
+          {badge ? <span className={cn("mt-0.5 block text-xs font-semibold", primary ? "opacity-90" : "text-muted-foreground")}>{badge}</span> : null}
+        </span>
+      </button>
+    );
+  }
   if (look === "glow") {
     return (
       <div className="relative isolate">
