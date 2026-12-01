@@ -36,7 +36,12 @@ export interface HomeData {
  * Bosh ekran (chat bo'sh holati) ma'lumotlari — ega, 2026-11-23, C varianti: qidiruv qatori (kasb + hudud), tezkor bo'limlar
  * va eng yangi e'lonlar. Ish beruvchi rejimida — ishchilar. Faqat bazadagi haqiqiy e'lonlar; hech narsa o'ylab topilmaydi.
  */
-export async function homeData(appMode: AppMode | null, session: SessionContext | null, cookie: (name: string) => string | undefined): Promise<HomeData | null> {
+export async function homeData(
+  appMode: AppMode | null,
+  session: SessionContext | null,
+  cookie: (name: string) => string | undefined,
+  opts: { latest?: boolean } = {},
+): Promise<HomeData | null> {
   const mode: QuickMode = appMode === "employer" ? "workers" : "jobs";
   // hududlar o'qilmadi (texnik xato) — bosh ekran avvalgi ko'rinishda (ikki tugma va yozish maydoni), sahifa yiqilmaydi
   const [places, jobs, workers] = await Promise.all([
@@ -47,7 +52,8 @@ export async function homeData(appMode: AppMode | null, session: SessionContext 
   if (!places || places.length < 2) return null;
   const remembered = parsePlace(cookie(PLACE_COOKIE))?.region;
   const place = remembered && places.some((p) => p.value === remembered) ? remembered : "all";
-  return { mode, places, place, latest: homeLatest(mode, session), counts: quickCountsFrom(mode, jobs, workers) };
+  // latest: false — bosh ekran ko'rsatilmaydi (bosh sahifadan amal bilan kelindi, darhol suhbat): e'lonlar so'ralmaydi
+  return { mode, places, place, latest: opts.latest === false ? Promise.resolve(null) : homeLatest(mode, session), counts: quickCountsFrom(mode, jobs, workers) };
 }
 
 async function homeLatest(mode: QuickMode, session: SessionContext | null): Promise<HomeLatest | null> {

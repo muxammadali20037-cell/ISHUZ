@@ -37,7 +37,9 @@ export default async function ChatPage({
         post={params.post === "1" ? "resume" : params.post === "new" ? "new" : params.post === "offer" ? "offer" : null}
         introSeen={jar.get(INTRO_COOKIE)?.value === "1"}
         imageEnabled={listingImageEnabled()}
-        home={await homeData(mode, session, (name) => jar.get(name)?.value)}
+        // bosh sahifadagi qidiruv yoki tugma bilan kelindi (?q=, ?start=, ?post=) — darhol suhbat, bosh ekrandagi "eng yangi
+        // e'lonlar" ko'rinmaydi: ular bazadan so'ralmaydi (2026-12-01, ega: "har bosishda sekin")
+        home={await homeData(mode, session, (name) => jar.get(name)?.value, { latest: !(params.q || params.start || params.post) })}
         initialRegion={typeof params.region === "string" ? params.region : null}
         initialStart={params.start === "jobs" || params.start === "workers" ? params.start : null}
         fromHome={params.from === "home"}

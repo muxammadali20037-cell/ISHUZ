@@ -1377,7 +1377,7 @@
       "x_pay_mode": "How is pay calculated?",
       "x_fin_soft": "Which software must they know?",
       "x_vehicles": "What vehicles will they work on?",
-      "x_venue": "What kind of place?",
+      "x_venue": "Where is the job?",
       "x_medbook": "Is a health certificate required?",
       "x_languages": "Which languages must they speak?",
       "x_teach_place": "Where will they teach?",
@@ -1549,7 +1549,9 @@
         "line_restaurant": "Venue: restaurant",
         "line_canteen": "Venue: canteen",
         "line_fastfood": "Venue: fast food",
-        "line_banquet": "Venue: banquet hall"
+        "line_banquet": "Venue: banquet hall",
+        "bakery": "Bakery",
+        "line_bakery": "Venue: bakery"
       },
       "medbook": {
         "label": "Health certificate",
@@ -2181,7 +2183,9 @@
         "line_restaurant": "Prefers a restaurant",
         "line_canteen": "Prefers a canteen",
         "line_fastfood": "Prefers fast food",
-        "line_banquet": "Prefers a banquet hall"
+        "line_banquet": "Prefers a banquet hall",
+        "bakery": "Bakery",
+        "line_bakery": "Prefers a bakery"
       },
       "medbook": {
         "yes": "Yes",

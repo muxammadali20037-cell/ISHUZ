@@ -571,10 +571,9 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
     const m = r === "workers" ? "employer" : "worker";
     if (appMode === m) return;
     modeSaved.current = true;
-    void chooseMode(m).then(
-      () => router.refresh(),
-      () => null,
-    );
+    // cookie o'zgargani uchun server amali sahifani o'zi qayta chizadi (Next: cookie → revalidate) — alohida router.refresh()
+    // ikkinchi marta butun sahifani serverdan so'rardi (2026-12-01: "har bosishda sekin")
+    void chooseMode(m).catch(() => null);
   };
 
   /** "Men ish qidiryapman" / "Menga ishchi kerak" (savolga javob) */

@@ -37,8 +37,8 @@ export function ModeGate({ variant, need, otherHref }: { variant: "search" | "po
         toast.error(t("common.errors.generic"));
         return;
       }
+      // shu sahifada qolsa — server amali javobida o'zi yangilanadi (cookie o'zgardi), alohida refresh kerak emas
       if (to) router.push(to);
-      else router.refresh();
     });
 
   return (

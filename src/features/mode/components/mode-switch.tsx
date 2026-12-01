@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { BriefcaseBusiness, UsersRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { callAction } from "@/lib/action-call";
@@ -17,7 +16,6 @@ import type { AppMode } from "../mode";
  */
 export function ModeSwitch({ mode, className }: { mode: AppMode; className?: string }) {
   const { t } = useT();
-  const router = useRouter();
   const [ask, setAsk] = useState<AppMode | null>(null);
   const [pending, start] = useTransition();
   const items = [
@@ -32,8 +30,8 @@ export function ModeSwitch({ mode, className }: { mode: AppMode; className?: str
         toast.error(t("common.errors.generic"));
         return;
       }
+      // sahifa server amali javobida o'zi yangilanadi (cookie o'zgardi) — router.refresh() kerak emas
       setAsk(null);
-      router.refresh();
     });
 
   return (

@@ -34,30 +34,38 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
   if (!sub) return null;
   const user = { id: sub };
 
-  const [profileRes, rolesRes, workerRes, employerRes, adminRes] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-    supabase.from("user_roles").select("role").eq("profile_id", user.id),
-    // 0086: bir kishida bir nechta ishchi e'loni — "mening ishchi profilim" (arizalar, takliflar, rezyume) — asosiy qator
-    supabase.from("worker_profiles").select("id, onboarding_completed_at").eq("profile_id", user.id).eq("is_primary", true).maybeSingle(),
-    supabase.from("employer_profiles").select("id, onboarding_completed_at, company_id").eq("profile_id", user.id).maybeSingle(),
-    supabase.from("admin_users").select("role, is_active").eq("profile_id", user.id).maybeSingle(),
-  ]);
+  // bitta so'rov (2026-12-01, ega: "baza sekin"): profil va unga bog'liq qatorlar — PostgREST ichma-ich tanlovi bilan. Avval 5 ta
+  // alohida so'rov edi; kichik bazada har bosishda 5 × N ulanish navbatga turib qolardi. RLS har jadvalga avvalgidek qo'llanadi.
+  // Har bog'lanishda aniq FK ko'rsatiladi: saved_workers kabi oraliq jadvallar orqali ikkinchi yo'l ham bor (PGRST201).
+  const { data: row } = await supabase
+    .from("profiles")
+    .select(
+      "*, user_roles!user_roles_profile_id_fkey(role), worker_profiles!worker_profiles_profile_id_fkey(id, onboarding_completed_at, is_primary), employer_profiles!employer_profiles_profile_id_fkey(id, onboarding_completed_at, company_id), admin_users!admin_users_profile_id_fkey(role, is_active)",
+    )
+    .eq("id", user.id)
+    .maybeSingle();
 
-  if (!profileRes.data) return null;
-  const roles = (rolesRes.data ?? []).map((r) => r.role);
-  const activeRole = profileRes.data.active_role ?? (roles.includes("worker") ? "worker" : roles.includes("employer") ? "employer" : null);
+  if (!row) return null;
+  const { user_roles, worker_profiles, employer_profiles, admin_users, ...profile } = row;
+  const one = <T,>(x: T | T[] | null | undefined): T | null => (Array.isArray(x) ? (x[0] ?? null) : (x ?? null));
+  const roles = (user_roles ?? []).map((r) => r.role);
+  // 0086: bir kishida bir nechta ishchi e'loni — "mening ishchi profilim" (arizalar, takliflar, rezyume) — asosiy qator
+  const worker = (worker_profiles ?? []).find((w) => w.is_primary) ?? null;
+  const employer = one(employer_profiles);
+  const admin = one(admin_users);
+  const activeRole = profile.active_role ?? (roles.includes("worker") ? "worker" : roles.includes("employer") ? "employer" : null);
 
   return {
     userId: user.id,
-    profile: profileRes.data,
+    profile,
     roles,
-    workerId: workerRes.data?.id ?? null,
-    workerOnboarded: !!workerRes.data?.onboarding_completed_at,
-    employerId: employerRes.data?.id ?? null,
-    employerOnboarded: !!employerRes.data?.onboarding_completed_at,
-    companyId: employerRes.data?.company_id ?? null,
-    isAdmin: !!adminRes.data?.is_active,
-    adminRole: adminRes.data?.is_active ? adminRes.data.role : null,
+    workerId: worker?.id ?? null,
+    workerOnboarded: !!worker?.onboarding_completed_at,
+    employerId: employer?.id ?? null,
+    employerOnboarded: !!employer?.onboarding_completed_at,
+    companyId: employer?.company_id ?? null,
+    isAdmin: !!admin?.is_active,
+    adminRole: admin?.is_active ? admin.role : null,
     activeRole,
   };
 });

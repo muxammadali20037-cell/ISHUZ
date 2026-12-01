@@ -20,14 +20,16 @@ export async function chooseMode(input: unknown): Promise<ActionResult> {
   const parsed = modeSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "validation" };
   const mode = parsed.data;
-  const jar = await cookies();
-  jar.set(MODE_COOKIE, mode, prefCookie(60 * 60 * 24 * 365));
-  const session = await getSession();
-  if (session && !session.profile.is_blocked && session.profile.active_role !== mode) {
+  const [jar, session] = await Promise.all([cookies(), getSession()]);
+  const dbChange = !!session && !session.profile.is_blocked && session.profile.active_role !== mode;
+  if (dbChange) {
     const supabase = await createClient();
     const { error } = await supabase.from("profiles").update({ active_role: mode }).eq("id", session.userId);
     if (error) return { ok: false, error: "generic" };
   }
+  // cookie yozilsa Next butun sahifani qayta chizadi va oldindan yuklangan sahifalarni tashlab yuboradi — hech narsa
+  // o'zgarmagan bo'lsa yozilmaydi (2026-12-01, ega: "har tugma bosilganda sekin")
+  if (jar.get(MODE_COOKIE)?.value !== mode || dbChange) jar.set(MODE_COOKIE, mode, prefCookie(60 * 60 * 24 * 365));
   return { ok: true };
 }
 
