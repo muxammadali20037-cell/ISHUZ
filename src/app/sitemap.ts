@@ -3,14 +3,16 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
 import { getServerEnv, publicEnv } from "@/lib/env";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
+import { sitemapUrl } from "@/lib/seo";
 
 /** Soatiga bir marta yangilanadi */
 export const revalidate = 3600;
 
-/** Har bir sahifa uchun ruscha versiya (?lang=ru) — hreflang */
+/** Har bir sahifa uchun ruscha va inglizcha versiya (?lang=…) — hreflang */
 function entry(base: string, path: string, e: Omit<MetadataRoute.Sitemap[number], "url">): MetadataRoute.Sitemap[number] {
   const sep = path.includes("?") ? "&" : "?";
-  return { url: `${base}${path}`, ...e, alternates: { languages: { uz: `${base}${path}`, ru: `${base}${path}${sep}lang=ru`, en: `${base}${path}${sep}lang=en` } } };
+  const url = `${base}${path}`;
+  return { url: sitemapUrl(url), ...e, alternates: { languages: { uz: sitemapUrl(url), ru: sitemapUrl(`${url}${sep}lang=ru`), en: sitemapUrl(`${url}${sep}lang=en`) } } };
 }
 
 /**

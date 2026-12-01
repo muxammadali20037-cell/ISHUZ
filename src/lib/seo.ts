@@ -20,3 +20,12 @@ export function localeAlternates(path: string, locale: Locale): NonNullable<Meta
 
 /** Standart ijtimoiy tarmoq rasmi (logo + shior, scripts/brand/build-brand.py): sahifa o'z rasmini bermasa — shu */
 export const DEFAULT_OG_IMAGE = { url: "/brand/og-default.png", width: 1200, height: 630, alt: "Ish topdim" } as const;
+
+/**
+ * Sitemap XML'iga yoziladigan manzil. Next.js `<loc>` va `href` ni escape qilmaydi (2026-12: `?category=it&lang=ru` dagi
+ * xom `&` XML'ni buzib, Google butun sitemap'ni "Ошибка разбора, строка 114" bilan rad etgan, 0 sahifa). Shuning uchun:
+ * kirillcha slug'lar foiz-kodlanadi (RFC 3986), XML maxsus belgilari — entity.
+ */
+export function sitemapUrl(raw: string): string {
+  return new URL(raw).href.replace(/&/g, "&amp;").replace(/'/g, "&apos;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
