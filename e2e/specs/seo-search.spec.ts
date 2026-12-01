@@ -103,7 +103,7 @@ test("ro'yxat sahifasining h1'i mavzuga mos (hamma sahifada «Ish qidirish» ema
   await page.goto("/jobs?category=construction&lang=ru");
   await expect(page.locator("h1")).toHaveText(/^Строительство — работа и вакансии$/);
   await page.goto("/jobs?lang=uz");
-  await expect(page.locator("h1")).toHaveText("Ish va vakansiyalar");
+  await expect(page.locator("h1")).toHaveText("Ish va vakansiyalar O'zbekistonda");
 });
 
 test("kasb sahifasi: kamida 3 ta e'lon — o'z canonical'i va sarlavhasi; kam bo'lsa — canonical soha sahifasiga", async ({ page }) => {
@@ -140,4 +140,25 @@ test("kasb sahifasi: kamida 3 ta e'lon — o'z canonical'i va sarlavhasi; kam bo
   } finally {
     await sql("delete from public.vacancies where id = any($1::uuid[])", [ids]);
   }
+});
+
+test("bosh sahifa: WebSite va Organization belgilari — Google'da sayt nomi «Ish topdim» va logotip", async ({ page }) => {
+  // 2026-12-01: Google natijasida "ishtopdim.uz" va globus chiqqan — bosh sahifada belgilar yo'q edi
+  await page.goto("/");
+  const raw = await page.locator("script[data-site-jsonld]").first().textContent();
+  const [site, org] = JSON.parse(raw ?? "[]") as Record<string, unknown>[];
+  expect(site).toMatchObject({ "@type": "WebSite", name: "Ish topdim", url: "http://localhost:3300/" });
+  expect(org).toMatchObject({ "@type": "Organization", name: "Ish topdim" });
+  expect((org!.logo as { url: string }).url).toBe("http://localhost:3300/icons/icon-512.png");
+  expect((await page.request.get("/icons/icon-512.png")).status()).toBe(200);
+  expect((await page.request.get("/favicon.ico")).status()).toBe(200);
+});
+
+test("butun ro'yxat (/jobs): sarlavha va aniq sonli tavsif; e'lon bo'lmasa ham noindex emas", async ({ page }) => {
+  await page.goto("/jobs");
+  await expect(page).toHaveTitle("Ish va vakansiyalar O'zbekistonda · Ish topdim");
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+  const desc = await page.locator('meta[name="description"]').getAttribute("content");
+  // stendda e'lon bo'lsa — "O'zbekiston: N ta faol vakansiya — …", bo'lmasa — umumiy tavsif
+  expect(desc).toMatch(/^(O'zbekiston: \d+ ta faol vakansiya — .+\. Maosh, grafik va tuman bo'yicha tanlang\.|O'zbekiston bo'ylab faol vakansiyalar\..*)$/);
 });

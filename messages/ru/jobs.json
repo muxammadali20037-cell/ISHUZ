@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Работа и вакансии",
+    "title": "Работа и вакансии в Узбекистане",
     "title_query": "«{query}» — вакансии",
     "title_category": "{category} — работа и вакансии",
     "title_region": "Работа: {region} — вакансии",
@@ -8,7 +8,8 @@
     "description": "Актуальные вакансии по всему Узбекистану. Фильтруйте по региону, зарплате, графику и опыту и найдите нужную работу.",
     "detail_description": "{title} — {company}. {salary}. {location}.",
     "description_place": "{place} — вакансий: {count}. {examples}. Выбирайте по зарплате, графику и району.",
-    "and_more": " и другие"
+    "and_more": " и другие",
+    "place_all": "Узбекистан"
   },
   "search": {
     "title": "Поиск работы",

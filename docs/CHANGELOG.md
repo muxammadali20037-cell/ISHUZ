@@ -1,5 +1,20 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Google natijasida sayt nomi va logotip; /jobs sarlavhasi va tavsifi (`feat/google-appearance`)
+
+Ega Google natijasining rasmini yubordi: "ko'rinishini professionallashtirish kerak". Natijada sayt nomi o'rnida
+«ishtopdim.uz», logotip o'rnida globus belgisi chiqqan, /jobs tavsifi esa sahifa matnidan tartibsiz olingan. Migratsiya yo'q.
+
+- **Sabab:** bosh sahifa StartHome'ga o'tgach WebSite va Organization belgilari yo'qolgan edi — ular faqat ishlatilmaydigan
+  `landing/home-page.tsx` da qolgan. Google sayt nomini va logotipni asosan shulardan oladi.
+- `features/seo/site-jsonld.tsx` (yangi): WebSite (nom «Ish topdim», muqobil nomlar, url — bosh sahifa) va Organization
+  (logotip 512×512, rasmiy ijtimoiy tarmoqlar). `(home)/page.tsx` ga qo'yildi.
+- /jobs: sarlavha «Ish va vakansiyalar O'zbekistonda» (ru «Работа и вакансии в Узбекистане»). Tavsif aniq son bilan:
+  «O'zbekiston: 22 ta faol vakansiya — …». Butun ro'yxat hech qachon noindex emas.
+- Favicon joyida (16/32/48, `/icons/favicon-48.png`, 192, 512). Yangi domen uchun Google uni o'zi keyinroq yuklaydi.
+- Sinovlar: `site-jsonld.test.ts`; `seo-search.spec.ts` (bosh sahifadagi belgilar, logotip va favicon ochiladi, /jobs
+  sarlavhasi va tavsifi).
+
 ## 2026-12-01 · Google Indexing API — kalitsiz ulanish (`feat/google-keyless`)
 
 Ega: "JSON kalitni sen kirib qilib ber". Maxfiy kalitni Claude yaratmaydi va hech qayerga kiritmaydi. Shuning uchun

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Jobs and vacancies",
+    "title": "Jobs and vacancies in Uzbekistan",
     "title_query": "“{query}” — vacancies",
     "title_category": "{category} — jobs and vacancies",
     "title_region": "Jobs in {region} — vacancies",
@@ -8,7 +8,8 @@
     "description": "Active vacancies across Uzbekistan. Filter by region, salary, schedule and experience and find the job you need.",
     "detail_description": "{title} — {company}. {salary}. {location}.",
     "description_place": "{place}: {count} open jobs — {examples}. Filter by salary, schedule and district.",
-    "and_more": " and more"
+    "and_more": " and more",
+    "place_all": "Uzbekistan"
   },
   "search": {
     "title": "Job search",

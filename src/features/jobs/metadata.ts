@@ -42,18 +42,20 @@ export async function jobsListMetadata(params: JobsSearchParams): Promise<Metada
   let professionPage = false;
   // Soha / hudud / kasb sahifasi: tavsifda aniq son va e'lonlar ("Toshkent shahri: 15 ta faol vakansiya — Quruvchi, …"),
   // bo'sh bo'lsa — noindex (sitemap'ga ham kirmaydi). Natija sahifa bilan umumiy (searchVacancies so'rov ichida bir marta).
-  if ((category || region || profession) && !params.q && params.page === 1) {
+  // butun ro'yxat (/jobs, filtrsiz) — ham aniq son bilan ("O'zbekiston: 22 ta faol vakansiya — …"); u hech qachon noindex emas
+  const whole = !category && !region && !profession && !params.q && params.page === 1 && countActiveFilters(params) === 0;
+  if (((category || region || profession) && !params.q && params.page === 1) || whole) {
     try {
       const result = await searchVacancies(params);
-      empty = result.total === 0;
+      empty = !whole && result.total === 0;
       professionPage = !!profession && result.total >= PROFESSION_PAGE_MIN;
-      if (!empty) {
+      if (result.total > 0) {
         // "va boshqalar" — faqat ko'rsatilmagan boshqa nomlar bo'lsa (3 ta "Buxgalter" — shunchaki "Buxgalter")
         const distinct = listingExamples(result.items.map((v) => v.title), result.items.length || 1);
         const examples = distinct.slice(0, 3);
         const more = distinct.length > examples.length || result.total > result.items.length ? t("jobs.meta.and_more") : "";
         const topic = profession ? name(profession) : category ? name(category) : null;
-        const place = [topic, region ? name(region) : null].filter(Boolean).join(", ");
+        const place = whole ? t("jobs.meta.place_all") : [topic, region ? name(region) : null].filter(Boolean).join(", ");
         description = t("jobs.meta.description_place", { place, count: result.total, examples: `${examples.join(", ")}${more}` });
       }
     } catch {
