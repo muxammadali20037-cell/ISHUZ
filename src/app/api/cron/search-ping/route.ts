@@ -12,7 +12,8 @@ export const maxDuration = 60;
  */
 async function handle(req: NextRequest) {
   if (!isCronAuthorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const result = await runSearchPing();
+  // Vercel OIDC tokeni — Google kalitsiz ulanishi uchun (search-ping/ping.ts)
+  const result = await runSearchPing({ oidcToken: req.headers.get("x-vercel-oidc-token") });
   return NextResponse.json({ ok: true, ...result, at: new Date().toISOString() });
 }
 

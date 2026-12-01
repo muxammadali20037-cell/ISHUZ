@@ -30,6 +30,9 @@ const serverSchema = z.object({
    * hisobi emaili Search Console'da sayt egasi (Owner) qilib qo'shilishi kerak. Bo'lmasa — o'chiq.
    */
   GOOGLE_INDEXING_SA_JSON: z.string().optional(),
+  /** Kalitsiz Google (Workload Identity Federation): provayder manzili va xizmat hisobi — maxfiy emas (search-ping/core.ts) */
+  GOOGLE_WIF_AUDIENCE: z.string().optional(),
+  GOOGLE_INDEXING_SA_EMAIL: z.string().optional(),
   /** Google Search Console / Yandex Webmaster: sayt egaligini tasdiqlash kodi (meta teg "content" qiymati) */
   GOOGLE_SITE_VERIFICATION: z.string().optional(),
   YANDEX_VERIFICATION: z.string().optional(),
@@ -121,6 +124,8 @@ export function getServerEnv() {
     APP_URL: process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL,
     INDEXNOW_KEY: process.env.INDEXNOW_KEY || undefined,
     GOOGLE_INDEXING_SA_JSON: process.env.GOOGLE_INDEXING_SA_JSON || undefined,
+    GOOGLE_WIF_AUDIENCE: process.env.GOOGLE_WIF_AUDIENCE || undefined,
+    GOOGLE_INDEXING_SA_EMAIL: process.env.GOOGLE_INDEXING_SA_EMAIL || undefined,
     GOOGLE_SITE_VERIFICATION: process.env.GOOGLE_SITE_VERIFICATION || undefined,
     YANDEX_VERIFICATION: process.env.YANDEX_VERIFICATION || undefined,
     SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || undefined,

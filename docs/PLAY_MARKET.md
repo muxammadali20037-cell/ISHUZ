@@ -249,14 +249,25 @@ kuniga bir marta ham (`/api/cron/search-ping`, `vercel.json`) yuboriladi. Lokal 
 
 - **IndexNow (Yandex, Bing):** Vercel env `INDEXNOW_KEY` (ommaviy, 2026-12-01 qo'yilgan); kalit fayli —
   `https://ishtopdim.uz/indexnow-key.txt`.
-- **Google Indexing API** (faqat vakansiya sahifalari uchun ruxsat etilgan) — egasi bir marta sozlaydi:
-  1. <https://console.cloud.google.com> → loyiha `ish-topdim` → **APIs & Services → Library** → «Web Search Indexing API» → **Enable**.
-  2. **IAM & Admin → Service Accounts → Create service account** → nom `search-ping` → rol bermang → **Done**.
-  3. Shu hisob → **Keys → Add key → Create new key → JSON** → fayl yuklab olinadi. Uni hech kimga (Claude'ga ham) yubormang.
-  4. Vercel → Settings → Environment Variables → `GOOGLE_INDEXING_SA_JSON` = faylning butun matni, **Sensitive**, Production.
-  5. Search Console → **Settings → Users and permissions → Add user** → xizmat hisobi emaili
-     (`…@ish-topdim.iam.gserviceaccount.com`) → ruxsat **Owner**.
-  6. Redeploy (Claude). Kunlik kvota 200 — kod 180 dan oshirmaydi.
+- **Google Indexing API** (faqat vakansiya sahifalari uchun ruxsat etilgan) — **kalitsiz** (2026-12-01, Claude sozladi).
+  Maxfiy JSON kalit yaratilmaydi va hech qayerda saqlanmaydi. Vercel har funksiya chaqiruviga o'z OIDC tokenini beradi,
+  Google uni Workload Identity Federation orqali tekshiradi va `search-ping` hisobi nomidan 10 daqiqalik token beradi:
+  1. Google Cloud, loyiha `ish-topdim` (raqami `1050081624340`): **Web Search Indexing API**, **IAM Service Account
+     Credentials API**, **Security Token Service API** yoqilgan.
+  2. Xizmat hisobi `search-ping@ish-topdim.iam.gserviceaccount.com` (rolsiz). Search Console'da u **Owner**.
+  3. **IAM & Admin → Workload Identity Federation** → havza `vercel`, OIDC provayder `vercel`:
+     - issuer `https://oidc.vercel.com/ali-c56b`, allowed audience `https://vercel.com/ali-c56b`;
+     - `google.subject = assertion.sub`;
+     - shart: `assertion.sub == 'owner:ali-c56b:project:ishuz:environment:production'` (faqat prod).
+  4. Havza → **Grant access** → service account impersonation → `search-ping`, subject
+     `owner:ali-c56b:project:ishuz:environment:production` (Workload Identity User).
+  5. Vercel env (Production, maxfiy emas): `GOOGLE_WIF_AUDIENCE` =
+     `//iam.googleapis.com/projects/1050081624340/locations/global/workloadIdentityPools/vercel/providers/vercel`,
+     `GOOGLE_INDEXING_SA_EMAIL` = `search-ping@ish-topdim.iam.gserviceaccount.com`.
+  6. Xato bo'lsa — log `[search-ping] google sts …`. Unda Google javobi va tokenning faqat `iss` maydoni bo'ladi. Vercel
+     OIDC «Global» rejimida bo'lsa, issuer `https://oidc.vercel.com` bo'ladi va 3-banddagi provayder issuer'i shunga
+     almashtiriladi. Eski usul (`GOOGLE_INDEXING_SA_JSON` kaliti) kodda zaxira sifatida qolgan, lekin ishlatilmaydi.
+  Kunlik kvota 200 — kod 180 dan oshirmaydi.
 
 **Ochiq gap:** «ish» kabi bitta umumiy so'z bo'yicha birinchi sahifaga chiqishni hech kim kafolatlay olmaydi. Bu so'z bo'yicha katta va eski saytlar raqobatlashadi.
 Tezroq natija beradiganlari:

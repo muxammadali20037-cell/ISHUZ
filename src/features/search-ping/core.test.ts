@@ -1,6 +1,6 @@
 import { createVerify, generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { classifyChanges, indexNowRequest, parseServiceAccount, serviceAccountJwt, validIndexNowKey, type VacancyRow } from "./core";
+import { classifyChanges, indexNowRequest, jwtIssuer, parseFederated, parseServiceAccount, serviceAccountJwt, validIndexNowKey, type VacancyRow } from "./core";
 
 const base = "https://ishtopdim.uz/";
 const now = new Date("2026-12-01T06:00:00Z");
@@ -80,5 +80,20 @@ describe("Google xizmat hisobi", () => {
     const v = createVerify("RSA-SHA256");
     v.update(`${h}.${c}`);
     expect(v.verify(publicKey, Buffer.from(sig!, "base64url"))).toBe(true);
+  });
+});
+
+describe("kalitsiz Google (federatsiya)", () => {
+  const AUD = "//iam.googleapis.com/projects/1050081624340/locations/global/workloadIdentityPools/vercel/providers/vercel";
+  it("parseFederated: faqat to'g'ri provayder manzili va xizmat hisobi", () => {
+    expect(parseFederated(AUD, "search-ping@ish-topdim.iam.gserviceaccount.com")).toEqual({ audience: AUD, serviceAccount: "search-ping@ish-topdim.iam.gserviceaccount.com" });
+    expect(parseFederated(undefined, "search-ping@ish-topdim.iam.gserviceaccount.com")).toBeNull();
+    expect(parseFederated("https://example.com", "search-ping@ish-topdim.iam.gserviceaccount.com")).toBeNull();
+    expect(parseFederated(AUD, "ali@gmail.com")).toBeNull();
+  });
+  it("jwtIssuer: faqat iss; buzilgan token — null", () => {
+    const t = `a.${Buffer.from(JSON.stringify({ iss: "https://oidc.vercel.com/ali-c56b", sub: "x" })).toString("base64url")}.b`;
+    expect(jwtIssuer(t)).toBe("https://oidc.vercel.com/ali-c56b");
+    expect(jwtIssuer("buzilgan")).toBeNull();
   });
 });
