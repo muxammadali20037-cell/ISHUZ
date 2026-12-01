@@ -2,7 +2,8 @@ import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * AI yordamchining yagona belgisi (hamma joyda bir xil): to'q sariq plita + uchqun (AI bo'limi rangi). `busy` — o'ylayapti: atrofida yumshoq halqa
+ * AI yordamchining yagona belgisi (hamma joyda bir xil): binafsha-ko'k plita + yengil jimirlaydigan uchqun (AI bo'limi rangi,
+ * 2026-12-01). `busy` — o'ylayapti: atrofida yumshoq halqa
  * (globals.css → .ai-orb; prefers-reduced-motion'da harakatsiz). Bezak: ekran o'qigichdan yashirin.
  */
 export function AiAvatar({ busy = false, size = "md", className }: { busy?: boolean; size?: "sm" | "md" | "lg"; className?: string }) {

@@ -68,7 +68,7 @@ const PAIRS: [string, string][] = [
   // sariq urg'u (TOP belgisi, bosh ekrandagi "E'lon berish"): ustida doim to'q matn
   ["highlight-foreground", "highlight"],
   ["highlight-foreground", "highlight-hover"],
-  // "AI yordamchi" (to'q sariq): matn kartada, fonda va och sariq fonda; tugma ustidagi matn; yon menyuda (navy)
+  // "AI yordamchi" (binafsha-ko'k): matn kartada, fonda va och sariq fonda; tugma ustidagi matn; yon menyuda (navy)
   ["ai", "card"],
   ["ai", "background"],
   ["ai", "ai-soft"],

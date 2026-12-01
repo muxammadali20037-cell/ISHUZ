@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · AI belgisi — binafsha-ko'k va yengil harakat (`feat/ai-indigo`)
+
+Ega: "sun'iy intellekt belgisi g'alati rangda — qimirlab turadigan qilib, rangini ideal qil". Ikki variant ko'rsatildi
+(A — brend ko'ki, B — binafsha-ko'k). Ega B ni tanladi. Migratsiya yo'q.
+
+- `globals.css`: AI tokenlari to'q sariqdan binafsha-ko'kka o'tdi. Yorug' mavzuda: `--ai` #4f46e5, `--ai-soft` #eef2ff,
+  `--ai-bright` #a5b4fc. Qorong'i mavzuda: `--ai` #818cf8, ustidagi matn to'q. AI rangi ishlatilgan hamma joy
+  o'zgardi: AI belgisi, «Yordamchi» tugmasi, «AI bilan vakansiya» sarlavhasi va «Yangi» belgisi.
+- Uchqun 2,6 soniyada bir marta yengil jimirlaydi (`.ai-orb > svg`, `.ai-twinkle`; yuqori menyudagi «Yordamchi» ham).
+  Qurilmada «harakatni kamaytirish» yoqilgan bo'lsa, uchqun qimirlamaydi.
+- Sinov: `brand-contrast.test.ts` — AI juftliklari AA dan o'tadi.
+
 ## 2026-12-01 · Tezlik: bitta bosishda bazaga 4 baravar kam so'rov; nonvoy uchun «Nonvoyxona» (`perf/fewer-db-calls`)
 
 Ega: "baza juda sekin, qotib ishlayapti — har tugma bosilganda". O'lchov ikki sababni ko'rsatdi. Birinchisi — Supabase

@@ -104,7 +104,7 @@ function DesktopLinks({ mode }: { mode: string | null }) {
           className="ml-1 flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md bg-ai-soft px-2.5 text-sm font-semibold text-ai ring-1 ring-ai/30 transition-colors hover:ring-ai/60"
         >
           {/* to'rt bo'lim bilan bir qatorga sig'ishi uchun qisqa nom ("AI"); to'liq nom — aria-label va title */}
-          <Sparkles className="size-4" aria-hidden /> {t("easy.nav.tab_ai")}
+          <Sparkles className="ai-twinkle size-4" aria-hidden /> {t("easy.nav.tab_ai")}
         </Link>
       </li>
       {/* lg–xl (1024–1279): joy yetmaydi — "Universal ustalar" bu qatorda xl dan (hozircha yashirin — MASTERS_ENABLED) */}
@@ -156,7 +156,7 @@ export function SiteMenu({ pricing, registerHref }: SiteNavConfig) {
         ))}
         <DropdownMenuItem asChild className="min-h-11 text-base font-semibold text-primary-ink focus:text-primary-ink">
           <Link href="/ai" data-track="ai_entry" data-track-to="site_menu">
-            <Sparkles className="size-4" aria-hidden /> {t("easy.aiws.nav.ai")}
+            <Sparkles className="ai-twinkle size-4" aria-hidden /> {t("easy.aiws.nav.ai")}
           </Link>
         </DropdownMenuItem>
         {MASTERS_ENABLED ? (
