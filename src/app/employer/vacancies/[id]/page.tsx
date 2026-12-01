@@ -9,8 +9,6 @@ import { getApplicationStats, getVacancyForManager } from "@/features/vacancies/
 import { isUuid } from "@/features/vacancies/utils";
 import { VacancyManage } from "@/features/vacancies/components/vacancy-manage";
 import { getVacancyBySlug } from "@/features/jobs/queries";
-import { buildPromoCaption, buildPromoData, vacancyUrl } from "@/features/promo/data";
-import { PromoPanel } from "@/features/promo/promo-panel";
 import { getSeekerView } from "@/features/vacancies/seeker-view";
 import { SeekerViewPanel } from "@/features/vacancies/components/seeker-view-panel";
 import { enabledProviders } from "@/features/billing/providers";
@@ -37,7 +35,6 @@ export default async function ManageVacancyPage({ params, searchParams }: { para
     getVacancyBySlug(res.vacancy.slug),
     getT(),
   ]);
-  const caption = detail ? buildPromoCaption(detail, buildPromoData(detail, tt), tt.t) : null;
   // "Ish izlovchilar qanday ko'radi": ko'rinish holati, qidiruvdagi o'rni, ro'yxat kartasi
   const seekerView = detail ? await getSeekerView(detail) : null;
 
@@ -71,7 +68,7 @@ export default async function ManageVacancyPage({ params, searchParams }: { para
           canBoost={enabledProviders().length > 0}
           featuredUntil={featuredUntil(res.vacancy)}
         />
-        {caption ? <PromoPanel slug={res.vacancy.slug} caption={caption} url={vacancyUrl(res.vacancy.slug)} isActive={res.vacancy.status === "active"} /> : null}
+        {/* «Reklama uchun tayyor» (rasm + matn + ulashish) olib tashlandi — ega, 2026-12-01. Rasm API kanal posti va og uchun qoladi */}
       </div>
     </Shell>
   );

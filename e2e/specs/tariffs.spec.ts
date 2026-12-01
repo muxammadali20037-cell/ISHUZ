@@ -62,6 +62,10 @@ test("bepul joylangan faol vakansiya: 'TOP qilish' → Maksimal, balansdan → q
   await loginAs(context, USERS.employer);
   await asMode(context, "employer");
   await page.goto(`/employer/vacancies/${v!.id}`);
+  // «Reklama uchun tayyor» bloki olib tashlangan (ega, 2026-12-01)
+  await expect(page.locator("[data-boost]")).toBeVisible();
+  await expect(page.getByText("Reklama uchun tayyor")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Rasmni yuklab olish" })).toHaveCount(0);
   await page.locator("[data-boost]").click();
   const dialog = page.getByRole("dialog", { name: "TOP qilish" });
   const tiers = dialog.locator("[data-tiers] [data-tier]");
