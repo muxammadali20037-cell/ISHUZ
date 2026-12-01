@@ -242,6 +242,22 @@ Meta-teglar Vercel env'da (`GOOGLE_SITE_VERIFICATION`, `YANDEX_VERIFICATION`) �
 4. Vercel env **`SUPPORT_EMAIL`** — maxfiylik sahifasidagi aloqa manzili (Play ham so'raydi).
 5. O'z domeningiz bo'lsin (`.uz` yoki `.com`). `vercel.app` domen Google'da sekinroq ko'tariladi. Domen ulangach, `APP_URL` va `NEXT_PUBLIC_APP_URL` ni yangi domenga o'zgartiring.
 
+### Yangi vakansiyani darhol bildirish (2026-12-01)
+
+Kod: `src/features/search-ping` — yangi tasdiqlangan va yopilgan vakansiya manzillari fon tick'ida darhol, yopilganlar
+kuniga bir marta ham (`/api/cron/search-ping`, `vercel.json`) yuboriladi. Lokal stend va CI'da hech qachon yubormaydi.
+
+- **IndexNow (Yandex, Bing):** Vercel env `INDEXNOW_KEY` (ommaviy, 2026-12-01 qo'yilgan); kalit fayli —
+  `https://ishtopdim.uz/indexnow-key.txt`.
+- **Google Indexing API** (faqat vakansiya sahifalari uchun ruxsat etilgan) — egasi bir marta sozlaydi:
+  1. <https://console.cloud.google.com> → loyiha `ish-topdim` → **APIs & Services → Library** → «Web Search Indexing API» → **Enable**.
+  2. **IAM & Admin → Service Accounts → Create service account** → nom `search-ping` → rol bermang → **Done**.
+  3. Shu hisob → **Keys → Add key → Create new key → JSON** → fayl yuklab olinadi. Uni hech kimga (Claude'ga ham) yubormang.
+  4. Vercel → Settings → Environment Variables → `GOOGLE_INDEXING_SA_JSON` = faylning butun matni, **Sensitive**, Production.
+  5. Search Console → **Settings → Users and permissions → Add user** → xizmat hisobi emaili
+     (`…@ish-topdim.iam.gserviceaccount.com`) → ruxsat **Owner**.
+  6. Redeploy (Claude). Kunlik kvota 200 — kod 180 dan oshirmaydi.
+
 **Ochiq gap:** «ish» kabi bitta umumiy so'z bo'yicha birinchi sahifaga chiqishni hech kim kafolatlay olmaydi. Bu so'z bo'yicha katta va eski saytlar raqobatlashadi.
 Tezroq natija beradiganlari:
 

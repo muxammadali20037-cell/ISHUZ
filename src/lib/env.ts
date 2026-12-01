@@ -20,6 +20,16 @@ const serverSchema = z.object({
   ANDROID_PACKAGE_NAME: z.string().default("uz.ishtopdim.app"),
   ANDROID_SHA256_CERT_FINGERPRINTS: z.string().optional(),
   APP_URL: z.string().url().default("http://localhost:3000"),
+  /**
+   * IndexNow (Yandex, Bing): yangi/yopilgan vakansiya manzillari darhol bildiriladi. Kalit ommaviy (saytda
+   * /indexnow-key.txt), 8–128 harf/raqam. Bo'lmasa — o'chiq. `features/search-ping`
+   */
+  INDEXNOW_KEY: z.string().optional(),
+  /**
+   * Google Indexing API: Google Cloud xizmat hisobi kaliti (JSON, butunligicha; MAXFIY — Vercel'da Sensitive). Xizmat
+   * hisobi emaili Search Console'da sayt egasi (Owner) qilib qo'shilishi kerak. Bo'lmasa — o'chiq.
+   */
+  GOOGLE_INDEXING_SA_JSON: z.string().optional(),
   /** Google Search Console / Yandex Webmaster: sayt egaligini tasdiqlash kodi (meta teg "content" qiymati) */
   GOOGLE_SITE_VERIFICATION: z.string().optional(),
   YANDEX_VERIFICATION: z.string().optional(),
@@ -109,6 +119,8 @@ export function getServerEnv() {
     ANDROID_PACKAGE_NAME: process.env.ANDROID_PACKAGE_NAME || undefined,
     ANDROID_SHA256_CERT_FINGERPRINTS: process.env.ANDROID_SHA256_CERT_FINGERPRINTS,
     APP_URL: process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL,
+    INDEXNOW_KEY: process.env.INDEXNOW_KEY || undefined,
+    GOOGLE_INDEXING_SA_JSON: process.env.GOOGLE_INDEXING_SA_JSON || undefined,
     GOOGLE_SITE_VERIFICATION: process.env.GOOGLE_SITE_VERIFICATION || undefined,
     YANDEX_VERIFICATION: process.env.YANDEX_VERIFICATION || undefined,
     SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || undefined,
