@@ -105,3 +105,39 @@ test("ro'yxat sahifasining h1'i mavzuga mos (hamma sahifada «Ish qidirish» ema
   await page.goto("/jobs?lang=uz");
   await expect(page.locator("h1")).toHaveText("Ish va vakansiyalar");
 });
+
+test("kasb sahifasi: kamida 3 ta e'lon — o'z canonical'i va sarlavhasi; kam bo'lsa — canonical soha sahifasiga", async ({ page }) => {
+  await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
+  const [n] = await sql<{ id: string; slug: string; category_id: string; cat: string }>(
+    `select pn.id, pn.slug, pn.category_id, c.slug as cat from public.profession_nodes pn join public.categories c on c.id = pn.category_id
+      where pn.name_uz = 'Buxgalter' and pn.selectable limit 1`,
+  );
+  const [r] = await sql<{ id: string }>("select id from public.regions where slug = 'tashkent_city'");
+  const add = () =>
+    sql<{ id: string }>(
+      `insert into public.vacancies (owner_profile_id, title, region_id, category_id, profession_node_id, description, status, salary_negotiable, published_at, expires_at, slug)
+       values ($1, 'Buxgalter', $2, $3, $4, 'Buxgalteriyaga buxgalter kerak', 'active', true, now(), now() + interval '10 days', 'buxgalter-e2e-' || substr(md5(random()::text), 1, 6))
+       returning id`,
+      [USERS.employer, r!.id, n!.category_id, n!.id],
+    );
+  const url = `/jobs?category=${n!.cat}&profession=${n!.slug}`;
+  const ids: string[] = [];
+  try {
+    ids.push((await add())[0]!.id);
+    await page.goto(url);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/jobs\\?category=${n!.cat}$`));
+    await expect(page.locator("h1")).toHaveText("Buxgalter — ish va vakansiyalar");
+
+    ids.push((await add())[0]!.id, (await add())[0]!.id);
+    await page.goto(url);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/jobs\\?category=${n!.cat}&profession=${n!.slug}$`));
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /^Buxgalter: 3 ta faol vakansiya — Buxgalter\./);
+    // kasb + hudud ham indekslanadi (soha+kasb bitta filtr)
+    await page.goto(`${url}&region=tashkent_city`);
+    await expect(page.locator("h1")).toHaveText("Buxgalter — ish, Toshkent shahri");
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+  } finally {
+    await sql("delete from public.vacancies where id = any($1::uuid[])", [ids]);
+  }
+});
