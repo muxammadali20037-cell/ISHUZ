@@ -97,3 +97,65 @@ export function serviceAccountJwt(sa: ServiceAccount, nowSec: number, scope = IN
 
 /** Google kunlik kvotasi (standart 200) — zaxira bilan */
 export const GOOGLE_DAILY_CAP = 180;
+
+/**
+ * Kalitsiz ulanish (2026-12-01): Vercel OIDC tokeni → Google Workload Identity Federation (STS) → xizmat hisobi nomidan
+ * qisqa muddatli token (iamcredentials). Saqlanadigan maxfiy kalit yo'q; env'da faqat ommaviy identifikatorlar.
+ * Google Cloud: havza `vercel`, provayder `vercel` (issuer https://oidc.vercel.com/<jamoa>, audience https://vercel.com/<jamoa>,
+ * shart — faqat shu loyihaning production'i), xizmat hisobi `search-ping` — Workload Identity User.
+ */
+export interface FederatedConfig {
+  /** //iam.googleapis.com/projects/<raqam>/locations/global/workloadIdentityPools/<havza>/providers/<provayder> */
+  audience: string;
+  serviceAccount: string;
+}
+
+export function parseFederated(audience: string | undefined, serviceAccount: string | undefined): FederatedConfig | null {
+  if (!audience || !serviceAccount) return null;
+  if (!/^\/\/iam\.googleapis\.com\/projects\/\d+\/locations\/global\/workloadIdentityPools\/[a-z0-9-]+\/providers\/[a-z0-9-]+$/.test(audience)) return null;
+  if (!/^[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com$/.test(serviceAccount)) return null;
+  return { audience, serviceAccount };
+}
+
+export const STS_URL = "https://sts.googleapis.com/v1/token";
+
+/** STS: tashqi (Vercel OIDC) token → federatsiya tokeni */
+export function stsExchangeRequest(audience: string, subjectToken: string): { url: string; init: RequestInit } {
+  return {
+    url: STS_URL,
+    init: {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        grantType: "urn:ietf:params:oauth:grant-type:token-exchange",
+        audience,
+        scope: "https://www.googleapis.com/auth/cloud-platform",
+        requestedTokenType: "urn:ietf:params:oauth:token-type:access_token",
+        subjectToken,
+        subjectTokenType: "urn:ietf:params:oauth:token-type:jwt",
+      }),
+    },
+  };
+}
+
+/** iamcredentials: federatsiya tokeni → xizmat hisobi nomidan Indexing API tokeni (10 daqiqa) */
+export function impersonationRequest(serviceAccount: string, federatedToken: string, scope = INDEXING_SCOPE): { url: string; init: RequestInit } {
+  return {
+    url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(serviceAccount)}:generateAccessToken`,
+    init: {
+      method: "POST",
+      headers: { authorization: `Bearer ${federatedToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ scope: [scope], lifetime: "600s" }),
+    },
+  };
+}
+
+/** Xato tashxisi uchun tokenning faqat `iss` maydoni (token o'zi hech qachon logga yozilmaydi) */
+export function jwtIssuer(token: string): string | null {
+  try {
+    const payload = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8")) as { iss?: unknown };
+    return typeof payload.iss === "string" ? payload.iss : null;
+  } catch {
+    return null;
+  }
+}

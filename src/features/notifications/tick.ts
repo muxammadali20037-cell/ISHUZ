@@ -30,7 +30,9 @@ let lastPhotoCleanup = 0;
  * → (soatiga ko'pi bilan 1 marta, har bir server nusxasida) tashlab ketilgan rasmlarni (ish joyi, profil, logotip) tozalash.
  * E'lon joylash ekrani buni kutmaydi (after() yoki cron chaqiradi). Har bosqich xatosi keyingisini to'xtatmaydi.
  */
-export async function runBackgroundTick(opts: { moderation?: number; matchJobs?: number; telegram?: number; budgetMs?: number } = {}): Promise<TickResult> {
+export async function runBackgroundTick(
+  opts: { moderation?: number; matchJobs?: number; telegram?: number; budgetMs?: number; oidcToken?: string | null } = {},
+): Promise<TickResult> {
   const started = Date.now();
   const budget = opts.budgetMs ?? 50_000;
   const admin = createAdminClient();
@@ -59,7 +61,7 @@ export async function runBackgroundTick(opts: { moderation?: number; matchJobs?:
   }
   if (Date.now() - started < budget) {
     // yangi tasdiqlangan / yopilgan vakansiyalar — Google va Yandex'ga darhol (sozlanmagan bo'lsa — hech narsa); xato otmaydi
-    result.searchPinged = (await runSearchPing()).changes;
+    result.searchPinged = (await runSearchPing({ oidcToken: opts.oidcToken })).changes;
   }
   if (Date.now() - lastPhotoCleanup > PHOTO_CLEANUP_EVERY_MS && Date.now() - started < budget) {
     lastPhotoCleanup = Date.now();

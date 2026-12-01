@@ -1,5 +1,20 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Google Indexing API — kalitsiz ulanish (`feat/google-keyless`)
+
+Ega: "JSON kalitni sen kirib qilib ber". Maxfiy kalitni Claude yaratmaydi va hech qayerga kiritmaydi. Shuning uchun
+kalitning o'zi kerak bo'lmaydigan yo'l tanlandi: Vercel OIDC → Google Workload Identity Federation. Migratsiya yo'q.
+
+- `search-ping/core.ts`: `parseFederated`, `stsExchangeRequest`, `impersonationRequest`, `jwtIssuer` (xato tashxisi
+  uchun faqat `iss`; token logga yozilmaydi).
+- `search-ping/ping.ts`: Google tokeni ikki yo'l bilan olinadi. Asosiysi — federatsiya (`GOOGLE_WIF_AUDIENCE` +
+  `GOOGLE_INDEXING_SA_EMAIL`). Zaxira — eski JSON kaliti. Vercel OIDC tokeni so'rov kontekstidan (`x-vercel-oidc-token`)
+  yoki `VERCEL_OIDC_TOKEN` dan olinadi, paket qo'shilmadi. Cron marshrutlari (`/api/cron/tick`, `/api/cron/search-ping`)
+  sarlavhani o'zi uzatadi.
+- Google Cloud va Vercel env sozlandi (`docs/PLAY_MARKET.md` §5).
+- Sinovlar: `ping.test.ts` (OIDC → STS → impersonation → Indexing; token yo'q; STS 5xx/400 — holat va log),
+  `core.test.ts`.
+
 ## 2026-12-01 · Ishchi e'loni: 4 qadamdan 2 qadamga (`feat/worker-post-2-steps`)
 
 Ega: "2 qadam" varianti. Avval: Kasb → Joy → O'zingiz haqingizda → Tekshirish. Migratsiya yo'q.

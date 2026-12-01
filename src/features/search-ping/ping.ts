@@ -7,13 +7,34 @@ import {
   GOOGLE_DAILY_CAP,
   GOOGLE_TOKEN_URL,
   classifyChanges,
+  impersonationRequest,
   indexNowRequest,
+  jwtIssuer,
+  parseFederated,
   parseServiceAccount,
   serviceAccountJwt,
+  stsExchangeRequest,
   validIndexNowKey,
+  type FederatedConfig,
   type PingChange,
+  type ServiceAccount,
   type VacancyRow,
 } from "./core";
+
+/** Google'ga kirish: kalitsiz (Vercel OIDC → federatsiya; asosiy) yoki eski usul — xizmat hisobi JSON kaliti */
+type GoogleAuth = { kind: "federated"; cfg: FederatedConfig } | { kind: "key"; sa: ServiceAccount };
+
+/**
+ * Vercel OIDC tokeni: so'rov konteksti sarlavhasi (`x-vercel-oidc-token`; after() ichida ham), aks holda `VERCEL_OIDC_TOKEN`
+ * (build / lokal) — @vercel/oidc `getVercelOidcTokenSync` bilan bir xil manba, paketsiz. Cron marshrutlari sarlavhani o'zi uzatadi.
+ */
+function vercelOidcToken(explicit?: string | null): string | null {
+  if (explicit) return explicit;
+  const store = (globalThis as Record<symbol, unknown>)[Symbol.for("@vercel/request-context")] as
+    | { get?: () => { headers?: Record<string, string | undefined> } | undefined }
+    | undefined;
+  return store?.get?.()?.headers?.["x-vercel-oidc-token"] ?? process.env.VERCEL_OIDC_TOKEN ?? null;
+}
 
 /** Holat (app_settings, ommaviy emas): qaysi vaqtgacha bildirilgan va Google kunlik hisoblagichi */
 const STATE_KEY = "search_ping_state";
@@ -48,13 +69,53 @@ export function searchPingConfig() {
   const local = host === "localhost" || host === "127.0.0.1" || host.endsWith(".local") || host.endsWith(".test");
   const indexNowKey = validIndexNowKey(env.INDEXNOW_KEY) ? env.INDEXNOW_KEY : null;
   const sa = parseServiceAccount(env.GOOGLE_INDEXING_SA_JSON);
-  return { base, enabled: !local && !!(indexNowKey || sa), indexNowKey, sa };
+  const fed = parseFederated(env.GOOGLE_WIF_AUDIENCE, env.GOOGLE_INDEXING_SA_EMAIL);
+  const google: GoogleAuth | null = fed ? { kind: "federated", cfg: fed } : sa ? { kind: "key", sa } : null;
+  return { base, enabled: !local && !!(indexNowKey || google), indexNowKey, google };
 }
 
 /** Vaqtinchalik xato (tarmoq, 5xx) — keyin qayta urinish mumkin; 4xx (ruxsat, kalit) — sozlamani tuzatish kerak */
 const transient = (res: Response | null) => !res || res.status >= 500;
 
-async function googleToken(sa: NonNullable<ReturnType<typeof parseServiceAccount>>): Promise<{ token: string | null; transient: boolean }> {
+type TokenResult = { token: string | null; transient: boolean };
+
+/** Google xato javobining qisqa matni (tashxis uchun; tokenlar unda bo'lmaydi) */
+async function errorText(res: Response | null): Promise<string> {
+  if (!res) return "network";
+  const body = await res.text().catch(() => "");
+  return `${res.status} ${body.replace(/\s+/g, " ").slice(0, 300)}`;
+}
+
+/** Kalitsiz: Vercel OIDC → STS → xizmat hisobi nomidan Indexing API tokeni */
+async function federatedToken(cfg: FederatedConfig, oidc: string | null): Promise<TokenResult> {
+  if (!oidc) {
+    console.error("[search-ping] google oidc", "no-token");
+    return { token: null, transient: false };
+  }
+  const ex = stsExchangeRequest(cfg.audience, oidc);
+  const sts = await fetch(ex.url, { ...ex.init, signal: AbortSignal.timeout(10_000) }).catch(() => null);
+  if (!sts?.ok) {
+    // issuer mos kelmasa (Vercel "Global" rejimi) — Google'dagi provayder issuer'i tuzatiladi
+    console.error("[search-ping] google sts", await errorText(sts), "iss:", jwtIssuer(oidc));
+    return { token: null, transient: transient(sts) };
+  }
+  const federated = ((await sts.json()) as { access_token?: string }).access_token;
+  if (!federated) return { token: null, transient: false };
+  const im = impersonationRequest(cfg.serviceAccount, federated);
+  const res = await fetch(im.url, { ...im.init, signal: AbortSignal.timeout(10_000) }).catch(() => null);
+  if (!res?.ok) {
+    console.error("[search-ping] google impersonate", await errorText(res));
+    return { token: null, transient: transient(res) };
+  }
+  return { token: ((await res.json()) as { accessToken?: string }).accessToken ?? null, transient: false };
+}
+
+async function googleToken(auth: GoogleAuth, oidc: string | null): Promise<TokenResult> {
+  if (auth.kind === "federated") return federatedToken(auth.cfg, oidc);
+  return keyToken(auth.sa);
+}
+
+async function keyToken(sa: ServiceAccount): Promise<TokenResult> {
   const res = await fetch(GOOGLE_TOKEN_URL, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -69,8 +130,8 @@ async function googleToken(sa: NonNullable<ReturnType<typeof parseServiceAccount
   return { token: data.access_token ?? null, transient: false };
 }
 
-async function sendGoogle(sa: NonNullable<ReturnType<typeof parseServiceAccount>>, changes: PingChange[]): Promise<{ sent: number; failed: number; transient: boolean }> {
-  const auth = await googleToken(sa);
+async function sendGoogle(google: GoogleAuth, oidc: string | null, changes: PingChange[]): Promise<{ sent: number; failed: number; transient: boolean }> {
+  const auth = await googleToken(google, oidc);
   if (!auth.token) return { sent: 0, failed: changes.length, transient: auth.transient };
   let sent = 0;
   let failed = 0;
@@ -98,7 +159,7 @@ async function sendGoogle(sa: NonNullable<ReturnType<typeof parseServiceAccount>
  * zahoti) va kuniga bir marta (yopilganlar uchun) chaqiriladi. Hech qachon xato otmaydi. Tarmoq xatosida holat
  * oldinga surilmaydi — keyingi yugurish qayta urinadi.
  */
-export async function runSearchPing(): Promise<SearchPingResult> {
+export async function runSearchPing(opts: { oidcToken?: string | null } = {}): Promise<SearchPingResult> {
   const cfg = searchPingConfig();
   const off: SearchPingResult = { enabled: false, changes: 0, indexNow: "off", google: "off" };
   if (!cfg.enabled || !process.env.SUPABASE_SERVICE_ROLE_KEY) return off;
@@ -118,7 +179,7 @@ export async function runSearchPing(): Promise<SearchPingResult> {
       return { ...off, enabled: true };
     }
     const { changes, until } = classifyChanges((rows ?? []) as VacancyRow[], { since: state.since, base: cfg.base, now });
-    const result: SearchPingResult = { enabled: true, changes: changes.length, indexNow: cfg.indexNowKey ? "sent" : "off", google: cfg.sa ? { sent: 0, failed: 0, skipped: 0 } : "off" };
+    const result: SearchPingResult = { enabled: true, changes: changes.length, indexNow: cfg.indexNowKey ? "sent" : "off", google: cfg.google ? { sent: 0, failed: 0, skipped: 0 } : "off" };
     // har tizim: urinildi va vaqtinchalik xato bilan yiqildimi (shunda holat joyida qoladi — keyingi yugurish qayta yuboradi)
     const attempts: boolean[] = [];
 
@@ -135,11 +196,11 @@ export async function runSearchPing(): Promise<SearchPingResult> {
 
     const day = now.toISOString().slice(0, 10);
     let googleCount = state.googleDay === day ? state.googleCount : 0;
-    if (changes.length && cfg.sa && result.google !== "off") {
+    if (changes.length && cfg.google && result.google !== "off") {
       const room = Math.max(0, GOOGLE_DAILY_CAP - googleCount);
       const batch = changes.slice(0, Math.min(room, 50));
       if (batch.length) {
-        const r = await sendGoogle(cfg.sa, batch);
+        const r = await sendGoogle(cfg.google, vercelOidcToken(opts.oidcToken), batch);
         result.google = { sent: r.sent, failed: r.failed, skipped: changes.length - batch.length };
         googleCount += r.sent;
         attempts.push(r.transient);
