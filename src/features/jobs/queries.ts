@@ -136,8 +136,17 @@ async function rpcSearch(supabase: ReadClient, args: SearchVacanciesArgs) {
   return supabase.rpc("search_vacancies", v1);
 }
 
-/** /jobs qidiruvi: slug → id, aqlli kategoriya, RPC */
-export async function searchVacancies(params: JobsSearchParams): Promise<JobsSearchResult> {
+/**
+ * /jobs qidiruvi: slug → id, aqlli kategoriya, RPC. So'rov ichida bir marta: sahifa va uning metadata'si
+ * (sarlavha/tavsifdagi e'lonlar soni) bir xil natijadan foydalanadi.
+ */
+export function searchVacancies(params: JobsSearchParams): Promise<JobsSearchResult> {
+  return searchVacanciesByKey(JSON.stringify(params));
+}
+
+const searchVacanciesByKey = cache((key: string) => runSearchVacancies(JSON.parse(key) as JobsSearchParams));
+
+async function runSearchVacancies(params: JobsSearchParams): Promise<JobsSearchResult> {
   const { args, smart } = await resolveSearch(params, PAGE_SIZE);
   const supabase = await createClient();
   const { data, error } = await retryOnStatementTimeout(() => rpcSearch(supabase, args));

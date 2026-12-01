@@ -59,7 +59,36 @@ test("sitemap.xml — to'g'ri XML: xom «&» yo'q, hreflang manzillari &amp; bil
   }, xml);
   expect(parsed.error).toBe(false);
   expect(parsed.urls).toBeGreaterThan(10);
-  expect(xml).toContain("/jobs?category=");
-  // XML o'qilgandan keyin — oddiy `&` (ya'ni ikki marta escape qilinmagan)
-  expect(parsed.hrefs.some((h) => /\/jobs\?category=[\w-]+&lang=ru$/.test(h))).toBe(true);
+  // XML o'qilgandan keyin — oddiy `&` (ikki marta escape qilinmagan). Soha/hudud sahifalari faqat e'loni bo'lsa kiradi,
+  // stendda sitemap build paytida (e'lonsiz) keshlanadi — shuning uchun `?category=…&lang=ru` bo'lsa tekshiriladi
+  const langHrefs = parsed.hrefs.filter((h) => /[?&]lang=/.test(h));
+  expect(langHrefs.length).toBeGreaterThan(10);
+  for (const h of langHrefs) expect(h).toMatch(/^[^&]*\?(?:[\w-]+=[\w-]+&)?lang=(ru|en)$/);
+});
+
+test("soha sahifasi: bo'sh — noindex; e'lon bor — indekslanadi, tavsifda son va e'lon nomi", async ({ page }) => {
+  // bo'sh sahifa Google oldida saytga zarar qiladi (sifatsiz kontent) — sitemap'dan ham chiqarilgan (listing-seo.ts)
+  await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
+  const [c] = await sql<{ id: string; slug: string }>(
+    `select c.id, c.slug from public.categories c
+      where c.is_active and not exists (select 1 from public.vacancies v where v.category_id = c.id and v.status = 'active')
+      order by c.sort_order limit 1`,
+  );
+  const [r] = await sql<{ id: string }>("select id from public.regions where slug = 'tashkent_city'");
+  await page.goto(`/jobs?category=${c!.slug}`);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+
+  const [v] = await sql<{ id: string }>(
+    `insert into public.vacancies (owner_profile_id, title, region_id, category_id, description, status, salary_negotiable, published_at, expires_at, slug)
+     values ($1, 'Omborchi', $2, $3, 'Omborga omborchi kerak', 'active', true, now(), now() + interval '10 days', 'omborchi-e2e-' || substr(md5(random()::text), 1, 6))
+     returning id`,
+    [USERS.employer, r!.id, c!.id],
+  );
+  try {
+    await page.goto(`/jobs?category=${c!.slug}`);
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /1 ta faol vakansiya — Omborchi\./);
+  } finally {
+    await sql("delete from public.vacancies where id = $1", [v!.id]);
+  }
 });
