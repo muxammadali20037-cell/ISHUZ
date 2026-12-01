@@ -31,8 +31,8 @@ export function ModeChooser({ next, heading = "h2", className }: { next?: Partia
         return;
       }
       const to = next?.[mode];
+      // shu sahifada qolsa — server amali javobida o'zi yangilanadi (cookie o'zgardi), alohida refresh kerak emas
       if (to) router.push(to);
-      else router.refresh();
     });
   };
 

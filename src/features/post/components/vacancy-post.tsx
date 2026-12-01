@@ -28,7 +28,7 @@ import { PhotoUpload } from "./photo-upload";
 import { AiReadyBanner } from "./ai-quick-fill";
 import { AiAvatar } from "@/components/shared/ai-avatar";
 import { VacancyGuide } from "./vacancy-guide";
-import { AGE_PRESETS, EXTRA_OPTIONS, HOURS_PRESETS, ageLabel, extraKeysFor, extraLines, hoursLabel, hoursRelevant, type ExtraKey } from "../requirements";
+import { AGE_PRESETS, HOURS_PRESETS, ageLabel, extraKeysFor, extraOptionsFor, extraLines, hoursLabel, hoursRelevant, type ExtraKey } from "../requirements";
 import { notesBlock } from "../notes";
 import type { ProfessionOption } from "../chat-actions";
 import { RegionPicker, placeLabel } from "./region-picker";
@@ -177,10 +177,11 @@ export function VacancyPost({
   const { category, professionName, professionTrail } = professionLabels(draft, categories, name, t("professions.custom_badge"));
   // kasbga xos savollar (ega, 2026-11-24 auditi: "oddiy formada ham har kasbga so'rasin")
   const lastNode = draft.profession?.trail.at(-1);
-  const extraKeys: ExtraKey[] = extraKeysFor({
+  const profCtx = {
     category: categories.find((c) => c.id === (draft.profession?.categoryId ?? draft.custom?.categoryId))?.slug ?? null,
     names: lastNode ? [lastNode.name_uz, lastNode.name_ru, lastNode.name_en ?? ""].filter(Boolean) : draft.custom ? [draft.custom.text] : [],
-  });
+  };
+  const extraKeys: ExtraKey[] = extraKeysFor(profCtx);
   const extraOption = (k: ExtraKey, v: string) => (k === "license" ? t("easy.vguide.x.license.option", { value: v }) : t(`easy.vguide.x.${k}.${v}`));
   const showHours = hoursRelevant({ remote: draft.place.remote, extras: draft.extras, schedule: draft.schedule });
   // mavjud vakansiyaning maosh davri (kunlik/soatlik raqam oylik deb ko'rsatilmaydi)
@@ -653,7 +654,7 @@ export function VacancyPost({
                       ...(k === "format" && v === "remote" ? { place: { regionId: null, districtId: null, districtChosen: true, remote: true } } : {}),
                     })
                   }
-                  options={EXTRA_OPTIONS[k].map((v) => ({ value: v, label: extraOption(k, v) }))}
+                  options={extraOptionsFor(k, profCtx).map((v) => ({ value: v, label: extraOption(k, v) }))}
                 />
               </div>
             ))}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extraKeysFor, extraLines, extrasFromName, hoursRelevant, isExtras, parseAge, parseGender, parseWorkHours, pickExtras, scheduleRelevant } from "./requirements";
+import { EXTRA_OPTIONS, extraKeysFor, extraLines, extraOptionsFor, extrasFromName, hoursRelevant, isExtras, parseAge, parseGender, parseWorkHours, pickExtras, scheduleRelevant } from "./requirements";
 
 describe("kasbga xos savollar (extraKeysFor)", () => {
   it("haydovchi — guvohnoma va mashina; haydovchi bo'lmagan (styuardessa) — tillar", () => {
@@ -23,6 +23,24 @@ describe("kasbga xos savollar (extraKeysFor)", () => {
     expect(extraKeysFor({ category: "restaurant", names: ["Oshpaz"] })).toEqual(["venue"]);
     expect(extraKeysFor({ category: "other", names: ["Animator"] })).toEqual(["term"]);
     expect(extraKeysFor({ category: null, names: [] })).toEqual([]);
+  });
+  it("nonvoy (ega, 2026-12-01): «Qayerda ishlaydi?»da «Nonvoyxona» birinchi; oshpazda — oxirida; gapdagi «nonvoyxona» tanilsin", async () => {
+    const { pickWorkerExtras, WORKER_EXTRA_OPTIONS } = await import("./requirements");
+    for (const n of ["Nonvoy", "Tandir nonvoy", "Somsa ustasi", "Qandolatchi", "Пекарь"]) {
+      expect(extraKeysFor({ category: "restaurant", names: [n] }), n).toEqual(["venue"]);
+      expect(extraOptionsFor("venue", { category: "restaurant", names: [n] })[0], n).toBe("bakery");
+    }
+    const cook = extraOptionsFor("venue", { category: "restaurant", names: ["Oshpaz", "Повар"] });
+    expect(cook[0]).toBe("cafe");
+    expect(cook).toContain("bakery");
+    expect(new Set(extraOptionsFor("venue", { category: "restaurant", names: ["Nonvoy"] }))).toEqual(new Set(EXTRA_OPTIONS.venue));
+    expect(extraOptionsFor("license", { category: "driver", names: ["Nonvoy"] })).toBe(EXTRA_OPTIONS.license);
+    expect(pickExtras("nonvoyxonaga nonvoy kerak", ["venue"])).toEqual({ venue: "bakery" });
+    expect(pickExtras("в пекарню нужен пекарь", ["venue"])).toEqual({ venue: "bakery" });
+    expect(pickExtras("nonvoy kerak", ["venue"])).toEqual({});
+    expect(isExtras({ venue: "bakery" })).toBe(true);
+    expect(WORKER_EXTRA_OPTIONS.venue).toContain("bakery");
+    expect(pickWorkerExtras("nonvoyman, nonvoyxonada ishlamoqchiman", ["venue"])).toEqual({ venue: "bakery" });
   });
   it("kasb nomining o'zidan: «C toifa haydovchi» → C, «Piyoda kuryer» → piyoda, «Avtokuryer» → avtomobil", () => {
     expect(extrasFromName({ category: "driver", names: ["C toifa haydovchi", "Водитель категории C"] })).toEqual({ license: "C" });

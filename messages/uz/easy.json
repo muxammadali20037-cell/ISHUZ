@@ -1377,7 +1377,7 @@
       "x_pay_mode": "Ish haqi qanday hisoblanadi?",
       "x_fin_soft": "Qaysi dasturni bilishi kerak?",
       "x_vehicles": "Qanday mashinalar bilan ishlaydi?",
-      "x_venue": "Qanday ovqatlanish joyi?",
+      "x_venue": "Qayerda ishlaydi?",
       "x_medbook": "Sanitar daftarcha (tibbiy kitobcha) kerakmi?",
       "x_languages": "Qaysi tillarda gaplashishi kerak?",
       "x_teach_place": "Qayerda dars beradi?",
@@ -1549,7 +1549,9 @@
         "line_restaurant": "Ish joyi: restoran",
         "line_canteen": "Ish joyi: oshxona (stolovaya)",
         "line_fastfood": "Ish joyi: fast-food",
-        "line_banquet": "Ish joyi: to'yxona"
+        "line_banquet": "Ish joyi: to'yxona",
+        "bakery": "Nonvoyxona",
+        "line_bakery": "Ish joyi: nonvoyxona"
       },
       "medbook": {
         "label": "Sanitar daftarcha",
@@ -2181,7 +2183,9 @@
         "line_restaurant": "Restoranda ishlamoqchiman",
         "line_canteen": "Oshxonada (stolovaya) ishlamoqchiman",
         "line_fastfood": "Fast-food'da ishlamoqchiman",
-        "line_banquet": "To'yxonada ishlamoqchiman"
+        "line_banquet": "To'yxonada ishlamoqchiman",
+        "bakery": "Nonvoyxona",
+        "line_bakery": "Nonvoyxonada ishlamoqchiman"
       },
       "medbook": {
         "yes": "Ha, bor",

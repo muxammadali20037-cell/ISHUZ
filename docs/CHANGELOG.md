@@ -1,5 +1,27 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Tezlik: bitta bosishda bazaga 4 baravar kam so'rov; nonvoy uchun «Nonvoyxona» (`perf/fewer-db-calls`)
+
+Ega: "baza juda sekin, qotib ishlayapti — har tugma bosilganda". O'lchov ikki sababni ko'rsatdi. Birinchisi — Supabase
+bepul (Nano: 0,5 GB, umumiy protsessor): bir vaqtda 15–20 so'rov kelsa, oddiy so'rov ham 1–6 soniya navbatda turadi.
+Ikkinchisi — kodning o'zi bitta bosishda bazaga juda ko'p murojaat qilardi. Bu PR ikkinchisini tuzatadi. Migratsiya yo'q.
+
+- **Sessiya — 1 so'rov.** `getSession` profil, rollar, ishchi va ish beruvchi profili hamda admin qatorini endi bitta
+  PostgREST so'rovida oladi (ichma-ich tanlov, aniq FK bilan). Avval 5 ta alohida so'rov edi. RLS avvalgidek ishlaydi.
+- **Rejim cookie'si.** `chooseMode` cookie'ni faqat qiymat o'zgarganda yozadi. Cookie yozilsa, Next butun sahifani qayta
+  chizadi va oldindan yuklangan sahifalarni tashlab yuboradi.
+- **Ortiqcha `router.refresh()` olib tashlandi.** Rejim o'zgarganda server amali sahifani o'zi yangilaydi, ikkinchi
+  marta chizish shart emas. O'zgargan joylar: `guided.ts` (`commitRole`), `mode-switch`, `mode-gate`, `mode-chooser`.
+- **/chat.** Bosh sahifadan qidiruv yoki tugma bilan kelinganda (`?q=`, `?start=`, `?post=`) darhol suhbat ochiladi.
+  Shuning uchun ko'rinmaydigan "eng yangi e'lonlar" bazadan so'ralmaydi.
+- Stendda o'lchandi: ish beruvchi «Ish qidiryapman»ni bossa, bazaga so'rovlar 60 tadan 16 taga tushdi (Auth so'rovlari
+  hisobga olinmagan — prod'da JWT lokal tekshiriladi). Bosh sahifa ochilishida 21 tadan 7 taga tushdi.
+- **Nonvoy (ega: "ish qayerda — nonvoyxonada ham qo'sh").** Ovqatlanish sohasidagi «Qayerda ishlaydi?» savoliga
+  «Nonvoyxona» varianti qo'shildi: ish beruvchida ham, ishchida ham. `extraOptionsFor` nonvoy, tandir nonvoy, somsa
+  ustasi va qandolatchida uni birinchi qo'yadi. Gapdagi «nonvoyxona» yoki «пекарня» so'zidan javob o'zi tanlanadi.
+  Savol sarlavhasi «Qanday ovqatlanish joyi?» edi, endi «Qayerda ishlaydi?».
+- Sinovlar: `requirements.test.ts` (nonvoy).
+
 ## 2026-12-01 · Bosh sahifa — oq kartalar, bitta ko'k tugma; kirish — bitta oyna (`feat/simple-login-home`)
 
 Ega bosh sahifa va kirish oynasining rasmini yubordi: "sayt professional emas", "kirishda yozuvlar ko'p, soddalashtir".

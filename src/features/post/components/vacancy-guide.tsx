@@ -21,12 +21,12 @@ import {
   AGE_MAX,
   AGE_MIN,
   AGE_PRESETS,
-  EXTRA_OPTIONS,
   HOURS_PRESETS,
   TIME_RE,
   ageLabel,
   extraKeysFor,
   extraLines,
+  extraOptionsFor,
   extrasFromName,
   hoursLabel,
   pickExtras,
@@ -408,7 +408,7 @@ export function VacancyGuide({
     // kasbga xos savol (haydovchi — guvohnoma, mashina; kuryer — transport; IT — format; usta — doimiy/bir martalik; tikuvchi — ishbay)
     const k = extraKeyOf(step)!;
     title = t(`easy.vguide.q.${step}`);
-    const opts = EXTRA_OPTIONS[k];
+    const opts = extraOptionsFor(k, contextOf(draft.profession));
     body = choices(
       opts.map((v, i) => ({
         key: v,

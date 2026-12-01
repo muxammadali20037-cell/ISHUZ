@@ -376,6 +376,35 @@ test("«Boshqa kasb» — yozib topadi (xato bilan ham); oddiy formadagi 1-qadam
   await expect(h1(page)).toHaveText("Erkak kerakmi yoki ayol?");
 });
 
+test("nonvoy (ega, 2026-12-01): «Qayerda ishlaydi?» — «Nonvoyxona» birinchi; tanlansa e'lon matnida «Ish joyi: nonvoyxona»", async ({ page, context }) => {
+  await knownEmployer();
+  await loginAs(context, USERS.employer);
+  await asMode(context, "employer");
+  await page.goto("/post/vacancy?ai=1");
+  await ready(page);
+  await page.locator("[data-guide-sentence]").fill("Yunusobodga nonvoy kerak, oyligi 4 mln");
+  await page.locator("[data-guide-start]").click();
+  await expect(h1(page)).toHaveText("Qayerda ishlaydi?");
+  const choices = page.locator("[data-guide-choice]");
+  await expect(choices.first()).toHaveAttribute("data-guide-choice", "bakery");
+  await expect(choices.first()).toHaveText("Nonvoyxona");
+  await expect(choices).toHaveText(["Nonvoyxona", "Kafe", "Restoran", "Oshxona (stolovaya)", "Fast-food", "To'yxona"]);
+  await choice(page, "bakery").click();
+  await expect(page.locator("[data-guide-understood]")).toContainText("Nonvoyxona");
+});
+
+test("nonvoy: gapda «nonvoyxona» aytilsa — «Qayerda ishlaydi?» so'ralmaydi", async ({ page, context }) => {
+  await knownEmployer();
+  await loginAs(context, USERS.employer);
+  await asMode(context, "employer");
+  await page.goto("/post/vacancy?ai=1");
+  await ready(page);
+  await page.locator("[data-guide-sentence]").fill("Chilonzordagi nonvoyxonamizga tandir nonvoy kerak, oyligi 5 mln");
+  await page.locator("[data-guide-start]").click();
+  await expect(page.locator("[data-guide-understood]")).toContainText("Nonvoyxona");
+  await expect(h1(page)).toHaveText("Ish grafigi qanday?");
+});
+
 test("kasbga qarab savol (ega, 2026-11-24): gapdan guvohnoma, ish vaqti, jinsi va yosh tushuniladi — faqat qolgani so'raladi; bazada saqlanadi", async ({ page, context }) => {
   await knownEmployer();
   await loginAs(context, USERS.employer);

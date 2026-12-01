@@ -58,7 +58,8 @@ const OPTS = {
   pay_mode: ["fixed", "fixed_percent", "percent"],
   fin_soft: ["1c", "excel", "any"],
   vehicles: ["light", "truck", "both"],
-  venue: ["cafe", "restaurant", "canteen", "fastfood", "banquet"],
+  // "bakery" — nonvoyxona (ega, 2026-12-01: "nonvoy e'lonida «Nonvoyxonada» ham bo'lsin"); non va qandolat kasblarida birinchi
+  venue: ["cafe", "restaurant", "canteen", "fastfood", "banquet", "bakery"],
   medbook: ["required", "not_required"],
   languages: ["uz", "ru", "uz_ru", "plus_en"],
   teach_place: ["school", "center", "kindergarten", "online", "private"],
@@ -233,6 +234,19 @@ export function extraKeysFor(p: ProfessionContext): ExtraKey[] {
   }
 }
 
+/** non va qandolat kasblari (nonvoy, tandir, somsa ustasi, qandolatchi) */
+const BAKERY_NAME = /(nonvoy|tandir|somsa|qandolat|нонвой|тандир|сомса|қандолат|пекар|кондитер|самс|baker|pastry|confection)/iu;
+
+/**
+ * Savol variantlari shu kasb uchun tartibda (ish beruvchi): nonvoy, qandolatchi, somsa va tandir ustasida "Nonvoyxona"
+ * birinchi turadi (ega, 2026-12-01). Boshqa kasblarda — katalogdagi tartib.
+ */
+export function extraOptionsFor(key: ExtraKey, p: ProfessionContext | null): readonly string[] {
+  const opts = EXTRA_OPTIONS[key];
+  if (key === "venue" && p && BAKERY_NAME.test(p.names.join(" "))) return ["bakery", ...opts.filter((o) => o !== "bakery")];
+  return opts;
+}
+
 /** Kasb nomining o'zidan tushuniladigan javoblar ("C toifa haydovchi" → C; "Piyoda kuryer" → piyoda) */
 export function extrasFromName(p: ProfessionContext): Extras {
   const keys = extraKeysFor(p);
@@ -378,6 +392,7 @@ const WORDS: WordRule[] = [
   { key: "venue", value: "canteen", re: /(stolovaya|столов\p{L}*|canteen)/iu },
   { key: "venue", value: "fastfood", re: /(fast\s*-?food|fastfud|фастфуд|фаст-фуд)/iu },
   { key: "venue", value: "banquet", re: /(to'yxona|тўйхона|банкет\p{L}*|banquet)/iu },
+  { key: "venue", value: "bakery", re: /(nonvoyxona|нонвойхона|пекарн\p{L}*|bakery)/iu },
   ...req("medbook", /(sanitar\p{L}*\s+(?:daftar|kitob)\p{L}*|tibbiy\s+kitobcha|med\.?\s*kitob\p{L}*|санкниж\p{L}*|медкниж\p{L}*|санитарн\p{L}*\s+книж\p{L}*)/iu),
   { key: "languages", value: "plus_en", re: /(ingliz|инглиз|english|английск\p{L}*)/iu },
   { key: "languages", value: "uz_ru", re: /(rus\s+til\p{L}*|рус\s+тил\p{L}*|русск\p{L}*\s+язык\p{L}*|по-русски)/iu },
@@ -501,7 +516,7 @@ const WOPTS = {
   el_group: ["g2", "g3", "g4", "g5", "none"],
   night: ["yes", "no"],
   vehicles: ["light", "truck", "both"],
-  venue: ["cafe", "restaurant", "canteen", "fastfood", "banquet", "any"],
+  venue: ["cafe", "restaurant", "canteen", "fastfood", "banquet", "bakery", "any"],
   medbook: ["yes", "no"],
   languages: ["uz", "ru", "uz_ru", "plus_en"],
   teach_place: ["school", "center", "kindergarten", "online", "private", "any"],
