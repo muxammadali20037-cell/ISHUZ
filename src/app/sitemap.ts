@@ -4,6 +4,7 @@ import type { Database } from "@/types/database.types";
 import { getServerEnv, publicEnv } from "@/lib/env";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
 import { sitemapUrl } from "@/lib/seo";
+import { listingSlugsWithJobs } from "@/features/jobs/listing-seo";
 
 /** Soatiga bir marta yangilanadi */
 export const revalidate = 3600;
@@ -44,19 +45,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // muddati o'tgan (cron hali yopmagan) e'lonlar kiritilmaydi — sahifasi noindex
       supabase
         .from("vacancies")
-        .select("slug, updated_at, company_id")
+        .select("slug, updated_at, company_id, category_id, region_id, is_remote")
         .eq("status", "active")
         .or(`expires_at.is.null,expires_at.gt.${now.toISOString()}`)
         .order("published_at", { ascending: false })
         .limit(20000),
       supabase.from("companies").select("id, slug, updated_at").eq("is_blocked", false).not("slug", "is", null).limit(10000),
-      supabase.from("categories").select("slug").eq("is_active", true).order("sort_order"),
-      supabase.from("regions").select("slug").eq("is_active", true).order("sort_order"),
+      supabase.from("categories").select("id, slug").eq("is_active", true).order("sort_order"),
+      supabase.from("regions").select("id, slug").eq("is_active", true).order("sort_order"),
     ]);
-    // "Toshkentda ish", "haydovchi ishi" kabi qidiruvlar uchun: hudud va kasb sahifalari
+    // "Toshkentda ish", "haydovchi ishi" kabi qidiruvlar uchun: hudud va soha sahifalari — faqat e'loni borlari
+    // (bo'sh sahifa noindex, features/jobs/metadata.ts; sitemap'da noindex sahifa bo'lsa Search Console xato beradi)
+    const withListings = listingSlugsWithJobs(vacancies.data ?? [], categories.data ?? [], regions.data ?? []);
     const listing = [
-      ...(categories.data ?? []).map((c) => `/jobs?category=${c.slug}`),
-      ...(regions.data ?? []).map((r) => `/jobs?region=${r.slug}`),
+      ...withListings.categories.map((slug) => `/jobs?category=${slug}`),
+      ...withListings.regions.map((slug) => `/jobs?region=${slug}`),
     ].map((path) => entry(base, path, { lastModified: now, changeFrequency: "daily", priority: 0.7 }));
     const withJobs = new Set((vacancies.data ?? []).map((v) => v.company_id).filter(Boolean));
     return [

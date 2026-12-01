@@ -6,7 +6,9 @@
     "title_region": "Работа: {region} — вакансии",
     "title_category_region": "{category} — работа, {region}",
     "description": "Актуальные вакансии по всему Узбекистану. Фильтруйте по региону, зарплате, графику и опыту и найдите нужную работу.",
-    "detail_description": "{title} — {company}. {salary}. {location}."
+    "detail_description": "{title} — {company}. {salary}. {location}.",
+    "description_place": "{place} — вакансий: {count}. {examples}. Выбирайте по зарплате, графику и району.",
+    "and_more": " и другие"
   },
   "search": {
     "title": "Поиск работы",

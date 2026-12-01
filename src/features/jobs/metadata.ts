@@ -7,6 +7,8 @@ import { localeAlternates } from "@/lib/seo";
 import { formatSalaryRange } from "@/lib/format";
 import { descriptionExcerpt } from "./description";
 import { countActiveFilters, jobsHref, type JobsSearchParams } from "./search-params";
+import { listingExamples } from "./listing-seo";
+import { searchVacancies } from "./queries";
 import type { VacancyDetail } from "./types";
 import { BRAND } from "@/config/brand";
 
@@ -23,9 +25,26 @@ export async function jobsListMetadata(params: JobsSearchParams): Promise<Metada
   else if (region) title = t("jobs.meta.title_region", { region: name(region) });
   else if (params.q) title = t("jobs.meta.title_query", { query: params.q });
 
-  const description = t("jobs.meta.description");
+  let description = t("jobs.meta.description");
+  let empty = false;
+  // Soha / hudud sahifasi: tavsifda aniq son va e'lonlar ("Toshkent shahri: 15 ta faol vakansiya — Quruvchi, …"),
+  // bo'sh bo'lsa — noindex (sitemap'ga ham kirmaydi). Natija sahifa bilan umumiy (searchVacancies so'rov ichida bir marta).
+  if ((category || region) && !params.q && params.page === 1) {
+    try {
+      const result = await searchVacancies(params);
+      empty = result.total === 0;
+      if (!empty) {
+        const examples = listingExamples(result.items.map((v) => v.title));
+        const more = result.total > examples.length ? t("jobs.meta.and_more") : "";
+        const place = [category ? name(category) : null, region ? name(region) : null].filter(Boolean).join(", ");
+        description = t("jobs.meta.description_place", { place, count: result.total, examples: `${examples.join(", ")}${more}` });
+      }
+    } catch {
+      // qidiruv xatosi — umumiy tavsif, indeks holati o'zgarmaydi
+    }
+  }
   const canonical = jobsHref({ category: params.category, subcategory: params.subcategory, region: params.region });
-  const noindex = params.page > 1 || !!params.q || countActiveFilters(params) > 2;
+  const noindex = empty || params.page > 1 || !!params.q || countActiveFilters(params) > 2;
   return {
     title,
     description,

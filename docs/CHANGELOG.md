@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Soha va hudud sahifalari: bo'shlari yashirildi, tavsifda aniq son (`feat/seo-listing-pages`)
+
+Google rejasi, 2-bosqich. Sitemap'da 38 soha va 14 hudud sahifasi bo'lgan, ko'pi bo'sh (prod'da 20 e'lon 13 soha va
+5 hududda). Bo'sh sahifa Google oldida saytga zarar qiladi. Migratsiya yo'q.
+
+- `/jobs?category=…` va `/jobs?region=…`: 0 ta e'lon — `noindex` va sitemap'da yo'q; e'lon chiqishi bilan o'zi qaytadi
+  (`features/jobs/listing-seo.ts`). Hudud sahifasi masofaviy e'lonlarni ham hisoblaydi — qidiruv bilan bir xil.
+- To'la sahifa tavsifi: «Toshkent shahri: 15 ta faol vakansiya — Quruvchi, Hamshira, Sartarosh va boshqalar. Maosh, grafik
+  va tuman bo'yicha tanlang.» (uz/ru/en/oz). Son va nomlar sahifadagi natijadan: `searchVacancies` so'rov ichida bir marta
+  (React `cache`), metadata uchun qo'shimcha so'rov yo'q.
+- Sinovlar: `listing-seo.test.ts`, `seo-search.spec.ts` (bo'sh soha — noindex; e'lon qo'shilgach — indeks, tavsifda son).
+
 ## 2026-12-01 · Sitemap Google uchun to'g'ri XML (`fix/sitemap-xml`)
 
 Search Console 30-noyabrda yuborilgan `sitemap.xml` ni "Ошибка разбора, строка 114" bilan rad etgan — 0 sahifa topilgan.

@@ -6,7 +6,9 @@
     "title_region": "Иш: {region} — вакансиялар",
     "title_category_region": "{category} — иш, {region}",
     "description": "Ўзбекистон бўйлаб фаол вакансиялар. Ҳудуд, маош, график ва тажриба бўйича филтрланг ва керакли ишни топинг.",
-    "detail_description": "{title} — {company}. {salary}. {location}."
+    "detail_description": "{title} — {company}. {salary}. {location}.",
+    "description_place": "{place}: {count} та фаол вакансия — {examples}. Маош, график ва туман бўйича танланг.",
+    "and_more": " ва бошқалар"
   },
   "search": {
     "title": "Иш қидириш",

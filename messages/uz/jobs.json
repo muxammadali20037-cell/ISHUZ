@@ -6,7 +6,9 @@
     "title_region": "Ish: {region} — vakansiyalar",
     "title_category_region": "{category} — ish, {region}",
     "description": "O'zbekiston bo'ylab faol vakansiyalar. Hudud, maosh, grafik va tajriba bo'yicha filtrlang va kerakli ishni toping.",
-    "detail_description": "{title} — {company}. {salary}. {location}."
+    "detail_description": "{title} — {company}. {salary}. {location}.",
+    "description_place": "{place}: {count} ta faol vakansiya — {examples}. Maosh, grafik va tuman bo'yicha tanlang.",
+    "and_more": " va boshqalar"
   },
   "search": {
     "title": "Ish qidirish",

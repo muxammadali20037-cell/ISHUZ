@@ -6,7 +6,9 @@
     "title_region": "Jobs in {region} — vacancies",
     "title_category_region": "{category} jobs in {region}",
     "description": "Active vacancies across Uzbekistan. Filter by region, salary, schedule and experience and find the job you need.",
-    "detail_description": "{title} — {company}. {salary}. {location}."
+    "detail_description": "{title} — {company}. {salary}. {location}.",
+    "description_place": "{place}: {count} open jobs — {examples}. Filter by salary, schedule and district.",
+    "and_more": " and more"
   },
   "search": {
     "title": "Job search",
