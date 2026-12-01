@@ -1,5 +1,16 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Sitemap Google uchun to'g'ri XML (`fix/sitemap-xml`)
+
+Search Console 30-noyabrda yuborilgan `sitemap.xml` ni "Ошибка разбора, строка 114" bilan rad etgan — 0 sahifa topilgan.
+Sabab: Next.js `<loc>` va hreflang `href` ni escape qilmaydi, `?category=it&lang=ru` dagi xom `&` XML'ni buzgan. Migratsiya yo'q.
+
+- `sitemapUrl()` (`src/lib/seo.ts`): kirillcha slug'lar foiz-kodlanadi, `&` → `&amp;` (va boshqa XML belgilari).
+  `sitemap.ts` dagi barcha manzillar shu orqali o'tadi.
+- Sinovlar: `seo.test.ts` (escape va kirillcha slug), `seo-search.spec.ts` (brauzer XML'ni xatosiz o'qiydi, xom `&` yo'q,
+  ikki marta escape ham yo'q).
+- Chiqqandan keyin: Search Console'da sitemap qayta yuboriladi.
+
 ## 2026-12-01 · Google va Yandex: vakansiyalar darhol bildiriladi, bosh sahifa sarlavhasi, JobPosting (`feat/search-week1`)
 
 Ega: "odamlar «ish kerak» deb izlasa bizning sayt chiqsin — 1-bosqichdan boshla". Migratsiya yo'q.

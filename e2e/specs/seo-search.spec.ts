@@ -44,3 +44,22 @@ test("IndexNow kalit fayli: kalit sozlanmagan — 404", async ({ request }) => {
   const res = await request.get("/indexnow-key.txt");
   expect(res.status()).toBe(404);
 });
+
+test("sitemap.xml — to'g'ri XML: xom «&» yo'q, hreflang manzillari &amp; bilan, brauzer xatosiz o'qiydi", async ({ page }) => {
+  // 2026-12-01: Search Console "Ошибка разбора, строка 114" — `?category=it&lang=ru` dagi xom `&` butun faylni buzgan edi.
+  // Kirillcha slug kodlanishi — src/lib/seo.test.ts (stendda sitemap build paytida keshlanadi, yangi vakansiya ko'rinmaydi)
+  await page.goto("/help");
+  const xml = await (await page.request.get("/sitemap.xml")).text();
+  expect(xml).not.toMatch(/&(?!amp;|apos;|quot;|lt;|gt;)/);
+  expect(xml).not.toContain("&amp;amp;");
+  const parsed = await page.evaluate((text) => {
+    const doc = new DOMParser().parseFromString(text, "application/xml");
+    const hrefs = [...doc.getElementsByTagName("xhtml:link")].map((l) => l.getAttribute("href") ?? "");
+    return { error: doc.getElementsByTagName("parsererror").length > 0, urls: doc.getElementsByTagName("url").length, hrefs };
+  }, xml);
+  expect(parsed.error).toBe(false);
+  expect(parsed.urls).toBeGreaterThan(10);
+  expect(xml).toContain("/jobs?category=");
+  // XML o'qilgandan keyin — oddiy `&` (ya'ni ikki marta escape qilinmagan)
+  expect(parsed.hrefs.some((h) => /\/jobs\?category=[\w-]+&lang=ru$/.test(h))).toBe(true);
+});
