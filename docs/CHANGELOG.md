@@ -1,5 +1,16 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Ruscha sahifalar tekshirildi; ro'yxat sahifasi h1'i mavzuga mos (`fix/ru-pages`)
+
+Google rejasi, 3-ish. 11 ta ommaviy sahifa `?lang=ru` bilan tekshirildi (`html lang`, sarlavha, tavsif, canonical, h1,
+ko'rinadigan matn): interfeys to'liq ruscha, o'zbekcha faqat foydalanuvchi yozgan e'lon matnida. Migratsiya yo'q.
+
+- `/jobs` sahifalarining h1'i hammasida bir xil edi («Ish qidirish» / «Поиск работы»). Endi sarlavha bilan bir xil va mavzuga
+  mos: «Ish: Toshkent shahri — vakansiyalar», «Работа: Ташкент — вакансии», «Строительство — работа и вакансии»
+  (`jobsListTitle`, `features/jobs/metadata.ts`). h1 layout'dan sahifaga ko'chdi (layout `searchParams` ni bilmaydi);
+  ko'rinish o'zgarmadi (sr-only).
+- Sinov: `seo-search.spec.ts` (h1 — bitta, uz/ru, `html lang="ru"`).
+
 ## 2026-12-01 · Soha va hudud sahifalari: bo'shlari yashirildi, tavsifda aniq son (`feat/seo-listing-pages`)
 
 Google rejasi, 2-bosqich. Sitemap'da 38 soha va 14 hudud sahifasi bo'lgan, ko'pi bo'sh (prod'da 20 e'lon 13 soha va

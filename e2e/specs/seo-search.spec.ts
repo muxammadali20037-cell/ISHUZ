@@ -92,3 +92,16 @@ test("soha sahifasi: bo'sh — noindex; e'lon bor — indekslanadi, tavsifda son
     await sql("delete from public.vacancies where id = $1", [v!.id]);
   }
 });
+
+test("ro'yxat sahifasining h1'i mavzuga mos (hamma sahifada «Ish qidirish» emas): o'zbekcha va ruscha", async ({ page }) => {
+  await page.goto("/jobs?region=tashkent_city");
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText("Ish: Toshkent shahri — vakansiyalar");
+  await page.goto("/jobs?region=tashkent_city&lang=ru");
+  await expect(page.locator("h1")).toHaveText("Работа: Ташкент — вакансии");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await page.goto("/jobs?category=construction&lang=ru");
+  await expect(page.locator("h1")).toHaveText(/^Строительство — работа и вакансии$/);
+  await page.goto("/jobs?lang=uz");
+  await expect(page.locator("h1")).toHaveText("Ish va vakansiyalar");
+});
