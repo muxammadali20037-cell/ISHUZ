@@ -8,6 +8,19 @@ export interface ListingVacancy {
   category_id: string | null;
   region_id: string | null;
   is_remote: boolean | null;
+  profession_node_id?: string | null;
+}
+
+/**
+ * Kasb sahifasi (/jobs?category=…&profession=…) faqat shuncha faol e'lon bo'lganda alohida indekslanadi; kamida —
+ * canonical soha sahifasiga (bitta e'lonli kasb sahifasi vakansiya sahifasining takrori, Google uchun juda bo'sh).
+ */
+export const PROFESSION_PAGE_MIN = 3;
+
+export interface ProfessionRef {
+  id: string;
+  slug: string;
+  category_id: string;
 }
 
 export interface ListingRef {
@@ -28,6 +41,24 @@ export function listingSlugsWithJobs(
     categories: categories.filter((c) => categoryIds.has(c.id)).map((c) => c.slug),
     regions: regions.filter((r) => anyRemote || regionIds.has(r.id)).map((r) => r.slug),
   };
+}
+
+/**
+ * Sitemap uchun kasb sahifalari: kasbning o'zida (aynan shu tugun) kamida `min` ta faol e'lon. Qidiruv kasb sahifasida
+ * ichki kasblarni ham ko'rsatadi, shuning uchun bu ro'yxatdagi har sahifa metadata'da ham indekslanadi.
+ */
+export function professionPagesWithJobs(
+  vacancies: ListingVacancy[],
+  nodes: ProfessionRef[],
+  categories: ListingRef[],
+  min = PROFESSION_PAGE_MIN,
+): { category: string; profession: string }[] {
+  const counts = new Map<string, number>();
+  for (const v of vacancies) if (v.profession_node_id) counts.set(v.profession_node_id, (counts.get(v.profession_node_id) ?? 0) + 1);
+  const categorySlug = new Map(categories.map((c) => [c.id, c.slug]));
+  return nodes
+    .filter((n) => (counts.get(n.id) ?? 0) >= min && categorySlug.has(n.category_id))
+    .map((n) => ({ category: categorySlug.get(n.category_id)!, profession: n.slug }));
 }
 
 /** Tavsif uchun e'lon nomlari: takrorsiz (katta-kichik harfsiz), qisqartirilgan, ko'pi bilan `max` ta */

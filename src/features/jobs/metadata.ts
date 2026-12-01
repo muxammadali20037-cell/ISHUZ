@@ -7,8 +7,8 @@ import { localeAlternates } from "@/lib/seo";
 import { formatSalaryRange } from "@/lib/format";
 import { descriptionExcerpt } from "./description";
 import { countActiveFilters, jobsHref, type JobsSearchParams } from "./search-params";
-import { listingExamples } from "./listing-seo";
-import { searchVacancies } from "./queries";
+import { PROFESSION_PAGE_MIN, listingExamples } from "./listing-seo";
+import { professionNodeBySlug, searchVacancies } from "./queries";
 import type { VacancyDetail } from "./types";
 import { BRAND } from "@/config/brand";
 
@@ -18,8 +18,11 @@ export async function jobsListTitle(params: JobsSearchParams): Promise<string> {
   const [categories, regions] = await Promise.all([getCategories(), getRegions()]);
   const category = params.category ? (categories.find((c) => c.slug === params.category) ?? null) : null;
   const region = params.region ? (regions.find((r) => r.slug === params.region) ?? null) : null;
-  if (category && region) return t("jobs.meta.title_category_region", { category: name(category), region: name(region) });
-  if (category) return t("jobs.meta.title_category", { category: name(category) });
+  // kasb sahifasi: "Quruvchi — ish, Toshkent shahri" (soha nomi o'rniga kasb nomi)
+  const profession = params.profession ? await professionNodeBySlug(params.profession) : null;
+  const topic = profession ? name(profession) : category ? name(category) : null;
+  if (topic && region) return t("jobs.meta.title_category_region", { category: topic, region: name(region) });
+  if (topic) return t("jobs.meta.title_category", { category: topic });
   if (region) return t("jobs.meta.title_region", { region: name(region) });
   if (params.q) return t("jobs.meta.title_query", { query: params.q });
   return t("jobs.meta.title");
@@ -33,26 +36,40 @@ export async function jobsListMetadata(params: JobsSearchParams): Promise<Metada
   const region = params.region ? (regions.find((r) => r.slug === params.region) ?? null) : null;
   const title = await jobsListTitle(params);
 
+  const profession = params.profession ? await professionNodeBySlug(params.profession) : null;
   let description = t("jobs.meta.description");
   let empty = false;
-  // Soha / hudud sahifasi: tavsifda aniq son va e'lonlar ("Toshkent shahri: 15 ta faol vakansiya — Quruvchi, …"),
+  let professionPage = false;
+  // Soha / hudud / kasb sahifasi: tavsifda aniq son va e'lonlar ("Toshkent shahri: 15 ta faol vakansiya — Quruvchi, …"),
   // bo'sh bo'lsa — noindex (sitemap'ga ham kirmaydi). Natija sahifa bilan umumiy (searchVacancies so'rov ichida bir marta).
-  if ((category || region) && !params.q && params.page === 1) {
+  if ((category || region || profession) && !params.q && params.page === 1) {
     try {
       const result = await searchVacancies(params);
       empty = result.total === 0;
+      professionPage = !!profession && result.total >= PROFESSION_PAGE_MIN;
       if (!empty) {
-        const examples = listingExamples(result.items.map((v) => v.title));
-        const more = result.total > examples.length ? t("jobs.meta.and_more") : "";
-        const place = [category ? name(category) : null, region ? name(region) : null].filter(Boolean).join(", ");
+        // "va boshqalar" — faqat ko'rsatilmagan boshqa nomlar bo'lsa (3 ta "Buxgalter" — shunchaki "Buxgalter")
+        const distinct = listingExamples(result.items.map((v) => v.title), result.items.length || 1);
+        const examples = distinct.slice(0, 3);
+        const more = distinct.length > examples.length || result.total > result.items.length ? t("jobs.meta.and_more") : "";
+        const topic = profession ? name(profession) : category ? name(category) : null;
+        const place = [topic, region ? name(region) : null].filter(Boolean).join(", ");
         description = t("jobs.meta.description_place", { place, count: result.total, examples: `${examples.join(", ")}${more}` });
       }
     } catch {
       // qidiruv xatosi — umumiy tavsif, indeks holati o'zgarmaydi
     }
   }
-  const canonical = jobsHref({ category: params.category, subcategory: params.subcategory, region: params.region });
-  const noindex = empty || params.page > 1 || !!params.q || countActiveFilters(params) > 2;
+  // kasb sahifasi o'z canonical'iga faqat yetarli e'lon bo'lsa ega bo'ladi; kam bo'lsa — soha sahifasi asosiy
+  const canonical = jobsHref({
+    category: params.category,
+    subcategory: params.subcategory,
+    profession: professionPage ? params.profession : null,
+    region: params.region,
+  });
+  // kasb soha ichida — "soha + kasb" bitta filtr hisoblanadi ("Quruvchi, Toshkent" indekslanadi)
+  const filters = countActiveFilters(params) - (params.profession && params.category ? 1 : 0);
+  const noindex = empty || params.page > 1 || !!params.q || filters > 2;
   return {
     title,
     description,

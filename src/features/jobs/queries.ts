@@ -114,6 +114,13 @@ export const professionNodeIdBySlug = cache(async (slug: string): Promise<string
   return data?.id ?? null;
 });
 
+/** Kasb sahifasi sarlavhasi uchun: yo'nalish slug → nomlar (faol bo'lsa) */
+export const professionNodeBySlug = cache(async (slug: string) => {
+  const supabase = await createClient();
+  const { data } = await supabase.from("profession_nodes").select("id, slug, name_uz, name_ru, name_en").eq("slug", slug).eq("is_active", true).maybeSingle();
+  return data ?? null;
+});
+
 /**
  * Vakansiya qidiruvi: search_vacancies_v2 (yo'nalish filtri bilan). Baza hali eski bo'lsa (0038/0033 qo'llanmagan)
  * PostgREST PGRST202 qaytaradi — eski funksiya bilan qayta so'raymiz, qidiruv ishlashda davom etadi.

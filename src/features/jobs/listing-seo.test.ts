@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listingExamples, listingSlugsWithJobs } from "./listing-seo";
+import { listingExamples, listingSlugsWithJobs, professionPagesWithJobs } from "./listing-seo";
 
 const categories = [
   { id: "c1", slug: "construction" },
@@ -44,5 +44,18 @@ describe("listingExamples", () => {
     const [one] = listingExamples(["Sotuvchi kerak, Chilonzor tumani, kunduzgi smena, oylik 4 mln"]);
     expect(one!.length).toBeLessThanOrEqual(40);
     expect(one!.endsWith("…")).toBe(true);
+  });
+});
+
+describe("professionPagesWithJobs", () => {
+  const nodes = [
+    { id: "n1", slug: "quruvchi", category_id: "c1" },
+    { id: "n2", slug: "hamshira", category_id: "c3" },
+    { id: "n3", slug: "yetim", category_id: "c-yoq" },
+  ];
+  it("faqat kamida 3 ta e'lonli kasb; soha slug'i bilan", () => {
+    const v = (node: string) => ({ category_id: null, region_id: null, is_remote: false, profession_node_id: node });
+    const res = professionPagesWithJobs([v("n1"), v("n1"), v("n1"), v("n2"), v("n2"), v("n3"), v("n3"), v("n3")], nodes, categories);
+    expect(res).toEqual([{ category: "construction", profession: "quruvchi" }]);
   });
 });

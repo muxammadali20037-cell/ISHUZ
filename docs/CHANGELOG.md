@@ -1,5 +1,18 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Kasb sahifalari: 3 ta e'londan — Google uchun alohida sahifa (`feat/seo-profession-pages`)
+
+Google rejasi, 4-ish: «Quruvchi ishi», «Buxgalter ishi Toshkent» kabi so'rovlar uchun. Migratsiya yo'q.
+
+- `/jobs?category=…&profession=…`: kamida 3 ta faol e'lon (`PROFESSION_PAGE_MIN`) bo'lsa — o'z canonical'i, sarlavhasi
+  («Buxgalter — ish, Toshkent shahri»), h1 va tavsifi («Buxgalter: 3 ta faol vakansiya — …»), sitemap'da ham bor.
+  Kam bo'lsa — canonical soha sahifasiga (1–2 e'lonli sahifa vakansiya sahifasining takrori, Google uchun juda bo'sh).
+- «soha + kasb» bitta filtr hisoblanadi: «kasb + hudud» sahifasi noindex bo'lmaydi.
+- Hozir prod'da hech bir kasbda 3 ta e'lon yo'q (eng ko'pi 2), shuning uchun yangi sahifa yo'q. E'lonlar ko'paygach o'zi
+  ochiladi.
+- Sinovlar: `listing-seo.test.ts` (`professionPagesWithJobs`), `seo-search.spec.ts` (1 ta → canonical soha; 3 ta →
+  o'z canonical'i, tavsif, kasb + hudud indekslanadi).
+
 ## 2026-12-01 · Ruscha sahifalar tekshirildi; ro'yxat sahifasi h1'i mavzuga mos (`fix/ru-pages`)
 
 Google rejasi, 3-ish. 11 ta ommaviy sahifa `?lang=ru` bilan tekshirildi (`html lang`, sarlavha, tavsif, canonical, h1,
