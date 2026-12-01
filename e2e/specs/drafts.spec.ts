@@ -74,7 +74,7 @@ test("mehmon formani to'ldirib sarlavhadagi 'Kirish'ni bossa — kirgandan keyin
   await asGuest(context);
   await page.goto("/post/worker");
   await pickProfession(page, "Buxgalter", "Buxgalter");
-  await page.getByRole("button", { name: /^Davom etish/ }).click();
+  // joy — kasb bilan bitta oynada (2026-12-01)
   await page.getByRole("button", { name: /^Toshkent shahri/ }).first().click();
   await page.getByRole("radio", { name: /^Butun (viloyat|shahar)/ }).click();
   await page.getByRole("button", { name: /^Davom etish/ }).click();
@@ -82,7 +82,7 @@ test("mehmon formani to'ldirib sarlavhadagi 'Kirish'ni bossa — kirgandan keyin
   await page.getByRole("banner").getByRole("link", { name: "Kirish" }).click();
   await page.waitForURL(/\/auth\?next=/);
   const back = new URL(page.url()).searchParams.get("next")!;
-  expect(back).toMatch(/^\/post\/worker\?step=3/);
+  expect(back).toMatch(/^\/post\/worker\?step=2/);
 
   await loginAs(context, USERS.workerB);
   await page.goto(back);

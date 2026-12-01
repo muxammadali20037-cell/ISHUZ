@@ -175,7 +175,8 @@
       "location": "Area",
       "about": "About you",
       "job": "About the job",
-      "review": "Review"
+      "review": "Review",
+      "profession_place": "Profession and area"
     },
     "optional": "optional",
     "image_note": "Profession image — shown on your listing. It is not your photo.",

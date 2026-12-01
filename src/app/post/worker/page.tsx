@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * "Ish qidiryapman" — 4 qadamli e'lon. Kirish talab qilinmaydi: hisob faqat joylash paytida so'raladi.
+ * "Ish qidiryapman" — 2 qadamli e'lon (2026-12-01: kasb va joy → o'zingiz haqingizda va joylash). Kirish talab qilinmaydi: hisob faqat joylash paytida so'raladi.
  * Avval foydalanuvchi o'zini tasdiqlaydi ("Ha, men ish qidiryapman") — ish beruvchi adashib o'zi haqida e'lon bermaydi.
  * 0086 (ega, 2026-11-20: "10 ta, 100 ta e'lon joylasin"): ?new=1 — yana bitta e'lon (bo'sh forma); ?listing=<id> — o'z
  * e'lonlaridan birini tahrirlash. Parametrsiz — asosiy e'lon (avvalgidek).

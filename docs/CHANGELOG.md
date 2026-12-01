@@ -1,5 +1,18 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Ishchi e'loni: 4 qadamdan 2 qadamga (`feat/worker-post-2-steps`)
+
+Ega: "2 qadam" varianti. Avval: Kasb → Joy → O'zingiz haqingizda → Tekshirish. Migratsiya yo'q.
+
+- **1/2 Kasb va joy:** joy kasb bilan bitta oynada, kasb tanlangach ostida ochiladi (silliq o'tish, `prefers-reduced-motion`
+  hurmat qilinadi). «Kasbim topilmadi» ham shu oynada qoladi.
+- **2/2 O'zingiz haqingizda va «E'lonni joylash»:** tepada «Kasb va joy: Buxgalter · Toshkent shahri» qatori. Alohida
+  «Tekshirish» qadami yo'q: e'lon rasmi, kanal va raqam eslatmalari, kirish haqidagi ogohlantirish shu qadam oxirida.
+  AI yordamchi tayyorlagan e'lon ham shu qadamda ochiladi, yetishmayotgan maydon bosilsa o'sha maydonga o'tadi.
+- Eski havolalar (`?step=3/4`) va qoralamadagi eski qadam 2-qadamga tushadi (`useStep` chegarasi). Kabinetdagi «raqam
+  yo'q» havolasi `step=2`.
+- Sinovlar: 13 ta e2e fayl yangi oqimga moslandi (`post-forms` — «1/2 — Kasb va joy», joy shu oynada, «2/2»).
+
 ## 2026-12-01 · Kasb sahifalari: 3 ta e'londan — Google uchun alohida sahifa (`feat/seo-profession-pages`)
 
 Google rejasi, 4-ish: «Quruvchi ishi», «Buxgalter ishi Toshkent» kabi so'rovlar uchun. Migratsiya yo'q.

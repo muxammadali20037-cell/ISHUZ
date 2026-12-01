@@ -30,23 +30,22 @@ for (const vp of [
     await expect(page.locator("[data-guided-ai]").last()).toHaveAttribute("data-guided-ai", "post-profession");
     await asMode(context, "worker");
     await page.goto("/post/worker");
+    // 2 qadam (2026-12-01): kasb va joy bitta oynada → o'zingiz haqingizda + joylash
     await pickProfession(page, "Buxgalter", "Buxgalter");
-    await next(page);
     await pickWholeRegion(page);
     await next(page);
     await page.getByLabel("Ismingiz").fill("Botir");
     await page.locator("#phone").fill("901234567");
     await page.locator("#about").fill("Buxgalteriya hisobi, soliq hisobotlari, 1C bilan 5 yil ishlaganman");
     await page.getByRole("radio", { name: "3 yildan ko'p" }).click();
-    await next(page);
 
-    // 4-qadam: mehmon — "Kirish va e'lonni joylash"; javoblar yo'qolmasligi aytiladi
+    // 2-qadam oxiri: mehmon — "Kirish va e'lonni joylash"; javoblar yo'qolmasligi aytiladi
     await expect(page.getByText("Oxirgi qadam: hisobga kirish")).toBeVisible();
     await page.getByRole("button", { name: "Kirish va e'lonni joylash" }).click();
     // raqam e'londa yozilgan va rol tanlangan — kirish usuli o'tkazib, to'g'ridan-to'g'ri raqam ekraniga (8-ekran)
     await page.waitForURL(/\/auth\/telefon\?/);
     const back = new URL(page.url()).searchParams.get("next");
-    expect(back).toBe("/post/worker?step=4");
+    expect(back).toBe("/post/worker?step=2");
     // mehmon "901234567" deb yozgan raqam to'liq +998 bilan kirish formasiga o'tadi (avval "+90 1234567" bo'lib qolardi)
     expect(new URL(page.url()).searchParams.get("phone")).toBe("+998901234567");
     await expect(page.locator("#phone")).toHaveValue("+998 90 123 45 67");
@@ -57,9 +56,9 @@ for (const vp of [
     await loginAs(context, USERS.workerB);
     await page.goto(back!);
     await formReady(page);
-    await expect(page.getByRole("heading", { name: "E'loningizni tekshiring" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "O'zingiz haqingizda" })).toBeVisible();
     await expect(page.getByText("Buxgalter").first()).toBeVisible();
-    await expect(page.getByText("Buxgalteriya hisobi, soliq hisobotlari")).toBeVisible();
+    await expect(page.locator("#about")).toHaveValue(/Buxgalteriya hisobi, soliq hisobotlari/);
     await page.getByRole("button", { name: /^E'lonni joylash/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: /joylandi/i })).toBeVisible({ timeout: 30_000 });
 

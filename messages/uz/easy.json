@@ -175,7 +175,8 @@
       "location": "Hudud",
       "about": "O'zingiz haqingizda",
       "job": "Ish haqida",
-      "review": "Tekshirish"
+      "review": "Tekshirish",
+      "profession_place": "Kasb va joy"
     },
     "optional": "ixtiyoriy",
     "image_note": "Kasb tasviri — e'loningizda ko'rinadi. Bu sizning suratingiz emas.",
