@@ -668,26 +668,7 @@ export function WorkerPost({
             />
             <FieldError id="first-name-err" message={errors.firstName} />
           </div>
-          <div>
-            <label
-              htmlFor="last-name"
-              className="mb-2 block text-lg font-semibold"
-            >
-              {t("easy.worker.last_name")}{" "}
-              <span className="text-base font-normal text-muted-foreground">
-                ({t("easy.wizard.optional")})
-              </span>
-            </label>
-            <Input
-              id="last-name"
-              autoComplete="family-name"
-              value={draft.lastName}
-              onChange={(e) =>
-                update({ lastName: e.target.value.slice(0, 60) })
-              }
-              className={bigInput}
-            />
-          </div>
+          {/* familiya so'ralmaydi (ega, 2026-12-01: "familiya shartmas") — bor bo'lsa o'zgarmay saqlanadi */}
           {/* jinsi va yoshi (ega, 2026-11-24 auditi) — e'londa ko'rinadi */}
           <div data-worker-gender>
             <p className="mb-2 text-lg font-semibold">

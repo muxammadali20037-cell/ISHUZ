@@ -34,15 +34,13 @@ export function Step1Personal({ profile, contacts }: { userId: string; profile: 
     resolver: zodResolver(onboardingPersonalSchema),
     defaultValues: {
       first_name: profile.first_name ?? "",
-      last_name: profile.last_name ?? "",
     },
   });
 
-  // Sodda: ism → familiya → telefon (hammasi majburiy). Tug'ilgan sana, jins, rasm — keyin profilda.
+  // Sodda: ism → telefon (e'lon uchun; ega, 2026-12-01: familiya so'ralmaydi). Tug'ilgan sana, jins, rasm — keyin profilda.
   const flow = useQuestionFlow<OnboardingPersonalInput>(
     [
       { id: "first_name", fields: ["first_name"] },
-      { id: "last_name", fields: ["last_name"] },
       { id: "phone", hidden: !!contacts?.phone },
     ],
     trigger,
@@ -55,12 +53,6 @@ export function Step1Personal({ profile, contacts }: { userId: string; profile: 
       <Question show={flow.is("first_name")}>
         <Field size="lg" label={t("onboarding.worker.personal.first_name")} htmlFor="first_name" required error={fieldError(t, errors.first_name)}>
           <Input id="first_name" autoFocus autoComplete="given-name" placeholder={t("onboarding.worker.personal.first_name_placeholder")} invalid={!!errors.first_name} {...register("first_name")} />
-        </Field>
-      </Question>
-
-      <Question show={flow.is("last_name")}>
-        <Field size="lg" label={t("onboarding.worker.personal.last_name")} htmlFor="last_name" required error={fieldError(t, errors.last_name)}>
-          <Input id="last_name" autoFocus autoComplete="family-name" placeholder={t("onboarding.worker.personal.last_name_placeholder")} invalid={!!errors.last_name} {...register("last_name")} />
         </Field>
       </Question>
 

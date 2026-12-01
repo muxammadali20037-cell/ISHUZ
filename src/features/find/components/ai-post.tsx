@@ -638,19 +638,13 @@ function FormSheet({
           {err(errors.profession)}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3">
           <div className="space-y-1.5">
             <label htmlFor={`${formId}-fn`} className={label}>
               {t("easy.post_ai.q_first_name")}
             </label>
             <Input id={`${formId}-fn`} value={v.firstName} autoComplete="given-name" onChange={(e) => setValues({ firstName: e.target.value.slice(0, 60) })} invalid={!!errors.firstName} data-ai-post-first-name />
             {err(errors.firstName)}
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor={`${formId}-ln`} className={label}>
-              {t("easy.post_ai.q_last_name")} <span className="text-sm font-normal text-muted-foreground">({t("easy.post_ai.optional")})</span>
-            </label>
-            <Input id={`${formId}-ln`} value={v.lastName} autoComplete="family-name" onChange={(e) => setValues({ lastName: e.target.value.slice(0, 60) })} data-ai-post-last-name />
           </div>
         </div>
 

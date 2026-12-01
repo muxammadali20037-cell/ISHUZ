@@ -17,7 +17,7 @@ import { fieldError } from "./form-utils";
 
 const formSchema = z.object({
   first_name: z.string().trim().min(2, "min_length").max(60, "max_length"),
-  last_name: z.string().trim().min(1, "required").max(60, "max_length"),
+  last_name: z.string().trim().max(60, "max_length"),
   birth_date: z.string(),
   gender: z.enum(["", ...Constants.public.Enums.gender]),
 });
@@ -58,7 +58,7 @@ export function PersonalForm({ profile }: { profile: Pick<Tables<"profiles">, "i
           <Field label={t("profile.labels.first_name")} htmlFor="first_name" required error={fieldError(t, errors.first_name?.message, { min: 2, max: 60 })}>
             <Input id="first_name" autoComplete="given-name" invalid={!!errors.first_name} {...form.register("first_name")} />
           </Field>
-          <Field label={t("profile.labels.last_name")} htmlFor="last_name" required error={fieldError(t, errors.last_name?.message, { min: 1, max: 60 })}>
+          <Field label={t("profile.labels.last_name")} htmlFor="last_name" hint={t("profile.labels.optional")} error={fieldError(t, errors.last_name?.message, { min: 1, max: 60 })}>
             <Input id="last_name" autoComplete="family-name" invalid={!!errors.last_name} {...form.register("last_name")} />
           </Field>
           <Field label={t("profile.labels.birth_date")} htmlFor="birth_date" hint={t("profile.labels.optional")} error={fieldError(t, errors.birth_date?.message)}>

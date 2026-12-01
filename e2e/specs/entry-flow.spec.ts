@@ -3,7 +3,7 @@ import { USERS, asGuest, asMode, loginAs, sql, stack } from "../support";
 
 /**
  * T · kirish oqimi (2.0): xush kelibsiz ekrani (til + rol, rasmlar bilan) → rolning bosh sahifasi (kirishsiz). Kirish —
- * kerak bo'lganda: rol → usul → telefon → kod → profil → "Profilingiz tayyor!". Qaytgan foydalanuvchi, robot va
+ * kerak bo'lganda: rol → usul → kirish → (ism yoki rol noma'lum bo'lsa) bitta oyna → asosiy ekran. Anketa — faqat e'lon joylaganda (2026-12-01). Qaytgan foydalanuvchi, robot va
  * to'g'ridan-to'g'ri havola — oqimsiz. Stendda Telegram bot kaliti yo'q: kod yuborish/tekshirish javoblari kerak joyda test ichida beriladi, server
  * tekshiruvi esa haqiqiy endpoint'da alohida ko'rsatiladi.
  */
@@ -271,74 +271,63 @@ test.describe("kirish oqimi", () => {
     await expect(page.getByLabel("Telefon raqam")).toHaveCount(0);
   });
 
-  test("ish izlovchi: rol → qisqa profil → 'Profilingiz tayyor!' → asosiy ekran (chat); keyin oqim qayta ko'rsatilmaydi", async ({ page, context }) => {
+  test("kirgandan keyin bitta oyna (ega, 2026-12-01): ism + rol, familiya va telefon yo'q, anketa yo'q → asosiy ekran (chat)", async ({ page, context }) => {
     await freshUser(NEW_WORKER, "+998901110071", "Sardor", "Karimov");
-    const [r] = await sql<{ id: string }>("select id from public.regions where slug = 'tashkent_city'");
-    const [d] = await sql<{ id: string }>("select id from public.districts where region_id = $1 order by name_uz limit 1", [r!.id]);
-    const [c] = await sql<{ id: string }>("select id from public.categories where slug = 'sales'");
+    await sql("update public.profile_contacts set phone = null, phone_verified_at = null where profile_id = $1", [NEW_WORKER]);
     await loginMidFlow(context, NEW_WORKER);
-    // oqim boshlangan, profil yo'q — bosh sahifa to'xtagan qadamga (rol) olib boradi
+    // oqim boshlangan, rol hali yo'q — bosh sahifa yagona oynaga olib boradi (anketaga emas)
     await page.goto("/");
-    await page.waitForURL("**/start/rol");
-    await page.locator("[data-role-choice='worker']").click();
-    await page.waitForURL(/\/onboarding\/worker\?next=%2Fstart%2Ftayyor/);
-    expect((await sql<{ active_role: string }>("select active_role from public.profiles where id = $1", [NEW_WORKER]))[0]!.active_role).toBe("worker");
-    // qaytish manzili (sessionStorage) sahifa jonlangach yoziladi — undan oldin boshqa sahifaga o'tilsa, yakunda "/" ga ketardi (CI'da tasodifiy yiqilish)
-    await expect.poll(() => page.evaluate(() => sessionStorage.getItem("ib_onb_return"))).toContain("/start/tayyor");
-
-    // 1–3-qadamlar (ism, joy, kasb) — mavjud wizard; bu yerda bazadan, oxirgi majburiy qadam (tajriba) — ekrandan
-    await sql(
-      `insert into public.worker_profiles (profile_id, headline, category_id, region_id, district_id, onboarding_step)
-       values ($1, 'Sotuvchi', $2, $3, $4, 4)`,
-      [NEW_WORKER, c!.id, r!.id, d!.id],
-    );
-    await page.goto("/onboarding/worker");
-    await page.getByRole("button", { name: "1–2 yil" }).click();
-    await page.getByRole("button", { name: "Tugatish" }).click();
-    await page.waitForURL("**/start/tayyor");
-    await expect(page.getByRole("heading", { level: 1, name: "Profilingiz tayyor!" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Profilni tahrirlash" })).toHaveAttribute("href", "/profile");
-    await page.getByRole("button", { name: "Bosh sahifaga o'tish" }).click();
+    await page.waitForURL("**/start/salom");
+    await expect(page.getByRole("heading", { level: 1, name: "Xush kelibsiz!" })).toBeVisible();
+    await expect(page.getByLabel("Ismingiz")).toHaveValue("Sardor");
+    await expect(page.getByText("Familiya", { exact: false })).toHaveCount(0);
+    await expect(page.locator("input[type=tel]")).toHaveCount(0);
+    await expect(page.locator("[data-hello-phone-note]")).toHaveText("Telefon raqam faqat e'lon joylaganingizda so'raladi.");
+    // ism o'zgartiriladi, rol tanlanadi — bitta "Davom etish"
+    await page.getByLabel("Ismingiz").fill("Sardorbek");
+    await page.locator("[data-hello-role='worker']").click();
+    await page.locator("[data-hello-submit]").click();
     await page.waitForURL((u) => new URL(u).pathname === "/chat");
+    const [p] = await sql<{ active_role: string; first_name: string }>("select active_role, first_name from public.profiles where id = $1", [NEW_WORKER]);
+    expect(p).toEqual({ active_role: "worker", first_name: "Sardorbek" });
+    // anketa ochilmagan: ishchi e'loni yaratilmagan, telefon so'ralmagan
+    expect(await sql("select 1 from public.worker_profiles where profile_id = $1", [NEW_WORKER])).toHaveLength(0);
     expect(await cookie(context, "ib_entry")).toBeUndefined();
-
-    // qaytgan foydalanuvchi: cookie'lar tozalansa ham (yangi qurilma) — til/tanishtiruvsiz, darhol asosiy ekran (chat)
-    await context.clearCookies();
-    await loginAs(context, NEW_WORKER);
-    // 2026-11-23: kirgan foydalanuvchining "/" — Bosh sahifa (pastki menyuda alohida bo'lim); chat — /chat
+    // qayta ochilganda oqim ko'rsatilmaydi
     await page.goto("/");
     expect(path(page)).toBe("/");
-    await expect(page.locator("main [data-start-home]")).toBeVisible();
-    // "tayyor" ekrani faqat profil yakunidan keladi — oqim unga o'zi yo'naltirmaydi
     await page.goto("/start");
     await page.waitForURL((u) => new URL(u).pathname === "/chat");
   });
 
-  test("ish beruvchi: rol → ish beruvchi profili → 'Profilingiz tayyor!' → asosiy ekran (chat)", async ({ page, context }) => {
-    await freshUser(NEW_EMPLOYER, "+998901110072", "Dilshod", "Rahimov");
+  test("ism va rol ma'lum bo'lsa — kirgandan keyin hech qanday oyna yo'q; ism yo'q bo'lsa — yozdiriladi", async ({ page, context }) => {
+    await freshUser(NEW_EMPLOYER, "+998901110072", "Dilshod", "");
     await loginMidFlow(context, NEW_EMPLOYER);
-    await page.goto("/start/rol");
-    await page.locator("[data-role-choice='employer']").click();
-    await page.waitForURL(/\/onboarding\/employer\?next=%2Fstart%2Ftayyor/);
-    // ish beruvchi profili mavjud yo'l bilan yaratildi (bu yerda — bazadan), keyin oqim yakuni
-    await sql(
-      `insert into public.employer_profiles (profile_id, employer_type, display_name, onboarding_completed_at) values ($1, 'person', 'Dilshod aka', now())
-       on conflict (profile_id) do update set onboarding_completed_at = now()`,
-      [NEW_EMPLOYER],
-    );
-    await page.goto("/onboarding/employer?next=%2Fstart%2Ftayyor");
-    await page.waitForURL("**/start/tayyor");
-    await expect(page.getByText("Kompaniyani tasdiqlash va vakansiya joylash — panelingizda.")).toBeVisible();
-    await page.getByRole("button", { name: "Bosh sahifaga o'tish" }).click();
+    await asMode(context, "employer");
+    await page.goto("/start");
     await page.waitForURL((u) => new URL(u).pathname === "/chat");
+    await page.goto("/");
+    expect(path(page)).toBe("/");
+
+    // ism yo'q (masalan, Telegram'da ism ko'rsatilmagan) — o'sha oyna, bo'sh ism bilan o'tib bo'lmaydi
+    await sql("update public.profiles set first_name = '' where id = $1", [NEW_EMPLOYER]);
+    await page.goto("/start");
+    await page.waitForURL("**/start/salom");
+    await expect(page.locator("[data-hello-role='employer'] input")).toBeChecked();
+    await page.locator("[data-hello-submit]").click();
+    await expect(page).toHaveURL(/\/start\/salom/);
+    await page.getByLabel("Ismingiz").fill("Dilshod");
+    await page.locator("[data-hello-submit]").click();
+    await page.waitForURL((u) => new URL(u).pathname === "/chat");
+    expect((await sql<{ first_name: string }>("select first_name from public.profiles where id = $1", [NEW_EMPLOYER]))[0]!.first_name).toBe("Dilshod");
   });
 
-  test("tugallanmagan profil: 'tayyor' ekrani ochilmaydi — oqimning kerakli qadamiga", async ({ page, context }) => {
+  test("'tayyor' ekrani anketasiz ochilmaydi — asosiy ekranga", async ({ page, context }) => {
     await freshUser(NEW_WORKER, "+998901110071", "Sardor", "Karimov");
     await loginMidFlow(context, NEW_WORKER);
     await asMode(context, "worker");
     await page.goto("/start/tayyor");
-    await page.waitForURL(/\/onboarding\/worker/);
+    await page.waitForURL((u) => new URL(u).pathname === "/chat");
   });
 
   test("to'g'ridan-to'g'ri havola va robot: oqim majburlanmaydi", async ({ page, context, browser }) => {

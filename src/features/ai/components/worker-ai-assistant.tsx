@@ -173,9 +173,8 @@ function Review({
   ) => (id ? list.find((x) => x.id === id) : undefined);
   const missing = t("ai.not_found");
 
-  const needNames =
-    personal.first_name.trim().length < 2 ||
-    personal.last_name.trim().length < 2;
+  // familiya so'ralmaydi (ega, 2026-12-01)
+  const needNames = personal.first_name.trim().length < 2;
   const needBirth = !personal.birth_date;
   const needGender = !personal.gender;
 
@@ -203,7 +202,7 @@ function Review({
         <div className="space-y-4 rounded-2xl border border-warning/40 bg-warning-soft/40 p-4">
           <p className="text-sm font-semibold">{t("ai.worker.need_title")}</p>
           {needNames ? (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3">
               <Field
                 label={t("onboarding.worker.personal.first_name")}
                 htmlFor="ai-first"
@@ -216,20 +215,6 @@ function Review({
                     setPersonal({ ...personal, first_name: e.target.value })
                   }
                   autoComplete="given-name"
-                />
-              </Field>
-              <Field
-                label={t("onboarding.worker.personal.last_name")}
-                htmlFor="ai-last"
-                required
-              >
-                <Input
-                  id="ai-last"
-                  value={personal.last_name}
-                  onChange={(e) =>
-                    setPersonal({ ...personal, last_name: e.target.value })
-                  }
-                  autoComplete="family-name"
                 />
               </Field>
             </div>

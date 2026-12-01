@@ -54,7 +54,7 @@ export function MasterWizard({
   const [services, setServices] = useState<string[]>([]);
   const [other, setOther] = useState("");
   const [firstName, setFirstName] = useState(defaults.firstName);
-  const [lastName, setLastName] = useState(defaults.lastName);
+  const [lastName] = useState(defaults.lastName); // familiya so'ralmaydi (ega, 2026-12-01) — bor bo'lsa o'zgarmay saqlanadi
   const [regionId, setRegionId] = useState("");
   const [districtId, setDistrictId] = useState("");
   const [phone, setPhone] = useState(defaults.phone ?? "+998 ");
@@ -334,19 +334,13 @@ export function MasterWizard({
     );
   } else if (step === 3) {
     body = (
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         <div className="space-y-1.5">
           <label htmlFor="mw-first" className={label}>
             {t("masters.wizard.first_name")}
           </label>
           <Input id="mw-first" value={firstName} onChange={(e) => setFirstName(e.target.value.slice(0, 40))} autoComplete="given-name" invalid={!!errors.firstName} />
           {err(errors.firstName)}
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="mw-last" className={label}>
-            {t("masters.wizard.last_name")} <span className="text-sm font-normal text-muted-foreground">({t("masters.wizard.optional")})</span>
-          </label>
-          <Input id="mw-last" value={lastName} onChange={(e) => setLastName(e.target.value.slice(0, 40))} autoComplete="family-name" />
         </div>
       </div>
     );
