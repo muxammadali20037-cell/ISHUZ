@@ -23,6 +23,6 @@ export default async function RolePage({ searchParams }: { searchParams: Promise
   const next = safeInternalPath(sp.next, "") || "/start";
   // raqam ekraniga ketayotgan bo'lsa — orqaga kirish usuliga (rol shu yerda tanlanadi, qayta so'ralmaydi); aks holda bosh sahifaga
   const phoneNext = next.startsWith("/auth/telefon") ? new URLSearchParams(next.split("?")[1] ?? "").get("next") : null;
-  const backHref = next.startsWith("/auth/telefon") ? `/auth?${new URLSearchParams({ next: phoneNext || "/start", role: "1" }).toString()}` : "/";
+  const backHref = next.startsWith("/auth/telefon") ? `/auth?${new URLSearchParams({ next: phoneNext || "/start" }).toString()}` : "/";
   return <RoleScreen mode={mode} next={next} backHref={backHref} error={!!sp.error} />;
 }

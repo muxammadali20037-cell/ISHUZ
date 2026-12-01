@@ -10,7 +10,7 @@ import { getJobSections, getWorkerSections } from "@/features/landing/sections";
 import { quickCountsFrom, type QuickCounts } from "./quick-counts";
 
 /** Bosh sahifada ko'rsatiladigan eng yangi e'lonlar soni */
-const LATEST = 2;
+const LATEST = 6;
 
 export interface HomeLatest {
   mode: QuickMode;

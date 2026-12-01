@@ -30,7 +30,7 @@ const go = (req: NextRequest, to: string) => {
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const to = safeInternalPath(sp.get("next"), "/start") || "/start";
-  const back = () => go(req, `/auth?${new URLSearchParams({ next: to, role: "1", google: "failed" }).toString()}`);
+  const back = () => go(req, `/auth?${new URLSearchParams({ next: to, google: "failed" }).toString()}`);
   const code = sp.get("code");
   if (sp.get("error") || !code || code.length > 512) {
     if (sp.get("error") && sp.get("error") !== "access_denied") {

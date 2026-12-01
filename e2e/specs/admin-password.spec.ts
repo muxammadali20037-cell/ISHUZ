@@ -138,8 +138,8 @@ test("parol yo'li faqat faol admin uchun: oddiy hisob yoki o'chirilgan admin —
     await expect(page.getByRole("alert").filter({ hasText: "Email yoki parol noto'g'ri" })).toBeVisible();
     expect(await sessionCookie(page)).toBeUndefined();
   }
-  // oddiy kirish ekranida (rol tanlangandan keyingi usullar) bu yo'l ko'rinmaydi
-  await page.goto("/auth?role=1");
+  // oddiy kirish oynasida (2026-12-01 dan rol so'ralmaydi — darhol kirish usullari) bu yo'l ko'rinmaydi
+  await page.goto("/auth");
   await expect(page.getByRole("link", { name: /Telefon raqam/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Email va parol/ })).toHaveCount(0);
 });

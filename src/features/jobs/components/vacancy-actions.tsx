@@ -81,7 +81,7 @@ export function VacancyActions({ vacancy, viewer, layout = "card" }: VacancyActi
   // (ega, 2026-11-30). Rejim (cookie) avval yoziladi — kirgach ilova ish izlovchi rejimida ochiladi.
   const toAuth = async () => {
     await chooseMode("worker").catch(() => null);
-    router.push(`/auth?next=${applyReturn}&role=1`);
+    router.push(`/auth?next=${applyReturn}`);
   };
   const onApplyClick = () => {
     if (viewer.kind === "guest") {

@@ -21,8 +21,8 @@ export default async function PhoneAuthPage({ searchParams }: { searchParams: Pr
       next={next}
       botUsername={botUsername}
       initialPhone={phone && /^\+998\d{9}$/.test(phone) ? phone : null}
-      // orqaga — kirish usuliga (rol shu kirishda allaqachon tanlangan, qayta so'ralmaydi)
-      backHref={`/auth?${new URLSearchParams({ next, role: "1" }).toString()}`}
+      // orqaga — kirish usuliga
+      backHref={`/auth?${new URLSearchParams({ next }).toString()}`}
       aside={<EntryAside mode={mode} />}
     />
   );

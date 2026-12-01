@@ -14,7 +14,7 @@ async function googleAccount(identity: Record<string, unknown> | null) {
 async function openLogin(context: BrowserContext) {
   await asGuest(context);
   const page = await context.newPage();
-  await page.goto("/auth?role=1&next=%2Fcabinet");
+  await page.goto("/auth?next=%2Fcabinet");
   return page;
 }
 
@@ -28,7 +28,8 @@ test("yangi foydalanuvchi: Google → hisob yaratiladi (ism Google'dan, rasm oli
   const page = await openLogin(context);
   const btn = page.locator("[data-google-login]");
   await expect(btn).toHaveText(/Google orqali kirish/);
-  await expect(btn).toContainText("Google hisobingiz bilan — kod va parolsiz");
+  // 2026-12-01 (ega: "yozuvlar ko'p"): tugmada faqat nomi; "kod va parolsiz" — sarlavha ostida bitta qatorda
+  await expect(page.getByText("Telegram yoki Google bilan bir bosishda — kod va parolsiz.")).toBeVisible();
   await btn.click();
   await page.waitForURL((u) => new URL(u).pathname !== "/auth" && !new URL(u).pathname.startsWith("/api/"), { timeout: 20_000 });
   expect(new URL(page.url()).pathname).not.toMatch(/^\/auth/);

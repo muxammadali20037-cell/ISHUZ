@@ -12,6 +12,16 @@ async function blurComposer(page: Page) {
   await page.locator("#start-chat-text").blur();
 }
 
+/** Element foni berilgan CSS rangiga (masalan, "var(--primary)") teng — oklch qiymatlarini brauzerning o'zi solishtiradi */
+function sameBg(el: Element, color: string): boolean {
+  const probe = document.createElement("div");
+  probe.style.backgroundColor = color;
+  document.body.append(probe);
+  const want = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  return getComputedStyle(el).backgroundColor === want;
+}
+
 test("ish izlovchi: «Ish qidiryapman» → kasb (3 ta, qidiruv) → viloyat (3 ta, qidiruv) → «Endi nima qilamiz?» → mavjud e'lonlar", async ({ page, context }) => {
   await asGuest(context);
   await context.clearCookies({ name: "ib_mode" });
@@ -152,14 +162,15 @@ test("video-tushuntirish: birinchi marta — sarlavha ostida kichik tugma (qidir
   await expect(page.locator("[data-intro-open]")).toBeVisible();
 });
 
-test("bosh ekrandagi sariq «E'lon berish» (2026-11-23): kimligi so'ralmaydi — ikkala variant; «O'zim haqimda» shu chatda", async ({ page, context }) => {
+test("bosh ekrandagi ko'k «E'lon berish» (2026-11-23, 2026-12-01): kimligi so'ralmaydi — ikkala variant; «O'zim haqimda» shu chatda", async ({ page, context }) => {
   await asGuest(context);
   await context.clearCookies({ name: "ib_mode" });
   await page.goto("/");
   const tile = page.locator("[data-guided-start='post']");
   await expect(tile).toHaveText("E'lon berish");
-  // sariq urg'u (globals.css --highlight) — ustida to'q matn
-  expect(await tile.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(255, 200, 61)");
+  // ega, 2026-12-01 ("A — oq, bitta ko'k"): asosiy amal — to'liq ko'k (--primary) tugma
+  await expect(tile).toHaveAttribute("data-tile-look", "flat");
+  expect(await tile.evaluate(sameBg, "var(--primary)")).toBe(true);
   await tile.click();
   await expect(page.locator("[data-ai-you]").last()).toHaveText(/E'lon berish/);
   const post = page.locator("[data-guided-ai='post']");
@@ -170,17 +181,19 @@ test("bosh ekrandagi sariq «E'lon berish» (2026-11-23): kimligi so'ralmaydi �
   expect((await context.cookies()).find((c) => c.name === "ib_mode")).toBeUndefined();
 });
 
-test("rol tanlangan (ega, 2026-11-25, 2026-11-27): bosh sahifada ikkala oyna ham — ko'k «Ishchi qidiryapman», yashil «Ish qidiryapman», ingichka; «E'lon berish» so'ralmasdan o'z e'loniga; boshqa rol tugmasi ham ishlaydi", async ({ page, context }) => {
+test("rol tanlangan (ega, 2026-11-25, 2026-11-27, 2026-12-01): bosh sahifada ikkala oyna ham — oq kartalar, bitta ko'k «E'lon berish», ingichka; «E'lon berish» so'ralmasdan o'z e'loniga; boshqa rol tugmasi ham ishlaydi", async ({ page, context }) => {
   // ish izlovchi: ikkala oyna + "E'lon berish" → "O'zim haqimda" shu chatda (kasb so'raladi), "nima uchun?" savolisiz
   await loginAs(context, USERS.workerB);
   await asMode(context, "worker");
   await page.goto("/");
   const starts = page.locator("main [data-guided-start]");
   await expect(starts).toHaveText(["Ishchi qidiryapman", "Ish qidiryapman", "E'lon berish"]);
-  // ranglar: to'q ko'k, yashil va sariq (--highlight) — uchalasi har xil; ingichka (≤ 64 px), bosish maydoni ≥ 44 px
-  const bg = (k: string) => page.locator(`main [data-guided-start='${k}']`).evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(new Set([await bg("workers"), await bg("jobs"), await bg("post")]).size).toBe(3);
-  expect(await bg("post")).toBe("rgb(255, 200, 61)");
+  // ranglar (ega, 2026-12-01 — "A — oq, bitta ko'k"): ikkala qidiruv — oq karta (--card), «E'lon berish» — to'liq ko'k (--primary);
+  // ingichka (≤ 64 px), bosish maydoni ≥ 44 px
+  const bgIs = (k: string, color: string) => page.locator(`main [data-guided-start='${k}']`).evaluate(sameBg, color);
+  expect(await bgIs("workers", "var(--card)")).toBe(true);
+  expect(await bgIs("jobs", "var(--card)")).toBe(true);
+  expect(await bgIs("post", "var(--primary)")).toBe(true);
   // boundingBox() kutmaydi: gidratsiyada tugma qayta chizilsa CI'da null qaytgan — o'lcham barqaror bo'lguncha kutiladi
   for (const k of ["workers", "jobs", "post"]) {
     const tile = page.locator(`main [data-guided-start='${k}']`);

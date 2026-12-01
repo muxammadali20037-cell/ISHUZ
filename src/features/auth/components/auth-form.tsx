@@ -123,46 +123,39 @@ export function LoginMethods({
             <nav aria-label={t("auth.method.label")} className="mt-8 grid gap-3">
               {botUsername ? (
                 // 2026-11-18 (ega): kodsiz — Telegram ochiladi, "✅ Kirish" bosiladi, shu sahifa o'zi kiradi (0085)
+                // 2026-12-01 (ega: "yozuvlar ko'p"): tugmada faqat nomi; ko'rsatma bosilgach chiqadi (tg_web.waiting_*)
                 <TelegramWebLoginButton
                   botUsername={botUsername}
                   next={next}
-                  className="press flex min-h-16 items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-left text-primary-foreground hover:bg-primary-hover"
+                  className="press flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-foreground hover:bg-primary-hover"
                 >
                   <TelegramIcon className="size-6 shrink-0 text-primary-foreground" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-bold leading-tight">{t("auth.method.telegram")}</span>
-                    <span className="mt-0.5 block text-sm leading-snug opacity-90">{t("auth.method.telegram_desc")}</span>
-                  </span>
+                  <span className="text-base font-bold leading-tight">{t("auth.method.telegram")}</span>
                 </TelegramWebLoginButton>
               ) : null}
               {/* ega (2026-11-26): "Google orqali kirishni ula" — Telegram'dan keyin; o'rnatilgan oynalarda chiqmaydi */}
               {google ? (
                 <GoogleLoginButton
                   next={next}
-                  className="press flex min-h-16 items-center gap-3 rounded-2xl border-2 border-border bg-card px-4 py-3 text-left hover:border-primary/50 disabled:opacity-60"
+                  className="press flex min-h-14 items-center justify-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 hover:border-primary/50 disabled:opacity-60"
                 >
                   <GoogleIcon className="size-6 shrink-0" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-bold leading-tight">{t("auth.method.google")}</span>
-                    <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">{t("auth.method.google_desc")}</span>
-                  </span>
+                  <span className="text-base font-bold leading-tight">{t("auth.method.google")}</span>
                 </GoogleLoginButton>
               ) : null}
+              {/* telefon (kod Telegram'ga keladi) — Telegram tugmasi bo'lsa ikkinchi darajali: oddiy havola */}
               <Link
                 href={phoneHref}
                 data-track="auth_method"
                 data-track-to="phone"
                 className={
                   botUsername
-                    ? "press flex min-h-16 items-center gap-3 rounded-2xl border-2 border-border bg-card px-4 py-3 hover:border-primary/50"
-                    : "press flex min-h-16 items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-foreground hover:bg-primary-hover"
+                    ? "press mx-auto inline-flex min-h-11 items-center gap-2 px-2 text-base font-semibold text-primary-ink hover:underline"
+                    : "press flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-foreground hover:bg-primary-hover"
                 }
               >
-                <Phone className={botUsername ? "size-6 shrink-0 text-primary-ink" : "size-6 shrink-0"} aria-hidden />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-bold leading-tight">{t("auth.method.phone")}</span>
-                  <span className={botUsername ? "mt-0.5 block text-sm leading-snug text-muted-foreground" : "mt-0.5 block text-sm leading-snug opacity-90"}>{t("auth.method.phone_desc")}</span>
-                </span>
+                <Phone className="size-5 shrink-0" aria-hidden />
+                <span className={botUsername ? undefined : "text-base font-bold leading-tight"}>{t("auth.method.phone")}</span>
               </Link>
               {adminEmailHref ? (
                 <Link
@@ -180,7 +173,7 @@ export function LoginMethods({
               ) : null}
             </nav>
             {showBrowse ? (
-              <Link href="/" className="mx-auto mt-5 inline-flex min-h-11 items-center px-2 text-base font-semibold text-primary-ink hover:underline">
+              <Link href="/" className="mx-auto mt-3 inline-flex min-h-11 items-center px-2 text-base text-muted-foreground hover:text-foreground hover:underline">
                 {t("auth.method.browse")}
               </Link>
             ) : null}
