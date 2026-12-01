@@ -12,6 +12,7 @@ import { homeData } from "@/features/start-chat/home";
 import { getMode } from "@/features/mode/server";
 import { SiteFooter } from "@/features/landing/market/site-footer";
 import { BRAND } from "@/config/brand";
+import { SiteJsonLd } from "@/features/seo/site-jsonld";
 
 /** sahifa openGraph'i layout'dagini to'liq almashtiradi — tur, sayt nomi va til shu yerda ham */
 const OG_LOCALE = { uz: "uz_UZ", oz: "uz_UZ", ru: "ru_RU", en: "en_US" } as const;
@@ -42,6 +43,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const introSeen = jar.get(INTRO_COOKIE)?.value === "1";
   return (
     <Shell footer={<SiteFooter compact={!!session} />}>
+      {/* Google natijasida sayt nomi «Ish topdim» va logotip (WebSite / Organization belgilari) */}
+      <SiteJsonLd />
       {home ? (
         // Bosh sahifa (2026-11-23): faqat bosh ekran — qidiruv va tugmalar "Qidiruv" (/chat) da yangi suhbat ochadi
         <StartHome mode={mode} home={home} introSeen={introSeen} imageEnabled={listingImageEnabled()} />

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Иш ва вакансиялар",
+    "title": "Иш ва вакансиялар Ўзбекистонда",
     "title_query": "«{query}» — вакансиялар",
     "title_category": "{category} — иш ва вакансиялар",
     "title_region": "Иш: {region} — вакансиялар",
@@ -8,7 +8,8 @@
     "description": "Ўзбекистон бўйлаб фаол вакансиялар. Ҳудуд, маош, график ва тажриба бўйича филтрланг ва керакли ишни топинг.",
     "detail_description": "{title} — {company}. {salary}. {location}.",
     "description_place": "{place}: {count} та фаол вакансия — {examples}. Маош, график ва туман бўйича танланг.",
-    "and_more": " ва бошқалар"
+    "and_more": " ва бошқалар",
+    "place_all": "Ўзбекистон"
   },
   "search": {
     "title": "Иш қидириш",

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Ish va vakansiyalar",
+    "title": "Ish va vakansiyalar O'zbekistonda",
     "title_query": "«{query}» — vakansiyalar",
     "title_category": "{category} — ish va vakansiyalar",
     "title_region": "Ish: {region} — vakansiyalar",
@@ -8,7 +8,8 @@
     "description": "O'zbekiston bo'ylab faol vakansiyalar. Hudud, maosh, grafik va tajriba bo'yicha filtrlang va kerakli ishni toping.",
     "detail_description": "{title} — {company}. {salary}. {location}.",
     "description_place": "{place}: {count} ta faol vakansiya — {examples}. Maosh, grafik va tuman bo'yicha tanlang.",
-    "and_more": " va boshqalar"
+    "and_more": " va boshqalar",
+    "place_all": "O'zbekiston"
   },
   "search": {
     "title": "Ish qidirish",
