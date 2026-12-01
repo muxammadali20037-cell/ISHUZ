@@ -28,7 +28,8 @@ export const workerStatusSchema = z.object({ status: z.enum(E.worker_status) });
 
 export const personalSchema = z.object({
   first_name: z.string().trim().min(2).max(60),
-  last_name: z.string().trim().min(1).max(60),
+  /** ixtiyoriy (ega, 2026-12-01: "familiya shartmas") — bo'sh qoldirish mumkin */
+  last_name: z.string().trim().max(60),
   birth_date: isoDate.refine(ageOk, { message: "invalid_birth_date" }).nullable(),
   gender: z.enum(E.gender).nullable(),
 });

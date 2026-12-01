@@ -161,6 +161,18 @@
       "optional": "Optional",
       "finish": "Done",
       "skip": "Skip"
+    },
+    "hello": {
+      "title": "Welcome!",
+      "subtitle": "Check your name and choose what you are looking for.",
+      "name_label": "Your name",
+      "name_placeholder": "For example: Aziz",
+      "role_label": "What are you looking for?",
+      "phone_note": "We only ask for your phone number when you post a listing.",
+      "continue": "Continue",
+      "error_name": "Enter your name (at least 2 letters).",
+      "error_mode": "Choose whether you are looking for a job or a worker.",
+      "error_save": "Could not save. Please try again."
     }
   },
   "market": {

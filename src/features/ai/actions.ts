@@ -116,9 +116,9 @@ export async function applyWorkerPlan(input: unknown): Promise<ActionResult<{ re
   const { data: contacts } = await supabase.from("profile_contacts").select("telegram_username").eq("profile_id", session.userId).maybeSingle();
   const personal = await savePersonal({ ...p.personal, telegram_username: contacts?.telegram_username ?? "" });
   if (!personal.ok) {
-    // To'liq bo'lmasa ham ismlarni saqlab qo'yamiz — 1-qadamda tayyor turadi
-    const names = { first_name: p.personal.first_name, last_name: p.personal.last_name };
-    if (names.first_name.length >= 2 && names.last_name.length >= 2) await supabase.from("profiles").update(names).eq("id", session.userId);
+    // To'liq bo'lmasa ham ismni saqlab qo'yamiz — 1-qadamda tayyor turadi (familiya — faqat yozilgan bo'lsa)
+    const names = p.personal.last_name.length >= 2 ? { first_name: p.personal.first_name, last_name: p.personal.last_name } : { first_name: p.personal.first_name };
+    if (names.first_name.length >= 2) await supabase.from("profiles").update(names).eq("id", session.userId);
     if (!onboarded) return stop(1);
   }
   const steps: [number, () => Promise<boolean>][] = [

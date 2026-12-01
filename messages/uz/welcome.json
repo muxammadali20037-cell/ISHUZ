@@ -161,6 +161,18 @@
       "optional": "Ixtiyoriy",
       "finish": "Tayyor",
       "skip": "O'tkazib yuborish"
+    },
+    "hello": {
+      "title": "Xush kelibsiz!",
+      "subtitle": "Ismingizni tekshiring va nima qidirayotganingizni tanlang.",
+      "name_label": "Ismingiz",
+      "name_placeholder": "Masalan: Aziz",
+      "role_label": "Nima qidiryapsiz?",
+      "phone_note": "Telefon raqam faqat e'lon joylaganingizda so'raladi.",
+      "continue": "Davom etish",
+      "error_name": "Ismingizni yozing (kamida 2 harf).",
+      "error_mode": "Ish yoki ishchi qidirayotganingizni tanlang.",
+      "error_save": "Saqlanmadi. Qayta urinib ko'ring."
     }
   },
   "market": {

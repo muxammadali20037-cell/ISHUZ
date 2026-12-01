@@ -1,5 +1,23 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Kirish — bitta oyna; familiya so'ralmaydi; telefon faqat e'londa (`feat/simple-onboarding`)
+
+Ega: "Kirish juda qiyin — 1 ta oynada kichik amaliyot bilan qil; familiya shartmas, nomer ham majburiy emas — majburiy
+e'lon joylashda; familiyani so'rama, o'chirib tashla". Migratsiya yo'q.
+
+- **Kirgandan keyin anketa yo'q.** Avval yangi foydalanuvchi kirgach rol ekrani → 4 qadamli ishchi anketasiga (ism,
+  familiya, telefon, joy, kasb, tajriba) majburan o'tardi. Endi: ism (Google/Telegram'dan) va rol ma'lum bo'lsa —
+  darhol asosiy ekran; biri noma'lum bo'lsa — **bitta oyna** `/start/salom`: «Ismingiz» + «Ish qidiryapman / Ishchi
+  qidiryapman» + «Davom etish» va izoh «Telefon raqam faqat e'lon joylaganingizda so'raladi». Oqim qadami `profile`
+  olib tashlandi, `hello` qo'shildi (`features/entry/flow.ts`); kirgan odamga til ekrani qayta ko'rsatilmaydi.
+- **Telefon** — avvalgidek faqat e'lon joylashda (ishchi e'loni anketasi, vakansiya, chat orqali e'lon); kirish va
+  arizada so'ralmaydi.
+- **Familiya so'ralmaydi:** ishchi anketasi (endi «Savol 1/2»: ism, telefon), AI-yordamchi, ishchi e'loni shakli,
+  AI e'lon, ustalar shakli. Profil tahririda — ixtiyoriy (eski familiyani o'chirish uchun). Bazadagi mavjud familiyalar
+  o'zgarmaydi; anketa yakunida familiya talab qilinmaydi.
+- Testlar: `flow.test.ts` (bitta oyna qoidalari, `hasName`), e2e `entry-flow.spec.ts` — bitta oyna (familiya/telefon
+  yo'q, anketa yaratilmaydi), ism va rol bo'lsa oynasiz, ismsiz o'tib bo'lmaydi.
+
 ## 2026-11-30 · Telefon qadami Telegram orqali; ariza, kabinet, tanishuv qulayroq (`fix/phone-via-telegram`)
 
 Ega: "SMS yo'lini tuzatish", "Qulaylik 4–6 + tanishuv oynasi". Migratsiya yo'q.

@@ -20,8 +20,13 @@ export const ENTRY_COOKIE = "ib_entry";
 /** Qidiruv robotlari va havola ko'rib chiquvchilar */
 export const BOT_UA = /bot|crawl|spider|slurp|lighthouse|facebookexternalhit|preview|embedly|whatsapp|vkshare/i;
 
-/** "welcome" (2.0, 2026-11): til va rol — BITTA ekranda (/start/til); tanishtiruv slaydlari ixtiyoriy ("Qanday ishlaydi?") */
-export type EntryStep = "welcome" | "login" | "role" | "profile" | "done";
+/**
+ * "welcome" (2.0, 2026-11): til va rol — BITTA ekranda (/start/til); tanishtiruv slaydlari ixtiyoriy ("Qanday ishlaydi?").
+ * "hello" (2026-12-01, ega: "kirish juda qiyin, 1 ta oynada kichik amaliyot bilan qil; familiya shartmas, nomer ham majburiy
+ * emas — majburiy e'lon joylashda"): kirgandan keyin anketa YO'Q — ism yoki rol noma'lum bo'lsa bitta oyna (/start/salom),
+ * aks holda darhol asosiy ekran. Telefon, kasb va boshqalar — faqat e'lon joylaganda.
+ */
+export type EntryStep = "welcome" | "login" | "hello" | "done";
 
 export interface EntryState {
   bot: boolean;
@@ -30,9 +35,15 @@ export interface EntryState {
   /** xush kelibsiz ekrani o'tilgan (rol tanlangan) yoki tanishtiruv ko'rilgan / o'tkazib yuborilgan */
   introDone: boolean;
   mode: AppMode | null;
-  session: { workerOnboarded: boolean; employerOnboarded: boolean } | null;
+  /** named — profilda ism bor (Google/Telegram'dan keladi; bo'lmasa "hello" oynasida so'raladi) */
+  session: { workerOnboarded: boolean; employerOnboarded: boolean; named?: boolean } | null;
   /** oqim boshlangan (ENTRY_COOKIE) */
   inFlow: boolean;
+}
+
+/** Ism bor deb hisoblanadi (kamida 2 harf) — "hello" oynasi va uning tekshiruvi bir xil qoida bilan */
+export function hasName(firstName: string | null | undefined): boolean {
+  return (firstName ?? "").trim().length >= 2;
 }
 
 /** Hali birorta roli tayyor emas — oqim faqat shunday foydalanuvchi uchun */
@@ -42,11 +53,11 @@ export function isNewcomer(s: Pick<EntryState, "session">): boolean {
 
 export function nextEntryStep(s: EntryState): EntryStep {
   if (s.bot || !isNewcomer(s)) return "done";
-  // birinchi ochilish: til + rol bitta ekranda; u o'tilgach (introDone) mehmon bosh sahifaga, kirgan — profilga
-  if (!s.introDone) return "welcome";
-  if (!s.session) return "login";
-  if (!s.mode) return "role";
-  return "profile";
+  // mehmon: birinchi ochilishda til + rol bitta ekranda, so'ng kirish
+  if (!s.session) return s.introDone ? "login" : "welcome";
+  // kirgan yangi foydalanuvchi: ism yoki rol noma'lum — bitta oyna; ikkalasi ma'lum — hech qanday qadam yo'q
+  if (s.session.named === false || !s.mode) return "hello";
+  return "done";
 }
 
 /**
@@ -57,7 +68,7 @@ export function homeEntryStep(s: EntryState): EntryStep | null {
   const step = nextEntryStep(s);
   // 2026-11-21 (ega, master prompt): birinchi ochilishda ham darhol chat — rol so'ralmaydi (AI yozilgan matndan aniqlaydi),
   // til — yuqori paneldagi tanlagichda. Xush kelibsiz ekrani (/start/til) faqat kirish oqimida (kirgan, profili yo'q)
-  if (s.session && s.inFlow && (step === "welcome" || step === "role" || step === "profile")) return step;
+  if (s.session && s.inFlow && step === "hello") return step;
   return null;
 }
 
@@ -83,10 +94,8 @@ export function entryPath(step: EntryStep, ctx: { mode: AppMode | null; employer
       return "/start/til";
     case "login":
       return `/auth?next=${encodeURIComponent(resume)}`;
-    case "role":
-      return next ? `/start/rol?next=${encodeURIComponent(resume)}` : "/start/rol";
-    case "profile":
-      return `${ctx.mode === "employer" ? "/onboarding/employer" : "/onboarding/worker"}?next=${encodeURIComponent(SUCCESS_PATH)}`;
+    case "hello":
+      return next ? `/start/salom?next=${encodeURIComponent(next)}` : "/start/salom";
     case "done":
       return next ?? dashboardPath(ctx.mode, ctx.employerOnboarded ?? false);
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOT_UA, entryPath, homeEntryStep, nextEntryStep, type EntryState } from "./flow";
+import { BOT_UA, entryPath, hasName, homeEntryStep, nextEntryStep, type EntryState } from "./flow";
 
 const fresh: EntryState = { bot: false, localeChosen: false, introDone: false, mode: null, session: null, inFlow: false };
 const worker = { workerOnboarded: true, employerOnboarded: false };
@@ -12,11 +12,15 @@ describe("kirish oqimi: keyingi qadam", () => {
     expect(nextEntryStep({ ...fresh, localeChosen: true, introDone: true })).toBe("login");
   });
 
-  it("kirgan yangi foydalanuvchi: rol, keyin profil", () => {
-    const s = { ...fresh, localeChosen: true, introDone: true, session: newcomer };
-    expect(nextEntryStep(s)).toBe("role");
-    expect(nextEntryStep({ ...s, mode: "worker" })).toBe("profile");
-    expect(nextEntryStep({ ...s, mode: "employer" })).toBe("profile");
+  it("kirgan yangi foydalanuvchi (ega, 2026-12-01): anketa yo'q — ism va rol ma'lum bo'lsa darhol tayyor, aks holda bitta oyna", () => {
+    const s = { ...fresh, localeChosen: true, introDone: true, session: { ...newcomer, named: true } };
+    expect(nextEntryStep(s)).toBe("hello");
+    expect(nextEntryStep({ ...s, mode: "worker" })).toBe("done");
+    expect(nextEntryStep({ ...s, mode: "employer" })).toBe("done");
+    expect(nextEntryStep({ ...s, mode: "worker", session: { ...newcomer, named: false } })).toBe("hello");
+    // xush kelibsiz ekrani (til) kirgan odamga qayta ko'rsatilmaydi — rol shu bitta oynada
+    expect(nextEntryStep({ ...fresh, session: { ...newcomer, named: true } })).toBe("hello");
+    expect(nextEntryStep({ ...fresh, session: { ...newcomer, named: true }, mode: "worker" })).toBe("done");
   });
 
   it("qaytgan foydalanuvchi (birorta roli tayyor) — hech qanday qadam yo'q, til cookie'si bo'lmasa ham", () => {
@@ -43,10 +47,11 @@ describe("bosh sahifa: qachon oqimga o'tkaziladi", () => {
     expect(homeEntryStep({ ...fresh, localeChosen: true, introDone: true })).toBeNull();
   });
 
-  it("oqimni boshlab, profilni tugatmagan — to'xtagan qadamiga; oqimga kirmagan (tezkor ariza) — bosh sahifa", () => {
-    const s: EntryState = { ...fresh, localeChosen: true, introDone: true, session: newcomer, mode: "worker" };
-    expect(homeEntryStep({ ...s, inFlow: true })).toBe("profile");
-    expect(homeEntryStep({ ...s, inFlow: true, mode: null })).toBe("role");
+  it("oqimni boshlab, oynani o'tmagan — o'sha oynaga; ism va rol bor — bosh sahifa (anketaga majburlanmaydi)", () => {
+    const s: EntryState = { ...fresh, localeChosen: true, introDone: true, session: { ...newcomer, named: true }, mode: "worker" };
+    expect(homeEntryStep({ ...s, inFlow: true })).toBeNull();
+    expect(homeEntryStep({ ...s, inFlow: true, mode: null })).toBe("hello");
+    expect(homeEntryStep({ ...s, mode: null })).toBeNull();
     expect(homeEntryStep(s)).toBeNull();
   });
 
@@ -60,12 +65,12 @@ describe("qadam manzillari", () => {
   it("har qadam o'z sahifasiga; kirishdan keyin oqimga qaytiladi", () => {
     expect(entryPath("welcome", { mode: null })).toBe("/start/til");
     expect(entryPath("login", { mode: null })).toBe("/auth?next=%2Fstart");
-    expect(entryPath("role", { mode: null })).toBe("/start/rol");
+    expect(entryPath("hello", { mode: null })).toBe("/start/salom");
   });
 
-  it("profil — tanlangan rolning qisqa anketasi, yakunda 'Profilingiz tayyor!'", () => {
-    expect(entryPath("profile", { mode: "worker" })).toBe("/onboarding/worker?next=%2Fstart%2Ftayyor");
-    expect(entryPath("profile", { mode: "employer" })).toBe("/onboarding/employer?next=%2Fstart%2Ftayyor");
+  it("bitta oyna (ism + rol) — kelgan manzil bilan; anketa yo'q", () => {
+    expect(entryPath("hello", { mode: "worker", next: "/jobs/kassir-123?apply=1" })).toBe(`/start/salom?next=${encodeURIComponent("/jobs/kassir-123?apply=1")}`);
+    expect(entryPath("hello", { mode: null, next: "https://evil.example/x" })).toBe("/start/salom");
   });
 
   it("tugagach: ikkala rol ham asosiy ekranga (chat); kelgan manzil saqlanadi", () => {
@@ -81,5 +86,14 @@ describe("qadam manzillari", () => {
   it("tashqi manzil qabul qilinmaydi", () => {
     expect(entryPath("done", { mode: "worker", next: "https://evil.example/x" })).toBe("/chat");
     expect(entryPath("done", { mode: "worker", next: "//evil.example" })).toBe("/chat");
+  });
+});
+
+describe("ism bormi", () => {
+  it("kamida 2 harf; bo'sh joylar hisobga olinmaydi", () => {
+    expect(hasName("Aziz")).toBe(true);
+    expect(hasName("  A ")).toBe(false);
+    expect(hasName("")).toBe(false);
+    expect(hasName(null)).toBe(false);
   });
 });

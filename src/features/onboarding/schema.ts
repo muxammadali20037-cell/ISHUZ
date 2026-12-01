@@ -17,7 +17,8 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 // ---------- 1. Shaxsiy ma'lumot ----------
 export const personalSchema = z.object({
   first_name: z.string(err("required")).trim().min(2, err("name_min")).max(60, err("too_long")),
-  last_name: z.string(err("required")).trim().min(2, err("name_min")).max(60, err("too_long")),
+  /** ixtiyoriy (ega, 2026-12-01) */
+  last_name: z.string().trim().max(60, err("too_long")),
   birth_date: z
     .string(err("required"))
     .regex(/^\d{4}-\d{2}-\d{2}$/, err("birth_date_invalid"))
@@ -31,10 +32,9 @@ export const personalSchema = z.object({
 });
 export type PersonalInput = z.infer<typeof personalSchema>;
 
-/** Onboarding uchun sodda variant: faqat ism majburiy (familiya, tug'ilgan sana, jins — keyin profilda) */
+/** Onboarding uchun sodda variant: faqat ism (familiya so'ralmaydi — ega, 2026-12-01; tug'ilgan sana, jins — keyin profilda) */
 export const onboardingPersonalSchema = z.object({
   first_name: personalSchema.shape.first_name,
-  last_name: personalSchema.shape.last_name,
 });
 export type OnboardingPersonalInput = z.infer<typeof onboardingPersonalSchema>;
 

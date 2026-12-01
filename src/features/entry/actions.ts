@@ -1,7 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 import { prefCookie } from "@/lib/security/cookies";
 import { safeInternalPath } from "@/lib/security/safe-path";
@@ -73,6 +75,34 @@ export async function pickRole(form: FormData): Promise<void> {
   if (!res.ok) redirect(`/start/rol?error=1${typeof back === "string" && back ? `&next=${encodeURIComponent(back)}` : ""}`);
   await markInFlow();
   redirect(resumeTo(form));
+}
+
+/**
+ * Kirgandan keyingi yagona oyna (/start/salom, ega 2026-12-01): ism (familiyasiz) va rol — bitta bosish bilan.
+ * Telefon so'ralmaydi (faqat e'lon joylaganda). Saqlangach oqim yopiladi va `next` yoki asosiy ekranga o'tiladi. JS'siz ham ishlaydi.
+ */
+export async function saveHello(form: FormData): Promise<void> {
+  const nextRaw = form.get("next");
+  const next = safeInternalPath(typeof nextRaw === "string" ? nextRaw : null, "");
+  const back = (error: string) => `/start/salom?${new URLSearchParams(next ? { error, next } : { error }).toString()}`;
+  const session = await getSession();
+  if (!session) redirect(`/auth?next=${encodeURIComponent(next ? `/start/salom?next=${encodeURIComponent(next)}` : "/start/salom")}`);
+  const name = z.string().trim().min(2).max(60).safeParse(form.get("first_name"));
+  if (!name.success) redirect(back("name"));
+  const mode = z.enum(["worker", "employer"]).safeParse(form.get("mode"));
+  if (!mode.success) redirect(back("mode"));
+  if (name.data !== session.profile.first_name) {
+    const supabase = await createClient();
+    const { error } = await supabase.from("profiles").update({ first_name: name.data }).eq("id", session.userId);
+    if (error) redirect(back("save"));
+  }
+  const res = await chooseMode(mode.data);
+  if (!res.ok) redirect(back("save"));
+  const jar = await cookies();
+  jar.set(INTRO_COOKIE, "1", prefCookie(YEAR));
+  jar.delete(ENTRY_COOKIE);
+  revalidatePath("/", "layout");
+  redirect(next || dashboardPath(mode.data, session.employerOnboarded));
 }
 
 /** 11-ekran: "Bosh sahifaga o'tish" — oqim yopiladi, rolning bosh sahifasi */
