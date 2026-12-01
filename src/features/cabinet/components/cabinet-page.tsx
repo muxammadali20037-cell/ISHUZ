@@ -17,6 +17,7 @@ import { LOCALE_NAMES } from "@/lib/i18n/config";
 import { Fold } from "@/components/shared/fold";
 import { RoleSwitchRow } from "@/features/landing/role-switch-row";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
+import { employerVerificationRequired } from "@/features/verification/required";
 
 /** Profil (pastki menyuning 3-bo'limi): ism, telefon, til, chiqish; qolgani — "Boshqa sozlamalar" ichida */
 export async function CabinetPage({ session, mode }: { session: SessionContext | null; mode: AppMode | null }) {
@@ -41,9 +42,11 @@ export async function CabinetPage({ session, mode }: { session: SessionContext |
   }
 
   const supabase = await createClient();
-  const [{ vacancies, workers }, contactRes] = await Promise.all([
+  const [{ vacancies, workers }, contactRes, verificationOn] = await Promise.all([
     getMyListings(session),
     supabase.from("profile_contacts").select("phone, phone_verified_at").eq("profile_id", session.userId).maybeSingle(),
+    // ish beruvchini tasdiqlash yoqilganmi (admin sozlamasi; ega 2026-12-01 o'chirdi) — o'chiq bo'lsa qator ko'rsatilmaydi
+    employerVerificationRequired(),
   ]);
   const employer = mode === "employer" || (!mode && !session.workerId && !!session.employerId);
   const phone = contactRes.data?.phone ?? null;
@@ -66,7 +69,7 @@ export async function CabinetPage({ session, mode }: { session: SessionContext |
     { href: "/messages", label: t("easy.cabinet.links.messages"), icon: MessageCircle, show: true },
     { href: "/cabinet/alerts", label: t("easy.cabinet.links.alerts"), icon: BellRing, show: true },
     { href: "/profile", label: t("easy.cabinet.links.profile"), icon: UserRound, show: !!(session.workerOnboarded || session.employerId) && !inMain.has("/profile") },
-    { href: "/cabinet/verification", label: t("easy.cabinet.links.verification"), icon: ShieldCheck, show: !!session.employerId || vacancies.length > 0 },
+    { href: "/cabinet/verification", label: t("easy.cabinet.links.verification"), icon: ShieldCheck, show: verificationOn && (!!session.employerId || vacancies.length > 0) },
     { href: "/notifications", label: t("easy.cabinet.links.notifications"), icon: Bell, show: true },
     { href: "/billing", label: t("easy.cabinet.links.billing"), icon: Wallet, show: !employer },
     { href: "/settings", label: t("easy.cabinet.links.settings"), icon: Settings, show: true },

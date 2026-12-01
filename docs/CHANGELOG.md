@@ -1,5 +1,19 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Ish beruvchini tasdiqlash o'chirildi (`fix/verification-off`)
+
+Ega: "Shu narsani nima keragi bor — tekshiruv, tasdiqlash" → "O'chir".
+
+- **Prod sozlama (bajarildi, 2026-12-01 ~08:20):** `app_settings.employer_verification_required` = `false` (Claude, bazadan;
+  admin jurnalida yo'q — admin paneldagi «Ish beruvchini tasdiqlash majburiy» tugmasi bilan qayta yoqiladi). Endi
+  vakansiya faqat avtomatik matn tekshiruvidan (moderatsiya — yoqilgan) o'tib chiqadi; STIR va admin kutish yo'q.
+- Darvozada kutib qolgan 4 vakansiyadan ega tanlagan bittasi («Jurnalist») rasmiy yo'l bilan chiqarildi
+  (`moderation_try_activate_vacancy`); qolgan 3 tasi (19-noyabr) — ega tanlamadi, yashirin qoldi.
+- **Kod:** Profil (kabinet)dagi «Ish beruvchini tasdiqlash» qatori sozlama o'chiq bo'lsa ko'rsatilmaydi
+  (`features/verification/required.ts` — sozlama ommaviy emas va `setting_bool` foydalanuvchiga yopiq (0056), shuning
+  uchun serverda shu bitta kalit o'qiladi; xato bo'lsa — yoqilgan deb). Sahifaning o'zi to'g'ridan-to'g'ri havola bilan ochiladi.
+- Test: `cabinet.spec.ts` — o'chiq: qator yo'q, yoqilgan: qator bor.
+
 ## 2026-12-01 · Kirish — bitta oyna; familiya so'ralmaydi; telefon faqat e'londa (`feat/simple-onboarding`)
 
 Ega: "Kirish juda qiyin — 1 ta oynada kichik amaliyot bilan qil; familiya shartmas, nomer ham majburiy emas — majburiy

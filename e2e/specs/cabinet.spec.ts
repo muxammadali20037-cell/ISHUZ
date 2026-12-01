@@ -118,3 +118,26 @@ test("ishchi e'loni (egasi): holat neytral kartada; ikonka plitasida 'Kasb tasvi
   // surat ham, kasb rasmi ham yo'q — faqat ikonka: "Kasb tasviri" yozuvi ma'nosiz
   await expect(page.getByText("Kasb tasviri")).toHaveCount(0);
 });
+
+test("ish beruvchini tasdiqlash o'chiq bo'lsa — Profilda «Ish beruvchini tasdiqlash» qatori yo'q; yoqilsa — bor (ega, 2026-12-01)", async ({ page, context }) => {
+  await loginAs(context, USERS.employer);
+  await asMode(context, "employer");
+  const row = page.locator("main a[href='/cabinet/verification']");
+  // yig'ma «Boshqa sozlamalar» — faqat yopiq bo'lsa ochiladi (holati eslab qolinishi mumkin)
+  const openMore = async () => {
+    const toggle = page.locator("main [data-fold='more'] [data-fold-toggle]");
+    if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+    await expect(page.locator("main [data-cabinet-links]")).toBeVisible();
+  };
+  try {
+    await sql("update public.app_settings set value = 'false'::jsonb where key = 'employer_verification_required'");
+    await page.goto("/cabinet");
+    await openMore();
+    await expect(row).toHaveCount(0);
+  } finally {
+    await sql("update public.app_settings set value = 'true'::jsonb where key = 'employer_verification_required'");
+  }
+  await page.goto("/cabinet");
+  await openMore();
+  await expect(row).toHaveCount(1);
+});
