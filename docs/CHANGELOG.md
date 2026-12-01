@@ -1,5 +1,24 @@
 # O'zgarishlar jurnali
 
+## 2026-12-01 · Google va Yandex: vakansiyalar darhol bildiriladi, bosh sahifa sarlavhasi, JobPosting (`feat/search-week1`)
+
+Ega: "odamlar «ish kerak» deb izlasa bizning sayt chiqsin — 1-bosqichdan boshla". Migratsiya yo'q.
+
+- **Indekslash xabarnomasi** (`features/search-ping`): oxirgi yugurishdan beri o'zgargan vakansiyalar — faol bo'lsa
+  URL_UPDATED, yopilgan / muddati o'tgan bo'lsa URL_DELETED. Fon tick'ida (yangi e'lon tasdiqlangan zahoti) va kuniga
+  bir marta (`/api/cron/search-ping`, Vercel cron 03:17 UTC). Holat — `app_settings.search_ping_state` (ommaviy emas);
+  faqat vaqtinchalik xatoda (tarmoq, 5xx) qayta urinadi, 4xx'da oldinga suriladi. Lokal manzilda o'chiq.
+  - IndexNow (Yandex; Bing bilan ulashiladi): env `INDEXNOW_KEY` (prod'da qo'yildi), kalit fayli `/indexnow-key.txt`.
+  - Google Indexing API: env `GOOGLE_INDEXING_SA_JSON` (xizmat hisobi, egasi qo'yadi — `docs/PLAY_MARKET.md` §5),
+    RS256 JWT → token; kuniga ≤180.
+- **Bosh sahifa sarlavhasi va tavsifi** odamlar yozadigan so'zlar bilan: «Ish kerak? Vakansiyalar Toshkent va
+  O'zbekiston — Ish topdim», ruscha «Работа в Ташкенте и Узбекистане — вакансии».
+- **JobPosting:** tavsif HTML'da (paragraf, ro'yxat, sarlavha, qalin — `descriptionToHtml`, hammasi escape);
+  `directApply` — halol `false` (ariza uchun avval kirish kerak).
+- Testlar: `search-ping/core.test.ts`, `ping.test.ts` (holat: 5xx — joyida, 4xx — oldinga, lokal — o'chiq),
+  `description.test.ts`; e2e `seo-search.spec.ts` (JobPosting maydonlari, muddati o'tsa yo'q, kalit fayli 404),
+  `home-market.spec.ts` (yangi sarlavha).
+
 ## 2026-12-01 · Vakansiya sahifasidan «Reklama uchun tayyor» bloki olib tashlandi (`fix/remove-promo-panel`)
 
 Ega: "Shu qator oyna nima keragi bor" → "Butunlay olib tashla".

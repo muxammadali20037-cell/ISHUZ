@@ -85,6 +85,26 @@ export function descriptionToPlainText(text: string | null | undefined): string 
     .trim();
 }
 
+const escapeHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const inlinesHtml = (xs: Inline[]) => xs.map((x) => (x.type === "bold" ? `<strong>${escapeHtml(x.value)}</strong>` : escapeHtml(x.value))).join("");
+
+/**
+ * JSON-LD (Google "Ishlar") uchun: Google tavsifni HTML ko'rinishida kutadi — paragraf, ro'yxat, sarlavha va qalin
+ * matn saqlanadi, qolgan hamma belgi escape qilinadi (foydalanuvchi matnidan HTML o'tmaydi).
+ */
+export function descriptionToHtml(text: string | null | undefined): string {
+  return parseDescription(text)
+    .map((b) => {
+      if (b.type === "heading") return `<h3>${inlinesHtml(b.inlines)}</h3>`;
+      if (b.type === "list") {
+        const tag = b.ordered ? "ol" : "ul";
+        return `<${tag}>${b.items.map((it) => `<li>${inlinesHtml(it)}</li>`).join("")}</${tag}>`;
+      }
+      return `<p>${b.lines.map(inlinesHtml).join("<br>")}</p>`;
+    })
+    .join("");
+}
+
 /** Birinchi ~N belgi (so'z chegarasida) */
 export function descriptionExcerpt(text: string | null | undefined, max = 160): string {
   const plain = descriptionToPlainText(text).replace(/\s+/g, " ");

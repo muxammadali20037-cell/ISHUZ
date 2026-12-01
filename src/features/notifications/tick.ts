@@ -6,6 +6,7 @@ import { sweepPublishedContent } from "@/features/moderation/sweep";
 import { cleanupRawVacancyPhotos } from "@/features/post/photo-finalize";
 import { cleanupRawMedia } from "@/features/media/finalize";
 import { runChannelAutopost } from "@/features/telegram-channel/autopost";
+import { runSearchPing } from "@/features/search-ping/ping";
 import { dispatchTelegramNotifications, type DispatchCounts } from "./telegram-dispatch";
 
 export interface TickResult {
@@ -17,6 +18,8 @@ export interface TickResult {
   photosRemoved: number;
   /** Telegram kanalga avtomatik yuborilgan vakansiya/ishchi e'lonlari (telegram-channel/autopost.ts) */
   channelPosted: number;
+  /** Google/Yandex'ga bildirilgan vakansiya manzillari (search-ping/ping.ts) */
+  searchPinged: number;
 }
 
 const PHOTO_CLEANUP_EVERY_MS = 60 * 60_000;
@@ -31,7 +34,7 @@ export async function runBackgroundTick(opts: { moderation?: number; matchJobs?:
   const started = Date.now();
   const budget = opts.budgetMs ?? 50_000;
   const admin = createAdminClient();
-  const result: TickResult = { moderated: 0, swept: 0, matchJobs: 0, telegram: null, photosRemoved: 0, channelPosted: 0 };
+  const result: TickResult = { moderated: 0, swept: 0, matchJobs: 0, telegram: null, photosRemoved: 0, channelPosted: 0, searchPinged: 0 };
   try {
     result.moderated = await processModerationQueue(opts.moderation ?? 8, Math.min(25_000, budget / 2));
   } catch (e) {
@@ -53,6 +56,10 @@ export async function runBackgroundTick(opts: { moderation?: number; matchJobs?:
   if (Date.now() - started < budget) {
     // yangi tasdiqlangan e'lonlar kanalga ("ISH" / "ISHCHI"); o'zi xato otmaydi
     result.channelPosted = (await runChannelAutopost()).posted;
+  }
+  if (Date.now() - started < budget) {
+    // yangi tasdiqlangan / yopilgan vakansiyalar — Google va Yandex'ga darhol (sozlanmagan bo'lsa — hech narsa); xato otmaydi
+    result.searchPinged = (await runSearchPing()).changes;
   }
   if (Date.now() - lastPhotoCleanup > PHOTO_CLEANUP_EVERY_MS && Date.now() - started < budget) {
     lastPhotoCleanup = Date.now();

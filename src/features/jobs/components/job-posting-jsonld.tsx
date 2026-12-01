@@ -1,6 +1,6 @@
 import { publicEnv } from "@/lib/env";
 import type { Enums } from "@/types/database.types";
-import { descriptionToPlainText } from "../description";
+import { descriptionToHtml } from "../description";
 import type { VacancyDetail } from "../types";
 import { BRAND } from "@/config/brand";
 
@@ -28,7 +28,8 @@ export function JobPostingJsonLd({ vacancy: v, privateEmployerLabel }: { vacancy
   if (v.status !== "active" || v.is_expired) return null;
   const base = publicEnv.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   const url = `${base}/jobs/${v.slug}`;
-  const description = descriptionToPlainText(v.description) || v.title;
+  // Google tavsifni HTML'da kutadi (paragraf va ro'yxatlar saqlanadi); bo'sh bo'lsa — sarlavha
+  const description = descriptionToHtml(v.description) || `<p>${v.title.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`;
   const hasSalary = !v.salary_negotiable && (v.salary_from || v.salary_to);
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -40,7 +41,8 @@ export function JobPostingJsonLd({ vacancy: v, privateEmployerLabel }: { vacancy
     validThrough: v.expires_at ?? undefined,
     employmentType: EMPLOYMENT[v.employment_type],
     url,
-    directApply: true,
+    // ariza uchun avval kirish kerak (Telegram/Google) — Google ta'rifidagi "oraliq qadamsiz ariza" emas (halol: false)
+    directApply: false,
     hiringOrganization: {
       "@type": "Organization",
       // kompaniyasiz (jismoniy shaxs) ish beruvchi — sayt nomi emas, halol "Xususiy ish beruvchi"

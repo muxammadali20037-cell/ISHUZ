@@ -128,11 +128,12 @@ test.describe("bosh sahifa (marketplace)", () => {
   test("SEO: sarlavha, tavsif, canonical va Open Graph; bitta h1", async ({ page, context }) => {
     await asGuest(context);
     await page.goto("/?utm_source=e2e");
-    await expect(page).toHaveTitle("Ish topdim — O'zbekistonda ish topish va xodim qidirish");
-    await expect(page.locator("meta[name='description']")).toHaveAttribute("content", /^O'zbekiston bo'ylab vakansiyalarni qidiring/);
+    // 2026-12-01: odamlar qidiradigan so'zlar — «ish kerak», «vakansiyalar», «ish bor» (ruschada «работа», «вакансии»)
+    await expect(page).toHaveTitle("Ish kerak? Vakansiyalar Toshkent va O'zbekiston — Ish topdim");
+    await expect(page.locator("meta[name='description']")).toHaveAttribute("content", /^Ish bor: Toshkent va butun O'zbekiston bo'ylab yangi vakansiyalar/);
     // parametr bilan ochilsa ham canonical — parametrsiz bosh sahifa
     await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", /^https?:\/\/[^/?]+\/?$/);
-    await expect(page.locator("meta[property='og:title']")).toHaveAttribute("content", "Ish topdim — O'zbekistonda ish topish va xodim qidirish");
+    await expect(page.locator("meta[property='og:title']")).toHaveAttribute("content", "Ish kerak? Vakansiyalar Toshkent va O'zbekiston — Ish topdim");
     await expect(page.locator("meta[property='og:type']")).toHaveAttribute("content", "website");
     await expect(page.locator("meta[property='og:image']")).toHaveAttribute("content", /\/brand\/og-default\.png$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
