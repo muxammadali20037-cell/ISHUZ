@@ -12,18 +12,26 @@ import { searchVacancies } from "./queries";
 import type { VacancyDetail } from "./types";
 import { BRAND } from "@/config/brand";
 
+/** Soha / hudud / so'rov bo'yicha sarlavha: `<title>` va sahifaning h1'i ("Ish: Toshkent shahri — vakansiyalar") */
+export async function jobsListTitle(params: JobsSearchParams): Promise<string> {
+  const { t, name } = await getT();
+  const [categories, regions] = await Promise.all([getCategories(), getRegions()]);
+  const category = params.category ? (categories.find((c) => c.slug === params.category) ?? null) : null;
+  const region = params.region ? (regions.find((r) => r.slug === params.region) ?? null) : null;
+  if (category && region) return t("jobs.meta.title_category_region", { category: name(category), region: name(region) });
+  if (category) return t("jobs.meta.title_category", { category: name(category) });
+  if (region) return t("jobs.meta.title_region", { region: name(region) });
+  if (params.q) return t("jobs.meta.title_query", { query: params.q });
+  return t("jobs.meta.title");
+}
+
 /** /jobs sahifasi SEO: sarlavha kategoriya/hududga qarab */
 export async function jobsListMetadata(params: JobsSearchParams): Promise<Metadata> {
   const { t, name, locale } = await getT();
   const [categories, regions] = await Promise.all([getCategories(), getRegions()]);
   const category = params.category ? (categories.find((c) => c.slug === params.category) ?? null) : null;
   const region = params.region ? (regions.find((r) => r.slug === params.region) ?? null) : null;
-
-  let title = t("jobs.meta.title");
-  if (category && region) title = t("jobs.meta.title_category_region", { category: name(category), region: name(region) });
-  else if (category) title = t("jobs.meta.title_category", { category: name(category) });
-  else if (region) title = t("jobs.meta.title_region", { region: name(region) });
-  else if (params.q) title = t("jobs.meta.title_query", { query: params.q });
+  const title = await jobsListTitle(params);
 
   let description = t("jobs.meta.description");
   let empty = false;
