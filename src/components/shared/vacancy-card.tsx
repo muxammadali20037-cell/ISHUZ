@@ -117,9 +117,12 @@ export function VacancyCard({
             <Clock className="size-4" /> {time}
           </span>
         ) : null}
-        <span className="inline-flex items-center gap-1">
-          <CalendarDays className="size-4" /> {tEnum("work_schedule", v.schedule)}
-        </span>
+        {/* grafik "kelishiladi" bo'lsa yozilmaydi — maosh ham "Kelishiladi" bo'lsa kartada ikki marta chiqardi (qidiruv kartasi bilan bir xil) */}
+        {v.schedule !== "negotiable" ? (
+          <span className="inline-flex items-center gap-1">
+            <CalendarDays className="size-4" /> {tEnum("work_schedule", v.schedule)}
+          </span>
+        ) : null}
         {experience ? (
           <span className="inline-flex items-center gap-1">
             <BriefcaseBusiness className="size-4" /> {experience}

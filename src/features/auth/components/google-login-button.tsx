@@ -17,9 +17,11 @@ const noop = () => () => undefined;
 export function GoogleLoginButton({ next, className, children }: { next: string; className?: string; children: ReactNode }) {
   const { t } = useT();
   const { webApp } = useTelegram();
+  // serverda va birinchi chizishda — tugma bor (sahifa serverda brauzer belgisini tekshirgan, auth/page.tsx); keyin mijozda
+  // haqiqiy belgi va Telegram Mini App tekshiriladi. Avval "null" edi — tugma JS yuklangach paydo bo'lib, pastdagilarni surardi
   const ua = useSyncExternalStore(noop, () => navigator.userAgent, () => null);
   const [pending, setPending] = useState(false);
-  if (ua === null || !googleLoginAllowedIn(ua, !!webApp)) return null;
+  if (ua !== null && !googleLoginAllowedIn(ua, !!webApp)) return null;
 
   const start = async () => {
     if (pending) return;

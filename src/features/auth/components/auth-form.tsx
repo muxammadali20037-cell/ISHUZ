@@ -83,6 +83,7 @@ export function LoginMethods({
   showBrowse = true,
   adminEmailHref = null,
   google = false,
+  googleUa = true,
   googleFailed = false,
   aside,
 }: {
@@ -95,6 +96,8 @@ export function LoginMethods({
   showBrowse?: boolean;
   /** Supabase'da Google kirish yoqilgan (google-login.ts) */
   google?: boolean;
+  /** serverda brauzer belgisi bo'yicha: Google shu oynada ishlaydi (o'rnatilgan oyna emas) — tugma birdan chiziladi */
+  googleUa?: boolean;
   /** Google'dan xato bilan qaytildi (?google=failed) */
   googleFailed?: boolean;
   /** faqat admin panelga kirishda: email + parol (Telegram ishlamaganda) */
@@ -112,7 +115,7 @@ export function LoginMethods({
                 <BrandWordmark />
               </span>
             </div>
-            <EntryHeading className="mt-8" title={t("auth.method.title")} subtitle={t("auth.method.subtitle")} />
+            <EntryHeading className="mt-8" title={t("auth.method.title")} subtitle={t(google && googleUa ? "auth.method.subtitle" : "auth.method.subtitle_tg")} />
             {failed ? <p className="mt-6 rounded-xl bg-warning-soft p-3 text-sm text-warning">{t("auth.telegram_failed")}</p> : null}
             {googleFailed ? (
               <p className="mt-6 rounded-xl bg-warning-soft p-3 text-sm text-warning" role="alert" data-google-failed>
@@ -134,7 +137,7 @@ export function LoginMethods({
                 </TelegramWebLoginButton>
               ) : null}
               {/* ega (2026-11-26): "Google orqali kirishni ula" — Telegram'dan keyin; o'rnatilgan oynalarda chiqmaydi */}
-              {google ? (
+              {google && googleUa ? (
                 <GoogleLoginButton
                   next={next}
                   className="press flex min-h-14 items-center justify-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 hover:border-primary/50 disabled:opacity-60"
