@@ -3,6 +3,10 @@ name: Region migration (Mumbai → Frankfurt)
 # 4-bosqich: Supabase bazasini Frankfurt (eu-central-1) loyihasiga ko'chirish. Faqat qo'lda ishga tushadi.
 # Batafsil reja va egasining qadamlari: docs/FRANKFURT_MIGRATION.md
 #
+# HOLAT: ko'chirish 2026-11-30 da BAJARILGAN, workflow o'chirilgan (disabled). Shundan beri `SUPABASE_DB_URL` (kunlik
+# zaxira uchun) YANGI loyihaga qaraydi. Workflow qayta yoqilsa ham, eski manzil eski loyiha ref'iga qaramasa — to'xtaydi
+# (aks holda yangi bazaning ma'lumoti tozalanib, o'zidan qayta yozilardi).
+#
 #   rehearse — sinov: YANGI loyihaga sxema (migratsiyalar), ma'lumot, fayllar; eski sayt ishlayveradi. Natija — jadvallar
 #              soni va sxema barmoq izi solishtiruvi. Istalgancha takrorlash mumkin (yangi loyihaning ma'lumoti almashtiriladi).
 #   final    — sayt "texnik ishlar"da (MAINTENANCE_MODE=1) bo'lganda: yakuniy ma'lumot va fayllar; sonlar 1:1 mos bo'lishi shart.
@@ -12,7 +16,8 @@ name: Region migration (Mumbai → Frankfurt)
 # bir xil bo'lsa ish to'xtaydi.
 #
 # Sirlar (GitHub → Settings → Secrets and variables → Actions; qiymatlar logga chiqmaydi):
-#   SUPABASE_DB_URL            — ESKI loyiha (Session pooler, parol bilan) — zaxira nusxa uchun allaqachon bor
+#   SUPABASE_DB_URL            — ESKI loyiha (Session pooler, parol bilan). 2026-11-30 dan beri YANGI loyihaga qaraydi
+#                                (kunlik zaxira) — qayta ko'chirish uchun eski manzilni alohida qo'yish kerak bo'ladi
 #   NEW_SUPABASE_DB_URL        — YANGI loyiha (Session pooler, parol bilan)
 #   OLD_SUPABASE_SERVICE_KEY   — eski loyiha service_role (secret) kaliti — fayllarni o'qish uchun
 #   NEW_SUPABASE_SERVICE_KEY   — yangi loyiha service_role (secret) kaliti — fayllarni yozish uchun
@@ -71,6 +76,11 @@ jobs:
           if [ "$CONFIRM" != "$new_ref" ]; then echo "::error::Tasdiq mos emas: yangi loyiha ref'ini aynan yozing"; exit 1; fi
           case "$NEW_DB_URL" in *"$OLD_REF"*) echo "::error::NEW_SUPABASE_DB_URL eski loyihaga qaraydi — to'xtatildi"; exit 1;; esac
           case "$NEW_DB_URL" in *"$new_ref"*) ;; *) echo "::error::NEW_SUPABASE_DB_URL yangi loyiha ($new_ref) ga qaramaydi"; exit 1;; esac
+          # himoya (2026-12-02): ko'chirishdan keyin SUPABASE_DB_URL yangi loyihaga almashtirilgan — eski manzil aynan eski
+          # ref'ga qarashi shart, yangisiga emas, va ikkalasi bir xil bo'lmasligi kerak
+          case "$OLD_DB_URL" in *"$OLD_REF"*) ;; *) echo "::error::SUPABASE_DB_URL eski loyiha ($OLD_REF) ga qaramaydi — ko'chirish allaqachon bajarilgan (docs/FRANKFURT_MIGRATION.md, Holat). To'xtatildi"; exit 1;; esac
+          case "$OLD_DB_URL" in *"$new_ref"*) echo "::error::SUPABASE_DB_URL yangi loyihaga qaraydi — to'xtatildi"; exit 1;; esac
+          if [ "$OLD_DB_URL" = "$NEW_DB_URL" ]; then echo "::error::Eski va yangi baza manzili bir xil — to'xtatildi"; exit 1; fi
           echo "NEW_REF=$new_ref" >> "$GITHUB_ENV"
           echo "### Ko'chirish: $MODE → $new_ref" >> "$GITHUB_STEP_SUMMARY"
 

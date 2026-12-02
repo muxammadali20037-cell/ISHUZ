@@ -8,6 +8,22 @@ o'zgartirmaydi — yangi loyiha ochib, ma'lumot va fayllar ko'chiriladi
 Hozirgi hajm (27.11.2026): baza 47 MB, 9 ta foydalanuvchi, 12 ta bucket va 110 ta fayl, 11 ta pg_cron vazifa, 2 ta vault siri.
 Kichik — ko'chirishning o'zi bir necha daqiqa; sayt 30–60 daqiqa "texnik ishlar"da turadi.
 
+## Holat — ko'chirish bajarildi (2026-11-30)
+
+- Sayt ISHUZ-EU (`mbgynirgqejymcuqcudq`, Frankfurt) bilan ishlaydi. Eski loyiha (`oquqqubmicldvreeqgsg`, Mumbay) ega so'rovi
+  bilan **pauzada**, o'chirilmagan. Rejaga ko'ra u 2 hafta turadi, keyin ega uni o'chiradi (§5).
+- `region-migrate.yml` qo'lda o'chirilgan (disabled). Kunlik zaxiraning `SUPABASE_DB_URL` siri yangi loyihaga qaraydi.
+  Shuning uchun workflow'da himoya bor: eski manzil eski ref'ga qaramasa yoki yangisi bilan bir xil bo'lsa, ish
+  to'xtaydi.
+- 2 kundan keyingi tekshiruv (2026-12-02):
+  - Vercel'da 48 soatda jiddiy xato yo'q. Uchragan mayda xatolar: Google sozlamasini o'qishda 3 soniyalik kutish 4 marta
+    tugagan (kesh), IndexNow tarmog'i, SMS provayderi sozlanmagan, kecha 15:43 da bitta so'rov vaqti tugagan.
+  - pg_cron: 11 ta vazifaning hammasi ishlayapti, xato yo'q. `net._http_response` da oxirgi 6 soatda 360 ta javob bor,
+    hammasi 200.
+  - Zaxira: oxirgi muvaffaqiyatli nusxa 2026-12-01 09:55 UTC da olingan (1,8 MB, 132 jadval). GitHub jadvalni soatlab
+    kechiktiryapti, buni `backup-freshness` kuzatadi.
+  - Kirishlar: 48 soatda 5 ta kirish va 3 ta yangi foydalanuvchi.
+
 ## 1. Nima qayerda (tekshirildi)
 
 | Qism | Ko'chirish usuli |
