@@ -143,6 +143,17 @@ select pg_temp.login('e7000000-0000-0000-0000-000000000001');
 create temp table pay3 as select (public.create_payment('vacancy_publish', (select id from vx where title = 'V4'))) as j;
 grant select on pay3 to public;
 select pg_temp.service();
+-- 0098: Payme'da ochiq tranzaksiyasi bor buyurtmani Click egallab olmaydi (aks holda Payme o'z tranzaksiyasiga -31003 olardi)
+select pg_temp.login('e7000000-0000-0000-0000-000000000001');
+create temp table pay6 as select (public.create_payment('vacancy_publish', (select id from vx where title = 'V4'))) as j;
+grant select on pay6 to public;
+select pg_temp.service();
+select public.payme_create('tx-busy', (extract(epoch from now()) * 1000)::bigint, (select j ->> 'order_no' from pay6), 5000000);
+select pg_temp.ok((select (public.click_prepare(779, (select j ->> 'order_no' from pay6), 50000, 0) ->> 'error') = '-9'), 'click: Payme''da to''lanayotgan buyurtma — -9');
+select pg_temp.ok((select (public.payme_check('tx-busy') -> 'result' ->> 'state') = '1'
+  and (select provider = 'payme' and status = 'pending' from public.payments where provider_txn_id = 'tx-busy')), 'click: Payme tranzaksiyasi buzilmadi');
+select pg_temp.ok((select (public.payme_cancel('tx-busy', 3) -> 'result' ->> 'state') = '-1'), 'payme: band buyurtmani bekor qilish');
+
 select pg_temp.ok((select (public.click_prepare(777, (select j ->> 'order_no' from pay3), 100, 0) ->> 'error') = '-2'), 'click: noto''g''ri summa');
 select pg_temp.ok((select (public.click_prepare(777, (select j ->> 'order_no' from pay3), 50000, 0) ->> 'error') = '0'), 'click: prepare');
 select pg_temp.ok((select (public.click_prepare(777, (select j ->> 'order_no' from pay3), 50000.00, 0) ->> 'error') = '0'), 'click: summa "50000.00" ko''rinishida ham mos (takroriy prepare)');
