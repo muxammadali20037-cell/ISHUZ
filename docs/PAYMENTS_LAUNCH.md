@@ -57,7 +57,7 @@ Create (takroriy — o'sha natija; band buyurtmaga ikkinchi tranzaksiya — -310
 12 soatdan eski — -31008), Cancel (to'lanmagan — -1, takroriy — o'sha; bajarilgan — -31007), CheckTransaction
 (sabab va vaqtlar), GetStatement, noma'lum tranzaksiya (-31003), SetFiscalData.
 Click: imzo xato (-1), summa (-2, "50000.00" ham mos), noma'lum buyurtma (-5), begona tranzaksiya (-6),
-takroriy Complete (-4). Click xatosi bilan kelgan Complete (masalan mablag' yetmasa) buyurtmani bekor qiladi (-9) —
+takroriy Complete (-4), Payme'da ochiq tranzaksiyasi bor buyurtma (-9, 0098 — Payme tranzaksiyasi buzilmaydi). Click xatosi bilan kelgan Complete (masalan mablag' yetmasa) buyurtmani bekor qiladi (-9) —
 SQL'da bor, sandbox'da tekshiriladi.
 
 **Qaytarish:** to'langan (bajarilgan) xizmatni Payme orqali bekor qilish hozircha yo'q — Payme qoidasiga mos -31007
