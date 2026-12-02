@@ -128,7 +128,8 @@ export async function DirectionBrowser({
 
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{withCount.map(card)}</ul>
       {empty.length ? (
-        <details className="mt-2" open={!withCount.length}>
+        // kasb tanlangan bo'lsa yopiq (audit, 2026-12-02): ochiq bo'sh ro'yxat birinchi ekranni egallab, natijalarni pastga surardi
+        <details className="mt-2" open={!withCount.length && !currentSlug}>
           <summary className="cursor-pointer select-none py-2 text-sm font-medium text-muted-foreground hover:text-foreground">
             {t("jobs.directions.more", { count: empty.length })}
           </summary>

@@ -1,5 +1,33 @@
 # O'zgarishlar jurnali
 
+## 2026-12-02 · Audit 2: fon ishi har daqiqada bazani band qilardi, qidiruv bo'shliqlari (`fix/audit-2`)
+
+Ega: "audit qil — qotayotgan, xato berayotgan joylarni top, qulaylik ko'paytir". Vercel (48 soat), Supabase loglari
+(24 soat) va `pg_stat_statements` (3 kun) ko'rib chiqildi.
+
+**Qotish (baza yuklamasi):**
+- Moslik 2026-11-22 da o'chirilgach, `match_jobs` navbati to'lib qoldi (31 ta, ishlanmaydi). pg_cron dispatcheri "ish bor" deb
+  har daqiqada `/api/cron/tick` ni chaqirardi: 48 soatda 3417 marta, p95 2,5 s. Har chaqiruv: moderatsiya (`moderation_claim`
+  1442/kun, o'rtacha 224 ms), sozlamalar (`app_settings` 6185/kun, shundan ~5900 tick'dan), kanal, Google ping. Endi tick
+  navbatdagi moslik vazifalarini "bajarildi (moslik o'chirilgan)" deb yopadi, dispatcher faqat haqiqiy ish bo'lsa chaqiradi.
+- Google/Yandex ping holati o'zgarmagan bo'lsa bazaga yozilmaydi (avval har tick'da upsert).
+- E'lon egasiga Telegram xabari: allaqachon yuborilganlar bitta so'rov bilan o'tkaziladi (avval har qadamda qayta insert →
+  kuniga ~1080 ta 409 javob).
+- `/api/e` (statistika hodisasi): foydalanuvchi ID'si JWT'dan, profil so'rovisiz (`getSessionUserId`).
+
+**Qidiruv:**
+- "haydovchi" kabi sohaning o'z nomi B toifa bo'limiga torayardi (taxallus) — bo'limsiz haydovchi vakansiyalari chiqmasdi. Endi
+  butun soha; "B toifali haydovchi" — avvalgidek B toifa (`li` qo'shimchasi qo'shildi).
+- /jobs bo'sh natijada: imlo xatosi ("oshpas" → Oshpaz) va ikkinchi yozuv ("psixolog" → «Психолог») bilan qayta urinadi.
+  Topilsa — o'sha natijaga, "«…» — tushundim" qatori bilan (`jobs/text-fallback.ts`).
+- Kasb tanlanganda bo'sh yo'nalishlar ro'yxati yopiq (avval ochiq turib, natijalarni pastga surardi).
+
+**Ma'lumot (egaga aytildi, o'zgartirilmadi):** ikki faol «Nonvoy» (Baraka; biri masofaviy, tavsifi 12 belgi); 7 ta vakansiya
+nomi kirillda, havolalari ham kirillda (slug bazada yasaladi — o'zgartirish migratsiya talab qiladi).
+
+Testlar: `e2e/specs/search-fallback.spec.ts`, `matches.spec.ts` (navbat yopiladi), `understand.test.ts`,
+`text-fallback-core.test.ts`.
+
 ## 2026-12-02 · Ilova tekshiruvi: mayda kamchiliklar tuzatildi (`fix/app-polish`)
 
 Ega: "ilova qulay, professional ko'rinishda, xatolarsiz bo'lishi kerak". Prod telefon ko'rinishida (375 px) ko'rib chiqildi:

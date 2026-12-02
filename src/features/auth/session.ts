@@ -23,6 +23,16 @@ export interface SessionContext {
 }
 
 /**
+ * Faqat kirgan foydalanuvchi ID'si — JWT imzosi tekshiriladi, profil bazadan o'qilmaydi (statistika hodisalari kabi yengil
+ * so'rovlar uchun). Bloklangan foydalanuvchi ham ID qaytaradi: bu yerda ruxsat tekshirilmaydi.
+ */
+export const getSessionUserId = cache(async (): Promise<string | null> => {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  return claims?.claims?.sub ?? null;
+});
+
+/**
  * Joriy sessiya konteksti (bitta so'rov davomida keshlanadi).
  * Login bo'lmasa null.
  */

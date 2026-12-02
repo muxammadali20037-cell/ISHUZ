@@ -48,7 +48,14 @@ export async function runBackgroundTick(
   } catch (e) {
     console.error("[tick] rules sweep", e instanceof Error ? e.message : e);
   }
-  // moslik navbati (process_match_jobs) ishga tushirilmaydi — moslik o'chirilgan (ega, 2026-11-22; features/matching/off.ts)
+  // moslik navbati (process_match_jobs) ishga tushirilmaydi — moslik o'chirilgan (ega, 2026-11-22; features/matching/off.ts).
+  // Navbatdagi yozuvlar yopiladi: aks holda pg_cron (dispatch_app_cron) "ish bor" deb har daqiqada shu tick'ni chaqirardi —
+  // 2026-11-22 dan beri kuniga ~1440 marta, har biri ~2,5 s bazani band qilib (ega, 2026-12-02: "qotyapti")
+  try {
+    result.matchJobs = await closeQueuedMatchJobs(admin);
+  } catch (e) {
+    console.error("[tick] match jobs", e instanceof Error ? e.message : e);
+  }
   try {
     const left = Math.max(5_000, budget - (Date.now() - started));
     result.telegram = await dispatchTelegramNotifications(admin, { limit: opts.telegram ?? 200, budgetMs: left });
@@ -73,6 +80,20 @@ export async function runBackgroundTick(
     }
   }
   return result;
+}
+
+/**
+ * Moslik o'chirilgan: e'lon joylanganda baza triggerlari hali ham `match_jobs` ga yozadi. Ular ishlanmaydi — "bajarildi
+ * (moslik o'chirilgan)" deb yopiladi, shunda dispatcher navbatni bo'sh ko'radi va tick faqat haqiqiy ish bo'lganda chaqiriladi.
+ */
+export async function closeQueuedMatchJobs(db: ReturnType<typeof createAdminClient>): Promise<number> {
+  const { data, error } = await db
+    .from("match_jobs")
+    .update({ status: "done", finished_at: new Date().toISOString(), result: { skipped: "matching_off" } })
+    .eq("status", "queued")
+    .select("id");
+  if (error) throw new Error(error.message);
+  return data?.length ?? 0;
 }
 
 /** Server action'lardan keyin (after()): faqat service kaliti bo'lsa */

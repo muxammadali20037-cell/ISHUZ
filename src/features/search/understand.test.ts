@@ -26,7 +26,9 @@ const refs: UnderstandRefs = {
     sub("auto_service", "motorist", "Motorist", "Моторист", ["motorchi"]),
     sub("it", "flutter", "Flutter dasturchi", "Flutter-разработчик", ["flutterchi"]),
     sub("it", "1c", "1C dasturchi", "1C-программист", ["1s", "1с"]),
-    sub("driver", "cat_b", "Haydovchi (B toifa)", "Водитель (категория B)", ["shofyor"]),
+    // taxalluslar — bazadagi kabi (0020): "haydovchi" ham B toifaga yozilgan
+    sub("driver", "cat_b", "Haydovchi (B toifa)", "Водитель (категория B)", ["haydovchi", "shofyor", "водитель", "b toifa", "b kategoriya"]),
+    sub("driver", "cat_c", "Haydovchi (C toifa)", "Водитель (категория C)", ["c toifa", "gruzovoy"]),
     sub("plumber", "plumber", "Santexnik", "Сантехник", ["santehnik"]),
     sub("call_center", "operator", "Operator", "Оператор"),
     sub("other", "other", "Boshqa", "Другое"),
@@ -65,7 +67,9 @@ describe("understandQuery", () => {
 
   it("xalq tilidagi nomlar va sinonimlar", () => {
     expect(q("svarchik kerak").subcategory?.slug).toBe("welder");
-    expect(q("santexnik").subcategory?.slug).toBe("plumber");
+    // "santexnik" — "Santexnik" sohasining o'z nomi: butun soha (bo'limsiz e'lonlar ham chiqadi)
+    expect(q("santexnik").category?.slug).toBe("plumber");
+    expect(q("santehnik").subcategory).toBeNull();
     expect(q("flutterchi kerak").subcategory?.slug).toBe("flutter");
     expect(q("сварщика").subcategory?.slug).toBe("welder");
     expect(q("1С программист").subcategory?.slug).toBe("1c");
@@ -122,6 +126,18 @@ describe("understandQuery", () => {
 
   it("B toifali haydovchi", () => {
     expect(q("B toifali haydovchi").subcategory?.slug).toBe("cat_b");
+    expect(q("C toifa haydovchi kerak").subcategory?.slug).toBe("cat_c");
+  });
+
+  it("sohaning o'z nomi — butun soha, bitta bo'limga torayib qolmaydi (bo'limsiz vakansiyalar ham chiqadi)", () => {
+    for (const text of ["haydovchi", "Haydovchi kerak", "водитель", "ҳайдовчи"]) {
+      const u = q(text);
+      expect(u.category?.slug, text).toBe("driver");
+      expect(u.subcategory, text).toBeNull();
+    }
+    // boshqa taxallus va to'liq nom — bo'lim
+    expect(q("shofyor").subcategory?.slug).toBe("cat_b");
+    expect(q("sotuvchi").subcategory?.slug).toBe("seller");
   });
 
   it("tushunilmasa — hammasi rest ga", () => {
