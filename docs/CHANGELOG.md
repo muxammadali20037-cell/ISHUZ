@@ -1,5 +1,23 @@
 # O'zgarishlar jurnali
 
+## 2026-12-02 · Bosh sahifa kartalari: tartibli, butun karta bosiladi, sichqonchada harakat (`fix/home-cards`)
+
+Ega bosh sahifaning kompyuterdagi rasmini yubordi. U uchta muammoni aytdi: kartalar "tartibli emas" (bitta kartada katta
+rasm bor, qolganlarida yo'q — qatorlar notekis); e'lon faqat «Ko'rish» tugmasidan ochiladi, kartaning o'zidan ochilmaydi;
+sichqoncha ustiga kelganda harakat yo'q. Ikki variant ko'rsatildi (A — katta rasm o'rni, B — ixcham). Ega B ni tanladi.
+Migratsiya yo'q.
+
+- `ai-cards.tsx`: **butun karta bosiladi.** Sarlavha havolasi `::after` bilan kartani to'liq qoplaydi, saqlash va
+  «Ko'rish» tugmalari uning ustida turadi. Klaviaturada fokus halqasi kartaning chetida ko'rinadi.
+- **Sichqoncha ustiga kelganda** karta 2 px ko'tariladi, soyasi kuchayadi, chegarasi va sarlavhasi ko'karadi. Qurilmada
+  «harakatni kamaytirish» yoqilgan bo'lsa, karta siljimaydi.
+- **Bosh sahifa to'ri (B — ixcham).** Katta banner o'rniga sarlavha yonida 56 px plita turadi: rasm bo'lsa rasm, bo'lmasa
+  kasb sohasining belgisi. Kartalar to'rda cho'ziladi (avvalgi `items-start` olib tashlandi), shuning uchun bir qatordagi
+  kartalar bir xil balandlikda bo'ladi va «Ko'rish» pastda turadi. Chatdagi (tor ustun) kartalar avvalgidek: rasm bo'lsa,
+  tepada banner.
+- Sinov: `home.spec.ts` — rasm va belgi plitalari, bir qatordagi balandlik, sichqonchada siljish, kartaning bo'sh joyini
+  bosganda e'lon ochilishi.
+
 ## 2026-12-02 · Ish beruvchi rejimida «Profil» — ish beruvchi profili (`fix/employer-profile`)
 
 Ega ish beruvchi rejimida Profil → ✏️ ni bosdi va ishchi rezyumesini ko'rdi (kasb, umumiy tajriba, ish tajribasi,

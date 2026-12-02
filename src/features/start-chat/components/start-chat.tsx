@@ -504,16 +504,19 @@ function CardList({ list, saved, limit, wide }: { list: QuickList; saved: string
     const ai = list.aiImages?.[id];
     return ai ? { src: ai, ai: true } : null;
   };
+  const workerImage = (id: string): CardImage | null => (list.aiImages?.[id] ? { src: list.aiImages[id]!, ai: true } : null);
   return (
-    <ul className={cn("grid grid-cols-1 gap-3", wide && "items-start sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 max-sm:[&>li:nth-child(n+4)]:hidden")} data-guided-cards>
+    // bosh sahifa to'ri (wide): kartalar cho'ziladi — bir qatorda bir xil balandlik; rasm (yoki soha belgisi) — sarlavha yonida
+    // kichik plitada (ega, 2026-12-02: "tartibli emas" — B varianti, ixcham)
+    <ul className={cn("grid grid-cols-1 gap-3", wide && "sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 max-sm:[&>li:nth-child(n+4)]:hidden")} data-guided-cards>
       {list.jobs.slice(0, limit).map((job) => (
         <li key={job.id}>
-          <AiJobCard job={job} saved={saved.includes(job.id)} image={jobImage(job.id)} />
+          <AiJobCard job={job} saved={saved.includes(job.id)} image={jobImage(job.id)} thumb={wide} />
         </li>
       ))}
       {list.workers.slice(0, limit).map((w) => (
         <li key={w.id}>
-          <AiWorkerCard worker={w} saved={saved.includes(w.id)} image={list.aiImages?.[w.id] ? { src: list.aiImages[w.id]!, ai: true } : null} />
+          <AiWorkerCard worker={w} saved={saved.includes(w.id)} image={workerImage(w.id)} thumb={wide} />
         </li>
       ))}
     </ul>

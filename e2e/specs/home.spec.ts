@@ -196,3 +196,54 @@ test("bosh ekran kompyuterda keng (ega, 2026-11-23: «sahifa juda tor»), suhbat
   await expect(page.locator("[data-guided-ai='post']")).toBeVisible();
   expect((await root.boundingBox())!.width).toBeLessThanOrEqual(672 + 1);
 });
+
+test("bosh sahifa to'ri (ega, 2026-12-02, B — ixcham): kartalar tekis, rasm yoki soha belgisi sarlavha yonida, butun karta bosiladi, sichqoncha ustida ko'tariladi", async ({ page, context }) => {
+  const TITLE = "Nonvoyxonaga yordamchi (to'r sinovi)";
+  const IMG = "https://example.invalid/listing-image.jpg";
+  const [n] = await sql<{ id: string; category_id: string }>("select id, category_id from public.profession_nodes where name_uz = 'Nonvoy' and selectable limit 1");
+  const [r] = await sql<{ id: string }>("select id from public.regions where slug = 'tashkent_city'");
+  const [v] = await sql<{ id: string; slug: string }>(
+    `insert into public.vacancies (owner_profile_id, title, region_id, profession_node_id, category_id, description, status, salary_negotiable, published_at, expires_at)
+     values ($1, $2, $3, $4, $5, 'Nonvoyxonaga yordamchi kerak, ish vaqti 7:00 dan 16:00 gacha', 'active', true, now(), now() + interval '10 days')
+     returning id, slug`,
+    [USERS.employer, TITLE, r!.id, n!.id, n!.category_id],
+  );
+  await sql("insert into public.listing_images (entity, entity_id, owner_profile_id, status, image_url, attempts) values ('vacancy', $1, $2, 'ready', $3, 1)", [v!.id, USERS.employer, IMG]);
+  // yana ikkita rasmsiz e'lon (bir soat oldin) — to'rning birinchi qatori to'lsin
+  const others = await sql<{ id: string }>(
+    `insert into public.vacancies (owner_profile_id, title, region_id, profession_node_id, category_id, description, status, salary_negotiable, published_at, expires_at)
+     select $1, t, $2, $3, $4, 'Nonvoyxonaga ishchi kerak, ish vaqti 7:00 dan 16:00 gacha', 'active', true, now() - interval '1 hour', now() + interval '10 days'
+     from unnest(array['Tandir nonvoy (to''r sinovi)', 'Somsa ustasi (to''r sinovi)']) as t returning id`,
+    [USERS.employer, r!.id, n!.id, n!.category_id],
+  );
+  try {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await asGuest(context);
+    await asMode(context, "worker");
+    await context.addCookies([{ name: "ib_intro_v", value: "1", url: "http://localhost:3300" }]);
+    await page.goto("/");
+    const grid = page.locator("main [data-guided-cards]").first();
+    const cards = grid.locator("[data-ai-card]");
+    await expect(cards.filter({ hasText: TITLE })).toHaveCount(1);
+    expect(await cards.count()).toBeGreaterThanOrEqual(3);
+    // har kartada kichik plita: rasmi borida — rasm, qolganlarida — soha belgisi; katta banner yo'q; birinchi qatordagi
+    // kartalar bir xil balandlikda
+    await expect(cards.filter({ hasText: TITLE }).locator("[data-ai-card-thumb] img")).toHaveAttribute("src", IMG);
+    await expect(cards.filter({ hasNotText: TITLE }).first().locator("[data-ai-card-thumb] svg")).toHaveCount(1);
+    await expect(grid.locator("figure")).toHaveCount(0);
+    expect(await cards.locator("[data-ai-card-thumb]").count()).toBe(await cards.count());
+    const heights = await cards.evaluateAll((els) => els.slice(0, 3).map((e) => Math.round(e.getBoundingClientRect().height)));
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+    // sichqoncha ustida — karta yengil ko'tariladi
+    const card = cards.filter({ hasText: TITLE });
+    await card.hover();
+    // Tailwind v4: siljish — alohida `translate` xossasi (transform emas)
+    await expect.poll(() => card.evaluate((e) => getComputedStyle(e).translate)).not.toBe("none");
+    // kartaning istalgan joyi (bu yerda — joy qatori ustidan) e'lonni ochadi: sarlavha havolasi butun kartani qoplaydi
+    const [cb, pb] = [await card.boundingBox(), await card.locator("[data-ai-card-place]").boundingBox()];
+    await card.click({ position: { x: pb!.x - cb!.x + 40, y: pb!.y - cb!.y + pb!.height / 2 } });
+    await expect(page).toHaveURL(new RegExp(`/jobs/${v!.slug}$`));
+  } finally {
+    await sql("delete from public.vacancies where id = any($1::uuid[])", [[v!.id, ...others.map((o) => o.id)]]);
+  }
+});
