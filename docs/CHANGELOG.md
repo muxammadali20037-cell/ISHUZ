@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-12-02 · Frankfurt: holat va qayta ko'chirishdan himoya (`docs/frankfurt-status`)
+
+2 kundan keyingi rejali tekshiruv natijasi. Prod'da jiddiy xato yo'q, pg_cron 11/11 ishlayapti (pg_net javoblari 200),
+zaxira muvaffaqiyatli, yangi kirishlar bor.
+
+- `docs/FRANKFURT_MIGRATION.md`: «Holat» bo'limi qo'shildi — ko'chirish 2026-11-30 da bajarilgan, eski loyiha pauzada,
+  tekshiruv natijalari yozilgan.
+- `region-migrate.yml` (o'chirilgan workflow): `SUPABASE_DB_URL` endi yangi loyihaga qaraydi. Shuning uchun himoya
+  qo'shildi: eski manzil eski ref'ga qarashi, yangi ref'ga qaramasligi va `NEW_SUPABASE_DB_URL` bilan bir xil
+  bo'lmasligi shart, aks holda ish to'xtaydi. Workflow qayta yoqilsa ham yangi baza o'zini tozalab, o'zidan qayta
+  yozolmaydi.
+
 ## 2026-12-02 · Silliq harakat: sichqonchada ham, bosganda ham (`fix/smooth-motion`)
 
 Ega: "sichqonchani olib borganda silliq yurmayapti — hamma joyi yumshoq, silliq ishlasin, bosilsa ham". Sabab — CSS
