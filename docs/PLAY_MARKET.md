@@ -9,7 +9,7 @@ Tayyor narsalar (shu repoda):
 | Nima | Qayerda |
 |---|---|
 | Manifest, ikonkalar (512, maskable), service worker | `public/manifest.webmanifest`, `public/icons`, `public/sw.js` |
-| Digital Asset Links (brauzer panelini yashirish) | `/.well-known/assetlinks.json` ← Vercel env `ANDROID_SHA256_CERT_FINGERPRINTS` |
+| Digital Asset Links (brauzer panelini yashirish; havolalar ilovada emas, brauzerda ochiladi — `src/lib/asset-links.ts`) | `/.well-known/assetlinks.json` ← Vercel env `ANDROID_SHA256_CERT_FINGERPRINTS` |
 | Maxfiylik siyosati (uz/oz/ru/en) | `https://SAYT/privacy` |
 | Cookie fayllari siyosati (uz/oz/ru/en) | `https://SAYT/cookies` |
 | Foydalanish shartlari va ommaviy oferta (narxlar, to'lovni qaytarish) | `https://SAYT/terms` |

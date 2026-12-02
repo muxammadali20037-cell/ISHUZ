@@ -1,5 +1,14 @@
 # O'zgarishlar jurnali
 
+## 2026-12-02 · Google/Telegram havolasi brauzerda sayt bo'lib ochiladi (`fix/links-open-site`)
+
+- Ega: Google natijasidagi ishtopdim.uz bosilsa, telefonda o'rnatilgan ilova ochilardi. Endi havola brauzerda sayt bo'lib
+  ochiladi, ilova esa faqat o'z belgisidan ochiladi.
+- `assetlinks.json` ga Android 15+ ning dinamik qoidasi qo'shildi (`dynamic_app_link_components`: hamma manzil chiqarilgan).
+  Bog'lanish o'zgarmagan, shuning uchun ilova brauzer panelisiz ishlayveradi. Android 14 va eskisida foydalanuvchi ilova
+  sozlamasida «Havolalarni ochish»ni o'chiradi. Qaytarish: `OPEN_LINKS_IN_APP = true` (`src/lib/asset-links.ts`).
+- Test: `src/lib/asset-links.test.ts`.
+
 ## 2026-12-02 · Frankfurt: holat va qayta ko'chirishdan himoya (`docs/frankfurt-status`)
 
 2 kundan keyingi rejali tekshiruv natijasi. Prod'da jiddiy xato yo'q, pg_cron 11/11 ishlayapti (pg_net javoblari 200),
