@@ -144,9 +144,10 @@ test("ish beruvchini tasdiqlash o'chiq bo'lsa — Profilda «Ish beruvchini tasd
 
 test("ish beruvchi rejimida «Profil» — ish beruvchi profili, ishchi e'loni bo'lsa ham (ega, 2026-12-02); ish izlovchida — rezyume", async ({ page, context }) => {
   // bir odamda ikkalasi: tugallangan ish beruvchi profili va ishchi e'loni (egada shunday — sinab ko'rgan)
+  // keyingi spec'lar (compact-cards, detail-pages, employer-seeker-view) "Dilnoza opa" nomini kutadi — mavjud qator o'zgartirilmaydi
   await sql(
-    `insert into public.employer_profiles (profile_id, employer_type, display_name, onboarding_completed_at) values ($1, 'person', 'Dilnoza', now())
-     on conflict (profile_id) do update set employer_type = 'person', display_name = 'Dilnoza', onboarding_completed_at = coalesce(public.employer_profiles.onboarding_completed_at, now())`,
+    `insert into public.employer_profiles (profile_id, employer_type, display_name, onboarding_completed_at) values ($1, 'person', 'Dilnoza opa', now())
+     on conflict (profile_id) do update set onboarding_completed_at = coalesce(public.employer_profiles.onboarding_completed_at, now())`,
     [USERS.employer],
   );
   await sql("delete from public.worker_profiles where profile_id = $1", [USERS.employer]);
