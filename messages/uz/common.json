@@ -279,6 +279,18 @@
     "placeholder_complaint": "Nima xato ishladi yoki nima yoqmadi?",
     "contact_label": "Telefon yoki Telegram (ixtiyoriy)",
     "contact_hint": "Javob berishimiz uchun. Boshqa hech kimga ko'rsatilmaydi.",
-    "sent": "Rahmat! Xabaringiz yuborildi."
+    "sent": "Rahmat! Xabaringiz yuborildi.",
+    "report": "Xabar berish",
+    "point_button": "Joyini ko'rsatish",
+    "point_button_hint": "Ekrandagi yoqmagan yoki ishlamayotgan joyga bosasiz — rasmi o'zi qo'shiladi.",
+    "point_hint": "Yoqmagan yoki ishlamayotgan joyga bosing",
+    "point_capturing": "Rasm olinmoqda…",
+    "point_done": "Joy belgilandi",
+    "point_privacy": "Rasmda siz yozgan matnlar va telefon raqamlar yashirildi.",
+    "point_failed": "Rasm olinmadi, lekin joy belgilandi.",
+    "point_redo": "Qayta ko'rsatish",
+    "point_alt": "Belgilangan joy rasmi",
+    "error_attached": "Chiqqan xato",
+    "message_label_optional": "Nima bo'ldi? (ixtiyoriy)"
   }
 }

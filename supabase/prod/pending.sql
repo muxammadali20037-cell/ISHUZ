@@ -1,4 +1,4 @@
--- ISH TOPDIM · prod bazani yangilash: 0099…0099 migratsiyalari BITTA faylda (1 ta).
+-- ISH TOPDIM · prod bazani yangilash: 0100…0100 migratsiyalari BITTA faylda (1 ta).
 -- BU FAYL AVTOMATIK YARATILADI (scripts/gen-prod-pending.mjs) — qo'lda tahrirlamang.
 --
 -- Qanday qo'llanadi (ega):
@@ -12,48 +12,50 @@
 
 begin;
 
--- ═══════════════ 0099_feedback.sql ═══════════════
--- 0099: Taklif va shikoyat (ega, 2026-12-02: "taklif va shikoyat uchun oyna bo'lsin, har bitta oynada — bizga odamlarning
--- taklifi, shikoyati muhim"). Har sahifadagi «Fikr» tugmasidan yuboriladi; mehmon ham yubora oladi.
+-- ═══════════════ 0100_feedback_context.sql ═══════════════
+-- 0100: «Fikr» — nima yoqmaganini yozdirmasdan bilish (ega, 2026-12-02: "biror tugma yoqmasa, ishlamasa — tasvirlashga
+-- vaqti ketadi, nimadir o'ylash kerak"; tanlangani: «Joyini ko'rsatish» va xatoda «Xabar berish").
 --
--- Yozish faqat serverda (service_role): server amali tezlik cheklovi va spam tuzog'i bilan qabul qiladi, shuning uchun
--- anon/authenticated rollariga INSERT berilmaydi. O'qish va "ko'rildi / hal qilindi" — shikoyatlarni ko'ra oladigan adminlar
--- (has_admin_permission: reports.view / reports.resolve; ikki bosqichli kirish talab qilinadi).
--- Ixtiyoriy aloqa (telefon yoki Telegram) — faqat javob berish uchun, boshqa joyda ko'rsatilmaydi.
--- Mavjud jadval va ma'lumot o'zgarmaydi; qayta ishga tushirsa xavfsiz.
+--  · context — xabar bilan o'zi qo'shiladigan ma'lumot: qurilma (telefon/kompyuter), ilova yoki sayt, ekran o'lchami,
+--    brauzer, oxirgi xatolar, bosilgan joy nomi, qaysi xato chiqqani. Server tekshirib, qisqartirib yozadi.
+--  · shot_path — «Joyini ko'rsatish» rasmi (foydalanuvchi ko'rgan ekran, bosilgan joy qizil doirada; kiritilgan matn va
+--    telefon raqamlar rasmda yashirilgan). Yopiq `feedback` bucket'ida: faqat server kaliti yozadi va o'qiydi,
+--    admin panel rasmni server orqali (reports.view tekshirilib) ko'rsatadi.
+--  · Rasm, bosilgan joy yoki xato bilan kelgan xabarda matn ixtiyoriy (odam yozmasa ham bo'ladi).
+-- Mavjud ma'lumot o'zgarmaydi; qayta ishga tushirsa xavfsiz.
 
-create table if not exists public.feedback (
-  id          uuid primary key default gen_random_uuid(),
-  kind        text not null check (kind in ('suggestion', 'complaint')),
-  message     text not null check (length(btrim(message)) between 3 and 2000),
-  contact     text check (contact is null or length(contact) <= 100),
-  page        text check (page is null or length(page) <= 300),
-  locale      text check (locale is null or length(locale) <= 5),
-  profile_id  uuid references public.profiles(id) on delete set null,
-  status      text not null default 'new' check (status in ('new', 'read', 'done')),
-  handled_by  uuid references public.profiles(id) on delete set null,
-  handled_at  timestamptz,
-  created_at  timestamptz not null default now()
-);
+alter table public.feedback add column if not exists context jsonb;
+alter table public.feedback add column if not exists shot_path text;
 
-create index if not exists feedback_status_created_idx on public.feedback (status, created_at desc);
-create index if not exists feedback_profile_idx on public.feedback (profile_id);
-create index if not exists feedback_handled_by_idx on public.feedback (handled_by);
+alter table public.feedback drop constraint if exists feedback_context_check;
+alter table public.feedback add constraint feedback_context_check
+  check (context is null or (jsonb_typeof(context) = 'object' and pg_column_size(context) <= 8192));
 
-alter table public.feedback enable row level security;
+alter table public.feedback drop constraint if exists feedback_shot_path_check;
+alter table public.feedback add constraint feedback_shot_path_check
+  check (shot_path is null or shot_path ~ '^[0-9]{4}/[0-9]{2}/[0-9a-f-]{36}\.jpg$');
 
-revoke all on public.feedback from anon, authenticated;
-grant select, update (status, handled_by, handled_at) on public.feedback to authenticated;
-grant all on public.feedback to service_role;
+-- matn: 2000 belgigacha; 3 belgidan qisqa bo'lsa — faqat rasm, bosilgan joy yoki xato bilan
+alter table public.feedback drop constraint if exists feedback_message_check;
+alter table public.feedback drop constraint if exists feedback_message_ok;
+alter table public.feedback add constraint feedback_message_ok
+  check (
+    length(btrim(message)) <= 2000
+    and (length(btrim(message)) >= 3 or shot_path is not null or coalesce(context ? 'target', false) or coalesce(context ? 'error', false))
+  );
 
-drop policy if exists feedback_admin_read on public.feedback;
-create policy feedback_admin_read on public.feedback for select to authenticated
-  using ((select public.has_admin_permission('reports.view')));
-
-drop policy if exists feedback_admin_update on public.feedback;
-create policy feedback_admin_update on public.feedback for update to authenticated
-  using ((select public.has_admin_permission('reports.resolve')))
-  with check ((select public.has_admin_permission('reports.resolve')));
+-- rasmlar: yopiq bucket, faqat JPEG, 1 MB gacha. storage.objects uchun siyosat yo'q — anon/authenticated na o'qiydi,
+-- na yozadi (faqat server kaliti)
+do $$
+begin
+  if not exists (select 1 from information_schema.tables where table_schema = 'storage' and table_name = 'buckets') then
+    raise notice 'storage sxemasi yo''q — o''tkazib yuborildi';
+    return;
+  end if;
+  insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('feedback', 'feedback', false, 1048576, array['image/jpeg'])
+  on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+end $$;
 
 commit;
 
@@ -89,6 +91,7 @@ from (values
   ('0093', 'kasb rasmi: foydalanuvchi va admin navbati (claim_profession_image_by)', to_regprocedure('public.claim_profession_image_by(uuid, uuid, text, text, boolean, boolean)') is not null),
   ('0094', 'ishchi e''loni bepul, vakansiya pullik (worker_listings_paid)', to_regprocedure('public.worker_listings_paid()') is not null),
   ('0098', 'Click Prepare Payme''dagi ochiq tranzaksiyani egallamaydi', position('another provider' in pg_get_functiondef('public.click_prepare(bigint, text, numeric, integer)'::regprocedure)) > 0),
-  ('0099', 'taklif va shikoyat (feedback jadvali)', to_regclass('public.feedback') is not null)
+  ('0099', 'taklif va shikoyat (feedback jadvali)', to_regclass('public.feedback') is not null),
+  ('0100', '«Fikr»: rasm va avtomatik ma''lumot (feedback.context, shot_path)', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'feedback' and column_name = 'shot_path'))
 ) as m(migration, tekshiruv, bor)
 order by m.migration;

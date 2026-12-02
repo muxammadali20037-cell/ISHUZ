@@ -1,5 +1,25 @@
 # O'zgarishlar jurnali
 
+## 2026-12-02 · «Fikr»: joyini barmoq bilan ko'rsatish va xatoda «Xabar berish» (`feat/feedback-context`, migratsiya 0100)
+
+Ega: "nima yoqmagani, qayerni o'zgartirish kerakligini qanday bilamiz — biror tugma yoqmasa, ishlamasa, tasvirlashga
+vaqti ketadi". Tanlangani: «Joyini ko'rsatish» va xatoda «Xabar berish»; hamma xabarga qurilma ma'lumoti o'zi qo'shiladi.
+
+- «Joyini ko'rsatish»: oyna yopiladi, odam ekrandagi joyga bosadi (sahifadagi tugma ishlamaydi, sahifani surish mumkin).
+  Brauzerning o'zida ko'rinib turgan ekran rasmi olinadi (`modern-screenshot`, faqat shu tugmada yuklanadi), bosilgan joy
+  qizil doirada; joy nomi («Barcha filtrlar») ham yoziladi. Rasmda kiritilgan matnlar va telefon raqamlar yashiriladi.
+  Rasm/joy bo'lsa — matn ixtiyoriy.
+- Xato xabarida «Xabar berish» (fikr oynasi sahifada bo'lsa): bosilsa, oyna «Shikoyat» va xato matni bilan ochiladi.
+- Avtomatik: telefon/planshet/kompyuter, Android ilova / Telegram / sayt, ekran o'lchami, brauzer (server), internet
+  holati, oxirgi 15 daqiqadagi 5 ta xato (xato xabarlari, javob bermagan server amallari, sahifa skripti xatolari).
+- `0100_feedback_context.sql`: `feedback.context` (jsonb, 8 KB gacha), `shot_path`; matn — rasm/joy/xato bo'lsa ixtiyoriy;
+  yopiq `feedback` bucket (faqat JPEG, 1 MB, siyosat yo'q — faqat server kaliti).
+- Admin panel: xato, bosilgan joy, rasm (`/admin/feedback/shot/[id]` — RLS orqali `reports.view`, keshlanmaydi), qurilma,
+  oxirgi xatolar. Bildirishnoma/Telegram: matn bo'lmasa — xato yoki joy, "rasm bilan".
+- Maxfiylik siyosati (4 til): qurilma turi, oxirgi xatolar va ekran rasmi haqida qator.
+- Testlar: `feedback.spec.ts` (joyni ko'rsatish → rasm, faqat admin ko'radi; xato → «Xabar berish»), SQL testlari,
+  `schema.test.ts`, `mask.test.ts`, `feedback-bus.test.ts`. `gen-prod-pending`: `APPLIED_UNTIL = 99`.
+
 ## 2026-12-02 · Taklif va shikoyat — har sahifada «Fikr» (`feat/feedback`, migratsiya 0099)
 
 Ega: "taklif va shikoyat uchun oyna bo'lsin, har bitta oynada — bizga odamlarning taklifi, shikoyati muhim". Joyi — ega

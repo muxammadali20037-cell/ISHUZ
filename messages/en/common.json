@@ -279,6 +279,18 @@
     "placeholder_complaint": "What went wrong or what didn't you like?",
     "contact_label": "Phone or Telegram (optional)",
     "contact_hint": "So we can reply. Never shown to anyone else.",
-    "sent": "Thank you! Your message has been sent."
+    "sent": "Thank you! Your message has been sent.",
+    "report": "Report",
+    "point_button": "Point to it",
+    "point_button_hint": "Tap the spot on the screen that doesn't work or that you don't like — a picture is added automatically.",
+    "point_hint": "Tap the spot that doesn't work or that you don't like",
+    "point_capturing": "Taking a picture…",
+    "point_done": "Spot marked",
+    "point_privacy": "Text you typed and phone numbers are hidden in the picture.",
+    "point_failed": "The picture didn't work, but the spot is marked.",
+    "point_redo": "Point again",
+    "point_alt": "Picture of the marked spot",
+    "error_attached": "The error you saw",
+    "message_label_optional": "What happened? (optional)"
   }
 }

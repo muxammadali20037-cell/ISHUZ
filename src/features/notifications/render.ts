@@ -263,7 +263,11 @@ export function renderNotification(type: NotificationType, payload: Json | Paylo
       }
       if (str(p, "kind") === "feedback") {
         // adminga: saytdagi «Fikr» tugmasidan yangi taklif yoki shikoyat (0099)
-        return { title: t(str(p, "feedback_kind") === "complaint" ? "notifications.feedback.title_complaint" : "notifications.feedback.title_suggestion"), body: str(p, "preview"), icon: "system" };
+        // 0100: matn bo'lmasa — qaysi xato yoki qaysi joy; rasm bo'lsa — "rasm bilan"
+        const error = str(p, "error"), target = str(p, "target");
+        const lead = str(p, "preview") || (error ? t("notifications.feedback.error", { text: error }) : target ? t("notifications.feedback.target", { label: target }) : "");
+        const body = [lead, p.shot === true ? t("notifications.feedback.with_shot") : ""].filter(Boolean).join(" · ");
+        return { title: t(str(p, "feedback_kind") === "complaint" ? "notifications.feedback.title_complaint" : "notifications.feedback.title_suggestion"), body, icon: "system" };
       }
       if (str(p, "kind") === "telegram_relinked") {
         return { title: t("notifications.security.relinked_title"), body: t("notifications.security.relinked_body"), icon: "system" };

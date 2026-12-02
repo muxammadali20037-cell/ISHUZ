@@ -198,6 +198,9 @@
   },
   "feedback": {
     "title_suggestion": "Новое предложение",
-    "title_complaint": "Новая жалоба"
+    "title_complaint": "Новая жалоба",
+    "error": "Ошибка: {text}",
+    "target": "Отмеченное место: «{label}»",
+    "with_shot": "со снимком"
   }
 }

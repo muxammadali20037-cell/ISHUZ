@@ -75,5 +75,30 @@ select pg_temp.fails($$update public.feedback set message = 'o''zgartirildi' whe
 select pg_temp.superuser();
 select pg_temp.ok((select status = 'done' and handled_by = 'f9900000-0000-0000-0000-00000000000c' from public.feedback where kind = 'complaint'), 'admin (reports.resolve) holatni yangiladi');
 
+-- 0100: rasm, bosilgan joy yoki xato bilan — matn ixtiyoriy; aks holda kamida 3 belgi
+select pg_temp.superuser();
+set role service_role;
+insert into public.feedback (kind, message, shot_path, context) values
+  ('complaint', '', '2026/12/0b5f4c2e-1d1a-4c55-9a43-6f1c1c2b3a4d.jpg', '{"device":"phone","target":{"label":"Saqlash","tag":"button"}}');
+insert into public.feedback (kind, message, context) values ('complaint', '', '{"error":"Internet aloqasi yo''q"}');
+insert into public.feedback (kind, message, context) values ('complaint', ' ', '{"target":{"label":"Filtr","tag":"button"}}');
+select pg_temp.superuser();
+select pg_temp.fails($$insert into public.feedback (kind, message, context) values ('complaint', '', '{"device":"phone"}')$$, 'rasm/joy/xatosiz bo''sh matn qabul qilinmaydi', '23514');
+select pg_temp.fails($$insert into public.feedback (kind, message, shot_path) values ('complaint', '', '../boshqa/fayl.jpg')$$, 'rasm yo''li faqat yyyy/mm/<uuid>.jpg', '23514');
+select pg_temp.fails($$insert into public.feedback (kind, message, context) values ('complaint', 'salom', '[1,2]')$$, 'context faqat obyekt', '23514');
+select pg_temp.fails($$insert into public.feedback (kind, message, context) values ('complaint', 'salom', jsonb_build_object('x', repeat('a', 20000)))$$, 'context 8 KB dan katta emas', '23514');
+select pg_temp.fails(format($$insert into public.feedback (kind, message) values ('complaint', %L)$$, repeat('a', 2001)), 'matn 2000 belgidan uzun emas', '23514');
+-- yangi ustunlar ham faqat adminga ko'rinadi
+select pg_temp.login('f9900000-0000-0000-0000-00000000000a');
+select pg_temp.ok((select count(*) from public.feedback where shot_path is not null) = 0, 'oddiy foydalanuvchi rasm yo''lini ko''rmaydi');
+select pg_temp.login('f9900000-0000-0000-0000-00000000000b');
+select pg_temp.ok((select count(*) from public.feedback where shot_path is not null and context->'target'->>'label' = 'Saqlash') = 1, 'support rasm yo''li va bosilgan joyni ko''radi');
+select pg_temp.fails($$update public.feedback set shot_path = null where shot_path is not null$$, 'rasm yo''lini hech kim (sessiyadan) o''zgartirmaydi', '42501');
+select pg_temp.superuser();
+select pg_temp.ok(
+  not exists (select 1 from information_schema.tables where table_schema = 'storage' and table_name = 'buckets')
+  or exists (select 1 from storage.buckets where id = 'feedback' and public = false),
+  'feedback bucket yopiq');
+
 rollback;
 \echo '✓ feedback'

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { MessageSquareText } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
+import { noteError, registerFeedbackOpener } from "@/lib/feedback-bus";
+import type { SheetPreset } from "./feedback-sheet";
 
 const loadSheet = () => import("./feedback-sheet");
 // oyna (Radix, forma, server amali) — alohida bo'lak: sahifa ishga tushishini (hydration) kechiktirmaydi
@@ -13,11 +15,13 @@ const FeedbackSheet = dynamic(loadSheet, { ssr: false });
  * «Fikr» — har sahifada o'ng chetda kichik tilcha (ega, 2026-12-02: "taklif va shikoyat uchun oyna bo'lsin, har bitta
  * oynada"; joyi — C varianti: tugmalar va matnni to'smaydi). Bosilsa — pastdan oyna (feedback-sheet).
  * Tilchaning o'zi yengil; oyna bo'lagi sahifa tinchiganda oldindan yuklanadi, bosilganda esa darhol.
+ * 0100: xato xabaridagi «Xabar berish» shu oynani xato matni bilan ochadi; sahifadagi skript xatolari eslab qolinadi.
  */
 export function FeedbackTab() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [preset, setPreset] = useState<SheetPreset | null>(null);
   const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -29,6 +33,33 @@ export function FeedbackTab() {
     }
     const id = window.setTimeout(preload, 3000);
     return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    const off = registerFeedbackOpener((p) => {
+      setPreset({ error: p.error, n: Date.now() });
+      setMounted(true);
+      setOpen(true);
+    });
+    // sahifa skriptidagi xatolar (faqat o'z saytimiznikilar; kengaytmalar va brauzer shovqini emas)
+    const onError = (e: ErrorEvent) => {
+      if (e.filename && !e.filename.startsWith(window.location.origin)) return;
+      if (/ResizeObserver loop/i.test(e.message)) return;
+      noteError("js", e.message || "error");
+    };
+    const onRejection = (e: PromiseRejectionEvent) => {
+      const r = e.reason as unknown;
+      const m = r instanceof Error ? r.message : typeof r === "string" ? r : "";
+      if (!m || /^NEXT_|AbortError|aborted/i.test(m)) return;
+      noteError("js", m);
+    };
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      off();
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
   }, []);
 
   return (
@@ -54,7 +85,7 @@ export function FeedbackTab() {
           <span className="text-xs font-bold leading-none tracking-wide [writing-mode:vertical-rl] rotate-180">{t("common.feedback.tab")}</span>
         </span>
       </button>
-      {mounted ? <FeedbackSheet open={open} onOpenChange={setOpen} returnFocus={button} /> : null}
+      {mounted ? <FeedbackSheet open={open} onOpenChange={setOpen} returnFocus={button} preset={preset} /> : null}
     </>
   );
 }

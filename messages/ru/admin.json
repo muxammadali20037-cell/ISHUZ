@@ -1157,6 +1157,23 @@
     "mark_read": "Просмотрено",
     "mark_done": "Решено",
     "reopen": "Открыть снова",
-    "empty": "Пока сообщений нет"
+    "empty": "Пока сообщений нет",
+    "device_phone": "Телефон",
+    "device_tablet": "Планшет",
+    "device_desktop": "Компьютер",
+    "app_android": "Android-приложение",
+    "app_telegram": "Telegram",
+    "app_pwa": "Установленный сайт",
+    "app_site": "Сайт",
+    "offline": "не было интернета",
+    "target": "Отмеченное место",
+    "error": "Ошибка, которую видел",
+    "shot": "Снимок экрана",
+    "shot_failed": "Снимок не сохранился",
+    "recent_errors": "Последние ошибки ({count})",
+    "ago_s": "{n} с назад",
+    "err_toast": "сообщение",
+    "err_action": "сервер",
+    "err_js": "скрипт"
   }
 }

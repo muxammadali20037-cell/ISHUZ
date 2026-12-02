@@ -198,6 +198,9 @@
   },
   "feedback": {
     "title_suggestion": "Yangi taklif",
-    "title_complaint": "Yangi shikoyat"
+    "title_complaint": "Yangi shikoyat",
+    "error": "Xato: {text}",
+    "target": "Belgilangan joy: «{label}»",
+    "with_shot": "rasm bilan"
   }
 }

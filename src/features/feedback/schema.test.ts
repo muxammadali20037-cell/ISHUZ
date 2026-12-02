@@ -20,3 +20,38 @@ describe("taklif va shikoyat — kirish tekshiruvi", () => {
     expect(feedbackPreview("x".repeat(200))).toHaveLength(140);
   });
 });
+
+describe("0100 — rasm, bosilgan joy, xato va avtomatik ma'lumot", () => {
+  const jpeg = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0, ...new Array(200).fill(1)]).toString("base64")}`;
+  it("rasm, bosilgan joy yoki xato bilan — matn ixtiyoriy", () => {
+    expect(feedbackSchema.safeParse({ kind: "complaint", message: "", shot: jpeg }).success).toBe(true);
+    expect(feedbackSchema.safeParse({ kind: "complaint", context: { target: { label: "Saqlash", tag: "button", x: 10, y: 20 } } }).success).toBe(true);
+    expect(feedbackSchema.safeParse({ kind: "complaint", context: { error: "Internet aloqasi yo'q" } }).success).toBe(true);
+    expect(feedbackSchema.safeParse({ kind: "complaint", message: "", context: { device: "phone" } }).success).toBe(false);
+  });
+  it("rasm — faqat JPEG data URL, katta emas", () => {
+    expect(feedbackSchema.safeParse({ kind: "complaint", shot: "data:image/png;base64,AAAA" }).success).toBe(false);
+    expect(feedbackSchema.safeParse({ kind: "complaint", shot: "https://evil.example/x.jpg" }).success).toBe(false);
+    expect(feedbackSchema.safeParse({ kind: "complaint", shot: `data:image/jpeg;base64,${"A".repeat(700_000)}` }).success).toBe(false);
+  });
+  it("kontekst: noma'lum maydonlar tashlanadi, matnlar qisqartiriladi, telefon raqamlar yashiriladi", () => {
+    const v = feedbackSchema.parse({
+      kind: "complaint",
+      message: "ishlamadi",
+      context: {
+        device: "phone",
+        vp: "390x844",
+        secret: "x",
+        error: "Raqam +998 90 123 45 67 topilmadi",
+        errors: [{ k: "js", m: "x".repeat(300), p: "/jobs", s: 4 }],
+        target: { label: "Qo'ng'iroq 901234567", tag: "button", x: 1, y: 2 },
+      },
+    });
+    expect(v.context).not.toHaveProperty("secret");
+    expect(v.context?.error).toBe("Raqam +••• •• ••• •• •• topilmadi");
+    expect(v.context?.target?.label).toBe("Qo'ng'iroq •••••••••");
+    expect(v.context?.errors?.[0]?.m).toHaveLength(160);
+    expect(feedbackSchema.safeParse({ kind: "complaint", message: "salom", context: { vp: "katta" } }).success).toBe(false);
+    expect(feedbackSchema.safeParse({ kind: "complaint", message: "salom", context: { errors: new Array(6).fill({ k: "js", m: "a", p: "/", s: 1 }) } }).success).toBe(false);
+  });
+});

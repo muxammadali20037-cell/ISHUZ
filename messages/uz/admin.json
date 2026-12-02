@@ -1157,6 +1157,23 @@
     "mark_read": "Ko'rildi",
     "mark_done": "Hal qilindi",
     "reopen": "Qayta ochish",
-    "empty": "Hozircha xabar yo'q"
+    "empty": "Hozircha xabar yo'q",
+    "device_phone": "Telefon",
+    "device_tablet": "Planshet",
+    "device_desktop": "Kompyuter",
+    "app_android": "Android ilova",
+    "app_telegram": "Telegram",
+    "app_pwa": "O'rnatilgan sayt",
+    "app_site": "Sayt",
+    "offline": "internet yo'q edi",
+    "target": "Bosilgan joy",
+    "error": "Ko'rgan xatosi",
+    "shot": "Ekran rasmi",
+    "shot_failed": "Rasm saqlanmadi",
+    "recent_errors": "Oxirgi xatolar ({count})",
+    "ago_s": "{n} s oldin",
+    "err_toast": "xabar",
+    "err_action": "server",
+    "err_js": "skript"
   }
 }

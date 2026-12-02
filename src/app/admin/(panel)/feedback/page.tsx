@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Lightbulb, MessageSquareWarning } from "lucide-react";
+import { AlertCircle, Crosshair, ImageIcon, Lightbulb, MessageSquareWarning, Monitor, Smartphone, Tablet } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { formatDateTime, formatRelative, fullName } from "@/lib/format";
 import { getAdminContext } from "@/features/admin/context";
@@ -12,6 +12,8 @@ import { LinkTabs } from "@/features/admin/components/link-tabs";
 import { Pagination } from "@/features/admin/components/pagination";
 import { AdminPageHeader, Forbidden, QueryError } from "@/features/admin/components/notes";
 import { FeedbackActions } from "@/features/admin/components/feedback-actions";
+import type { FeedbackRow } from "@/features/admin/queries/feedback";
+import type { FeedbackContext } from "@/features/feedback/schema";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/misc";
 
@@ -21,6 +23,65 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const BASE = "/admin/feedback";
+
+type T = Awaited<ReturnType<typeof getT>>["t"];
+type Ctx = FeedbackContext & { ua?: string; shot_failed?: boolean };
+
+/** 0100: odam yozmasa ham nima bo'lgani — ko'rgan xatosi, bosgan joyi (rasm bilan), qurilmasi, oxirgi xatolar */
+function FeedbackExtras({ row, t }: { row: FeedbackRow; t: T }) {
+  const c = (row.context ?? {}) as Ctx;
+  const DeviceIcon = c.device === "desktop" ? Monitor : c.device === "tablet" ? Tablet : Smartphone;
+  const device = [c.device ? t(`admin.feedback.device_${c.device}`) : null, c.app ? t(`admin.feedback.app_${c.app}`) : null, c.vp ? c.vp.replace("x", "×") : null, c.online === false ? t("admin.feedback.offline") : null].filter(Boolean);
+  return (
+    <div className="mt-1.5 space-y-1.5 text-xs">
+      {c.error ? (
+        <p className="flex items-start gap-1.5 text-destructive">
+          <AlertCircle className="mt-px size-3.5 shrink-0" aria-hidden />
+          <span className="break-words">
+            <span className="font-semibold">{t("admin.feedback.error")}:</span> {c.error}
+          </span>
+        </p>
+      ) : null}
+      {c.target ? (
+        <p className="flex items-start gap-1.5">
+          <Crosshair className="mt-px size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+          <span className="break-words">
+            <span className="font-semibold">{t("admin.feedback.target")}:</span> {c.target.label ? `«${c.target.label}»` : `<${c.target.tag}>`}
+          </span>
+        </p>
+      ) : null}
+      {row.shot_path ? (
+        <a href={`/admin/feedback/shot/${row.id}`} target="_blank" rel="noopener" className="block w-fit" data-admin-feedback-shot>
+          {/* eslint-disable-next-line @next/next/no-img-element -- yopiq rasm, server orqali (keshlanmaydi) */}
+          <img src={`/admin/feedback/shot/${row.id}`} alt={t("admin.feedback.shot")} loading="lazy" className="max-h-56 w-auto rounded-lg border border-border" />
+        </a>
+      ) : c.shot_failed ? (
+        <p className="flex items-center gap-1.5 text-muted-foreground">
+          <ImageIcon className="size-3.5" aria-hidden />
+          {t("admin.feedback.shot_failed")}
+        </p>
+      ) : null}
+      {device.length ? (
+        <p className="flex items-center gap-1.5 text-muted-foreground" title={c.ua}>
+          <DeviceIcon className="size-3.5 shrink-0" aria-hidden />
+          {device.join(" · ")}
+        </p>
+      ) : null}
+      {c.errors?.length ? (
+        <details className="text-muted-foreground">
+          <summary className="cursor-pointer select-none">{t("admin.feedback.recent_errors", { count: c.errors.length })}</summary>
+          <ul className="mt-1 space-y-0.5 pl-4">
+            {c.errors.map((e, i) => (
+              <li key={i} className="break-words">
+                <span className="font-medium">{t(`admin.feedback.err_${e.k}`)}</span> · {e.m} <span className="opacity-70">({e.p}, {t("admin.feedback.ago_s", { n: e.s })})</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </div>
+  );
+}
 
 /** Taklif va shikoyatlar (0099): har sahifadagi «Fikr» tugmasidan kelgan xabarlar */
 export default async function AdminFeedbackPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -51,7 +112,8 @@ export default async function AdminFeedbackPage({ searchParams }: { searchParams
                   {r.kind === "complaint" ? <MessageSquareWarning className="size-3.5" /> : <Lightbulb className="size-3.5" />}
                   {t(`common.feedback.kind_${r.kind === "complaint" ? "complaint" : "suggestion"}`)}
                 </Badge>
-                <p className="mt-1 whitespace-pre-line break-words text-sm">{r.message}</p>
+                {r.message ? <p className="mt-1 whitespace-pre-line break-words text-sm">{r.message}</p> : null}
+                <FeedbackExtras row={r} t={t} />
                 {r.page ? (
                   <Link href={r.page} target="_blank" className="mt-1 inline-block max-w-full truncate text-xs text-primary-ink hover:underline">
                     {r.page}
