@@ -195,5 +195,9 @@
     "repeat_buyers": "Qayta to'laganlar",
     "revenue": "Tushum",
     "prev": "oldingi hafta: {n}"
+  },
+  "feedback": {
+    "title_suggestion": "Yangi taklif",
+    "title_complaint": "Yangi shikoyat"
   }
 }

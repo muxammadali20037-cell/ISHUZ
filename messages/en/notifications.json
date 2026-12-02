@@ -195,5 +195,9 @@
     "repeat_buyers": "Repeat buyers",
     "revenue": "Revenue",
     "prev": "week before: {n}"
+  },
+  "feedback": {
+    "title_suggestion": "New suggestion",
+    "title_complaint": "New complaint"
   }
 }

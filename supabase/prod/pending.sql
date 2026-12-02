@@ -1,4 +1,4 @@
--- ISH TOPDIM · prod bazani yangilash: 0098…0098 migratsiyalari BITTA faylda (1 ta).
+-- ISH TOPDIM · prod bazani yangilash: 0099…0099 migratsiyalari BITTA faylda (1 ta).
 -- BU FAYL AVTOMATIK YARATILADI (scripts/gen-prod-pending.mjs) — qo'lda tahrirlamang.
 --
 -- Qanday qo'llanadi (ega):
@@ -12,40 +12,48 @@
 
 begin;
 
--- ═══════════════ 0098_click_payme_guard.sql ═══════════════
--- 0098: Click Prepare Payme'da ochiq tranzaksiyasi bor buyurtmani egallab olmasin.
+-- ═══════════════ 0099_feedback.sql ═══════════════
+-- 0099: Taklif va shikoyat (ega, 2026-12-02: "taklif va shikoyat uchun oyna bo'lsin, har bitta oynada — bizga odamlarning
+-- taklifi, shikoyati muhim"). Har sahifadagi «Fikr» tugmasidan yuboriladi; mehmon ham yubora oladi.
 --
--- Muammo: payme_create Click'da tayyorlangan buyurtmaga -31099 qaytaradi (himoya bor), lekin click_prepare teskari
--- holatni tekshirmasdi: Payme'da state=1 tranzaksiya turgan buyurtmada provider/provider_txn_id ni Click'nikiga
--- almashtirib yuborardi. Natijada Payme o'zi yaratgan tranzaksiya uchun CheckTransaction / PerformTransaction'da
--- -31003 (topilmadi) olardi: mijoz puli Payme'da ushlanib qoladi, keyin qaytariladi, kassa hisobi buziladi.
--- Endi bunday buyurtmaga Click Prepare -9 qaytaradi (pul yechilmaydi). Qolgan mantiq 0019 dagi bilan bir xil.
--- Takror qo'llash xavfsiz (create or replace; imzo va huquqlar o'zgarmaydi).
+-- Yozish faqat serverda (service_role): server amali tezlik cheklovi va spam tuzog'i bilan qabul qiladi, shuning uchun
+-- anon/authenticated rollariga INSERT berilmaydi. O'qish va "ko'rildi / hal qilindi" — shikoyatlarni ko'ra oladigan adminlar
+-- (has_admin_permission: reports.view / reports.resolve; ikki bosqichli kirish talab qilinadi).
+-- Ixtiyoriy aloqa (telefon yoki Telegram) — faqat javob berish uchun, boshqa joyda ko'rsatilmaydi.
+-- Mavjud jadval va ma'lumot o'zgarmaydi; qayta ishga tushirsa xavfsiz.
 
-create or replace function public.click_prepare(p_click_trans_id bigint, p_order text, p_amount numeric, p_error int)
-returns jsonb language plpgsql security definer set search_path = public as $$
-declare p public.payments;
-begin
-  if p_order is null or p_order !~ '^\d{1,18}$' then return jsonb_build_object('error', -5, 'error_note', 'Order not found'); end if;
-  select * into p from public.payments where order_no = p_order::bigint for update;
-  if p.id is null then return jsonb_build_object('error', -5, 'error_note', 'Order not found'); end if;
-  if p.status = 'paid' then return jsonb_build_object('error', -4, 'error_note', 'Already paid'); end if;
-  if p.status <> 'pending' then return jsonb_build_object('error', -9, 'error_note', 'Transaction cancelled'); end if;
-  -- buyurtma Payme'da to'lanmoqda (tranzaksiya yaratilgan, hali bajarilmagan) — Click'ga bermaymiz
-  if p.provider = 'payme' and p.provider_state = 1 then
-    return jsonb_build_object('error', -9, 'error_note', 'Order is being paid via another provider');
-  end if;
-  if p.amount::numeric <> p_amount then return jsonb_build_object('error', -2, 'error_note', 'Incorrect amount'); end if;
-  if p_error < 0 then
-    update public.payments set status = 'cancelled', cancelled_at = now() where id = p.id;
-    return jsonb_build_object('error', -9, 'error_note', 'Transaction cancelled');
-  end if;
-  update public.payments set provider = 'click', provider_txn_id = p_click_trans_id::text, provider_state = 1 where id = p.id;
-  return jsonb_build_object('error', 0, 'error_note', 'Success', 'merchant_prepare_id', p.order_no);
-end $$;
+create table if not exists public.feedback (
+  id          uuid primary key default gen_random_uuid(),
+  kind        text not null check (kind in ('suggestion', 'complaint')),
+  message     text not null check (length(btrim(message)) between 3 and 2000),
+  contact     text check (contact is null or length(contact) <= 100),
+  page        text check (page is null or length(page) <= 300),
+  locale      text check (locale is null or length(locale) <= 5),
+  profile_id  uuid references public.profiles(id) on delete set null,
+  status      text not null default 'new' check (status in ('new', 'read', 'done')),
+  handled_by  uuid references public.profiles(id) on delete set null,
+  handled_at  timestamptz,
+  created_at  timestamptz not null default now()
+);
 
-revoke execute on function public.click_prepare(bigint, text, numeric, int) from public, anon, authenticated;
-grant execute on function public.click_prepare(bigint, text, numeric, int) to service_role;
+create index if not exists feedback_status_created_idx on public.feedback (status, created_at desc);
+create index if not exists feedback_profile_idx on public.feedback (profile_id);
+create index if not exists feedback_handled_by_idx on public.feedback (handled_by);
+
+alter table public.feedback enable row level security;
+
+revoke all on public.feedback from anon, authenticated;
+grant select, update (status, handled_by, handled_at) on public.feedback to authenticated;
+grant all on public.feedback to service_role;
+
+drop policy if exists feedback_admin_read on public.feedback;
+create policy feedback_admin_read on public.feedback for select to authenticated
+  using ((select public.has_admin_permission('reports.view')));
+
+drop policy if exists feedback_admin_update on public.feedback;
+create policy feedback_admin_update on public.feedback for update to authenticated
+  using ((select public.has_admin_permission('reports.resolve')))
+  with check ((select public.has_admin_permission('reports.resolve')));
 
 commit;
 
@@ -80,6 +88,7 @@ from (values
   ('0092', 'AI natijasiga shikoyat (report_target: ai_content)', exists (select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid where t.typname = 'report_target' and e.enumlabel = 'ai_content')),
   ('0093', 'kasb rasmi: foydalanuvchi va admin navbati (claim_profession_image_by)', to_regprocedure('public.claim_profession_image_by(uuid, uuid, text, text, boolean, boolean)') is not null),
   ('0094', 'ishchi e''loni bepul, vakansiya pullik (worker_listings_paid)', to_regprocedure('public.worker_listings_paid()') is not null),
-  ('0098', 'Click Prepare Payme''dagi ochiq tranzaksiyani egallamaydi', position('another provider' in pg_get_functiondef('public.click_prepare(bigint, text, numeric, integer)'::regprocedure)) > 0)
+  ('0098', 'Click Prepare Payme''dagi ochiq tranzaksiyani egallamaydi', position('another provider' in pg_get_functiondef('public.click_prepare(bigint, text, numeric, integer)'::regprocedure)) > 0),
+  ('0099', 'taklif va shikoyat (feedback jadvali)', to_regclass('public.feedback') is not null)
 ) as m(migration, tekshiruv, bor)
 order by m.migration;

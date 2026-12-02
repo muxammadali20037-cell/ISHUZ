@@ -10,6 +10,7 @@ export type NavIcon =
   | "verifications"
   | "vacancies"
   | "reports"
+  | "feedback"
   | "reviews"
   | "categories"
   | "professions"
@@ -77,6 +78,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/ustalar", key: "masters", icon: "masters", perm: "vacancies.moderate" },
       { href: "/admin/namuna", key: "demo", icon: "demo", perm: "vacancies.moderate" },
       { href: "/admin/reports", key: "reports", icon: "reports", perm: "reports.view", badge: "reports" },
+      { href: "/admin/feedback", key: "feedback", icon: "feedback", perm: "reports.view", badge: "feedback" },
       { href: "/admin/reviews", key: "reviews", icon: "reviews", badge: "reviews" },
     ],
   },

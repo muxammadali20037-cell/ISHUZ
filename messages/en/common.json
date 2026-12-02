@@ -267,5 +267,18 @@
     "reason_abuse": "Offensive or inappropriate",
     "reason_wrong_info": "Wrong or misleading",
     "reason_other": "Other"
+  },
+  "feedback": {
+    "tab": "Feedback",
+    "title": "Suggestions and complaints",
+    "desc": "We read every message and use it to improve the site.",
+    "kind_suggestion": "Suggestion",
+    "kind_complaint": "Complaint",
+    "message_label": "Your message",
+    "placeholder_suggestion": "What should we add or improve?",
+    "placeholder_complaint": "What went wrong or what didn't you like?",
+    "contact_label": "Phone or Telegram (optional)",
+    "contact_hint": "So we can reply. Never shown to anyone else.",
+    "sent": "Thank you! Your message has been sent."
   }
 }

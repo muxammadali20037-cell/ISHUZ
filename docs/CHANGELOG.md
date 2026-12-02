@@ -1,5 +1,21 @@
 # O'zgarishlar jurnali
 
+## 2026-12-02 · Taklif va shikoyat — har sahifada «Fikr» (`feat/feedback`, migratsiya 0099)
+
+Ega: "taklif va shikoyat uchun oyna bo'lsin, har bitta oynada — bizga odamlarning taklifi, shikoyati muhim". Joyi — ega
+tanlagan C varianti: o'ng chetda kichik «Fikr» tilchasi (tugma va matnni to'smaydi). Bildirishnoma — admin panel + Telegram.
+
+- `0099_feedback.sql`: `feedback` jadvali. Yozish faqat server kaliti bilan (mehmon ham yuboradi). O'qish — `reports.view`,
+  holatni o'zgartirish — `reports.resolve` (ikki bosqichli kirish). SQL testi: `supabase/tests/feedback.test.sql`.
+- `features/feedback`: tilcha (AppFrame — har sahifada, skeletdan tashqari) va oyna: Taklif / Shikoyat, matn (3–2000),
+  ixtiyoriy aloqa. Server amali: soatiga 5 ta (foydalanuvchi yoki IP), spam tuzog'i, sahifa yo'li saqlanadi.
+- Adminlarga (super_admin, admin, `reports.view` berilganlar) bildirishnoma: «Yangi taklif / shikoyat» + parcha, Telegram'ga
+  fon ishi yuboradi.
+- Admin panel: «Taklif va shikoyatlar» (`/admin/feedback`) — Yangi / Ko'rildi / Hal qilindi, yon menyuda soni.
+- Maxfiylik siyosatiga qator qo'shildi (4 til), sana 2026-12-02.
+- `gen-prod-pending`: `APPLIED_UNTIL = 98` (0098 prod'da bor), `pending.sql` — faqat 0099.
+- Testlar: `e2e/specs/feedback.spec.ts`, `src/features/feedback/schema.test.ts`.
+
 ## 2026-12-02 · Audit 2: fon ishi har daqiqada bazani band qilardi, qidiruv bo'shliqlari (`fix/audit-2`)
 
 Ega: "audit qil — qotayotgan, xato berayotgan joylarni top, qulaylik ko'paytir". Vercel (48 soat), Supabase loglari

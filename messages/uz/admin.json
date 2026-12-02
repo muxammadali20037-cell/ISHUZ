@@ -40,7 +40,8 @@
     "telegram": "Telegram kanal",
     "masters": "Universal ustalar xizmati",
     "demo": "Namuna e'lonlar",
-    "stories": "Hikoyalar"
+    "stories": "Hikoyalar",
+    "feedback": "Taklif va shikoyatlar"
   },
   "common": {
     "done": "Bajarildi",
@@ -1141,5 +1142,21 @@
     "col_prev": "Undan oldin",
     "up": "o'sdi",
     "down": "kamaydi"
+  },
+  "feedback": {
+    "title": "Taklif va shikoyatlar",
+    "subtitle": "Har sahifadagi «Fikr» tugmasidan kelgan xabarlar. Yangisi kelganda Telegram'ga ham xabar boradi.",
+    "status_new": "Yangi",
+    "status_read": "Ko'rildi",
+    "status_done": "Hal qilindi",
+    "col_message": "Xabar",
+    "col_from": "Kimdan",
+    "col_time": "Vaqt",
+    "guest": "Mehmon",
+    "contact": "Aloqa",
+    "mark_read": "Ko'rildi",
+    "mark_done": "Hal qilindi",
+    "reopen": "Qayta ochish",
+    "empty": "Hozircha xabar yo'q"
   }
 }

@@ -1,0 +1,101 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Lightbulb, MessageSquareWarning } from "lucide-react";
+import { getT } from "@/lib/i18n/server";
+import { formatDateTime, formatRelative, fullName } from "@/lib/format";
+import { getAdminContext } from "@/features/admin/context";
+import { FEEDBACK_STATUSES, feedbackStatusCounts, listFeedback, parseFeedbackFilters } from "@/features/admin/queries/feedback";
+import type { SearchParams } from "@/features/admin/queries/shared";
+import { withParam } from "@/features/admin/url";
+import { DataTable } from "@/features/admin/components/data-table";
+import { LinkTabs } from "@/features/admin/components/link-tabs";
+import { Pagination } from "@/features/admin/components/pagination";
+import { AdminPageHeader, Forbidden, QueryError } from "@/features/admin/components/notes";
+import { FeedbackActions } from "@/features/admin/components/feedback-actions";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/misc";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: `${t("admin.nav.feedback")} · ${t("admin.shell.title")}` };
+}
+
+const BASE = "/admin/feedback";
+
+/** Taklif va shikoyatlar (0099): har sahifadagi «Fikr» tugmasidan kelgan xabarlar */
+export default async function AdminFeedbackPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const ctx = await getAdminContext();
+  const { t, locale } = await getT();
+  if (!ctx.can("reports.view")) return <Forbidden perm="reports.view" />;
+  const sp = await searchParams;
+  const f = parseFeedbackFilters(sp);
+  const [paged, counts] = await Promise.all([listFeedback(f), feedbackStatusCounts()]);
+  const canResolve = ctx.can("reports.resolve");
+
+  return (
+    <div>
+      <AdminPageHeader title={t("admin.feedback.title")} subtitle={t("admin.feedback.subtitle")} />
+      <LinkTabs tabs={FEEDBACK_STATUSES.map((s) => ({ href: withParam(BASE, {}, "status", s), label: t(`admin.feedback.status_${s}`), count: counts[s], active: f.status === s }))} />
+      <QueryError message={paged.error} />
+      <DataTable
+        rows={paged.rows}
+        rowKey={(r) => r.id}
+        empty={<EmptyState title={t("admin.feedback.empty")} />}
+        columns={[
+          {
+            key: "message",
+            header: t("admin.feedback.col_message"),
+            render: (r) => (
+              <div className="max-w-[420px]">
+                <Badge variant={r.kind === "complaint" ? "warning" : "primary"} size="sm" className="gap-1">
+                  {r.kind === "complaint" ? <MessageSquareWarning className="size-3.5" /> : <Lightbulb className="size-3.5" />}
+                  {t(`common.feedback.kind_${r.kind === "complaint" ? "complaint" : "suggestion"}`)}
+                </Badge>
+                <p className="mt-1 whitespace-pre-line break-words text-sm">{r.message}</p>
+                {r.page ? (
+                  <Link href={r.page} target="_blank" className="mt-1 inline-block max-w-full truncate text-xs text-primary-ink hover:underline">
+                    {r.page}
+                  </Link>
+                ) : null}
+              </div>
+            ),
+          },
+          {
+            key: "from",
+            header: t("admin.feedback.col_from"),
+            render: (r) => (
+              <div className="text-sm">
+                {r.author ? (
+                  <Link href={`/admin/users?q=${r.author.id}`} className="hover:underline">
+                    {fullName(r.author.first_name, r.author.last_name) || r.author.id.slice(0, 8)}
+                  </Link>
+                ) : (
+                  <span className="text-muted-foreground">{t("admin.feedback.guest")}</span>
+                )}
+                {r.contact ? <p className="mt-0.5 break-all text-xs">{t("admin.feedback.contact")}: {r.contact}</p> : null}
+                {r.locale ? <p className="text-2xs uppercase text-muted-foreground">{r.locale}</p> : null}
+              </div>
+            ),
+          },
+          {
+            key: "created",
+            header: t("admin.feedback.col_time"),
+            render: (r) => (
+              <p className="text-xs" title={formatDateTime(r.created_at, locale)}>
+                {formatRelative(r.created_at, locale)}
+              </p>
+            ),
+          },
+          {
+            key: "actions",
+            header: "",
+            align: "right",
+            className: "min-w-[220px]",
+            render: (r) => (canResolve ? <FeedbackActions id={r.id} status={r.status as "new" | "read" | "done"} /> : null),
+          },
+        ]}
+      />
+      <Pagination paged={paged} base={BASE} searchParams={sp} />
+    </div>
+  );
+}
