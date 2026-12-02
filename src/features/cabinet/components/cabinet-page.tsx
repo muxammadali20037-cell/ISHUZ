@@ -51,8 +51,10 @@ export async function CabinetPage({ session, mode }: { session: SessionContext |
   const employer = mode === "employer" || (!mode && !session.workerId && !!session.employerId);
   const phone = contactRes.data?.phone ?? null;
   const fullName = [session.profile.first_name, session.profile.last_name].filter((x) => x?.trim()).join(" ") || t("easy.cabinet.title");
-  // ismni o'zgartirish: ish izlovchi — shaxsiy ma'lumotlar, faqat ish beruvchi — kompaniya sozlamalari (/profile/edit shunga yo'naltiradi)
-  const editHref = !session.workerId && session.employerId ? "/company/settings" : "/profile/edit";
+  // ismni o'zgartirish — joriy rejim bo'yicha: ish beruvchi rejimida — ish beruvchi profili (ism, telefon, manzil, kompaniya);
+  // ish izlovchida — rezyume tahriri. Avval ishchi e'loni bor ish beruvchiga ham rezyume (kasb, ko'nikmalar) ochilardi
+  // (ega, 2026-12-02: "ish beruvchining profili shunaqa bo'lishi kerakmi?")
+  const editHref = employer || (!session.workerId && session.employerId) ? "/company/settings" : "/profile/edit";
   // qolgan hamma narsa — bitta yig'ma "Boshqa sozlamalar" ichida (hech narsa yo'qolmaydi)
   // ish izlovchiga eng kerakli uchtasi — asosiy ro'yxatda (ega, 2026-11-30: Profil deyarli bo'sh edi, "Yuborgan arizalarim"
   // umuman yo'q edi); ish beruvchida — avvalgidek yig'ma ichida
@@ -77,8 +79,9 @@ export async function CabinetPage({ session, mode }: { session: SessionContext |
   ];
 
   const roleTarget = mode === "employer" ? "worker" : "employer";
-  // 4-bosqich (ega, 2026-11-22): raqami yo'q ishchi e'loni qidiruvga chiqmaydi — egasiga Profilda ham eslatma
-  const noPhone = workers.find((w) => w.phoneHidden);
+  // 4-bosqich (ega, 2026-11-22): raqami yo'q ishchi e'loni qidiruvga chiqmaydi — egasiga Profilda ham eslatma.
+  // Faqat ish izlovchi rejimida: ish beruvchi rejimida ishchi e'loni haqidagi eslatma chalg'itadi (ega, 2026-12-02)
+  const noPhone = employer ? undefined : workers.find((w) => w.phoneHidden);
 
   return (
     // Profil — 4.0 (ega, 2026-11-21, master prompt: "profil juda sodda bo'lsin: ism, telefon, til, e'lonlarim, chiqish;

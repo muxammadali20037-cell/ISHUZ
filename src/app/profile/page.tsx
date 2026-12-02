@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getMode } from "@/features/mode/server";
 import { getT } from "@/lib/i18n/server";
 import { requireSession } from "@/features/auth/session";
 import { Shell } from "@/components/shared/shell";
@@ -14,31 +15,36 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * /profile:
- * - worker profili bor (va tugallangan) → ish qidiruvchi profili
+ * - worker profili bor (va tugallangan) → ish qidiruvchi profili; ish beruvchi rejimida — ish beruvchi kartasi
  * - faqat employer → ish beruvchi qisqacha kartasi
  * - ikkalasi ham yo'q → /onboarding
  */
 export default async function ProfilePage() {
-  const session = await requireSession("/profile");
+  const [session, mode] = await Promise.all([requireSession("/profile"), getMode()]);
+  const workerView = session.workerId && session.workerOnboarded ? session.workerId : null;
+  const employerView = async () => {
+    const summary = session.employerId ? await getEmployerSummary(session.userId) : null;
+    return summary ? (
+      <Shell>
+        <EmployerSummary session={session} data={summary} />
+      </Shell>
+    ) : null;
+  };
 
-  if (session.workerId && session.workerOnboarded) {
+  // ish beruvchi rejimida — avval ish beruvchi kartasi, ishchi e'loni bo'lsa ham (ega, 2026-12-02)
+  if (mode === "employer") {
+    const page = await employerView();
+    if (page) return page;
+  }
+  if (workerView) {
     return (
       <Shell>
-        <WorkerProfileView session={session} workerId={session.workerId} />
+        <WorkerProfileView session={session} workerId={workerView} />
       </Shell>
     );
   }
-
-  if (session.employerId) {
-    const summary = await getEmployerSummary(session.userId);
-    if (summary) {
-      return (
-        <Shell>
-          <EmployerSummary session={session} data={summary} />
-        </Shell>
-      );
-    }
-  }
+  const page = await employerView();
+  if (page) return page;
 
   if (session.workerId) redirect("/onboarding/worker");
   redirect("/onboarding");

@@ -19,7 +19,20 @@ import { VerificationTab } from "./verification-tab";
 import { callAction } from "@/lib/action-call";
 
 /** /company/settings (kompaniyasiz shaxs/YaTT): profil formasi + "Kompaniya yaratish" + shaxs tasdiqlash */
-export function EmployerProfileSettings({ userId, profile, requests, refs }: { userId: string; profile: EmployerProfileRow; requests: VerificationRequestRow[]; refs: ReferenceLists }) {
+export function EmployerProfileSettings({
+  userId,
+  profile,
+  requests,
+  refs,
+  verificationOn,
+}: {
+  userId: string;
+  profile: EmployerProfileRow;
+  requests: VerificationRequestRow[];
+  refs: ReferenceLists;
+  /** ish beruvchini tasdiqlash yoqilganmi (admin sozlamasi) */
+  verificationOn: boolean;
+}) {
   const { t } = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -90,15 +103,18 @@ export function EmployerProfileSettings({ userId, profile, requests, refs }: { u
           </Dialog>
         </section>
 
-        <VerificationTab
-          userId={userId}
-          isCompany={false}
-          status={profile.verification_status}
-          requests={requests}
-          canSubmit
-          needsId={profile.employer_type === "company" || profile.employer_type === "government"}
-          initialId={profile.identity_number ?? null}
-        />
+        {/* tasdiqlash o'chiq bo'lsa (ega, 2026-12-01) — bo'lim yo'q; avval yuborilgan so'rov yoki holat bo'lsa — ko'rinadi */}
+        {verificationOn || requests.length > 0 || profile.verification_status !== "unverified" ? (
+          <VerificationTab
+            userId={userId}
+            isCompany={false}
+            status={profile.verification_status}
+            requests={requests}
+            canSubmit
+            needsId={profile.employer_type === "company" || profile.employer_type === "government"}
+            initialId={profile.identity_number ?? null}
+          />
+        ) : null}
       </div>
     </div>
   );
