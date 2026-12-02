@@ -141,3 +141,58 @@ test("ish beruvchini tasdiqlash o'chiq bo'lsa — Profilda «Ish beruvchini tasd
   await openMore();
   await expect(row).toHaveCount(1);
 });
+
+test("ish beruvchi rejimida «Profil» — ish beruvchi profili, ishchi e'loni bo'lsa ham (ega, 2026-12-02); ish izlovchida — rezyume", async ({ page, context }) => {
+  // bir odamda ikkalasi: tugallangan ish beruvchi profili va ishchi e'loni (egada shunday — sinab ko'rgan)
+  // keyingi spec'lar (compact-cards, detail-pages, employer-seeker-view) "Dilnoza opa" nomini kutadi — mavjud qator o'zgartirilmaydi
+  await sql(
+    `insert into public.employer_profiles (profile_id, employer_type, display_name, onboarding_completed_at) values ($1, 'person', 'Dilnoza opa', now())
+     on conflict (profile_id) do update set onboarding_completed_at = coalesce(public.employer_profiles.onboarding_completed_at, now())`,
+    [USERS.employer],
+  );
+  await sql("delete from public.worker_profiles where profile_id = $1", [USERS.employer]);
+  // tasdiqlash o'chiq (prod'dagi kabi) — oldingi testlar yoqib qoldirishi mumkin, oxirida asl holatiga qaytariladi
+  const [v] = await sql<{ value: unknown }>("select value from public.app_settings where key = 'employer_verification_required'");
+  await sql("update public.app_settings set value = 'false'::jsonb where key = 'employer_verification_required'");
+  const [n] = await sql<{ id: string }>("select id from public.profession_nodes where name_uz = 'Nonvoy' and selectable limit 1");
+  const [r] = await sql<{ id: string }>("select id from public.regions where slug = 'tashkent_city'");
+  await sql(
+    `insert into public.worker_profiles (profile_id, headline, about, region_id, profession_node_id, experience_level, onboarding_completed_at)
+     values ($1, 'Nonvoy', 'Tandir noni', $2, $3, '6_12m', now())`,
+    [USERS.employer, r!.id, n!.id],
+  );
+  try {
+    await loginAs(context, USERS.employer);
+    await asMode(context, "employer");
+    await page.goto("/cabinet");
+    // ishchi e'lonining raqami yo'qligi haqidagi eslatma — ish beruvchi rejimida ko'rinmaydi
+    await expect(page.locator("[data-cabinet-phone-missing]")).toHaveCount(0);
+    const edit = page.locator("[data-profile-card]").getByRole("link", { name: "Ismni o'zgartirish" });
+    await expect(edit).toHaveAttribute("href", "/company/settings");
+    await edit.click();
+    await expect(page).toHaveURL(/\/company\/settings$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Ish beruvchi profili" })).toBeVisible();
+    await expect(page.getByText("Ko'nikmalar")).toHaveCount(0);
+    // tasdiqlash o'chiq (stendda ham, prod'da ham) — hujjat yuborish bo'limi yo'q
+    await expect(page.getByRole("button", { name: "Tasdiqlashga yuborish" })).toHaveCount(0);
+    // eski havola ham — ish beruvchi profiliga
+    await page.goto("/profile/edit");
+    await expect(page).toHaveURL(/\/company\/settings$/);
+    // /profile — ish beruvchi kartasi, rezyume emas
+    await page.goto("/profile");
+    await expect(page.getByText("Ko'nikmalar")).toHaveCount(0);
+    await expect(page.getByText("Tandir noni")).toHaveCount(0);
+
+    // ish izlovchi rejimida — rezyume tahriri
+    await asMode(context, "worker");
+    await page.goto("/cabinet");
+    await expect(page.locator("[data-profile-card]").getByRole("link", { name: "Ismni o'zgartirish" })).toHaveAttribute("href", "/profile/edit");
+    await expect(page.locator("[data-cabinet-phone-missing]")).toBeVisible();
+    await page.goto("/profile/edit");
+    await expect(page).toHaveURL(/\/profile\/edit$/);
+    await expect(page.getByRole("heading", { name: "Ko'nikmalar" })).toBeVisible();
+  } finally {
+    await sql("delete from public.worker_profiles where profile_id = $1", [USERS.employer]);
+    await sql("update public.app_settings set value = $1::jsonb where key = 'employer_verification_required'", [JSON.stringify(v?.value ?? true)]);
+  }
+});

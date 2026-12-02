@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Building2, PlusCircle, ShieldCheck } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
+import { employerVerificationRequired } from "@/features/verification/required";
 import { getCategories } from "@/lib/reference";
 import type { SessionContext } from "@/features/auth/session";
 import { EmptyState } from "@/components/ui/misc";
@@ -29,13 +30,14 @@ import { MASTERS_ENABLED } from "@/features/masters/flags";
 export async function EmployerDashboard({ session, embedded = false }: { session: SessionContext & { employerId: string }; embedded?: boolean }) {
   const { t, tEnum } = await getT();
   const { userId, companyId } = session;
-  const [profile, company, latestActive, latestAny, anyVacancy, place] = await Promise.all([
+  const [profile, company, latestActive, latestAny, anyVacancy, place, verificationOn] = await Promise.all([
     getEmployerProfile(userId),
     companyId ? getCompanyById(companyId) : Promise.resolve(null),
     getLatestVacancy(userId, companyId, true),
     getLatestVacancy(userId, companyId, false),
     getMyVacancies(userId, companyId, 1),
     getHomePlace(),
+    employerVerificationRequired(),
   ]);
 
   const name = employerDisplayName({ companyName: company?.name, displayName: profile?.display_name, firstName: session.profile.first_name });
@@ -53,8 +55,9 @@ export async function EmployerDashboard({ session, embedded = false }: { session
   // kompaniya holati: tasdiq belgisi, tasdiqlash havolasi, ommaviy sahifa
   const status = (
     <span className="flex flex-wrap items-center gap-2">
-      <VerificationBadge status={verification} label={tEnum("verification_status", verification)} />
-      {verification === "unverified" || verification === "rejected" ? (
+      {/* tasdiqlash o'chiq (ega, 2026-12-01): "Tasdiqlanmagan" belgisi va "Tasdiqlash" havolasi ko'rsatilmaydi */}
+      {verificationOn || verification !== "unverified" ? <VerificationBadge status={verification} label={tEnum("verification_status", verification)} /> : null}
+      {verificationOn && (verification === "unverified" || verification === "rejected") ? (
         <Link href="/company/settings#verification" className="inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-primary-ink hover:underline">
           <ShieldCheck className="size-4" aria-hidden /> {t("employer.dashboard.verify_cta")}
         </Link>

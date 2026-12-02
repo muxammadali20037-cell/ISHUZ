@@ -53,6 +53,16 @@ test.afterAll(async () => {
 });
 
 test("kompaniya sozlamalari → Tasdiqlash: STIR bilan so'rov yuboriladi, holat 'kutilmoqda'", async ({ page, context }) => {
+  // tasdiqlash bo'limi faqat sozlama yoqilganda ko'rinadi (ega 2026-12-01 o'chirgan; stendda ham o'chiq)
+  await sql("update public.app_settings set value = 'true'::jsonb where key = 'employer_verification_required'");
+  try {
+    await verificationFlow(page, context);
+  } finally {
+    await sql("update public.app_settings set value = 'false'::jsonb where key = 'employer_verification_required'");
+  }
+});
+
+async function verificationFlow(page: import("@playwright/test").Page, context: import("@playwright/test").BrowserContext) {
   await loginAs(context, USERS.employer);
   await asMode(context, "employer");
   await page.goto("/company/settings#verification");
@@ -67,7 +77,7 @@ test("kompaniya sozlamalari → Tasdiqlash: STIR bilan so'rov yuboriladi, holat 
   expect(r).toEqual({ n: "1", status: "pending" });
   const [e] = await sql<{ verification_status: string; identity_number: string }>("select verification_status, identity_number from public.employer_profiles where profile_id = $1", [USERS.employer]);
   expect(e).toEqual({ verification_status: "pending", identity_number: "123456789" });
-});
+}
 
 test("yopilgan vakansiya: 404 emas — holat, kompaniya, o'xshash faol ishlar; ariza tugmasi yo'q; noindex", async ({ page, context }) => {
   await asGuest(context);

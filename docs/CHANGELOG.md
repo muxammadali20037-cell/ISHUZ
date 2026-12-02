@@ -1,5 +1,30 @@
 # O'zgarishlar jurnali
 
+## 2026-12-02 · Ish beruvchi rejimida «Profil» — ish beruvchi profili (`fix/employer-profile`)
+
+Ega ish beruvchi rejimida Profil → ✏️ ni bosdi va ishchi rezyumesini ko'rdi (kasb, umumiy tajriba, ish tajribasi,
+ko'nikmalar, «Qayerlarda ishlay olasiz»). U so'radi: "Ish beruvchining profili shunaqa bo'lishi kerakmi?" Yo'q.
+
+Sabab: tahrirlash havolasi joriy rejimga emas, ishchi profili bor-yo'qligiga qarab tanlanardi. Egada ham ishchi e'loni bor
+(sinab ko'rgan), shuning uchun ish beruvchi rejimida ham rezyume ochilardi. Migratsiya yo'q.
+
+- `cabinet-page.tsx`: ish beruvchi rejimida ✏️ → `/company/settings`. U yerda ish beruvchi profili: ism, telefon,
+  manzil, o'zi haqida va kompaniya. Ish izlovchi rejimida avvalgidek `/profile/edit`.
+- `/profile/edit`: ish beruvchi rejimida (ishchi e'loni bo'lsa ham) → `/company/settings`.
+- `/profile`: ish beruvchi rejimida avval ish beruvchi kartasi ko'rinadi, rezyume ko'rinmaydi.
+- Tasdiqlash o'chiq (ega 2026-12-01 o'chirgan) bo'lsa, quyidagilar ko'rinmaydi: ish beruvchi profilidagi «Tasdiqlash»
+  bo'limi (hujjat yuborish formasi), kompaniya sozlamalaridagi «Tasdiqlash» tabi, bosh paneldagi «Tasdiqlanmagan» belgisi
+  va «Tasdiqlash» havolasi. Avval yuborilgan so'rov yoki holat bo'lsa, ular ko'rinib turadi.
+- Profil: «E'loningizda telefon raqam yo'q» eslatmasi ishchi e'loni haqida, shuning uchun u faqat ish izlovchi rejimida
+  ko'rinadi.
+- Sinovlar:
+  - `cabinet.spec.ts`: ikkala profili bor odam ish beruvchi rejimida rezyume va hujjat formasini ko'rmaydi, ish izlovchi
+    rejimida rezyumeni ko'radi.
+  - `audit-2026-10-31.spec.ts`: tasdiqlash oqimi sinovida sozlama yoqiladi.
+- CI: `npm audit` yangi zaiflik topdi — minimatch (high, GHSA-cf2h-pxjq-68xw). U `@sentry/nextjs` → `glob` orqali
+  keladi va faqat build paytida ishlaydi. `package-lock.json` da glob 14.0.7 ga, minimatch 11.0.10 ga yangilandi.
+  Boshqa paketlar o'zgarmadi.
+
 ## 2026-12-01 · AI belgisi — binafsha-ko'k va yengil harakat (`feat/ai-indigo`)
 
 Ega: "sun'iy intellekt belgisi g'alati rangda — qimirlab turadigan qilib, rangini ideal qil". Ikki variant ko'rsatildi

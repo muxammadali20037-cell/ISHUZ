@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getT } from "@/lib/i18n/server";
 import { requireSession, requireWorker } from "@/features/auth/session";
+import { getMode } from "@/features/mode/server";
 import { Shell } from "@/components/shared/shell";
 import { ProfileEditor } from "@/features/profile/components/edit/profile-editor";
 
@@ -10,10 +11,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("profile.meta.edit") };
 }
 
-/** /profile/edit: worker talab qilinadi; faqat employer bo'lsa → /company/settings */
+/**
+ * /profile/edit — ish izlovchining rezyume tahriri. Faqat ish beruvchi bo'lsa yoki ish beruvchi rejimida (ishchi e'loni
+ * bo'lsa ham) → /company/settings: u rejimda "profil" — ish beruvchi profili (ega, 2026-12-02)
+ */
 export default async function ProfileEditPage() {
-  const pre = await requireSession("/profile/edit");
-  if (!pre.workerId && pre.employerId) redirect("/company/settings");
+  const [pre, mode] = await Promise.all([requireSession("/profile/edit"), getMode()]);
+  if (pre.employerId && (!pre.workerId || mode === "employer")) redirect("/company/settings");
   const session = await requireWorker("/profile/edit");
   return (
     <Shell>
