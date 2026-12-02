@@ -916,17 +916,22 @@ body:has([data-global-back]) [data-header-back] { display: none; }
 
 /* Bosilganda darhol vizual javob: barmoq ostida biroz kichrayadi (60 ms); qolgan o'zgarishlar 200 ms (--ease-std).
  * Sichqonchada (kompyuter): asosiy tugma 1 px, bosiladigan karta 2 px ko'tarilib soya oladi — operator panelidagi kabi.
- * components qatlamida — sahifadagi transition va scale utilitalari kerak bo'lsa ustun keladi. */
+ * components qatlamida — sahifadagi transition va scale utilitalari kerak bo'lsa ustun keladi. Shuning uchun `press` bilan
+ * birga `transition-colors` kabi utilita yozilmaydi: u ro'yxatni almashtiradi — siljish va kichrayish sakrab qolardi
+ * (ega, 2026-12-02: "sichqonchani olib borganda silliq yurmayapti, hamma joyi yumshoq silliq ishlasin"). */
 @layer components {
   .press {
     transition: scale 200ms var(--ease-std), translate 200ms var(--ease-std), color 200ms var(--ease-std),
-      background-color 200ms var(--ease-std), border-color 200ms var(--ease-std), box-shadow 200ms var(--ease-std);
+      background-color 200ms var(--ease-std), border-color 200ms var(--ease-std), box-shadow 200ms var(--ease-std),
+      opacity 200ms var(--ease-std);
   }
   .press:active { scale: 0.97; transition-duration: 60ms; }
+  /* bosiladigan karta: sichqonchada ko'tariladi, bosilganda (barmoq yoki sichqoncha) biroz kichrayadi — ikkalasi silliq */
   .lift {
-    transition: translate 200ms var(--ease-std), box-shadow 200ms var(--ease-std), border-color 200ms var(--ease-std),
-      background-color 200ms var(--ease-std);
+    transition: translate 200ms var(--ease-std), scale 200ms var(--ease-std), box-shadow 200ms var(--ease-std),
+      border-color 200ms var(--ease-std), background-color 200ms var(--ease-std);
   }
+  .lift:active { scale: 0.99; transition-duration: 80ms; }
   @media (hover: hover) and (pointer: fine) {
     .lift-sm:hover:not(:disabled) { translate: 0 -1px; box-shadow: var(--shadow-md); }
     .lift-sm:active { translate: 0 0; }
@@ -945,7 +950,8 @@ body:has([data-global-back]) [data-header-back] { display: none; }
   .skeleton-shimmer {
     animation: none;
   }
-  .press:active { scale: none; }
+  .press:active,
+  .lift:active { scale: none; }
   .lift:hover,
   .lift-sm:hover { translate: none; }
 }

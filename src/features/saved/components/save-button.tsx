@@ -69,7 +69,7 @@ export function SaveButton({
       data-track="save_toggle"
       data-track-to={kind}
       className={cn(
-        "press flex size-11 shrink-0 items-center justify-center rounded-lg border transition-colors",
+        "press flex size-11 shrink-0 items-center justify-center rounded-lg border",
         variant === "ghost"
           ? saved
             ? "border-transparent bg-primary-soft text-primary-ink"

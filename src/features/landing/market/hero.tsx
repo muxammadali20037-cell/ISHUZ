@@ -166,7 +166,7 @@ function RoleCta({ mode, primary, icon: Icon, label }: { mode: AppMode; primary?
         data-track="entry_role"
         data-track-to={mode}
         className={cn(
-          "press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md px-6 text-md font-semibold transition-colors sm:w-auto",
+          "press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md px-6 text-md font-semibold sm:w-auto",
           // navy banner ustida: asosiy — oq tugma (namunadagi "Ish qidirish →"), ikkinchisi — oq chiziqli shaffof tugma
           primary ? "bg-card text-foreground shadow-sm hover:bg-primary-soft dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary-hover" : "border border-navy-muted/60 text-navy-foreground hover:border-navy-foreground hover:bg-navy-line",
         )}

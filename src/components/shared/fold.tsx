@@ -72,7 +72,7 @@ export function Fold({
         aria-controls={id}
         onClick={() => setShown((v) => !v)}
         className={cn(
-          "press flex min-h-16 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors",
+          "press flex min-h-16 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left",
           tone === "soft" ? "border-primary/20 bg-primary-soft/60 hover:border-primary/40" : "border-border/70 bg-card shadow-sm hover:border-primary/40",
           shown && "rounded-b-none border-b-transparent shadow-none",
         )}

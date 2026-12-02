@@ -20,14 +20,16 @@ import { OrgMark, usePlace, type JobCardData, type WorkerCardData } from "./resu
 // Ega (2026-12-02): "faqat «Ko'rish»ni bossa emas, ustiga bossa ham ochilsin; sichqoncha sursa animatsiya bo'lardi-ku" —
 // butun karta bosiladi (sarlavha havolasi kartani qoplaydi), sichqoncha ustiga kelsa — yengil ko'tariladi, chegara ko'karadi.
 // h-full + flex-col: bir qatordagi kartalar bir xil balandlikda, «Ko'rish» — pastda
+// .lift (globals.css): ko'tarilish, soya va chegara rangi 200 ms da silliq o'zgaradi, bosilganda biroz kichrayadi; kamroq harakat
+// tanlanganda siljimaydi
 const cardCls =
-  "group relative flex h-full flex-col rounded-2xl border border-border bg-card p-4 shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-within:border-primary/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "lift group relative flex h-full flex-col rounded-2xl border border-border bg-card p-4 shadow-sm hover:border-primary/40 focus-within:border-primary/50";
 // sarlavha havolasi butun kartani qoplaydi (::after); saqlash va «Ko'rish» tugmalari uning ustida (relative z-10)
-const coverLinkCls = "after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:text-primary-ink focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring";
+const coverLinkCls = "transition-colors duration-200 after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:text-primary-ink focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring";
 // ega (2026-11-24): "Ko'rish →" (o'ng tomonda) — kichik, ko'k shaffof shisha (.glass-blue): ichi to'la rang emas, to'rt tomondan soya,
 // burchaklardan ozgina nur. Ko'rinishi 36px; bosiladigan joy — 44px (::after, a11y)
 const openBtnCls =
-  "glass-blue press relative z-10 mt-3 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold text-primary-ink transition-[transform,box-shadow,background-color] hover:-translate-y-px after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] disabled:opacity-70";
+  "glass-blue press relative z-10 mt-3 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold text-primary-ink hover:-translate-y-px after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] disabled:opacity-70";
 
 /** Yopiq kartada hudud — to'liq (kesilmaydi), kichik kulrang qator */
 /**

@@ -34,7 +34,7 @@ export function SocialLinks({ links, tone = "light", compact = false, title, cla
                 aria-label={t("common.social.open", { network: socialLabel(l.key), handle: l.handle ?? "" }).trim()}
                 className={cn(
                   // katta shriftda tor ekranda ham sig'adi: @manzil qisqartiriladi (to'liq — aria-label'da)
-                  "press inline-flex min-h-11 max-w-full items-center gap-2 rounded-full text-sm font-semibold transition-colors",
+                  "press inline-flex min-h-11 max-w-full items-center gap-2 rounded-full text-sm font-semibold",
                   compact ? "w-full justify-center px-2" : "px-3.5",
                   tone === "dark"
                     ? "bg-navy-foreground/10 text-navy-foreground hover:bg-navy-foreground/20"

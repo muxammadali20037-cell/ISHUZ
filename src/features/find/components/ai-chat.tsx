@@ -880,7 +880,7 @@ export function AiPromptBox({
   };
 
   // ChatGPT kabi: dumaloq tugma; matn yo'q paytda — xira (bosib bo'ladi, bo'sh bo'lsa maydonga fokus qaytadi)
-  const round = "press relative flex size-11 shrink-0 items-center justify-center rounded-full transition-colors";
+  const round = "press relative flex size-11 shrink-0 items-center justify-center rounded-full";
   const empty = !text.trim();
 
   return (

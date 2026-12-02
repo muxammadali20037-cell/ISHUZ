@@ -237,6 +237,9 @@ test("bosh sahifa to'ri (ega, 2026-12-02, B — ixcham): kartalar tekis, rasm yo
     // sichqoncha ustida — karta yengil ko'tariladi
     const card = cards.filter({ hasText: TITLE });
     await card.hover();
+    // silliq (ega, 2026-12-02): siljish ham, soya ham, kichrayish ham o'tish bilan — sakramaydi
+    const tp = await card.evaluate((e) => getComputedStyle(e).transitionProperty);
+    for (const prop of ["translate", "scale", "box-shadow", "border-color"]) expect(tp).toContain(prop);
     // Tailwind v4: siljish — alohida `translate` xossasi (transform emas)
     await expect.poll(() => card.evaluate((e) => getComputedStyle(e).translate)).not.toBe("none");
     // kartaning istalgan joyi (bu yerda — joy qatori ustidan) e'lonni ochadi: sarlavha havolasi butun kartani qoplaydi
