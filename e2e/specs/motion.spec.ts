@@ -75,3 +75,14 @@ test("o'tishda kontent darhol (animatsiyasiz); main'da transform va animatsiya y
   expect(await main.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
   expect(await main.evaluate((el) => el.getAnimations().length)).toBe(0);
 });
+
+test("silliq bosish (ega, 2026-12-02: \"hamma joyi yumshoq, silliq ishlasin\"): tugmalar va bosh sahifa plitalarida kichrayish, siljish va rang o'tish bilan", async ({ page, context }) => {
+  await asGuest(context);
+  await page.goto("/");
+  const props = (sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).transitionProperty);
+  // `transition-colors` kabi utilita `press` ro'yxatini almashtirmaydi — kichrayish (scale) va siljish (translate) ham silliq
+  for (const sel of ["main [data-guided-start='jobs']", "main form button[type='submit']"]) {
+    const tp = await props(sel);
+    for (const prop of ["scale", "translate", "background-color", "border-color", "box-shadow"]) expect(tp, `${sel}: ${prop}`).toContain(prop);
+  }
+});

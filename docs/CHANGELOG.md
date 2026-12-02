@@ -1,5 +1,24 @@
 # O'zgarishlar jurnali
 
+## 2026-12-02 · Silliq harakat: sichqonchada ham, bosganda ham (`fix/smooth-motion`)
+
+Ega: "sichqonchani olib borganda silliq yurmayapti — hamma joyi yumshoq, silliq ishlasin, bosilsa ham". Sabab — CSS
+o'tish ro'yxati. Tailwind v4'da siljish `transform` emas, alohida `translate` xossasi. Kartadagi
+`transition-[transform,…]` siljishni o'tishsiz qoldirardi, shuning uchun karta sakrab ko'tarilardi. Bundan tashqari,
+`press` (bosilganda kichrayish) bilan birga yozilgan `transition-colors` uning ro'yxatini almashtirardi: saytdagi barcha
+`Button`larda va bosh sahifa plitalarida kichrayish hamda ko'tarilish sakrab bo'lardi. Migratsiya yo'q.
+
+- `globals.css`: `.press` endi `opacity` ni ham silliq o'zgartiradi. `.lift` (bosiladigan karta) — ko'tarilish, soya,
+  chegara va kichrayish 200 ms da o'zgaradi, bosilganda karta 0,99 gacha kichrayadi. «Harakatni kamaytirish» yoqilgan
+  bo'lsa, siljish ham, kichrayish ham bo'lmaydi.
+- `press` bilan birga yozilgan `transition-colors` va `transition-transform` olib tashlandi: `Button`, `fold`,
+  `save-button`, `social-links`, kompaniyalar ro'yxati, `mode-chooser`, `hero`, `welcome-language`, chat tugmalari,
+  `start-tile`.
+- Bosh sahifa plitalari («Ishchi qidiryapman», «Ish qidiryapman», «E'lon berish») sichqonchada 1 px ko'tarilib soya oladi
+  (`lift-sm`). Bosh sahifa kartalari `.lift` dan foydalanadi, sarlavha rangi silliq ko'karadi.
+- Sinovlar: `motion.spec.ts` (tugma va plitada kichrayish, siljish, rang va soya o'tish bilan), `home.spec.ts` (kartada
+  ham).
+
 ## 2026-12-02 · Bosh sahifa kartalari: tartibli, butun karta bosiladi, sichqonchada harakat (`fix/home-cards`)
 
 Ega bosh sahifaning kompyuterdagi rasmini yubordi. U uchta muammoni aytdi: kartalar "tartibli emas" (bitta kartada katta

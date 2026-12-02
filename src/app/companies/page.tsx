@@ -124,7 +124,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Se
                     <Link
                       href={`/company/${c.slug}`}
                       data-employer-row
-                      className="press flex h-full min-h-16 items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2.5 transition-colors hover:border-primary/50"
+                      className="press flex h-full min-h-16 items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2.5 hover:border-primary/50"
                     >
                       <Avatar src={c.logoUrl} fallback={c.name.slice(0, 1).toUpperCase()} size="md" square className="rounded-xl" />
                       <span className="min-w-0 flex-1">

@@ -48,7 +48,7 @@ export function WelcomeLanguage({ current }: { current: Locale }) {
               choose(l);
             }}
             className={cn(
-              "press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors",
+              "press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold",
               on ? "border-primary bg-primary-soft text-primary-ink" : "border-border bg-card text-foreground hover:border-primary/50",
             )}
           >

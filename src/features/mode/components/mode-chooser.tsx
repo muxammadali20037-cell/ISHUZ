@@ -62,7 +62,7 @@ export function ModeChooser({ next, heading = "h2", className }: { next?: Partia
             data-track-to={o.mode}
             aria-busy={pending && picked === o.mode}
             className={cn(
-              "press group flex flex-col overflow-hidden rounded-2xl border-2 bg-card text-left shadow-sm transition-colors hover:border-primary/60 disabled:opacity-70",
+              "press group flex flex-col overflow-hidden rounded-2xl border-2 bg-card text-left shadow-sm hover:border-primary/60 disabled:opacity-70",
               picked === o.mode ? "border-primary" : "border-border",
             )}
           >
