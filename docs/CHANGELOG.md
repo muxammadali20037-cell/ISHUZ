@@ -9,6 +9,10 @@ tanlagan C varianti: o'ng chetda kichik «Fikr» tilchasi (tugma va matnni to'sm
   holatni o'zgartirish — `reports.resolve` (ikki bosqichli kirish). SQL testi: `supabase/tests/feedback.test.sql`.
 - `features/feedback`: tilcha (AppFrame — har sahifada, skeletdan tashqari) va oyna: Taklif / Shikoyat, matn (3–2000),
   ixtiyoriy aloqa. Server amali: soatiga 5 ta (foydalanuvchi yoki IP), spam tuzog'i, sahifa yo'li saqlanadi.
+- Tilcha yengil: bosish maydoni 44 px (ko'rinadigani 36 px), oyna (`feedback-sheet`) alohida bo'lak — sahifa tinchiganda
+  yoki bosilganda yuklanadi, sahifaning ishga tushishini kechiktirmaydi; yopilganda fokus tilchaga qaytadi.
+- e2e: `detail-pages` — "birinchi ekran" chegarasi faqat keng pastki panellardan (chetdagi tor tilcha emas);
+  `nav-instant` — sahifa ishga tushgach bosiladi (skriptlar yuklanmasdan bosish — oddiy to'liq o'tish).
 - Adminlarga (super_admin, admin, `reports.view` berilganlar) bildirishnoma: «Yangi taklif / shikoyat» + parcha, Telegram'ga
   fon ishi yuboradi.
 - Admin panel: «Taklif va shikoyatlar» (`/admin/feedback`) — Yangi / Ko'rildi / Hal qilindi, yon menyuda soni.

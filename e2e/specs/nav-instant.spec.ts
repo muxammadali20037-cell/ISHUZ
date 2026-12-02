@@ -19,6 +19,8 @@ test("sekin serverda ham: bosilgan zahoti yangi ekran skeleti va faol bo'lim; ja
   });
   await page.goto("/cabinet");
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  // sahifa ishga tushgach bosiladi (sarlavha serverdan keladi; skriptlar yuklanmasdan bosish — oddiy to'liq o'tish, bu test u haqda emas)
+  await page.waitForLoadState("networkidle");
   const nav = page.locator("nav.bottom-nav");
   const t0 = Date.now();
   await nav.getByRole("link", { name: "E'lonlarim" }).click();

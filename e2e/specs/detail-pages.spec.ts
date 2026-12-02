@@ -35,15 +35,18 @@ async function seed() {
   );
 }
 
-/** pastki yopishqoq panel va menyudan yuqoridagi ko'rinadigan chegara */
+/**
+ * pastki yopishqoq panel va menyudan yuqoridagi ko'rinadigan chegara. Panel — ekran kengligining yarmidan keng
+ * (chetdagi tor «Fikr» tilchasi matnni yopmaydi, u chegara emas)
+ */
 async function visibleBottom(page: Page) {
   return page.evaluate(() => {
-    const vh = window.innerHeight;
+    const vh = window.innerHeight, vw = window.innerWidth;
     const fixed = Array.from(document.querySelectorAll("body *"))
       .filter((e) => {
         const s = getComputedStyle(e);
         const r = e.getBoundingClientRect();
-        return (s.position === "fixed" || s.position === "sticky") && r.top > vh / 2 && r.height > 30;
+        return (s.position === "fixed" || s.position === "sticky") && r.top > vh / 2 && r.height > 30 && r.width > vw / 2;
       })
       .map((e) => e.getBoundingClientRect().top);
     return Math.min(vh, ...fixed);
