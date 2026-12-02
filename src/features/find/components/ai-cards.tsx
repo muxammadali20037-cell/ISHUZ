@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, MapPin } from "lucide-react";
+import { CategoryIcon } from "@/components/shared/category-icon";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { SalaryText } from "@/components/shared/salary-text";
@@ -15,12 +16,18 @@ import { OrgMark, usePlace, type JobCardData, type WorkerCardData } from "./resu
  * Avvalgi "kartaning o'zida ochilish" (2026-11-19) olib tashlandi.
  */
 
-// oq, sokin karta (ega, 2026-11-21: "ranglar yemagan, bolalarcha") — rang faqat muhim joyda (maosh, tugma)
-const cardCls = "relative rounded-2xl border border-border bg-card p-4 shadow-sm";
+// oq, sokin karta (ega, 2026-11-21: "ranglar yemagan, bolalarcha") — rang faqat muhim joyda (maosh, tugma).
+// Ega (2026-12-02): "faqat «Ko'rish»ni bossa emas, ustiga bossa ham ochilsin; sichqoncha sursa animatsiya bo'lardi-ku" —
+// butun karta bosiladi (sarlavha havolasi kartani qoplaydi), sichqoncha ustiga kelsa — yengil ko'tariladi, chegara ko'karadi.
+// h-full + flex-col: bir qatordagi kartalar bir xil balandlikda, «Ko'rish» — pastda
+const cardCls =
+  "group relative flex h-full flex-col rounded-2xl border border-border bg-card p-4 shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-within:border-primary/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+// sarlavha havolasi butun kartani qoplaydi (::after); saqlash va «Ko'rish» tugmalari uning ustida (relative z-10)
+const coverLinkCls = "after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:text-primary-ink focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring";
 // ega (2026-11-24): "Ko'rish →" (o'ng tomonda) — kichik, ko'k shaffof shisha (.glass-blue): ichi to'la rang emas, to'rt tomondan soya,
 // burchaklardan ozgina nur. Ko'rinishi 36px; bosiladigan joy — 44px (::after, a11y)
 const openBtnCls =
-  "glass-blue press relative mt-3 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold text-primary-ink transition-[transform,box-shadow,background-color] hover:-translate-y-px after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] disabled:opacity-70";
+  "glass-blue press relative z-10 mt-3 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold text-primary-ink transition-[transform,box-shadow,background-color] hover:-translate-y-px after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] disabled:opacity-70";
 
 /** Yopiq kartada hudud — to'liq (kesilmaydi), kichik kulrang qator */
 /**
@@ -30,6 +37,23 @@ const openBtnCls =
 export interface CardImage {
   src: string;
   ai: boolean;
+}
+
+/**
+ * Bosh sahifa to'rida (ega, 2026-12-02 — B varianti "ixcham"): rasm sarlavha yonida kichik plitada; rasmi yo'q kartada —
+ * kasb sohasining belgisi. Hamma kartada bir xil joy — to'r tartibli turadi, bo'sh katta panellar yo'q. Bu soxta surat emas
+ */
+function CardThumb({ image, icon, alt }: { image: CardImage | null | undefined; icon: string | null; alt: string }) {
+  return image ? (
+    <span className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-border bg-secondary" data-ai-card-thumb data-ai-card-image={image.ai ? "ai" : "photo"}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- ochiq bucket'dagi tayyor JPEG; kichik, lazy */}
+      <img src={image.src} alt={alt} width={112} height={112} loading="lazy" decoding="async" className="size-full object-cover" />
+    </span>
+  ) : (
+    <span className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary/70" data-ai-card-thumb aria-hidden>
+      <CategoryIcon name={icon} className="size-6 text-muted-foreground" />
+    </span>
+  );
 }
 
 function CardBanner({ image, alt }: { image: CardImage; alt: string }) {
@@ -56,7 +80,7 @@ function PlaceLine({ text }: { text: string }) {
 function OpenLink({ href }: { href: string }) {
   const { t } = useT();
   return (
-    <div className="flex justify-end">
+    <div className="mt-auto flex justify-end">
       <Link href={href} className={openBtnCls} data-ai-card-open>
         {t("easy.aicard.open")} <ArrowRight className="size-4" aria-hidden />
       </Link>
@@ -64,20 +88,22 @@ function OpenLink({ href }: { href: string }) {
   );
 }
 
-export function AiJobCard({ job, saved, image }: { job: JobCardData; saved?: boolean; image?: CardImage | null }) {
+/** `thumb` — bosh sahifa to'ri: rasm (yoki soha belgisi) sarlavha yonida kichik plitada, katta banner o'rniga */
+export function AiJobCard({ job, saved, image, thumb }: { job: JobCardData; saved?: boolean; image?: CardImage | null; thumb?: boolean }) {
   const { t } = useT();
   const place = usePlace();
   const negotiable = job.salary_negotiable || (!job.salary_from && !job.salary_to);
   return (
     <article className={cardCls} data-ai-card="job">
-      {image ? <CardBanner image={image} alt={job.title} /> : null}
+      {image && !thumb ? <CardBanner image={image} alt={job.title} /> : null}
       <div className="flex items-start gap-2">
+        {thumb ? <CardThumb image={image} icon={job.category_icon} alt={job.title} /> : null}
         <h3 className="min-w-0 flex-1 break-words text-lg font-bold leading-snug">
-          <Link href={`/jobs/${job.slug}`} className="hover:underline">
+          <Link href={`/jobs/${job.slug}`} className={coverLinkCls} data-ai-card-link>
             {job.title}
           </Link>
         </h3>
-        {saved !== undefined ? <SaveButton kind="vacancy" id={job.id} initial={saved} label={job.title} variant="ghost" className="-mr-2 -mt-1.5 shrink-0" /> : null}
+        {saved !== undefined ? <SaveButton kind="vacancy" id={job.id} initial={saved} label={job.title} variant="ghost" className="relative z-10 -mr-2 -mt-1.5 shrink-0" /> : null}
       </div>
       <SalaryText
         from={job.salary_from}
@@ -99,7 +125,7 @@ export function AiJobCard({ job, saved, image }: { job: JobCardData; saved?: boo
   );
 }
 
-export function AiWorkerCard({ worker, saved, image }: { worker: WorkerCardData; saved?: boolean; image?: CardImage | null }) {
+export function AiWorkerCard({ worker, saved, image, thumb }: { worker: WorkerCardData; saved?: boolean; image?: CardImage | null; thumb?: boolean }) {
   const { name } = useT();
   const place = usePlace();
   const profession = worker.profession_name_uz
@@ -108,17 +134,18 @@ export function AiWorkerCard({ worker, saved, image }: { worker: WorkerCardData;
   const fullName = `${worker.first_name}${worker.last_initial ? ` ${worker.last_initial}.` : ""}`;
   return (
     <article className={cardCls} data-ai-card="worker">
-      {image ? <CardBanner image={image} alt={profession || fullName} /> : null}
+      {image && !thumb ? <CardBanner image={image} alt={profession || fullName} /> : null}
       <div className="flex items-start gap-2">
+        {thumb ? <CardThumb image={image} icon={worker.category_icon} alt={profession || fullName} /> : null}
         <div className="min-w-0 flex-1">
           <h3 className="break-words text-lg font-bold leading-snug">
-            <Link href={`/listing/${worker.id}`} className="hover:underline">
+            <Link href={`/listing/${worker.id}`} className={coverLinkCls} data-ai-card-link>
               {fullName}
             </Link>
           </h3>
           {profession ? <p className="break-words text-base font-semibold text-primary-ink">{profession}</p> : null}
         </div>
-        {saved !== undefined ? <SaveButton kind="worker" id={worker.id} initial={saved} label={fullName} variant="ghost" className="-mr-2 -mt-1.5 shrink-0" /> : null}
+        {saved !== undefined ? <SaveButton kind="worker" id={worker.id} initial={saved} label={fullName} variant="ghost" className="relative z-10 -mr-2 -mt-1.5 shrink-0" /> : null}
       </div>
       <PlaceLine text={place(worker, worker.remote_ok)} />
       <OpenLink href={`/listing/${worker.id}`} />
