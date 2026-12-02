@@ -21,6 +21,9 @@ Sabab: tahrirlash havolasi joriy rejimga emas, ishchi profili bor-yo'qligiga qar
   - `cabinet.spec.ts`: ikkala profili bor odam ish beruvchi rejimida rezyume va hujjat formasini ko'rmaydi, ish izlovchi
     rejimida rezyumeni ko'radi.
   - `audit-2026-10-31.spec.ts`: tasdiqlash oqimi sinovida sozlama yoqiladi.
+- CI: `npm audit` yangi zaiflik topdi — minimatch (high, GHSA-cf2h-pxjq-68xw). U `@sentry/nextjs` → `glob` orqali
+  keladi va faqat build paytida ishlaydi. `package-lock.json` da glob 14.0.7 ga, minimatch 11.0.10 ga yangilandi.
+  Boshqa paketlar o'zgarmadi.
 
 ## 2026-12-01 · AI belgisi — binafsha-ko'k va yengil harakat (`feat/ai-indigo`)
 
