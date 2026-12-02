@@ -1,5 +1,19 @@
 # O'zgarishlar jurnali
 
+## 2026-12-02 · Ilova tekshiruvi: mayda kamchiliklar tuzatildi (`fix/app-polish`)
+
+Ega: "ilova qulay, professional ko'rinishda, xatolarsiz bo'lishi kerak". Prod telefon ko'rinishida (375 px) ko'rib chiqildi:
+bosh sahifa, ishlar ro'yxati, vakansiya, kasblar, kompaniyalar, kirish, profil. Konsol xatosi yo'q, serverda jiddiy xato yo'q.
+
+- `/jobs` kartasi: maosh ham, grafik ham "kelishiladi" bo'lsa, «Kelishiladi» ikki marta chiqardi. Endi grafik yozilmaydi
+  (qidiruv kartasi bilan bir xil).
+- Logotipsiz kompaniya belgisi (Avatar): harflar endi serverda chiziladi. Ilgari Radix ularni faqat JS yuklangach
+  ko'rsatardi, sekin internetda kompaniyalar ro'yxatida bo'sh to'rtburchaklar turardi.
+- Kirish oynasi: Google tugmasi serverda chiziladi (brauzer belgisi bo'yicha). Ilgari u JS yuklangach paydo bo'lib, telefon
+  havolasini pastga surardi. Google tugmasi yo'q joyda (WebView, Instagram) sarlavhada Google aytilmaydi: "Telegram orqali
+  bir bosishda".
+- Mehmon "Profil" bo'limi matni: "Profilingiz, arizalaringiz va e'lonlaringiz shu yerda bo'ladi".
+- Testlar: `e2e/specs/app-polish.spec.ts`, `google-login.spec.ts` (server HTML'ida tugma; WebView'da yo'q).
 ## 2026-12-02 · Google/Telegram havolasi brauzerda sayt bo'lib ochiladi (`fix/links-open-site`)
 
 - Ega: Google natijasidagi ishtopdim.uz bosilsa, telefonda o'rnatilgan ilova ochilardi. Endi havola brauzerda sayt bo'lib

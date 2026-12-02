@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { getT } from "@/lib/i18n/server";
 import { getServerEnv } from "@/lib/env";
 import { safeInternalPath } from "@/lib/security/safe-path";
@@ -10,6 +11,7 @@ import { isAdminPath } from "@/lib/admin-host";
 import { adminUiEnabled } from "@/lib/features";
 import { ADMIN_LOGIN_PATH } from "@/features/auth/admin-login";
 import { googleLoginEnabled } from "@/features/auth/google-login";
+import { googleLoginAllowedIn } from "@/features/auth/google-profile";
 import { EntryAside } from "@/features/entry/components/entry-aside";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,7 +29,10 @@ export async function generateMetadata(): Promise<Metadata> {
  * Eski `?role=1` havolalari ham shu oynani ochadi (parametr hech narsa bermaydi).
  */
 export default async function AuthPage({ searchParams }: { searchParams: Promise<{ next?: string; phone?: string; google?: string }> }) {
-  const [mode, { next: rawNext, phone: rawPhone, google: googleParam }, google] = await Promise.all([getMode(), searchParams, googleLoginEnabled()]);
+  const [mode, { next: rawNext, phone: rawPhone, google: googleParam }, google, reqHeaders] = await Promise.all([getMode(), searchParams, googleLoginEnabled(), headers()]);
+  // Google tugmasi serverda ham chiziladi (JS yuklanguncha bo'sh joy qolib, keyin tugmalar surilmasin); o'rnatilgan oynalar
+  // (Instagram, WebView) — brauzer belgisidan; Telegram Mini App — mijozda qo'shimcha tekshiriladi
+  const googleUa = googleLoginAllowedIn(reqHeaders.get("user-agent") ?? "", false);
   const next = safeInternalPath(rawNext, "") || "/start";
   const phone = rawPhone && /^\+998\d{9}$/.test(rawPhone) ? rawPhone : null;
   const phoneHref = phoneLoginHref({ next, phone });
@@ -44,6 +49,7 @@ export default async function AuthPage({ searchParams }: { searchParams: Promise
       showBrowse={!adminLogin}
       adminEmailHref={adminLogin && adminUiEnabled() ? `${ADMIN_LOGIN_PATH}?next=${encodeURIComponent(next)}` : null}
       google={google && !adminLogin}
+      googleUa={googleUa}
       googleFailed={googleParam === "failed"}
       // admin panelga kirishda brend paneli yo'q (alohida admin domeni, ommaviy vakansiyalar ko'rsatilmaydi)
       aside={adminLogin ? undefined : <EntryAside mode={mode} />}

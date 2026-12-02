@@ -78,6 +78,20 @@ test("Google'da bekor qilinsa — kirish sahifasiga xabar bilan; bloklangan hiso
   expect(cookies.some((c) => /^sb-.*-auth-token/.test(c.name) && c.value.length > 0 && !c.name.endsWith("code-verifier"))).toBe(false);
 });
 
+test("Google tugmasi serverda chiziladi: sahifa HTML'ida bor (JS yuklangach paydo bo'lib, telefon havolasini surmaydi)", async ({ context }) => {
+  await googleAccount(null);
+  await asGuest(context);
+  const html = await (await context.request.get("/auth?next=%2Fcabinet")).text();
+  expect(html).toContain("data-google-login");
+  expect(html).toContain("Telegram yoki Google bilan bir bosishda — kod va parolsiz.");
+  // o'rnatilgan oyna (WebView): serverda ham chizilmaydi, sarlavhada Google aytilmaydi
+  const wv = await (
+    await context.request.get("/auth?next=%2Fcabinet", { headers: { "user-agent": "Mozilla/5.0 (Linux; Android 14; SM-A546E; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36" } })
+  ).text();
+  expect(wv).not.toContain("data-google-login");
+  expect(wv).toContain("Telegram orqali bir bosishda — kod va parolsiz.");
+});
+
 test("o'rnatilgan oynalarda (WebView, Instagram) Google tugmasi chiqmaydi — Google ularda kirishni bloklaydi", async ({ browser }) => {
   for (const ua of [
     "Mozilla/5.0 (Linux; Android 14; SM-A546E; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36",
@@ -87,6 +101,8 @@ test("o'rnatilgan oynalarda (WebView, Instagram) Google tugmasi chiqmaydi — Go
     const page = await openLogin(context);
     await expect(page.getByRole("navigation", { name: "Kirish usuli" }).getByRole("link", { name: /Telefon raqam orqali kirish/ })).toBeVisible();
     await expect(page.locator("[data-google-login]")).toHaveCount(0);
+    // sarlavha ostida Google aytilmaydi — tugmasi yo'q joyda (ega, 2026-12-02: "xatolarsiz bo'lsin")
+    await expect(page.getByText("Telegram orqali bir bosishda — kod va parolsiz.")).toBeVisible();
     await context.close();
   }
 });
