@@ -198,6 +198,9 @@
   },
   "feedback": {
     "title_suggestion": "New suggestion",
-    "title_complaint": "New complaint"
+    "title_complaint": "New complaint",
+    "error": "Error: {text}",
+    "target": "Marked spot: “{label}”",
+    "with_shot": "with a picture"
   }
 }

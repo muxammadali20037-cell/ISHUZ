@@ -1157,6 +1157,23 @@
     "mark_read": "Кўрилди",
     "mark_done": "Ҳал қилинди",
     "reopen": "Қайта очиш",
-    "empty": "Ҳозирча хабар йўқ"
+    "empty": "Ҳозирча хабар йўқ",
+    "device_phone": "Телефон",
+    "device_tablet": "Планшет",
+    "device_desktop": "Компьютер",
+    "app_android": "Android илова",
+    "app_telegram": "Telegram",
+    "app_pwa": "Ўрнатилган сайт",
+    "app_site": "Сайт",
+    "offline": "интернет йўқ эди",
+    "target": "Босилган жой",
+    "error": "Кўрган хатоси",
+    "shot": "Экран расми",
+    "shot_failed": "Расм сақланмади",
+    "recent_errors": "Охирги хатолар ({count})",
+    "ago_s": "{n} с олдин",
+    "err_toast": "хабар",
+    "err_action": "сервер",
+    "err_js": "скрипт"
   }
 }

@@ -1157,6 +1157,23 @@
     "mark_read": "Mark seen",
     "mark_done": "Mark done",
     "reopen": "Reopen",
-    "empty": "No messages yet"
+    "empty": "No messages yet",
+    "device_phone": "Phone",
+    "device_tablet": "Tablet",
+    "device_desktop": "Computer",
+    "app_android": "Android app",
+    "app_telegram": "Telegram",
+    "app_pwa": "Installed site",
+    "app_site": "Website",
+    "offline": "was offline",
+    "target": "Marked spot",
+    "error": "Error they saw",
+    "shot": "Screenshot",
+    "shot_failed": "Screenshot was not saved",
+    "recent_errors": "Recent errors ({count})",
+    "ago_s": "{n}s ago",
+    "err_toast": "message",
+    "err_action": "server",
+    "err_js": "script"
   }
 }

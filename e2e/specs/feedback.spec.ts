@@ -1,5 +1,7 @@
+import fs from "node:fs";
+import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { USERS, asGuest, loginAs, sql } from "../support";
+import { USERS, asGuest, asMode, loginAs, sql } from "../support";
 
 /**
  * Taklif va shikoyat (ega, 2026-12-02: "har bitta oynada bo'lsin — odamlarning taklifi, shikoyati muhim"; joyi — C varianti:
@@ -9,8 +11,12 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
 
 const TAG = "e2e-feedback";
 
+// 0100 sinovlari matnsiz yuboradi — sahifa yo'lidagi belgi bilan tozalanadi
+const PAGE_TAG = "ref=e2e-fb";
+const cleanup = () => sql("delete from public.feedback where message like $1 or page like $2", [`%${TAG}%`, `%${PAGE_TAG}%`]);
+
 test.beforeEach(async () => {
-  await sql("delete from public.feedback where message like $1", [`%${TAG}%`]);
+  await cleanup();
   await sql("delete from public.rate_limits where key like 'feedback:%'");
   await sql("delete from public.notifications where payload->>'kind' = 'feedback'");
   await sql(
@@ -20,7 +26,7 @@ test.beforeEach(async () => {
   );
 });
 test.afterEach(async () => {
-  await sql("delete from public.feedback where message like $1", [`%${TAG}%`]);
+  await cleanup();
   await sql("delete from public.notifications where payload->>'kind' = 'feedback'");
   await sql("delete from public.admin_users where profile_id = $1", [USERS.workerB]);
 });
@@ -95,4 +101,116 @@ test("kirgan foydalanuvchi taklifi uning profiliga bog'lanadi; soatiga 5 tadan o
   expect(mine).toBe(5);
   const res = await page.goto("/admin/feedback");
   expect(res?.status()).toBe(404);
+});
+
+test("0100 «Joyini ko'rsatish»: mehmon yoqmagan joyga bosadi → ekran rasmi va joy nomi, matnsiz yuboriladi; rasmni faqat admin ko'radi", async ({ page, context, browser }) => {
+  await asGuest(context);
+  await asMode(context, "worker");
+  await page.goto(`/jobs?${PAGE_TAG}`);
+  await page.waitForLoadState("networkidle");
+  const filters = page.getByRole("button", { name: "Barcha filtrlar" });
+  const box = (await filters.boundingBox())!;
+
+  await page.locator("[data-feedback-tab]").click();
+  const sheet = page.getByRole("dialog", { name: "Taklif va shikoyat" });
+  await sheet.getByRole("button", { name: "Joyini ko'rsatish" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole("status").filter({ hasText: "Yoqmagan yoki ishlamayotgan joyga bosing" })).toBeVisible();
+  // sahifadagi tugma bosilmaydi — faqat joy belgilanadi
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(sheet).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("dialog", { name: /filtr/i })).toHaveCount(0);
+  const target = sheet.locator("[data-feedback-target]");
+  await expect(target).toContainText("Joy belgilandi");
+  await expect(target).toContainText("«Barcha filtrlar»");
+  await expect(target.locator("[data-feedback-shot]")).toBeVisible();
+  await expect(sheet.getByLabel("Nima bo'ldi? (ixtiyoriy)")).toBeVisible();
+  // matnsiz yuboriladi
+  await sheet.locator("[data-feedback-send]").click();
+  await expect(page.getByText("Rahmat! Xabaringiz yuborildi.")).toBeVisible();
+
+  const [row] = await sql<{ id: string; message: string; shot_path: string | null; label: string; device: string; vp: string; app: string; ua: string | null }>(
+    `select id, message, shot_path, context->'target'->>'label' as label, context->>'device' as device, context->>'vp' as vp, context->>'app' as app, context->>'ua' as ua
+       from public.feedback where page like $1`,
+    [`%${PAGE_TAG}%`],
+  );
+  expect(row).toMatchObject({ message: "", label: "Barcha filtrlar", device: "phone", vp: "390x844", app: "site" });
+  expect(row!.ua).toBeTruthy();
+  expect(row!.shot_path).toMatch(/^\d{4}\/\d{2}\/[0-9a-f-]{36}\.jpg$/);
+  const file = path.resolve("e2e/.stack/storage/feedback", row!.shot_path!);
+  const bytes = fs.readFileSync(file);
+  expect([bytes[0], bytes[1], bytes[2]]).toEqual([0xff, 0xd8, 0xff]);
+  await expect
+    .poll(async () => (await sql<{ shot: boolean }>("select (payload->>'shot')::boolean as shot from public.notifications where profile_id = $1 and payload->>'kind' = 'feedback'", [USERS.workerB]))[0]?.shot)
+    .toBe(true);
+
+  // rasm: mehmon — kirishga yo'naltiriladi, oddiy foydalanuvchi — 404, admin — rasm (panelda ham ko'rinadi)
+  const guestRes = await page.request.get(`/admin/feedback/shot/${row!.id}`, { maxRedirects: 0 });
+  expect(guestRes.status()).toBe(307);
+  expect(guestRes.headers()["location"]).toContain("/auth");
+  const userCtx = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+  await loginAs(userCtx, USERS.workerA);
+  expect((await userCtx.request.get(`/admin/feedback/shot/${row!.id}`, { maxRedirects: 0 })).status()).toBe(404);
+  await userCtx.close();
+  const adminCtx = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+  await loginAs(adminCtx, USERS.workerB, "aal2");
+  const shotRes = await adminCtx.request.get(`/admin/feedback/shot/${row!.id}`);
+  expect(shotRes.status()).toBe(200);
+  expect(shotRes.headers()["content-type"]).toBe("image/jpeg");
+  expect(shotRes.headers()["cache-control"]).toContain("no-store");
+  const admin = await adminCtx.newPage();
+  await admin.goto("/admin/feedback");
+  const adminRow = admin.getByRole("row").filter({ has: admin.locator(`a[href="/admin/feedback/shot/${row!.id}"]`) });
+  await expect(adminRow).toContainText("Bosilgan joy: «Barcha filtrlar»");
+  await expect(adminRow).toContainText("Telefon · Sayt · 390×844");
+  await expect.poll(() => adminRow.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(300);
+  await adminCtx.close();
+});
+
+test("0100 xato chiqsa — «Xabar berish»: oyna xato matni bilan ochiladi, matnsiz yuboriladi; oxirgi xatolar ham boradi", async ({ page, context }) => {
+  await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
+  await sql(
+    `insert into public.employer_profiles (profile_id, employer_type, display_name, onboarding_completed_at)
+     values ($1, 'person', 'Dilnoza opa', now()) on conflict (profile_id) do nothing`,
+    [USERS.employer],
+  );
+  const [v] = await sql<{ slug: string }>(
+    `insert into public.vacancies (owner_profile_id, title, region_id, district_id, category_id, description, status, salary_from, salary_type, schedule, published_at, expires_at)
+     select $1, 'Oshpaz (fikr e2e)', r.id, d.id, c.id, 'Milliy taomlar oshpazi kerak, tajriba 1 yildan.', 'active', 5000000, 'monthly', '2_2', now(), now() + interval '10 days'
+     from public.regions r join public.districts d on d.region_id = r.id and d.name_uz = 'Chilonzor tumani'
+     cross join (select id from public.categories where slug = 'restaurant') c where r.slug = 'tashkent_city'
+     returning slug`,
+    [USERS.employer],
+  );
+  try {
+    await loginAs(context, USERS.workerA);
+    await asMode(context, "worker");
+    await page.goto(`/jobs/${v!.slug}?${PAGE_TAG}`);
+    await page.waitForLoadState("networkidle");
+    // server amallari yetib bormaydi (internet uzilgandek)
+    await page.route("**/*", (route) => (route.request().method() === "POST" && route.request().headers()["next-action"] ? route.abort() : route.continue()));
+    await page.getByRole("button", { name: "Saqlash" }).first().click();
+    const report = page.locator("[data-toast-report]");
+    await expect(report).toHaveText("Xabar berish");
+    await page.unroute("**/*");
+    await report.click();
+
+    const sheet = page.getByRole("dialog", { name: "Taklif va shikoyat" });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole("radio", { name: "Shikoyat" })).toHaveAttribute("aria-checked", "true");
+    await expect(sheet.locator("[data-feedback-error]")).toContainText("Internet bilan aloqa yo'q");
+    await sheet.locator("[data-feedback-send]").click();
+    await expect(page.getByText("Rahmat! Xabaringiz yuborildi.")).toBeVisible();
+
+    const [row] = await sql<{ kind: string; message: string; error: string; kinds: string[] }>(
+      `select kind, message, context->>'error' as error, array(select e->>'k' from jsonb_array_elements(context->'errors') e) as kinds
+         from public.feedback where page like $1`,
+      [`%${PAGE_TAG}%`],
+    );
+    expect(row).toMatchObject({ kind: "complaint", message: "" });
+    expect(row!.error).toContain("Internet bilan aloqa yo'q");
+    expect(row!.kinds).toEqual(expect.arrayContaining(["action", "toast"]));
+  } finally {
+    await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
+  }
 });

@@ -198,6 +198,9 @@
   },
   "feedback": {
     "title_suggestion": "Янги таклиф",
-    "title_complaint": "Янги шикоят"
+    "title_complaint": "Янги шикоят",
+    "error": "Хато: {text}",
+    "target": "Белгиланган жой: «{label}»",
+    "with_shot": "расм билан"
   }
 }

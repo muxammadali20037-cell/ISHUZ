@@ -1622,6 +1622,7 @@ export type Database = {
       feedback: {
         Row: {
           contact: string | null;
+          context: Json | null;
           created_at: string;
           handled_at: string | null;
           handled_by: string | null;
@@ -1631,10 +1632,12 @@ export type Database = {
           message: string;
           page: string | null;
           profile_id: string | null;
+          shot_path: string | null;
           status: string;
         };
         Insert: {
           contact?: string | null;
+          context?: Json | null;
           created_at?: string;
           handled_at?: string | null;
           handled_by?: string | null;
@@ -1644,10 +1647,12 @@ export type Database = {
           message: string;
           page?: string | null;
           profile_id?: string | null;
+          shot_path?: string | null;
           status?: string;
         };
         Update: {
           contact?: string | null;
+          context?: Json | null;
           created_at?: string;
           handled_at?: string | null;
           handled_by?: string | null;
@@ -1657,6 +1662,7 @@ export type Database = {
           message?: string;
           page?: string | null;
           profile_id?: string | null;
+          shot_path?: string | null;
           status?: string;
         };
         Relationships: [
