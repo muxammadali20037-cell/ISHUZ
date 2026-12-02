@@ -76,6 +76,8 @@ export function sumDaily(rows: DailyStat[]): Record<DailyMetric, number> {
 
 export interface SidebarCounts {
   reports: number;
+  /** yangi taklif va shikoyatlar (0099; jadval bo'lmasa — 0) */
+  feedback: number;
   verifications: number;
   vacancies: number;
   reviews: number;
@@ -84,14 +86,16 @@ export interface SidebarCounts {
 /** Yon panel uchun navbatlar soni (RLS ruxsat bermasa 0 qaytadi) */
 export const getSidebarCounts = cache(async (): Promise<SidebarCounts> => {
   const supabase = await createClient();
-  const [reports, verifications, vacancies, reviews] = await Promise.all([
+  const [reports, verifications, vacancies, reviews, feedback] = await Promise.all([
     supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "open"),
     supabase.from("verification_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("vacancies").select("id", { count: "exact", head: true }).eq("status", "pending_review"),
     supabase.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("feedback").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
   return {
     reports: reports.count ?? 0,
+    feedback: feedback.count ?? 0,
     verifications: verifications.count ?? 0,
     vacancies: vacancies.count ?? 0,
     reviews: reviews.count ?? 0,

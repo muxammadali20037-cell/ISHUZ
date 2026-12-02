@@ -195,5 +195,9 @@
     "repeat_buyers": "Қайта тўлаганлар",
     "revenue": "Тушум",
     "prev": "олдинги ҳафта: {n}"
+  },
+  "feedback": {
+    "title_suggestion": "Янги таклиф",
+    "title_complaint": "Янги шикоят"
   }
 }

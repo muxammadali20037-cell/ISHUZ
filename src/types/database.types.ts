@@ -1619,6 +1619,63 @@ export type Database = {
           },
         ];
       };
+      feedback: {
+        Row: {
+          contact: string | null;
+          created_at: string;
+          handled_at: string | null;
+          handled_by: string | null;
+          id: string;
+          kind: string;
+          locale: string | null;
+          message: string;
+          page: string | null;
+          profile_id: string | null;
+          status: string;
+        };
+        Insert: {
+          contact?: string | null;
+          created_at?: string;
+          handled_at?: string | null;
+          handled_by?: string | null;
+          id?: string;
+          kind: string;
+          locale?: string | null;
+          message: string;
+          page?: string | null;
+          profile_id?: string | null;
+          status?: string;
+        };
+        Update: {
+          contact?: string | null;
+          created_at?: string;
+          handled_at?: string | null;
+          handled_by?: string | null;
+          id?: string;
+          kind?: string;
+          locale?: string | null;
+          message?: string;
+          page?: string | null;
+          profile_id?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "feedback_handled_by_fkey";
+            columns: ["handled_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "feedback_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       job_offers: {
         Row: {
           company_id: string | null;

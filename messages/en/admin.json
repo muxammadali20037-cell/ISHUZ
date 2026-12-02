@@ -40,7 +40,8 @@
     "telegram": "Telegram channel",
     "masters": "Universal masters service",
     "demo": "Sample listings",
-    "stories": "Stories"
+    "stories": "Stories",
+    "feedback": "Suggestions & complaints"
   },
   "common": {
     "done": "Done",
@@ -1141,5 +1142,21 @@
     "col_prev": "Week before",
     "up": "up",
     "down": "down"
+  },
+  "feedback": {
+    "title": "Suggestions & complaints",
+    "subtitle": "Messages from the Feedback tab on every page. New ones are also sent to Telegram.",
+    "status_new": "New",
+    "status_read": "Seen",
+    "status_done": "Done",
+    "col_message": "Message",
+    "col_from": "From",
+    "col_time": "Time",
+    "guest": "Guest",
+    "contact": "Contact",
+    "mark_read": "Mark seen",
+    "mark_done": "Mark done",
+    "reopen": "Reopen",
+    "empty": "No messages yet"
   }
 }

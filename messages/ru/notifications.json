@@ -195,5 +195,9 @@
     "repeat_buyers": "Платили повторно",
     "revenue": "Выручка",
     "prev": "неделей ранее: {n}"
+  },
+  "feedback": {
+    "title_suggestion": "Новое предложение",
+    "title_complaint": "Новая жалоба"
   }
 }

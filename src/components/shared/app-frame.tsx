@@ -1,12 +1,13 @@
 "use client";
 
 import type { SocialLink } from "@/lib/social";
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { Suspense, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { TopBar, type TopBarProps } from "./top-bar";
 import { BottomNav, SideNav } from "./app-shell";
 import { GlobalBack } from "./global-back";
 import { CookieNotice } from "./cookie-notice";
+import { FeedbackTab } from "@/features/feedback/feedback-tab";
 
 /** Qobiq ma'lumoti (serverda Shell tayyorlaydi): yuqori panel va pastki menyu */
 export interface FrameChrome {
@@ -65,6 +66,7 @@ export function AppFrame({
       <div className="flex min-h-dvh flex-col">
         <main className="flex min-w-0 flex-1 flex-col">{children}</main>
         {extras}
+        {skeleton ? null : <FeedbackSlot />}
       </div>
     );
   }
@@ -89,6 +91,8 @@ export function AppFrame({
       {footer}
       {chrome && !hideNav ? <BottomNav role={chrome.top.role} mode={chrome.top.mode} counts={chrome.top.counts} /> : null}
       {extras}
+      {/* «Fikr» — taklif va shikoyat, har sahifada (ega, 2026-12-02) */}
+      {skeleton ? null : <FeedbackSlot />}
     </div>
   );
 }
@@ -104,5 +108,14 @@ export function LoadingShell({ children, hideNav = false, bare = false }: { chil
     <AppFrame chrome={chrome} hideNav={hideNav} bare={bare} skeleton>
       {children}
     </AppFrame>
+  );
+}
+
+/** useSearchParams — Suspense ichida (statik sahifalar butunlay mijozga o'tib ketmasin) */
+function FeedbackSlot() {
+  return (
+    <Suspense fallback={null}>
+      <FeedbackTab />
+    </Suspense>
   );
 }

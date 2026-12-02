@@ -267,5 +267,18 @@
     "reason_abuse": "Haqoratli yoki nomaqbul",
     "reason_wrong_info": "Noto'g'ri yoki chalg'ituvchi",
     "reason_other": "Boshqa"
+  },
+  "feedback": {
+    "tab": "Fikr",
+    "title": "Taklif va shikoyat",
+    "desc": "Har bir xabarni o'qiymiz va saytni shunga qarab yaxshilaymiz.",
+    "kind_suggestion": "Taklif",
+    "kind_complaint": "Shikoyat",
+    "message_label": "Xabaringiz",
+    "placeholder_suggestion": "Nimani qo'shish yoki yaxshilash kerak?",
+    "placeholder_complaint": "Nima xato ishladi yoki nima yoqmadi?",
+    "contact_label": "Telefon yoki Telegram (ixtiyoriy)",
+    "contact_hint": "Javob berishimiz uchun. Boshqa hech kimga ko'rsatilmaydi.",
+    "sent": "Rahmat! Xabaringiz yuborildi."
   }
 }
