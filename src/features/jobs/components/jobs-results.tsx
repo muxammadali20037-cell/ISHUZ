@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { after } from "next/server";
+import { redirect } from "next/navigation";
+import { jobsTextFallback } from "../text-fallback";
 import { SearchX, Sparkles } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { getSession } from "@/features/auth/session";
@@ -53,6 +55,9 @@ export async function JobsResults({ params }: { params: JobsSearchParams }) {
   ) : null;
 
   if (!result.items.length) {
+    // matn bo'yicha hech narsa yo'q: imlo xatosi ("oshpas") yoki boshqa yozuv ("psixolog" — «Психолог») — topilsa o'sha natijaga
+    const fallback = await jobsTextFallback(params).catch(() => null);
+    if (fallback) redirect(jobsHref(fallback));
     const demoCategory = params.category ? await getCategoryBySlug(params.category) : null;
     const options = jobsRelaxations(params);
     const counted = await Promise.all(options.map(async (o) => ({ ...o, count: await countVacancies(o.params) })));

@@ -106,12 +106,20 @@ async function runOwnerNotices(db: Db, res: AutopostResult): Promise<void> {
     db.from("telegram_accounts").select("profile_id, telegram_user_id, bot_started, language_code").in("profile_id", owners),
     db.from("profiles").select("id, locale").in("id", owners),
   ]);
+  // allaqachon yuborilganlar bitta so'rov bilan o'tkazib yuboriladi (2026-12-02: oldin har qadamda har bir e'lon qayta
+  // "insert" qilinib, unique xatosi bilan qaytardi — kuniga ~1000 ta 409 javob va ortiqcha bazaga murojaat)
+  const keys = [...new Set((accounts ?? []).filter((a) => a.bot_started).map((a) => `dm:${a.telegram_user_id}`))];
+  const { data: done } = keys.length
+    ? await db.from("channel_posts").select("entity_id, chat_id").in("chat_id", keys).in("entity_id", items.map((i) => i.id))
+    : { data: [] as { entity_id: string; chat_id: string }[] };
+  const already = new Set((done ?? []).map((r) => `${r.chat_id}|${r.entity_id}`));
   let sent = 0;
   for (const item of items) {
     if (sent >= OWNER_PER_RUN) break;
     const tg = (accounts ?? []).find((a) => a.profile_id === item.owner);
     if (!tg?.bot_started) continue;
     const key = `dm:${tg.telegram_user_id}`;
+    if (already.has(`${key}|${item.id}`)) continue;
     const { data: claimed, error } = await db
       .from("channel_posts")
       .insert({ entity_type: item.entity, entity_id: item.id, chat_id: key, status: "claimed", attempts: 1 })

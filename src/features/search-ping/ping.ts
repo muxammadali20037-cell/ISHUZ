@@ -210,7 +210,10 @@ export async function runSearchPing(opts: { oidcToken?: string | null } = {}): P
     // urinilgan hamma tizim vaqtinchalik xato bilan yiqilgan bo'lsa — holat joyida (qayta urinish); aks holda oldinga
     const advance = !(attempts.length > 0 && attempts.every(Boolean));
     const next: PingState = { since: advance ? until : state.since, googleDay: day, googleCount };
-    await db.from("app_settings").upsert({ key: STATE_KEY, value: next as unknown as NonNullable<Json>, is_public: false }, { onConflict: "key" });
+    // holat o'zgarmagan bo'lsa yozilmaydi (2026-12-02: har tick'da bir xil qiymat bazaga qayta yozilardi)
+    if (!row || JSON.stringify(next) !== JSON.stringify(state)) {
+      await db.from("app_settings").upsert({ key: STATE_KEY, value: next as unknown as NonNullable<Json>, is_public: false }, { onConflict: "key" });
+    }
     if (changes.length) console.info("[search-ping]", JSON.stringify(result));
     return result;
   } catch (e) {

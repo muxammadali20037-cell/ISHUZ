@@ -78,7 +78,7 @@ function soft(t: string): string {
 /** O'zbek va rus qo'shimchalari: so'z boshi mos kelib, qolgani shulardan biri bo'lsa — mos */
 const SUFFIXES = [
   "", "lar", "larni", "larga", "larda", "lari", "ni", "ga", "ka", "qa", "da", "ta", "dagi", "dan", "ning", "i", "si", "imiz", "ingiz",
-  "lik", "ligi", "likka", "chi", "chilar", "a", "u", "e", "y", "om", "em", "ov", "ey", "ya", "yu", "iy", "ogo", "ami", "am", "ax", "ah",
+  "lik", "ligi", "likka", "li", "chi", "chilar", "a", "u", "e", "y", "om", "em", "ov", "ey", "ya", "yu", "iy", "ogo", "ami", "am", "ax", "ah",
 ];
 
 function tokenMatches(token: string, word: string): boolean {
@@ -258,12 +258,18 @@ function ruBase(name: string): string {
 export function buildDictionary(refs: UnderstandRefs) {
   const professions: Phrase<{ sub: NamedRef & { category_id: string } | null; cat: NamedRef | null }>[] = [];
   const catById = new Map(refs.categories.map((c) => [c.id, c]));
+  // sohaning o'z nomi ("haydovchi" — "Haydovchi" sohasi) bo'lim emas, butun soha: "Haydovchi (B toifa)" ning qavssiz nomi va
+  // "haydovchi" taxallusi B toifaga torayib, bo'limi yo'q haydovchi vakansiyalari qidiruvda chiqmasdi (audit, 2026-12-02)
+  const key = (text: string) => tokens(normalizeText(text)).map(soft).join(" ");
+  const catNames = new Map(refs.categories.map((c) => [c.id, new Set([c.name_uz, c.name_ru].map(key))]));
   for (const s of refs.subcategories) {
     if (s.slug === "other") continue;
     const value = { sub: s, cat: catById.get(s.category_id) ?? null };
+    const own = catNames.get(s.category_id);
     for (const text of [s.name_uz, s.name_ru, ...(s.aliases ?? [])]) {
       // "Haydovchi (B toifa)" → "haydovchi b toifa" va "haydovchi"
       for (const variant of [text, text.replace(/\(.*?\)/g, " ")]) {
+        if (own?.has(key(variant))) continue;
         const p = phrase(variant, value);
         if (p) professions.push(p);
       }

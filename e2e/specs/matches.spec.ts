@@ -135,3 +135,18 @@ test("moslik bildirishnomalari: ro'yxatda va sonda yo'q, Telegram'ga yuborilmayd
   ]);
   expect(rows[1]!.tg_error).not.toBe("matching_off");
 });
+
+test("moslik navbati yopiladi: fon ishi navbatdagi match_jobs ni «bajarildi (moslik o'chirilgan)» qiladi — dispatcher har daqiqada chaqirmaydi", async ({ request }) => {
+  // audit (2026-12-02): moslik o'chirilgach navbat to'lib turardi va pg_cron har daqiqada tick chaqirardi (prod: kuniga ~1700 marta)
+  const id = "7e2e0000-0000-4000-8000-0000000a0d12";
+  await sql("delete from public.match_jobs where entity_id = $1", [id]);
+  await sql("insert into public.match_jobs (entity_type, entity_id, reason, status) values ('vacancy', $1, 'published', 'queued')", [id]);
+  const tick = await request.post(`${stack.app}/api/cron/tick`, { headers: { "x-cron-secret": "e2e-cron" } });
+  expect(tick.ok()).toBe(true);
+  expect((await tick.json()).matchJobs).toBeGreaterThanOrEqual(1);
+  const [row] = await sql<{ status: string; skipped: string | null }>("select status, result->>'skipped' as skipped from public.match_jobs where entity_id = $1", [id]);
+  expect(row).toEqual({ status: "done", skipped: "matching_off" });
+  const [left] = await sql<{ queued: number }>("select count(*)::int as queued from public.match_jobs where status = 'queued'");
+  expect(left!.queued).toBe(0);
+  await sql("delete from public.match_jobs where entity_id = $1", [id]);
+});
