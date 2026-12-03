@@ -7004,6 +7004,10 @@ export type Database = {
         }[];
       };
       slugify: { Args: { input: string }; Returns: string };
+      slug_translit: { Args: { input: string }; Returns: string };
+      vacancy_slug_redirect: { Args: { p_slug: string }; Returns: string | null };
+      company_slug_redirect: { Args: { p_slug: string }; Returns: string | null };
+      master_slug_redirect: { Args: { p_slug: string }; Returns: string | null };
       stale_raw_media: {
         Args: { p_limit?: number };
         Returns: {

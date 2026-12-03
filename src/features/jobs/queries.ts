@@ -268,6 +268,21 @@ export type VacancyStub = z.infer<typeof stubSchema> & { category: RefItem | nul
  * Yopilgan / muddati o'tgan / to'xtatilgan (avval ommaviy) vakansiyaning ommaviy ko'rinishi (0069): mehmon ham ko'radi —
  * ulashilgan havola 404 emas, "yopilgan" sahifasi. Faqat nom, kompaniya, hudud, soha, holat (maxfiy maydonlar yo'q).
  */
+/**
+ * Eski manzil → hozirgi (0101): e'lon manzili o'zgargan bo'lsa (masalan, kirill → lotin), kanal postlari va ulashilgan
+ * havolalar buzilmasin. Faqat ommaga chiqqan e'lon uchun; bo'lmasa — null.
+ */
+export const getVacancySlugRedirect = cache(async (rawSlug: string): Promise<string | null> => {
+  const slug = normalizeVacancySlug(rawSlug);
+  if (!slug) return null;
+  const { data, error } = await createPublicClient().rpc("vacancy_slug_redirect", { p_slug: slug });
+  if (error) {
+    console.error("[jobs] vacancy_slug_redirect", error.message);
+    return null;
+  }
+  return data && data !== slug ? data : null;
+});
+
 export const getVacancyStub = cache(async (rawSlug: string): Promise<VacancyStub | null> => {
   const slug = normalizeVacancySlug(rawSlug);
   if (!slug) return null;

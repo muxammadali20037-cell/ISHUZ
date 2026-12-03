@@ -1,5 +1,29 @@
 # O'zgarishlar jurnali
 
+## 2026-12-03 · Ommaga chiqishdan oldingi tozalash: lotin manzillar, «Fikr» tilchasi, haftalik hisobot (`feat/launch-polish`, migratsiya 0101)
+
+Ega: "sen qilishing kerak bo'lgan hammasini qil, professional qilib".
+
+- **Manzillar faqat lotincha (0101).** Kirill sarlavhali e'lon, kompaniya va usta e'lonlarining manzili kirillcha edi
+  (`/jobs/ҳамшира-мухаммадали-…`): Google'da foiz-kodlangan uzun havola, Telegram'da sinadi; kompaniya sahifasi esa
+  umuman ochilmasdi (Next `params` kodlangan — `getCompanyBySlug` endi dekodlaydi).
+  - `public.slug_translit` + yangi `slugify` (faqat `[a-z0-9-]`, tutuq belgisi olib tashlanadi: "O'qituvchi" → `oqituvchi`);
+    ilovada `src/lib/slug-latin.ts` (usta e'loni manzili — xuddi shunday).
+  - Eski manzillar `vacancy_slug_history`, `company_slug_history`, `master_slug_history` da (trigger — har qanday manzil
+    o'zgarishida). `*_slug_redirect` funksiyalari faqat ommaga chiqqan narsaning hozirgi manzilini beradi.
+  - E'lon sahifasi: eski kirill manzil `jobs/[slug]/layout.tsx` da — loading chegarasidan yuqorida, haqiqiy **308**
+    (Google ham). Kompaniya va usta sahifalari, e'lon rasmi (`/api/promo/vacancy`) ham yo'naltiradi.
+  - Mavjud 23 ta e'lon, 1 kompaniya (va bo'lsa, usta e'lonlari) lotin manzilga o'tkaziladi; moderatsiya, holat, muddat
+    o'zgarmaydi.
+- **«Fikr» tilchasi telefonda tor:** 22 px (bosish maydoni 44 px qoladi) — karta ichidagi yozuv va tugmalarni yopmaydi
+  ("21 soat oldin" yopilardi). Ekran o'lchami oyna ochilgan paytda yoziladi (klaviatura kichraytirmasdan oldin).
+- Google orqali kirish sozlamasi: Supabase bir lahza javob bermasa, oxirgi ma'lum qiymat (tugma o'chib qolmaydi, logda xato yo'q).
+- Haftalik hisobot (rejalashtirilgan vazifa, dushanba 08:35): raqamlar, firibgarlik belgilari, fikrlar — faqat o'qish.
+- Bosh sahifa tezligi tekshirildi: mehmon uchun `/` va `/jobs` bir xil (~30–40 ms TTFB, lokal); prod'dagi farq — kirgan
+  foydalanuvchilar ulushi va sovuq ishga tushish. Kod o'zgarmadi.
+- Testlar: `slugs.test.sql`, `slug-latin.test.ts`, `slug.test.ts`, `masters/slug.test.ts` (lotin), `latin-slugs.spec.ts`;
+  `security_hardening`: anon ro'yxatiga 3 ta yo'naltirish funksiyasi (faqat manzil qaytaradi). `APPLIED_UNTIL = 100`.
+
 ## 2026-12-02 · «Fikr»: joyini barmoq bilan ko'rsatish va xatoda «Xabar berish» (`feat/feedback-context`, migratsiya 0100)
 
 Ega: "nima yoqmagani, qayerni o'zgartirish kerakligini qanday bilamiz — biror tugma yoqmasa, ishlamasa, tasvirlashga

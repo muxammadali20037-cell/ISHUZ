@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { BadgeCheck, Clock, Eye, MapPin, Star } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { getRegions, getDistricts } from "@/lib/reference";
@@ -24,6 +24,7 @@ import {
 import {
   getMasterBySlug,
   getMasterCategories,
+  getMasterSlugRedirect,
   getMasterReviews,
   searchMasters,
 } from "@/features/masters/queries";
@@ -39,8 +40,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const [{ t }, { slug }] = await Promise.all([getT(), params]);
   const m = await getMasterBySlug(slug);
-  if (!m)
+  if (!m) {
+    // eski manzil (0101: kirill → lotin yoki sarlavha tahriri) — botlar metadata bosqichidayoq 308 oladi
+    const moved = await getMasterSlugRedirect(slug);
+    if (moved) permanentRedirect(`/ustalar/${moved}`);
     return { title: t("masters.detail.not_found"), robots: { index: false } };
+  }
   return {
     title: `${m.display_name} — ${m.title} · ${t("masters.name")}`,
     description: m.description.slice(0, 160),
@@ -56,7 +61,11 @@ export async function generateMetadata({
 export default async function MasterDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
   const m = await getMasterBySlug(slug);
-  if (!m) notFound();
+  if (!m) {
+    const moved = await getMasterSlugRedirect(slug);
+    if (moved) permanentRedirect(`/ustalar/${moved}`);
+    notFound();
+  }
   const [
     { t, name, locale },
     session,

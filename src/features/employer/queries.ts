@@ -199,7 +199,35 @@ export async function searchCandidates(params: CandidateSearch): Promise<WorkerC
 const COMPANY_PUBLIC_COLUMNS =
   "id, name, slug, logo_url, phone, telegram, website, instagram, address, region_id, district_id, industry_category_id, about, size, verification_status, verified_at, is_blocked, created_by, created_at, updated_at, is_government";
 
-export const getCompanyBySlug = cache(async (slug: string): Promise<CompanyPublic | null> => {
+/** URL'dagi kompaniya manzili (Next foiz-kodlangan beradi) → bazadagi ko'rinish; g'alati qiymat — null */
+export function normalizeCompanySlug(raw: string): string | null {
+  let slug: string;
+  try {
+    slug = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  slug = slug.toLowerCase();
+  return /^[a-z0-9а-яёўқғҳ-]{1,120}$/u.test(slug) ? slug : null;
+}
+
+/** Eski kompaniya manzili → hozirgi (0101); bloklangan yoki noma'lum — null */
+export const getCompanySlugRedirect = cache(async (rawSlug: string): Promise<string | null> => {
+  const slug = normalizeCompanySlug(rawSlug);
+  if (!slug) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("company_slug_redirect", { p_slug: slug });
+  if (error) {
+    console.error("[employer] company_slug_redirect", error.message);
+    return null;
+  }
+  return data && data !== slug ? data : null;
+});
+
+export const getCompanyBySlug = cache(async (rawSlug: string): Promise<CompanyPublic | null> => {
+  // Next params foiz-kodlangan: kirill manzil avval hech qachon topilmasdi (2026-12-03 gacha "олға" — 404)
+  const slug = normalizeCompanySlug(rawSlug);
+  if (!slug) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("companies")
