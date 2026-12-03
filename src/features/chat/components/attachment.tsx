@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { withQuery } from "@/lib/query";
 import { Download, FileText, MapPin, ExternalLink } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -36,7 +37,7 @@ function useAttachmentUrl(message: ChatMessage) {
   return { url, loading: !url && ((sending && !message.deleted_at) || (query.isPending && !!path && !initial)), failed: !sending && query.isError };
 }
 
-export function ImageAttachment({ message, mine }: { message: ChatMessage; mine: boolean }) {
+function ImageAttachmentInner({ message, mine }: { message: ChatMessage; mine: boolean }) {
   const { t } = useT();
   const { url, loading, failed } = useAttachmentUrl(message);
   const [open, setOpen] = useState(false);
@@ -59,7 +60,7 @@ export function ImageAttachment({ message, mine }: { message: ChatMessage; mine:
   );
 }
 
-export function DocumentAttachment({ message, mine }: { message: ChatMessage; mine: boolean }) {
+function DocumentAttachmentInner({ message, mine }: { message: ChatMessage; mine: boolean }) {
   const { t } = useT();
   const { url, loading, failed } = useAttachmentUrl(message);
   const meta = message.attachment_meta;
@@ -89,7 +90,7 @@ export function DocumentAttachment({ message, mine }: { message: ChatMessage; mi
   );
 }
 
-export function VoiceAttachment({ message, mine }: { message: ChatMessage; mine: boolean }) {
+function VoiceAttachmentInner({ message, mine }: { message: ChatMessage; mine: boolean }) {
   const { t } = useT();
   const { url, loading, failed } = useAttachmentUrl(message);
   const duration = message.attachment_meta?.duration;
@@ -133,3 +134,12 @@ function Unavailable({ mine }: { mine: boolean }) {
   const { t } = useT();
   return <span className={cn("text-sm italic", mine ? "text-primary-foreground/90" : "text-muted-foreground")}>{t("chat.room.attachment_unavailable")}</span>;
 }
+
+/** React Query provayderi bilan (u endi ildizda emas — src/lib/query.tsx) */
+export const ImageAttachment = withQuery(ImageAttachmentInner);
+
+/** React Query provayderi bilan (u endi ildizda emas — src/lib/query.tsx) */
+export const DocumentAttachment = withQuery(DocumentAttachmentInner);
+
+/** React Query provayderi bilan (u endi ildizda emas — src/lib/query.tsx) */
+export const VoiceAttachment = withQuery(VoiceAttachmentInner);

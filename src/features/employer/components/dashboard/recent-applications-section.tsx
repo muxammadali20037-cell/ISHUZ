@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { fullName, initials } from "@/lib/format/core";
-import { formatRelative } from "@/lib/format/date";
+import { fullName, initials, formatRelative } from "@/lib/format/core";
 import { Avatar } from "@/components/ui/avatar";
 import { SectionHeader } from "@/components/ui/misc";
 import { getRecentApplications } from "../../queries";

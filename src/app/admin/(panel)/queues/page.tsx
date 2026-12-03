@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getT } from "@/lib/i18n/server";
-import { formatDateTime, formatRelative } from "@/lib/format/date";
+import { formatRelative } from "@/lib/format/core";
+import { formatDateTime } from "@/lib/format/date";
 import type { Locale } from "@/lib/i18n/config";
 import { getAdminContext } from "@/features/admin/context";
 import { getQueueStatus } from "@/features/admin/queries/panel";

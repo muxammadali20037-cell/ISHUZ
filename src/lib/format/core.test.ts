@@ -49,3 +49,39 @@ describe("formatDayMonth (date-fns'siz) = formatDate(…, \"d MMM\")", () => {
     expect(formatDayMonth(null)).toBe("");
   });
 });
+
+describe("formatRelative (date-fns'siz) = formatDistanceToNowStrict(…, { addSuffix: true })", () => {
+  it("o'tgan va kelasi vaqt, chegaralar atrofida, har til", async () => {
+    const { formatDistanceToNowStrict } = await import("date-fns");
+    const { enUS, ru, uz, uzCyrl } = await import("date-fns/locale");
+    const { formatRelative } = await import("./core");
+    const L = { uz, oz: uzCyrl, ru, en: enUS } as const;
+    const now = Date.UTC(2026, 11, 3, 10, 0, 0);
+    const M = 60_000;
+    const deltas: number[] = [];
+    for (let m = 1; m <= 130; m++) deltas.push(m * M, m * M - 29_000, m * M + 31_000);
+    for (let h = 1; h <= 30; h++) deltas.push(h * 60 * M, h * 60 * M - 29 * M, h * 60 * M + 31 * M);
+    for (let d = 1; d <= 800; d += 1) deltas.push(d * 1440 * M, d * 1440 * M + 719 * M, d * 1440 * M - 721 * M);
+    let seed = 7;
+    for (let i = 0; i < 400; i++) deltas.push(((seed = (seed * 48271) % 2147483647) % (3 * 365 * 1440)) * M + 61_000);
+    const realNow = Date.now;
+    Date.now = () => now;
+    try {
+      for (const locale of ["uz", "oz", "ru", "en"] as const) {
+        for (const delta of deltas) {
+          for (const sign of [-1, 1]) {
+            const d = new Date(now + sign * delta);
+            // bir daqiqagacha — "hozirgina" (avvalgi formatRelative ham shunday edi)
+            if (delta < 60_000) continue;
+            const want = formatDistanceToNowStrict(d, { addSuffix: true, locale: L[locale] });
+            expect(formatRelative(d, locale, now), `${locale} ${sign * delta}`).toBe(want);
+          }
+        }
+      }
+    } finally {
+      Date.now = realNow;
+    }
+    expect(formatRelative(new Date(now - 30_000), "uz", now)).toBe("hozirgina");
+    expect(formatRelative(null)).toBe("");
+  });
+});

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { withQuery } from "@/lib/query";
 import { Plus, Search, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { createClient } from "@/lib/supabase/client";
@@ -27,7 +28,7 @@ function sanitize(q: string) {
   return q.replace(/[%,()\\]/g, "").trim();
 }
 
-export function SkillsForm({ initial, suggested, categoryId }: { initial: Selected[]; suggested: Skill[]; categoryId: string | null }) {
+function SkillsFormInner({ initial, suggested, categoryId }: { initial: Selected[]; suggested: Skill[]; categoryId: string | null }) {
   const { t, tEnum, name } = useT();
   const { pending, run } = useAction();
   const [selected, setSelected] = useState<Selected[]>(initial);
@@ -156,3 +157,6 @@ export function SkillsForm({ initial, suggested, categoryId }: { initial: Select
     </EditSectionCard>
   );
 }
+
+/** React Query provayderi bilan (u endi ildizda emas — src/lib/query.tsx) */
+export const SkillsForm = withQuery(SkillsFormInner);

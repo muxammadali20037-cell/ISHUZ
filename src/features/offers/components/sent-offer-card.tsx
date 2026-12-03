@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { Clock, UserX, Briefcase } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { initials, shortName } from "@/lib/format/core";
-import { formatRelative } from "@/lib/format/date";
+import { initials, shortName, formatRelative } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { OfferSalary } from "./offer-salary";

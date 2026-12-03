@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { withQuery } from "@/lib/query";
 import { Search, Plus, X, Star } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { createClient } from "@/lib/supabase/client";
@@ -41,7 +42,7 @@ const safe = (q: string) => q.replace(/[,()%*\\"]/g, " ").trim();
  * 7-qadam: tavsiya etilgan ko'nikmalar (kategoriya bo'yicha) + barcha tasdiqlangan ko'nikmalarni qidirish + o'zingiz qo'shish.
  * Tanlangan chipga bosish: majburiy ↔ afzallik; × — olib tashlash.
  */
-export function StepSkills({ mode, vacancy, suggestedSkills }: SkillsStepProps) {
+function StepSkillsInner({ mode, vacancy, suggestedSkills }: SkillsStepProps) {
   const { t, name } = useT();
   const saver = useSaveStep(mode, vacancy.id, "skills");
   const [selected, setSelected] = useState<Selected[]>(() => vacancy.skills.map((s) => ({ id: s.skill_id, name_uz: s.name_uz, name_ru: s.name_ru, isRequired: s.is_required })));
@@ -187,3 +188,6 @@ export function StepSkills({ mode, vacancy, suggestedSkills }: SkillsStepProps) 
     </form>
   );
 }
+
+/** React Query provayderi bilan (u endi ildizda emas — src/lib/query.tsx) */
+export const StepSkills = withQuery(StepSkillsInner);

@@ -7,6 +7,8 @@ Ega: «Tezlik ishlash yumshoqligi huddi sendek bo'lsin», «seni nima ishlaring 
 - **Lug'at HTML ichida emas.** Brauzer tarjimalari (~280 KB) har sahifa HTML'i ichida kelardi (siqilganda HTML'ning ~75 %). Endi `/api/i18n/<til>-<versiya>.json` — `<head>`'da oldindan yuklanadi, bir yilga keshlanadi (versiya — mazmun xeshi), sessiyasiz (proxy ishlamaydi). Server chizishida lug'at to'g'ridan-to'g'ri. `src/lib/i18n/root.tsx`, `client-dict.ts`. Bosh sahifa HTML: 99 KB → 18 KB (gzip).
 - **`@/lib/format` bo'lindi:** `core` (yengil), `phone` (libphonenumber), `date` (date-fns). Avval yuqori panel `initials` uchun butun modulni (≈190 KB) har sahifaga olib kelardi. `formatPhone`, `postedDay`, kartadagi sana (`formatDayMonth`) — kutubxonasiz, natija bir xil (testlar solishtiradi). Eslint: `@/lib/format` (hammasi) importi taqiqlangan.
 - **Bosh sahifa suhbat kodini yuklamaydi:** `StartHome` alohida faylda (`start-home.tsx`), zaxira suhbat — `next/dynamic`.
+- **«3 soat oldin» kutubxonasiz** (`formatRelative` → `core`): e'lon kartalari har ro'yxat sahifasida date-fns'ni yuklardi; natija date-fns bilan aynan bir xil (≈26 ming holat solishtiriladi).
+- **React Query** provayderi ildizdan olindi — faqat uni ishlatadigan uch komponentda (`src/lib/query.tsx`).
 - **To'lov oynasi** (`PaymentDialogHost`) — to'lov paneli faqat oyna ochilganda yuklanadi (`payment-host.tsx`).
 - Natija (mediana, A→B): `/` — JS 384→294 KB, asosiy oqim band vaqti (TBT) 313→167 ms, skript 674→466 ms; `/jobs` — TBT 422→157 ms, skript 710→493 ms, HTML 119→39 KB.
 

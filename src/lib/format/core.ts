@@ -114,6 +114,64 @@ export function formatDayMonth(iso: string | Date | null | undefined, locale: Lo
   return locale === "uz" || locale === "oz" ? `${day}-${month}` : `${day} ${month}`;
 }
 
+const JUST_NOW: Record<Locale, string> = { uz: "hozirgina", oz: "ҳозиргина", ru: "только что", en: "just now" };
+
+type RelUnit = "minute" | "hour" | "day" | "month" | "year";
+/** Birlik so'zlari: en — [birlik, ko'plik]; ru — [1, 2–4, 5+] (o'tgan/kelasi zamonda bir xil); uz/oz — bitta shakl */
+const REL_WORDS: Record<Locale, Record<RelUnit, readonly string[]>> = {
+  uz: { minute: ["minut"], hour: ["soat"], day: ["kun"], month: ["oy"], year: ["yil"] },
+  oz: { minute: ["дақиқа"], hour: ["соат"], day: ["кун"], month: ["ой"], year: ["йил"] },
+  ru: { minute: ["минуту", "минуты", "минут"], hour: ["час", "часа", "часов"], day: ["день", "дня", "дней"], month: ["месяц", "месяца", "месяцев"], year: ["год", "года", "лет"] },
+  en: { minute: ["minute", "minutes"], hour: ["hour", "hours"], day: ["day", "days"], month: ["month", "months"], year: ["year", "years"] },
+};
+
+function relWord(locale: Locale, unit: RelUnit, n: number): string {
+  const w = REL_WORDS[locale][unit];
+  if (locale === "en") return w[n === 1 ? 0 : 1]!;
+  if (locale !== "ru") return w[0]!;
+  const r10 = n % 10, r100 = n % 100;
+  return w[r10 === 1 && r100 !== 11 ? 0 : r10 >= 2 && r10 <= 4 && (r100 < 10 || r100 > 20) ? 1 : 2]!;
+}
+
+/**
+ * "3 soat oldin" / "3 часа назад" / "через 2 дня"; bir daqiqagacha — "hozirgina". date-fns'ning formatDistanceToNowStrict
+ * (addSuffix, yaxlitlash "round") bilan aynan bir xil (core.test.ts solishtiradi), lekin kutubxonasiz — e'lon kartalari har
+ * ro'yxat sahifasida (2026-12-03, tezlik).
+ */
+export function formatRelative(iso: string | Date | null | undefined, locale: Locale = "uz", nowMs: number = Date.now()): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const t = d.getTime();
+  if (Number.isNaN(t)) return "";
+  if (Math.abs(nowMs - t) < 60_000) return JUST_NOW[locale];
+  const future = t > nowMs;
+  const [early, late] = future ? [nowMs, t] : [t, nowMs];
+  const ms = late - early;
+  const minutes = ms / 60_000;
+  const tz = (x: number) => new Date(x).getTimezoneOffset() * 60_000;
+  const normMinutes = (ms - (tz(late) - tz(early))) / 60_000;
+  const round = (x: number) => Math.round(x) || 0;
+  let unit: RelUnit, n: number;
+  if (minutes < 60) [unit, n] = ["minute", round(minutes)];
+  else if (minutes < 1440) [unit, n] = ["hour", round(minutes / 60)];
+  else if (normMinutes < 43_200) [unit, n] = ["day", round(normMinutes / 1440)];
+  else if (normMinutes < 525_600) {
+    const months = round(normMinutes / 43_200);
+    [unit, n] = months === 12 ? ["year", 1] : ["month", months];
+  } else [unit, n] = ["year", round(normMinutes / 525_600)];
+  const w = relWord(locale, unit, n);
+  switch (locale) {
+    case "uz":
+      return future ? `${n} ${w} dan keyin` : `${n} ${w} oldin`;
+    case "oz":
+      return future ? `${n} ${w}дан кейин` : `${n} ${w} олдин`;
+    case "ru":
+      return future ? `через ${n} ${w}` : `${n} ${w} назад`;
+    default:
+      return future ? `in ${n} ${w}` : `${n} ${w} ago`;
+  }
+}
+
 /** "08:00:00" (Postgres time) → "08:00" */
 export function formatWorkTime(time: string | null | undefined): string {
   if (!time) return "";

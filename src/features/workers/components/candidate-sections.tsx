@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { MapPin, Building2, GraduationCap, Languages, Star, Wallet, CalendarDays, Clock, FileCheck2, Laptop } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatMoney, formatWorkTime, initials } from "@/lib/format/core";
-import { formatDate, formatRelative } from "@/lib/format/date";
+import { formatMoney, formatWorkTime, initials, formatRelative } from "@/lib/format/core";
+import { formatDate } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";

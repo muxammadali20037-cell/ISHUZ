@@ -19,8 +19,7 @@ import {
 } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { formatWorkTime } from "@/lib/format/core";
-import { formatRelative } from "@/lib/format/date";
+import { formatWorkTime, formatRelative } from "@/lib/format/core";
 import type { SessionContext } from "@/features/auth/session";
 import { EmployerCallCard, telegramUsername } from "@/features/contacts/employer-call-card";
 import { ReportDialog } from "@/features/reports/report-dialog";
