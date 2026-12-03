@@ -103,7 +103,8 @@
     "master_experience": "Тажриба: {value} йил",
     "master_price": "Нархи: {value}",
     "gender_age": "Жинси: {gender} · Ёши: {age}",
-    "any": "фарқи йўқ"
+    "any": "фарқи йўқ",
+    "position": "Лавозим:"
   },
   "owner_post": {
     "vacancy": "✅ <b>Эълонингиз жойланди!</b>\n{title} — энди қидирувда кўринади, иш изловчилар кўради.",

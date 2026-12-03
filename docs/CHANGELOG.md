@@ -1,5 +1,10 @@
 # O'zgarishlar jurnali
 
+## 2026-12-03 — Kanal posti: «📌 Lavozim:» qatori
+
+- Telegram kanaliga chiqadigan vakansiya postida ish nomi endi alohida qatorda: «📌 Lavozim: **Elektrik**» (avval faqat «**Elektrik**» edi). Ega: «Lavozim deb, keyin elektrik desin — ajrab tursin».
+- 4 tilda kalit `bot.channel.position`. Faqat yangi postlarga ta'sir qiladi; chiqib bo'lgan postlar o'zgarmaydi.
+
 ## 2026-12-03 · Kartalar yengilroq: Avatar holatsiz, "Hozir ishchi qidirmoqda" to'lqini 3 marta (`perf/light-cards`)
 
 Ega: "boshla" (kartalarni yengillashtirish). O'lchov: lokal stend, 390 px, protsessor 4× sekin, /jobs 20 karta, A/B.

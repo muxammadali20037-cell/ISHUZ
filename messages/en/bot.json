@@ -103,7 +103,8 @@
     "master_experience": "Experience: {value} yrs",
     "master_price": "Price: {value}",
     "gender_age": "Gender: {gender} · Age: {age}",
-    "any": "any"
+    "any": "any",
+    "position": "Position:"
   },
   "owner_post": {
     "vacancy": "✅ <b>Your listing is live!</b>\n{title} — job seekers can now find it in search.",

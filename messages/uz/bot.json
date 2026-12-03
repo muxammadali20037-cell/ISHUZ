@@ -103,7 +103,8 @@
     "master_experience": "Tajriba: {value} yil",
     "master_price": "Narxi: {value}",
     "gender_age": "Jinsi: {gender} · Yoshi: {age}",
-    "any": "farqi yo'q"
+    "any": "farqi yo'q",
+    "position": "Lavozim:"
   },
   "owner_post": {
     "vacancy": "✅ <b>E'loningiz joylandi!</b>\n{title} — endi qidiruvda ko'rinadi, ish izlovchilar ko'radi.",

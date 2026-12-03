@@ -153,7 +153,8 @@ export function vacancyPost(d: VacancyPostData, t: T, base: string, link: LinkFn
   const head = [
     escapeHtml(t("bot.channel.job_tag")),
     "",
-    `<b>${escapeHtml(title)}</b>`,
+    // ega (2026-12-03): "Lavozim deb, keyin elektrik desin — ajrab tursin"
+    `📌 ${escapeHtml(t("bot.channel.position"))} <b>${escapeHtml(title)}</b>`,
     d.company ? `🏢 ${escapeHtml(sanitizeLine(d.company, 80))}` : null,
     d.remote ? `🌐 ${escapeHtml(t("bot.channel.remote"))}` : d.place ? `📍 ${escapeHtml(d.place)}` : null,
     `💰 ${escapeHtml(salary)}`,
