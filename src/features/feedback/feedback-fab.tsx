@@ -123,6 +123,13 @@ export function FeedbackFab() {
     };
   }, [allowed, measure]);
 
+  // oyna yopilgach — yopilish animatsiyasidan keyin qayta o'lchanadi (animatsiya paytidagi o'lchov eskirib qolmasin)
+  useEffect(() => {
+    if (open || !allowed) return;
+    const id = window.setTimeout(measure, 350);
+    return () => window.clearTimeout(id);
+  }, [open, allowed, measure]);
+
   // oyna bo'lagini oldindan yuklash — sahifa tinchiganda: varaqlash paytida emas (yuklangan kodni ishga tushirish asosiy
   // oqimni ~0.1 s band qiladi — o'sha payt varaqlansa, sakrash seziladi)
   useEffect(() => {

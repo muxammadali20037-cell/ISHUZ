@@ -235,8 +235,17 @@ test("rol tanlangan (ega, 2026-11-25, 2026-11-27, 2026-12-01): bosh sahifada ikk
   expect(new URL(page.url()).pathname).toBe("/");
   await expect(page.locator("[data-ai-you]")).toHaveCount(0);
   await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("worker");
+  await page.waitForTimeout(800);
   await page.locator("[data-role-splash]").click();
   await expect(page.locator("[data-role-splash]")).toHaveCount(0);
+  // butun ekranli yozuv paytidagi o'lchov «Fikr» tugmasini ekrandan chiqarib yubormaydi
+  const fab = page.locator("[data-feedback-fab]");
+  if (await fab.count()) {
+    const vh = page.viewportSize()!.height;
+    const box = (await fab.boundingBox())!;
+    expect(box.y, "«Fikr» tugmasi ekranda").toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(vh);
+  }
   // o'zi turgan bo'lim — barcha vakansiyalar ro'yxati (suhbat emas, rol o'zgarmaydi)
   await page.locator("main [data-guided-start='jobs']").click();
   await page.waitForURL((u) => new URL(u).pathname === "/search" && new URL(u).searchParams.get("mode") === "jobs");
