@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useTransition, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useSearchParams } from "next/navigation";
 import { AlertCircle, Crosshair, Lightbulb, Loader2, MessageSquareWarning, X } from "lucide-react";
@@ -25,8 +25,8 @@ export interface SheetPreset {
 
 type Target = NonNullable<FeedbackContext["target"]>;
 
-/** Brauzer o'zi biladigan ma'lumot — odam yozmaydi (0100) */
-function autoContext(): FeedbackContext {
+/** Brauzer o'zi biladigan ma'lumot — odam yozmaydi (0100). vp — oyna ochilgandagi ekran (yozayotganda klaviatura uni kichraytiradi) */
+function autoContext(vp: string | null): FeedbackContext {
   const vw = window.innerWidth, vh = window.innerHeight;
   const tg = (window as Window & { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData;
   const app: FeedbackContext["app"] = document.cookie.split("; ").includes("ib_app=android")
@@ -40,7 +40,7 @@ function autoContext(): FeedbackContext {
   return {
     device: vw < 640 ? "phone" : vw < 1024 ? "tablet" : "desktop",
     app,
-    vp: `${vw}x${vh}`,
+    vp: vp ?? `${vw}x${vh}`,
     dpr: Math.round((window.devicePixelRatio || 1) * 100) / 100,
     online: navigator.onLine,
     ...(errors.length ? { errors } : {}),
@@ -80,6 +80,11 @@ export default function FeedbackSheet({
   const [shot, setShot] = useState<string | null>(null);
   const [pointing, setPointing] = useState<null | "pick" | "capturing">(null);
   const [pending, startTransition] = useTransition();
+  // ekran o'lchami — oyna ochilgan paytda (klaviatura chiqmasdan oldin)
+  const viewport = useRef<string | null>(null);
+  useEffect(() => {
+    if (open) viewport.current = `${window.innerWidth}x${window.innerHeight}`;
+  }, [open]);
   const path = usePathname();
   const query = useSearchParams()?.toString();
   const attached = !!(shot || target || error);
@@ -97,7 +102,7 @@ export default function FeedbackSheet({
     if (!ready || pending) return;
     startTransition(async () => {
       const page = query ? `${path}?${query}` : path;
-      const context: FeedbackContext = { ...autoContext(), ...(target ? { target } : {}), ...(error ? { error } : {}) };
+      const context: FeedbackContext = { ...autoContext(viewport.current), ...(target ? { target } : {}), ...(error ? { error } : {}) };
       const res = await callAction(() => submitFeedback({ kind, message, contact, page, website, context, shot: shot ?? undefined }));
       if (!res.ok) {
         toast.error(t(`common.errors.${res.error}`), undefined, { report: false });

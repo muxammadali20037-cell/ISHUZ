@@ -1,18 +1,14 @@
+import { slugifyLatin } from "@/lib/slug-latin";
+
 /**
- * Usta e'loni manzili (`/ustalar/<slug>`): sarlavhadan + id'ning 8 belgisi. Kirill sarlavhalar kirillcha qoladi
- * (o'zbek kirill va rus: а-я, ё, ў, қ, ғ, ҳ) — shuning uchun sahifadagi tekshiruv ham shu alifboni qabul qilishi kerak.
- * Avval tekshiruv faqat lotin edi va kirill nomli e'lonlar 404 berardi (prod 2026-11-30: 7 ta faol e'londan 3 tasi).
+ * Usta e'loni manzili (`/ustalar/<slug>`): sarlavhadan + id'ning 8 belgisi, faqat lotincha (0101: kirill sarlavha ham
+ * lotinga o'giriladi — bazadagi `slugify` bilan bir xil). Eski kirill manzillar (2026-12-03 gacha yaratilganlar) bazada
+ * `master_slug_history` orqali yangisiga yo'naltiriladi, shuning uchun sahifadagi tekshiruv kirillni ham qabul qiladi.
  */
 const SLUG_CHARS = "a-z0-9а-яёўқғҳ";
 
 export function masterSlug(title: string, id: string): string {
-  const base = title
-    .toLowerCase()
-    .replace(/[ʻʼ'’`]/g, "")
-    .replace(new RegExp(`[^${SLUG_CHARS}]+`, "giu"), "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60)
-    .replace(/-+$/g, "");
+  const base = slugifyLatin(title).slice(0, 60).replace(/-+$/g, "");
   return `${base || "usta"}-${id.slice(0, 8)}`;
 }
 

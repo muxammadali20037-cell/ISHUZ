@@ -3,7 +3,7 @@ import { getT } from "@/lib/i18n/server";
 import { localizedName, makeT, makeTEnum } from "@/lib/i18n/translate";
 import { allowRate } from "@/lib/rate-limit";
 import { clientIp, ipBucket, subjectHash } from "@/lib/security/request";
-import { getVacancyBySlug } from "@/features/jobs/queries";
+import { getVacancyBySlug, getVacancySlugRedirect } from "@/features/jobs/queries";
 import { PROMO_SIZES, PromoCard, promoTheme, twemojiCode, type PromoFormat } from "@/features/promo/card";
 import { buildPromoData } from "@/features/promo/data";
 import { BRAND } from "@/config/brand";
@@ -42,7 +42,7 @@ async function loadSticker(emoji: string): Promise<string | null> {
  */
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  // slugify: lotin, raqam, kirill (o'zbek harflari bilan) va chiziqcha
+  // manzil: lotin, raqam va chiziqcha; kirill — faqat eski manzillar (0101 dan oldingi), yangisiga yo'naltiriladi
   let plain = slug;
   try {
     plain = decodeURIComponent(slug);
@@ -54,7 +54,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const ipHash = subjectHash("ip", ipBucket(clientIp(req.headers)));
   if (!(await allowRate(`promo:ip:${ipHash}`, 120, 600))) return new Response("Too many requests", { status: 429, headers: { "Retry-After": "600" } });
   const vacancy = await getVacancyBySlug(slug);
-  if (!vacancy) return new Response("Not found", { status: 404 });
+  if (!vacancy) {
+    // eski manzil (0101) — rasm ham yangi manzilga (kanal postlaridagi eski havolalar)
+    const moved = await getVacancySlugRedirect(slug);
+    if (!moved) return new Response("Not found", { status: 404 });
+    const to = new URL(req.url);
+    to.pathname = `/api/promo/vacancy/${moved}`;
+    return Response.redirect(to, 308);
+  }
 
   const f = new URL(req.url).searchParams.get("f");
   const cache = { "Cache-Control": vacancy.status === "active" ? "public, max-age=600, s-maxage=3600" : "private, no-store" };

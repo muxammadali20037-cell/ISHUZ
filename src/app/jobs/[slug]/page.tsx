@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getSession } from "@/features/auth/session";
 import { ClosedVacancy } from "@/features/jobs/components/closed-vacancy";
 import { JobPostingJsonLd } from "@/features/jobs/components/job-posting-jsonld";
 import { VacancyDetail } from "@/features/jobs/components/vacancy-detail";
 import { vacancyMetadata } from "@/features/jobs/metadata";
-import { getVacancyBySlug, getVacancyStub, getVacancyViewerState, recordVacancyView } from "@/features/jobs/queries";
+import { getVacancyBySlug, getVacancySlugRedirect, getVacancyStub, getVacancyViewerState, recordVacancyView } from "@/features/jobs/queries";
 import { getT } from "@/lib/i18n/server";
 import { SeekerPreviewBanner } from "@/features/jobs/components/seeker-preview-banner";
 import type { VacancyViewerState } from "@/features/jobs/types";
@@ -20,7 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const vacancy = await getVacancyBySlug(slug);
   if (!vacancy) {
-    const [{ t }, stub] = await Promise.all([getT(), getVacancyStub(slug)]);
+    const [{ t }, stub, moved] = await Promise.all([getT(), getVacancyStub(slug), getVacancySlugRedirect(slug)]);
+    // eski manzil (0101) — qidiruv botlari metadata bosqichidayoq 308 oladi
+    if (moved) permanentRedirect(`/jobs/${moved}`);
     if (stub) return { title: t("jobs.closed.meta_title", { title: stub.title }), robots: { index: false, follow: true } };
     return { title: t("common.errors.not_found"), robots: { index: false } };
   }
@@ -36,7 +38,9 @@ export default async function VacancyPage({ params, searchParams }: Props) {
   const wantsPreview = (await searchParams)?.[SEEKER_PREVIEW_PARAM] === SEEKER_PREVIEW_VALUE;
   const [vacancy, session] = await Promise.all([getVacancyBySlug(slug), getSession()]);
   if (!vacancy) {
-    const stub = await getVacancyStub(slug);
+    const [stub, moved] = await Promise.all([getVacancyStub(slug), getVacancySlugRedirect(slug)]);
+    // eski manzil (masalan, kirill → lotin, 0101): kanal postlari va ulashilgan havolalar yangi manzilga
+    if (moved) permanentRedirect(`/jobs/${moved}`);
     if (!stub) notFound();
     return <ClosedVacancy stub={stub} />;
   }

@@ -147,6 +147,18 @@ export async function searchMasters(
 }
 
 /** Bitta e'lon (faqat faol); topilmasa null */
+/** Eski usta e'loni manzili → hozirgi (0101: kirill → lotin, sarlavha tahrirlanganda ham); faol bo'lmasa — null */
+export const getMasterSlugRedirect = cache(async (rawSlug: string): Promise<string | null> => {
+  const slug = normalizeMasterSlug(rawSlug);
+  if (!slug) return null;
+  const { data, error } = await createPublicClient().rpc("master_slug_redirect", { p_slug: slug });
+  if (error) {
+    console.error("[masters] master_slug_redirect", error.code, error.message);
+    return null;
+  }
+  return data && data !== slug ? data : null;
+});
+
 export const getMasterBySlug = cache(
   async (rawSlug: string): Promise<MasterDetail | null> => {
     const slug = normalizeMasterSlug(rawSlug);

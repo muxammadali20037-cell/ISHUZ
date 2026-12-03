@@ -4,17 +4,17 @@ import { isMasterSlug, masterSlug, normalizeMasterSlug } from "./slug";
 const ID = "decadac4-1111-4222-8333-444455556666";
 
 describe("masterSlug", () => {
-  it("lotin, o'zbek kirill va rus sarlavhalar", () => {
+  it("lotin, o'zbek kirill va rus sarlavhalar — manzil faqat lotincha (0101)", () => {
     expect(masterSlug("G'isht terish", ID)).toBe("gisht-terish-decadac4");
-    expect(masterSlug("Кондиционер устаси", ID)).toBe("кондиционер-устаси-decadac4");
-    expect(masterSlug("Кондиционер ўрнатиш", ID)).toBe("кондиционер-ўрнатиш-decadac4");
-    expect(masterSlug("Разнорабочий / грузчик", ID)).toBe("разнорабочий-грузчик-decadac4");
+    expect(masterSlug("Кондиционер устаси", ID)).toBe("konditsioner-ustasi-decadac4");
+    expect(masterSlug("Кондиционер ўрнатиш", ID)).toBe("konditsioner-ornatish-decadac4");
+    expect(masterSlug("Разнорабочий / грузчик", ID)).toBe("raznorabochiy-gruzchik-decadac4");
     expect(masterSlug("!!!", ID)).toBe("usta-decadac4");
   });
 });
 
 describe("isMasterSlug", () => {
-  it("yaratilgan har qanday slug sahifada ochiladi (avval kirill 404 berardi)", () => {
+  it("yaratilgan har qanday slug sahifada ochiladi; eski kirill manzillar ham qabul qilinadi (yo'naltirish uchun)", () => {
     for (const t of ["G'isht terish", "Кондиционер устаси", "Кондиционер ўрнатиш", "Токар", "Қурувчи ҳамда ғишт терувчи", "Ёғоч", "Razna rabochi"]) {
       expect(isMasterSlug(masterSlug(t, ID))).toBe(true);
     }

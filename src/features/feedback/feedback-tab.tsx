@@ -77,12 +77,13 @@ export function FeedbackTab() {
           setMounted(true);
           setOpen(true);
         }}
-        // bosish maydoni 44 px (a11y), ko'rinadigan tilcha — 36 px: chap 8 px shaffof
+        // bosish maydoni 44 px (a11y). Ko'rinadigan tilcha: telefonda 22 px — sahifa chetidagi 16 px bo'shliqdan atigi 6 px
+        // chiqadi va karta ichidagi yozuv/tugmalarni yopmaydi (2026-12-03: "21 soat oldin" yopilardi); kattaroq ekranda 36 px
         className="press group fixed right-0 top-[58%] z-30 flex w-11 justify-end print:hidden"
       >
-        <span className="flex w-9 flex-col items-center gap-1.5 rounded-l-xl bg-primary py-3 text-primary-foreground shadow-md transition-colors group-hover:bg-primary-hover">
-          <MessageSquareText className="size-[18px]" aria-hidden />
-          <span className="text-xs font-bold leading-none tracking-wide [writing-mode:vertical-rl] rotate-180">{t("common.feedback.tab")}</span>
+        <span className="flex w-[22px] flex-col items-center gap-1 rounded-l-lg bg-primary py-2.5 text-primary-foreground shadow-md transition-colors group-hover:bg-primary-hover sm:w-9 sm:gap-1.5 sm:rounded-l-xl sm:py-3">
+          <MessageSquareText className="size-3.5 sm:size-[18px]" aria-hidden />
+          <span className="text-2xs font-bold leading-none tracking-wide [writing-mode:vertical-rl] rotate-180 sm:text-xs">{t("common.feedback.tab")}</span>
         </span>
       </button>
       {mounted ? <FeedbackSheet open={open} onOpenChange={setOpen} returnFocus={button} preset={preset} /> : null}

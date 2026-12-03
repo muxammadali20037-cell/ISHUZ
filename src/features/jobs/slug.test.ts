@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeVacancySlug } from "./slug";
+import { isLegacyCyrillicSlug, normalizeVacancySlug } from "./slug";
 
 describe("normalizeVacancySlug (public.slugify bilan bir xil alifbo)", () => {
   it("lotin va kirill (ruscha, o'zbekcha) slug qabul qilinadi", () => {
@@ -14,5 +14,14 @@ describe("normalizeVacancySlug (public.slugify bilan bir xil alifbo)", () => {
     expect(normalizeVacancySlug("a'; drop table--")).toBeNull();
     expect(normalizeVacancySlug("%E0%A4%A")).toBeNull();
     expect(normalizeVacancySlug("ab")).toBeNull();
+  });
+});
+
+describe("isLegacyCyrillicSlug (eski kirill manzil — yo'naltirish uchun)", () => {
+  it("kirill — ha (kodlangan bo'lsa ham), lotin — yo'q", () => {
+    expect(isLegacyCyrillicSlug("ҳамшира-мухаммадали-toshkent-shahri-4dea0a")).toBe(true);
+    expect(isLegacyCyrillicSlug(encodeURIComponent("ҳамшира-мухаммадали-4dea0a"))).toBe(true);
+    expect(isLegacyCyrillicSlug("hamshira-muxammadali-toshkent-shahri-4dea0a")).toBe(false);
+    expect(isLegacyCyrillicSlug("%E0%A4%A")).toBe(false);
   });
 });
