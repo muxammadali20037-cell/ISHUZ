@@ -217,7 +217,7 @@ export function JobPeekRow({ job }: { job: JobCardData }) {
   const posted = usePosted();
   const org = job.employer_name ?? job.title;
   return (
-    <Link href={`/jobs/${job.slug}`} className="relative flex gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:border-primary/40">
+    <Link href={`/jobs/${job.slug}`} prefetch={false} className="relative flex gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:border-primary/40">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-primary-soft text-lg font-extrabold uppercase text-primary-ink" aria-hidden>
         {org.trim().slice(0, 1)}
       </span>
@@ -280,7 +280,7 @@ export function JobResultCard({
     <article className={cardCls}>
       <HoverLine />
       <h3 className={cn("line-clamp-2 break-words text-lg font-bold leading-snug", saved !== undefined && "pr-10")}>
-        <Link href={`/jobs/${job.slug}`} className={stretched}>
+        <Link href={`/jobs/${job.slug}`} prefetch={false} className={stretched}>
           {job.title}
         </Link>
       </h3>
@@ -388,7 +388,7 @@ export function WorkerResultCard({ worker, imageUrl, saved, savedRefresh }: { wo
         />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-lg font-bold leading-snug">
-            <Link href={`/listing/${worker.id}`} className={stretched}>
+            <Link href={`/listing/${worker.id}`} prefetch={false} className={stretched}>
               {fullName}
             </Link>
           </h3>
@@ -436,7 +436,7 @@ const compactRow = "press flex min-h-16 items-center gap-3 rounded-xl border bor
 export function JobCompactRow({ job }: { job: JobCardData }) {
   const place = usePlace();
   return (
-    <Link href={`/jobs/${job.slug}`} className={compactRow}>
+    <Link href={`/jobs/${job.slug}`} prefetch={false} className={compactRow}>
       <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-ink" aria-hidden>
         <CategoryIcon name={job.category_icon} className="size-6" />
       </span>
@@ -458,7 +458,7 @@ export function WorkerCompactRow({ worker }: { worker: WorkerCardData }) {
     : (worker.headline ?? "");
   const exp = levelToExperience(worker.experience_level);
   return (
-    <Link href={`/listing/${worker.id}`} className={compactRow}>
+    <Link href={`/listing/${worker.id}`} prefetch={false} className={compactRow}>
       <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-ink" aria-hidden>
         <CategoryIcon name={worker.category_icon} className="size-6" />
       </span>

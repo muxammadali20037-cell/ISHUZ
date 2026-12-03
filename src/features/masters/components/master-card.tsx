@@ -84,6 +84,7 @@ export async function MasterCard({
     >
       <Link
         href={href}
+        prefetch={false}
         className="relative block aspect-[4/3] bg-primary-soft"
         aria-label={t("masters.card.open")}
       >
@@ -131,6 +132,7 @@ export async function MasterCard({
         <h3 className="text-base font-bold leading-snug">
           <Link
             href={href}
+            prefetch={false}
             className="after:absolute after:inset-0 after:content-['']"
           >
             {m.display_name}
