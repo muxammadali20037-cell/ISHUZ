@@ -8,7 +8,7 @@ import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { noteError, registerFeedbackOpener } from "@/lib/feedback-bus";
 import { useFeedbackAllowed } from "./anchor";
-import { bottomBarsHeight } from "./fab-position";
+import { bottomBarsHeight, interactiveTopUnder } from "./fab-position";
 import type { SheetPreset } from "./feedback-sheet";
 
 const loadSheet = () => import("./feedback-sheet");
@@ -17,6 +17,13 @@ const FeedbackSheet = dynamic(loadSheet, { ssr: false });
 
 /** pastga yopishgan panel (pastki menyu, "Bog'lanish", yozish maydoni) ustidan oraliq */
 const GAP = 12;
+const SIZE = 48;
+
+/**
+ * Suhbat ekranlari (xabarlar, "Qidiruv" suhbati, Yordamchi) — o'z yozish maydoni va "Yuborish" tugmasi bor; dumaloq tugma
+ * u yerda chiqmaydi (yuborish tugmasini yopardi). Xato xabaridagi «Xabar berish» u yerda ham ishlaydi.
+ */
+const NO_FAB = [/^\/messages\/.+/, /^\/chat(\/|$)/, /^\/ai(\/|$)/];
 
 /**
  * «Fikr» — pastki o'ng burchakda oq dumaloq tugma (ega, 2026-12-03, B varianti: "fikr degan tugma juda xunuk, siljishi
@@ -46,10 +53,25 @@ export function FeedbackFab() {
     return () => cancelAnimationFrame(id);
   }, [allowed]);
 
+  // panellarsiz (lift = 0) holatdagi pastki oraliq (px) — CSS'dan (xavfsiz hudud bilan) bir marta o'qiladi
+  const restBottom = useRef<number | null>(null);
   const measure = useCallback(() => {
-    const vw = window.innerWidth;
-    const probeX = vw - (vw >= 768 ? 24 : 16) - 24;
-    setLift(bottomBarsHeight(probeX, (el) => !!el.closest("[data-feedback-fab], [data-shot-skip]")));
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const right = vw >= 768 ? 24 : 16;
+    const skip = (el: Element) => !!el.closest("[data-feedback-fab], [data-shot-skip]");
+    let next = bottomBarsHeight(vw - right - SIZE / 2, skip);
+    // sahifa varaqlanmasa — pastdagi tugma va maydonlar ham joyidan siljimaydi: ularni yopmaslik uchun ustiga chiqadi
+    const el = button.current;
+    if (el && document.documentElement.scrollHeight <= vh + 1) {
+      if (restBottom.current === null && !el.style.bottom) restBottom.current = parseFloat(getComputedStyle(el).bottom) || 16;
+      for (let i = 0; i < 3; i++) {
+        const bottom = next > 0 ? next + GAP : (restBottom.current ?? 16);
+        const top = interactiveTopUnder({ left: vw - right - SIZE, right: vw - right, top: vh - bottom - SIZE, bottom: vh - bottom }, skip);
+        if (top === null) break;
+        next = Math.max(next, Math.round(vh - top));
+      }
+    }
+    setLift(next);
   }, []);
 
   // sahifa almashdi: ko'rinadi va qayta o'lchanadi (kontent oqim bilan keladi — bir necha marta)
@@ -158,7 +180,7 @@ export function FeedbackFab() {
   }, []);
 
   const sheet = mounted ? <FeedbackSheet open={open} onOpenChange={setOpen} returnFocus={button} preset={preset} /> : null;
-  if (!allowed) return open ? sheet : null;
+  if (!allowed || NO_FAB.some((re) => re.test(pathname))) return open || mounted ? sheet : null;
   const visible = shown && !hidden;
   return (
     <>

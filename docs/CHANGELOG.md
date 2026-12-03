@@ -12,6 +12,10 @@ Ega: "tezlik, ishlash yumshoqligi xuddi Claude'dek bo'lsin; «Fikr» tugmasi jud
     `fab-position.ts`: tugma joyidan pastdan yuqoriga `elementsFromPoint` (butun sahifani aylanmasdan).
   - Pastga varaqlaganda yumshoq yashirinadi (200 ms), tepaga qaytganda chiqadi; sahifa oxirida va yozayotganda
     (klaviatura) — yashirin. Sahifa oxirida tugma uchun joy (`--fab-space`) — pastki havolalar ostida qolmaydi.
+  - Suhbat ekranlarida (`/messages/[id]`, `/chat`, `/ai`) dumaloq tugma yo'q — "Yuborish"ni yopardi (CI topdi);
+    «Xabar berish» u yerda ham ishlaydi. Sahifa varaqlanmasa — pastdagi tugma/maydon ustiga chiqadi (`interactiveTopUnder`).
+  - Belgi (`FeedbackAnchor`) sahifa↔skelet almashinuvida bir lahza yo'qolsa ham tugma o'chmaydi (400 ms kutish).
+- Arizalar va takliflar bo'limi tablari 44 px (a11y qoidasi; ma'lumot bo'lganda 36 px edi).
 - **Varaqlash silliqligi:** ro'yxatdagi kartalar (e'lon, ishchi, usta, natijalar) endi ko'rinishga kirganda oldindan
   yuklanmaydi (`prefetch={false}`): varaqlaganda har karta uchun so'rov va tahlil asosiy oqimni band qilardi, internet
   ham sarflanardi; bosilganda skelet baribir darhol chiqadi. Telefonda (sensorli ekran) yuqori panel va bosh sahifa

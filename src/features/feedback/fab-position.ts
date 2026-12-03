@@ -29,3 +29,30 @@ function fixedBarAt(x: number, y: number, skip: (el: Element) => boolean): Eleme
   }
   return null;
 }
+
+const INTERACTIVE = "button, input, textarea, select, [role='button'], [contenteditable='true'], a[href]";
+
+/**
+ * Sahifaning o'zi varaqlanmaydigan bo'lsa (masalan, ichki ro'yxat aylanadigan ekran), pastdagi tugma va maydonlar ham
+ * "qotirilgan"dek: «Fikr» tugmasi ularni yopmasin. rect — tugmaning taxminiy o'rni; uning ostidagi bosiladigan narsaning
+ * eng yuqori cheti (bo'lmasa — null). Katta "butun karta" havolalari hisobga olinmaydi.
+ */
+export function interactiveTopUnder(rect: { left: number; top: number; right: number; bottom: number }, skip: (el: Element) => boolean): number | null {
+  const pts: [number, number][] = [
+    [(rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2],
+    [rect.left + 6, rect.top + 6],
+    [rect.right - 6, rect.top + 6],
+    [rect.left + 6, rect.bottom - 6],
+    [rect.right - 6, rect.bottom - 6],
+  ];
+  let top: number | null = null;
+  for (const [x, y] of pts) {
+    const hit = document.elementsFromPoint(x, y).find((el) => !skip(el));
+    const target = hit?.closest(INTERACTIVE);
+    if (!target) continue;
+    const r = target.getBoundingClientRect();
+    if (r.height > 120) continue;
+    top = top === null ? r.top : Math.min(top, r.top);
+  }
+  return top;
+}

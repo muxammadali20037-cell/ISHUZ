@@ -8,16 +8,31 @@ import { useEffect, useSyncExternalStore } from "react";
  * Admin panel, kirish oqimi kabi AppFrame'siz sahifalarda belgi yo'q — tugma ham yo'q.
  */
 let anchors = 0;
+let visible = false;
+let offTimer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
 
 export function FeedbackAnchor() {
   useEffect(() => {
     anchors += 1;
-    emit();
+    clearTimeout(offTimer);
+    if (!visible) {
+      visible = true;
+      emit();
+    }
     return () => {
       anchors -= 1;
-      emit();
+      // sahifa → skelet → sahifa almashinuvida belgi bir lahza 0 bo'lishi mumkin: darhol o'chirmaymiz (tugma o'chib-yonmasin)
+      if (anchors === 0) {
+        clearTimeout(offTimer);
+        offTimer = setTimeout(() => {
+          if (anchors === 0 && visible) {
+            visible = false;
+            emit();
+          }
+        }, 400);
+      }
     };
   }, []);
   return null;
@@ -31,7 +46,7 @@ function subscribe(fn: () => void) {
 export function useFeedbackAllowed(): boolean {
   return useSyncExternalStore(
     subscribe,
-    () => anchors > 0,
+    () => visible,
     () => false,
   );
 }

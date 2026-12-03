@@ -14,7 +14,7 @@ function Count({ n, accent }: { n: number; accent?: boolean }) {
 /** Yangi / Javob berilgan (URL ?tab=) + Arizalar havolasi */
 export function OffersTabs({ active, counts }: { active: OffersTab; counts: Record<OffersTab, number> }) {
   const { t } = useT();
-  const base = "flex flex-1 items-center justify-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors";
+  const base = "flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors";
   const idle = "text-muted-foreground hover:text-foreground";
   const on = "bg-card text-foreground shadow-sm";
   return (
