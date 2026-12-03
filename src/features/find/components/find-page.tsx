@@ -4,7 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Search, X } from "lucide-react";
 import { after } from "next/server";
 import { getT } from "@/lib/i18n/server";
-import { formatMoneyShort } from "@/lib/format";
+import { formatMoneyShort } from "@/lib/format/core";
 import { getSession } from "@/features/auth/session";
 import { trackServer } from "@/features/analytics/server";
 import type { District, Region } from "@/lib/reference";

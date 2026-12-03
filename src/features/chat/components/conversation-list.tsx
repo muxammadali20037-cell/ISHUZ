@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/misc";
 import { toast } from "@/components/ui/toast";
-import { formatRelative } from "@/lib/format";
+import { formatRelative } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import { chatErrorText } from "../errors";
 import type { ConversationListItem } from "../types";

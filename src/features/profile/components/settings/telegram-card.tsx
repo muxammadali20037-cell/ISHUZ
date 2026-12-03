@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { BadgeCheck, ExternalLink, Send } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { useTelegram } from "@/lib/telegram/provider";
-import { formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format/date";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";

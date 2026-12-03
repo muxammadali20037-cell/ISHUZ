@@ -3,7 +3,7 @@ import "server-only";
 import { getServerEnv, testOnlyOverride } from "@/lib/env";
 import { escapeHtml, miniAppBaseUrl, type ReplyMarkup } from "@/lib/telegram/bot";
 import { localizedName, makeT, makeTEnum } from "@/lib/i18n/translate";
-import { formatSalaryWithPeriod } from "@/lib/format";
+import { formatSalaryWithPeriod } from "@/lib/format/core";
 import type { createAdminClient } from "@/lib/supabase/admin";
 import type { Json, Tables, TablesUpdate } from "@/types/database.types";
 import { MATCH_ALERT_KINDS, MATCH_NOTIFICATION_TYPES, isMatchNotification } from "@/features/matching/off";

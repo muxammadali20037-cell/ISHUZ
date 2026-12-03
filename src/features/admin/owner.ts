@@ -1,4 +1,4 @@
-import { normalizePhone } from "@/lib/format";
+import { normalizePhone } from "@/lib/format/phone";
 
 /**
  * SUPER_ADMIN_PHONES ("+998 90 123 45 67, 998911234567") → E.164 ro'yxati.

@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { LocateFixed, Search, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatMoneyShort } from "@/lib/format";
+import { formatMoneyShort } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import type { Category, District, Language, Region, Subcategory } from "@/lib/reference";
 import { CategoryIcon } from "@/components/shared/category-icon";

@@ -6,7 +6,7 @@ import en from "../../../messages/en/legal.json";
 import oz from "../../../messages/oz/legal.json";
 import { getLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format/core";
 import { getServerEnv } from "@/lib/env";
 import { localeAlternates } from "@/lib/seo";
 import { Shell } from "@/components/shared/shell";

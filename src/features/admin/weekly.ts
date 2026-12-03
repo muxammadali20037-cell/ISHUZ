@@ -1,5 +1,5 @@
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
-import { TASHKENT_TZ } from "@/lib/format";
+import { TASHKENT_TZ } from "@/lib/format/core";
 
 /**
  * Haftalik raqamlar (birinchi daromad yo'l xaritasi, 8-bo'lim: "Nimani o'lchaymiz"). Sof modul — hafta chegaralari va

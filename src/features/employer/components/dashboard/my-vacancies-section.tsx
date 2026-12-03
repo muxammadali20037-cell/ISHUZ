@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Eye, Inbox } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatRelative } from "@/lib/format";
+import { formatRelative } from "@/lib/format/core";
 import { SectionHeader } from "@/components/ui/misc";
 import { getMyVacancies } from "../../queries";
 import { VacancyStatusBadge } from "./status-badge";

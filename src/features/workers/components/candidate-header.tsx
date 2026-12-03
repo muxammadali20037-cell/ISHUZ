@@ -1,7 +1,7 @@
 import { LiveStatus } from "@/features/find/components/result-cards";
 import { MapPin, Briefcase, ShieldCheck, Eye, Clock } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { ageFromBirthDate, formatRelative, initials, shortName } from "@/lib/format";
+import { ageFromBirthDate, initials, shortName, formatRelative } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";

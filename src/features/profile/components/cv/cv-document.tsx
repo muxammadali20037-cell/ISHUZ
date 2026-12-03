@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import { Download, Link2, Mail, MapPin, Phone, Printer, Send, Share2 } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatDate, formatMoney, formatPhone, fullName, initials } from "@/lib/format";
+import { formatMoney, formatPhone, fullName, initials } from "@/lib/format/core";
+import { formatDate } from "@/lib/format/date";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/checkbox";

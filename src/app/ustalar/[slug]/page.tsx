@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { BadgeCheck, Clock, Eye, MapPin, Star } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { getRegions, getDistricts } from "@/lib/reference";
-import { formatRelative, initials } from "@/lib/format";
+import { initials, formatRelative } from "@/lib/format/core";
 import { getSession } from "@/features/auth/session";
 import { vacancyPhotoUrl } from "@/features/post/photo";
 import { MastersShell } from "@/features/masters/components/masters-shell";

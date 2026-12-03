@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getT } from "@/lib/i18n/server";
-import { formatMoneyShort } from "@/lib/format";
+import { formatMoneyShort } from "@/lib/format/core";
 import { getDistricts, getRegions } from "@/lib/reference";
 import type { SessionContext } from "@/features/auth/session";
 import { savedIdSet } from "@/features/saved/queries";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/format/date";
 import { getAdminContext } from "@/features/admin/context";
 import { AdminPageHeader, Forbidden, QueryError } from "@/features/admin/components/notes";
 import { Badge } from "@/components/ui/badge";

@@ -1,4 +1,4 @@
-import { normalizePhone } from "@/lib/format";
+import { normalizePhone } from "@/lib/format/phone";
 import { parseMoney } from "./money";
 import { EXTRA_KEYS, hoursRelevant, scheduleRelevant, type ExtraKey } from "./requirements";
 import type { VacancyDraft } from "./types";

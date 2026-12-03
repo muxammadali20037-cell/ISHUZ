@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { Check, ChevronLeft, Clock3, Phone, Plus, Search, Sparkles } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { callAction } from "@/lib/action-call";
-import { normalizePhone } from "@/lib/format";
+import { normalizePhone } from "@/lib/format/phone";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

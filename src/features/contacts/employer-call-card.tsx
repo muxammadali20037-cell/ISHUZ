@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LogIn, Phone, Send } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatPhone, telHref } from "@/lib/format";
+import { formatPhone, telHref } from "@/lib/format/core";
 import { CopyButton } from "./copy-button";
 import { ContactCard } from "./contact-card";
 import { RevealPhone } from "./reveal-phone";

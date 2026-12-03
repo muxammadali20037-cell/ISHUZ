@@ -1,4 +1,4 @@
-import { formatSalaryWithPeriod } from "@/lib/format";
+import { formatSalaryWithPeriod } from "@/lib/format/core";
 
 /**
  * Kanalga avtomatik e'lon matni (sof funksiyalar): vakansiya va ishchi e'loni (ega, 2026-11-14: "ish beruvchilar kanaliga —

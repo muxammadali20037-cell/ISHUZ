@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, Landmark, SlidersHorizontal } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatMoneyShort } from "@/lib/format";
+import { formatMoneyShort } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import { FilterChip } from "@/components/ui/chip";
 import { clearFilters, countActiveFilters, jobsHref, parseJobsSearchParams, type JobsSearchParams } from "../search-params";

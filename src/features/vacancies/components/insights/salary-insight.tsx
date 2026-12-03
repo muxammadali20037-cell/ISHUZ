@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { TrendingUp } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format/core";
 import type { Enums } from "@/types/database.types";
 import { getSalaryInsight, type SalaryInsight } from "../../insights";
 

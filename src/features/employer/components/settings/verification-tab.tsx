@@ -2,7 +2,7 @@
 
 import { Check, Clock, FileSearch, ShieldAlert, ShieldCheck, ShieldX, type LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { VerificationForm } from "@/features/verification/components/verification-form";
 import type { VerificationRequestRow, VerificationStatus } from "../../types";

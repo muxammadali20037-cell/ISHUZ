@@ -8,7 +8,7 @@ import { z } from "zod";
 import { BriefcaseBusiness, ChevronLeft, ChevronRight, Clock, MapPin, Pencil, Phone, Wifi } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { formatMoney, formatPhone, telHref } from "@/lib/format";
+import { formatMoney, formatPhone, telHref } from "@/lib/format/core";
 import { getSession } from "@/features/auth/session";
 import { Shell } from "@/components/shared/shell";
 import { Button } from "@/components/ui/button";

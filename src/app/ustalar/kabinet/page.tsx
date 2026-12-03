@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Eye, Inbox, Pencil, PhoneCall, Plus, Star } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatPhone, formatRelative } from "@/lib/format";
+import { formatPhone, formatRelative } from "@/lib/format/core";
 import { requireSession } from "@/features/auth/session";
 import { MastersShell } from "@/features/masters/components/masters-shell";
 import { CategoryIcon } from "@/features/masters/components/category-icon";

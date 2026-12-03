@@ -3,7 +3,7 @@ import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { getServerEnv } from "@/lib/env";
-import { normalizePhone } from "@/lib/format";
+import { normalizePhone } from "@/lib/format/phone";
 import { parseOwnerPhones } from "@/features/admin/owner";
 import { logSecurityEvent } from "@/lib/security/events";
 import { storeReviewEnabled, STORE_REVIEW_EMAIL, STORE_REVIEW_PROFILE_ID } from "./store-review-config";

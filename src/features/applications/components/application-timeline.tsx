@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { Check, X, Undo2, Circle } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { STATUS_TONE, type ApplicationEvent, type ApplicationStatus } from "../types";
 import { actorRole, buildTimeline, systemNote, type TimelineStep } from "../timeline";

@@ -2,7 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { makeT } from "@/lib/i18n/translate";
-import { formatSalaryWithPeriod } from "@/lib/format";
+import { formatSalaryWithPeriod } from "@/lib/format/core";
 import { sanitizeLine } from "@/features/telegram-channel/autopost-format";
 import type { PostCardData } from "./post-card";
 

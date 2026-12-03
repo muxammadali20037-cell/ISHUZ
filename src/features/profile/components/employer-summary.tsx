@@ -2,7 +2,7 @@ import { CrossRoleCard } from "@/components/shared/quick-actions";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Building2, LayoutDashboard, MapPin, Settings, UserRound } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { initials } from "@/lib/format";
+import { initials } from "@/lib/format/core";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

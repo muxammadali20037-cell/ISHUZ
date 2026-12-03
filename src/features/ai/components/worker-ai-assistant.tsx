@@ -23,7 +23,7 @@ import type {
   Region,
   Subcategory,
 } from "@/lib/reference";
-import { formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format/core";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";

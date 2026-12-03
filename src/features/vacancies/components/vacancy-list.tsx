@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Plus, MoreVertical, Eye, Users, Settings2, Pencil, Play, Pause, XCircle, Copy, Trash2, Briefcase, CalendarDays, Wifi, Lock } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/misc";

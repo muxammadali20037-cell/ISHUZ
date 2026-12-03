@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { MoreVertical, ListChecks, CalendarClock, XCircle, Briefcase, Clock, UserX } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatRelative, initials, shortName } from "@/lib/format";
+import { initials, shortName, formatRelative } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";

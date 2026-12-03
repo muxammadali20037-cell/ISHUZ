@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronRight, Pencil, PhoneOff, Plus, UsersRound } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format/date";
 import { isCityRegion } from "@/lib/geo/city";
 import { Button } from "@/components/ui/button";
 import type { ListingState } from "@/features/post/types";

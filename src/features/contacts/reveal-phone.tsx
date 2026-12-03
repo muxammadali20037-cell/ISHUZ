@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Lock, LogIn, MessageCircle, Phone, RotateCw } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { usePurchaseLock } from "@/lib/use-purchase-lock";
-import { formatMoney, formatPhone, telHref } from "@/lib/format";
+import { formatMoney, formatPhone, telHref } from "@/lib/format/core";
 import { toast } from "@/components/ui/toast";
 import { requestPayment } from "@/features/billing/components/payment-dialog";
 import { CopyButton } from "./copy-button";

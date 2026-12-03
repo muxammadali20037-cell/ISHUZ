@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { MapPin, Clock, CalendarDays, FileCheck2, Utensils, BadgeCheck, Bookmark, Wifi, Landmark, BriefcaseBusiness } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatRelative, formatWorkTime } from "@/lib/format";
+import { formatWorkTime, formatRelative } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import type { Enums } from "@/types/database.types";
 import { Avatar } from "@/components/ui/avatar";

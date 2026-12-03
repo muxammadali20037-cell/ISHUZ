@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, MessageCircle, Briefcase, UserX, Eye } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { initials, shortName } from "@/lib/format";
+import { initials, shortName } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";

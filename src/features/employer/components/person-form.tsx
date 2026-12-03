@@ -14,7 +14,7 @@ import { personOnboardingSchema, personSchema, type PersonFormInput, type Person
 import { SelectField } from "./select-field";
 import { ChoiceList, LocateAsk } from "@/components/shared/locate-ask";
 import { TelegramPhoneShare } from "@/features/contacts/telegram-phone-share";
-import { formatPhone } from "@/lib/format";
+import { formatPhone } from "@/lib/format/core";
 import type { ReferenceLists } from "./ref-types";
 
 export const EMPTY_PERSON_FORM: PersonFormInput = { displayName: "", contactPhone: "", regionId: "", districtId: "", about: "" };

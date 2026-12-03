@@ -1,5 +1,5 @@
 import { formatInTimeZone } from "date-fns-tz";
-import { TASHKENT_TZ } from "@/lib/format";
+import { TASHKENT_TZ } from "@/lib/format/core";
 
 /**
  * Kunlik daromad hisoboti (admin, "To'lovlar"; birinchi daromad yo'l xaritasi, 3-bosqich). Sof modul — testlanadi.

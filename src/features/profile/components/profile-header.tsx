@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Briefcase, Eye, EyeOff, FileText, MapPin, Pencil, Star } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { fullName, initials } from "@/lib/format";
+import { fullName, initials } from "@/lib/format/core";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

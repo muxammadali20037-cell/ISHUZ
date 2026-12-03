@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { MODE_COOKIE, parseMode } from "@/features/mode/mode";
 import { getLocale, getT } from "@/lib/i18n/server";
-import { clientMessages } from "@/lib/i18n/translate";
+import { clientDictPath } from "@/lib/i18n/client-dict";
 import { getServerEnv } from "@/lib/env";
 import { CelebrationListener } from "@/components/shared/celebration-listener";
 import { SPLASH_BOOT, Splash } from "@/components/shared/splash";
@@ -56,11 +56,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const theme = cookieStore.get("ishuz_theme")?.value;
   // ish beruvchi paneli — o'z rangida (globals.css: html[data-panel="employer"]); rol almashganda router.refresh yangilaydi
   const panel = parseMode(cookieStore.get(MODE_COOKIE)?.value) === "employer" ? "employer" : undefined;
+  // brauzer lug'ati — alohida keshlanadigan fayl (HTML ichida emas), sahifa bilan bir vaqtda yuklana boshlaydi
+  const dictSrc = clientDictPath(locale);
   const adminLink = JSON.stringify(`${adminBaseUrl()}${ADMIN_LINK_PATH}`).replace(/</g, "\\u003c");
   return (
     // "oz" — ilova ichki kodi, BCP-47 da yo'q: ekran o'qigichi o'zbek kirill matnini taniy olishi uchun "uz-Cyrl"
     <html lang={locale === "oz" ? "uz-Cyrl" : locale} className={theme === "dark" ? "dark" : undefined} data-panel={panel} suppressHydrationWarning>
       <head>
+        <link rel="preload" href={dictSrc} as="fetch" crossOrigin="anonymous" />
         {/* Telegram Mini App SDK faqat Telegram ichida (gidratsiyadan oldin, avvalgidek). Oddiy brauzerda yuklanmaydi —
             tashqi skript kutilmagani uchun sahifa darhol "jonlanadi" (bosishlar kechikmaydi) */}
         <script dangerouslySetInnerHTML={{ __html: TELEGRAM_SDK_LOADER }} />
@@ -82,7 +85,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="font-sans">
         <Splash />
-        <Providers locale={locale} messages={clientMessages(locale)}>
+        <Providers locale={locale} dictSrc={dictSrc}>
           {children}
           <CelebrationListener />
         </Providers>

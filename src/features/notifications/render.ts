@@ -7,7 +7,7 @@ import type { TFunction } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
 import type { Enums, Json } from "@/types/database.types";
 import { isoToTashkent } from "@/features/applications/tashkent-time";
-import { formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format/date";
 import { matchLevel } from "@/features/matching/level";
 
 export type NotificationType = Enums<"notification_type">;

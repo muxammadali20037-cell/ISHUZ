@@ -7,7 +7,7 @@ import { DiscountBadge, InAppNote, requestPayment } from "@/features/billing/com
 import { usePurchaseLock } from "@/lib/use-purchase-lock";
 import { getWorkerListingQuote } from "@/features/billing/actions";
 import type { ListingQuote } from "@/features/billing/types";
-import { formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format/core";
 import { celebrate } from "@/lib/celebrate";
 import { useT } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";

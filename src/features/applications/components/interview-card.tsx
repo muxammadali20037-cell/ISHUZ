@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CalendarClock, MapPin } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format/date";
 import { Button } from "@/components/ui/button";
 import { InterviewSheet } from "./interview-sheet";
 

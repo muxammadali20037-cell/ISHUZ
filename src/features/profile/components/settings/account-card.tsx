@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Lock, LogOut, Mail, Phone } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatPhone } from "@/lib/format";
+import { formatPhone } from "@/lib/format/core";
 import { signOut } from "@/features/auth/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

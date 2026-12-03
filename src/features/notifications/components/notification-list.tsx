@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/misc";
 import { toast } from "@/components/ui/toast";
-import { formatDate, formatTime } from "@/lib/format";
+import { formatDate, formatTime } from "@/lib/format/date";
 import type { Tables } from "@/types/database.types";
 import { cn } from "@/lib/utils";
 import { groupByDay, relativeDay } from "@/features/chat/utils";

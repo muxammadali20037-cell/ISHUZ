@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { normalizePhone } from "@/lib/format";
+import { normalizePhone } from "@/lib/format/phone";
 import { hitRate } from "@/lib/rate-limit";
 import { readJsonBody, rejectUnsafeRequest } from "@/lib/security/guard";
 import { clientIp, ipBucket, subjectHash } from "@/lib/security/request";

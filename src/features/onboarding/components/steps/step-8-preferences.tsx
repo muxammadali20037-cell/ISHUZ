@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useT } from "@/lib/i18n/client";
 import { Constants, type Enums } from "@/types/database.types";
 import type { Benefit } from "@/lib/reference";
-import { formatWorkTime } from "@/lib/format";
+import { formatWorkTime } from "@/lib/format/core";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ChipGroup } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";

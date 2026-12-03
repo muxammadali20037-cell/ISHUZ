@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
-import { formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format/date";
 import { Badge } from "@/components/ui/badge";
 import type { ReviewSummary } from "../types";
 import { StarRating } from "./star-rating";

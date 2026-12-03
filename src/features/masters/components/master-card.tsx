@@ -8,7 +8,7 @@ import {
   Star,
 } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatMoneyShort } from "@/lib/format";
+import { formatMoneyShort } from "@/lib/format/core";
 import { getRegions } from "@/lib/reference";
 import { vacancyPhotoUrl } from "@/features/post/photo";
 import { cn } from "@/lib/utils";

@@ -6,7 +6,7 @@ import { ArrowUp, BadgeCheck, BriefcaseBusiness, ChevronLeft, ChevronRight, MapP
 import { useT } from "@/lib/i18n/client";
 import { callAction } from "@/lib/action-call";
 import { celebrate } from "@/lib/celebrate";
-import { normalizePhone } from "@/lib/format";
+import { normalizePhone } from "@/lib/format/phone";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";

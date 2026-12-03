@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { BadgeCheck, Clock, AlertTriangle } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatRelative, initials } from "@/lib/format";
+import { initials, formatRelative } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { OfferSalary } from "./offer-salary";

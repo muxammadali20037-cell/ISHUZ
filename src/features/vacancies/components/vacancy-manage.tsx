@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Eye, Users, Pencil, Play, Pause, XCircle, Copy, Trash2, MoreVertical, CalendarDays, ShieldAlert, Lock, UserSearch, Crown } from "lucide-react";
 import { requestPayment } from "@/features/billing/components/payment-dialog";
 import { useT } from "@/lib/i18n/client";
-import { formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format/date";
 import type { Benefit } from "@/lib/reference";
 import { Button } from "@/components/ui/button";
 import { PageHeader, SectionHeader } from "@/components/ui/misc";

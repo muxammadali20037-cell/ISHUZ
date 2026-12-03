@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/misc";
 import { toast } from "@/components/ui/toast";
-import { formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import {
   deleteMessage,

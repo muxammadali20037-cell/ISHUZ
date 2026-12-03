@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Building2, Clock, ExternalLink, GraduationCap, Images, Languages as LanguagesIcon, MapPin, Pencil, Plus, Wallet } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatMoney, formatWorkTime } from "@/lib/format";
+import { formatMoney, formatWorkTime } from "@/lib/format/core";
 import { getBenefits } from "@/lib/reference";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";

@@ -37,7 +37,7 @@ import { useT } from "@/lib/i18n/client";
 import { Fold } from "@/components/shared/fold";
 import { BackLink } from "@/components/shared/back-link";
 import { TINT_TILE, tintAt } from "@/components/shared/tints";
-import { initials } from "@/lib/format";
+import { initials } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
