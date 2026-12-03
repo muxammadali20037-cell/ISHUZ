@@ -12,7 +12,7 @@ import { getMyListings } from "../queries";
 import type { AppMode } from "@/features/mode/mode";
 import { Avatar } from "@/components/ui/avatar";
 import { createClient } from "@/lib/supabase/server";
-import { formatPhone, initials } from "@/lib/format";
+import { formatPhone, initials } from "@/lib/format/core";
 import { LOCALE_NAMES } from "@/lib/i18n/config";
 import { Fold } from "@/components/shared/fold";
 import { RoleSwitchRow } from "@/features/landing/role-switch-row";

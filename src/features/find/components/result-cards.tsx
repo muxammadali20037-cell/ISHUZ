@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { BadgeCheck, BriefcaseBusiness, CheckCircle2, ChevronRight, CircleMinus, Clock, MapPin, Phone, Send, Wallet, XCircle } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatDate, formatMoney, formatPhone, postedDay, telHref } from "@/lib/format";
+import { formatDayMonth, formatMoney, formatPhone, postedDay, telHref } from "@/lib/format/core";
 import { ProfessionImage } from "@/components/shared/profession-image";
 import { Photo } from "@/components/shared/photo";
 import { SalaryText } from "@/components/shared/salary-text";
@@ -127,7 +127,7 @@ export function usePosted() {
   return (iso: string | null | undefined) => {
     if (!iso) return null;
     const rel = postedDay(iso);
-    return rel === "today" ? t("common.labels.today") : rel === "yesterday" ? t("common.labels.yesterday") : formatDate(iso, locale, "d MMM");
+    return rel === "today" ? t("common.labels.today") : rel === "yesterday" ? t("common.labels.yesterday") : formatDayMonth(iso, locale);
   };
 }
 

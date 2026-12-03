@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AtSign, BadgeCheck, Globe, MapPin, Send, Settings, Star, Users, Phone, Landmark } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatPhone, initials } from "@/lib/format";
+import { formatPhone, initials } from "@/lib/format/core";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/misc";

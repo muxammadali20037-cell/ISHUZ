@@ -4,7 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
 import type { Locale } from "@/lib/i18n/config";
 import { localizedName, makeT, makeTEnum } from "@/lib/i18n/translate";
-import { formatDate, formatMoney, formatPhone } from "@/lib/format";
+import { formatMoney, formatPhone } from "@/lib/format/core";
+import { formatDate } from "@/lib/format/date";
 import { ageFrom, formatExperienceRange, formatYearRange } from "@/features/profile/pure";
 import type { CvPdfData, CvPdfItem } from "./pdf";
 

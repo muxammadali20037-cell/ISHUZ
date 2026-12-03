@@ -1,6 +1,7 @@
 import { CalendarRange, TrendingDown, TrendingUp } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format/core";
+import { formatDate } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { perVacancy, type WeeklyKpis } from "../weekly";
 import type { WeeklyComparison } from "../weekly.server";

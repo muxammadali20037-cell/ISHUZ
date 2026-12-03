@@ -6,7 +6,7 @@ import { getCategories, getDistricts, getRegions } from "@/lib/reference";
 import { Shell } from "@/components/shared/shell";
 import { getEmployerProfile } from "@/features/employer/queries";
 import { createClient } from "@/lib/supabase/server";
-import { formatPhone } from "@/lib/format";
+import { formatPhone } from "@/lib/format/core";
 import { EmployerOnboarding } from "@/features/employer/components/onboarding/employer-onboarding";
 import { getGreetingName } from "@/features/auth/greeting-name";
 import { safeInternalPath } from "@/lib/security/safe-path";

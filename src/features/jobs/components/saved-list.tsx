@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BookmarkX, Trash2 } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatRelative } from "@/lib/format";
+import { formatRelative } from "@/lib/format/date";
 import { Button } from "@/components/ui/button";
 import { VacancyCard } from "@/components/shared/vacancy-card";
 import type { SavedVacancyItem } from "../types";

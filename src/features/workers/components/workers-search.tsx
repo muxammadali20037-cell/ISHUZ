@@ -4,7 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Briefcase, MapPin, Clock, Wallet, CalendarDays, LocateFixed, Loader2, Search, SlidersHorizontal, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { TFunction } from "@/lib/i18n/translate";
-import { formatMoneyShort } from "@/lib/format";
+import { formatMoneyShort } from "@/lib/format/core";
 import { Input } from "@/components/ui/input";
 import { Chip, FilterChip } from "@/components/ui/chip";
 import { toast } from "@/components/ui/toast";

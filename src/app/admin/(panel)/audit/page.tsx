@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getT } from "@/lib/i18n/server";
-import { formatDateTime, fullName } from "@/lib/format";
+import { fullName } from "@/lib/format/core";
+import { formatDateTime } from "@/lib/format/date";
 import { getAdminContext } from "@/features/admin/context";
 import { AUDIT_ACTION_GROUPS, listAuditLogs, parseAuditFilters } from "@/features/admin/queries/audit";
 import type { SearchParams } from "@/features/admin/queries/shared";

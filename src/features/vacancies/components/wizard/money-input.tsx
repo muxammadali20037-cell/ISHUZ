@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
-import { formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format/core";
 import { Input } from "@/components/ui/input";
 
 const MAX_DIGITS = 11;

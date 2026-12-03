@@ -3,7 +3,7 @@
 import { Ban, CircleAlert, Clock, EllipsisVertical, Trash } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { tokenizeLinks } from "../linkify";
 import type { ChatMessage } from "../types";

@@ -3,62 +3,19 @@
 import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { usePurchaseLock } from "@/lib/use-purchase-lock";
-import { formatDate, formatMoney } from "@/lib/format";
-import { Dialog, Sheet } from "@/components/ui/dialog";
+import { formatMoney } from "@/lib/format/core";
+import { formatDate } from "@/lib/format/date";
 import { getVacancyQuote } from "../actions";
-import type { CheckoutPurpose, VacancyQuote } from "../types";
-import { CheckoutPanel } from "./checkout-panel";
+import type { VacancyQuote } from "../types";
 
 export { InAppNote } from "./in-app-note";
 
-/** upgrade — faol e'lonni kuchaytirish (Tezkor/Maksimal: muddat, TOP, AI PRO), 0080 */
-type Request = { purpose: CheckoutPurpose; targetId: string | null; upgrade?: boolean };
-
-// Istalgan joydan ochish: requestPayment({...}) — PaymentDialogHost providers'da bitta
-const listeners = new Set<(r: Request) => void>();
-export function requestPayment(r: Request) {
-  listeners.forEach((fn) => fn(r));
-}
+export { requestPayment, type PaymentRequest } from "./payment-host";
 
 export function billingErrorMessage(t: (k: string) => string, code: string): string | null {
   const key = `billing.errors.${code}`;
   const msg = t(key);
   return msg === key ? null : msg;
-}
-
-export function PaymentDialogHost() {
-  const [req, setReq] = useState<Request | null>(null);
-  useEffect(() => {
-    const fn = (r: Request) => setReq(r);
-    listeners.add(fn);
-    return () => {
-      listeners.delete(fn);
-    };
-  }, []);
-  return (
-    <Dialog open={!!req} onOpenChange={(o) => !o && setReq(null)}>
-      {req ? <PaymentSheet req={req} onDone={() => setReq(null)} /> : null}
-    </Dialog>
-  );
-}
-
-const TITLES = {
-  vacancy_publish: "billing.vacancy_title",
-  worker_listing: "billing.listing_title",
-  worker_promotion: "billing.promotion_title",
-  ai_alerts: "saved.ai_alerts.pro",
-  contact_unlock: "billing.contact_title",
-} as const;
-
-function PaymentSheet({ req, onDone }: { req: Request; onDone: () => void }) {
-  const { t } = useT();
-  return (
-    <Sheet title={req.upgrade ? t("billing.tiers.upgrade_sheet_title") : t(TITLES[req.purpose])}>
-      <div className="px-5 pb-6">
-        <CheckoutPanel purpose={req.purpose} targetId={req.targetId} variant="sheet" upgrade={req.upgrade} onDone={onDone} />
-      </div>
-    </Sheet>
-  );
 }
 
 /** Aksiya: "−50% birinchi e'longa · 1-yanvar 2027 gacha" — ko'zga tashlanadigan rangda */

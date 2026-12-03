@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getT } from "@/lib/i18n/server";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/format/date";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminContext } from "@/features/admin/context";
 import { DataTable } from "@/features/admin/components/data-table";

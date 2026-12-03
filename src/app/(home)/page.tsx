@@ -4,7 +4,8 @@ import { DEFAULT_OG_IMAGE, localeAlternates } from "@/lib/seo";
 import { getSession } from "@/features/auth/session";
 import { Shell } from "@/components/shared/shell";
 import { cookies } from "next/headers";
-import { StartChat, StartHome } from "@/features/start-chat/components/start-chat";
+import { StartChatLazy } from "@/features/start-chat/components/start-chat-lazy";
+import { StartHome } from "@/features/start-chat/components/start-home";
 import { redirect } from "next/navigation";
 import { INTRO_COOKIE } from "@/features/start-chat/intro";
 import { listingImageEnabled } from "@/features/listing-image/server";
@@ -47,10 +48,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <SiteJsonLd />
       {home ? (
         // Bosh sahifa (2026-11-23): faqat bosh ekran — qidiruv va tugmalar "Qidiruv" (/chat) da yangi suhbat ochadi
-        <StartHome mode={mode} home={home} introSeen={introSeen} imageEnabled={listingImageEnabled()} />
+        <StartHome mode={mode} home={home} introSeen={introSeen} />
       ) : (
         // bosh ekran ma'lumoti o'qilmadi (texnik xato) — avvalgi chat ekrani, sahifa yiqilmaydi
-        <StartChat mode={mode} owner={session?.userId ?? "guest"} introSeen={introSeen} imageEnabled={listingImageEnabled()} home={null} />
+        <StartChatLazy mode={mode} owner={session?.userId ?? "guest"} introSeen={introSeen} imageEnabled={listingImageEnabled()} home={null} />
       )}
     </Shell>
   );

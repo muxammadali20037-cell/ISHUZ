@@ -2,7 +2,7 @@ import "server-only";
 
 import { createClient, type SupabaseServerClient } from "@/lib/supabase/server";
 import type { SessionContext } from "@/features/auth/session";
-import { fullName } from "@/lib/format";
+import { fullName } from "@/lib/format/core";
 import type { ChatIntro, ChatMember, ConversationListItem, ConversationView, MessagesPage } from "./types";
 import { getT } from "@/lib/i18n/server";
 import { getDistricts, getRegions } from "@/lib/reference";

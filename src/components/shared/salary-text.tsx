@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import { useT } from "@/lib/i18n/client";
-import { formatSalaryRange } from "@/lib/format";
+import { formatSalaryRange } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import type { Enums } from "@/types/database.types";
 

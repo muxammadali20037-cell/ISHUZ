@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { normalizePhone } from "@/lib/format";
+import { normalizePhone } from "@/lib/format/phone";
 
 /** Ish beruvchi moduli: zod sxemalar va normalizatorlar (client va server bir xil). */
 

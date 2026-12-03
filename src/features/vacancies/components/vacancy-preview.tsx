@@ -2,7 +2,7 @@
 
 import { MapPin, Wifi, CalendarDays, Clock, Briefcase, FileCheck2, GraduationCap, Users, Languages, BadgeCheck, Sparkles } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatWorkTime } from "@/lib/format";
+import { formatWorkTime } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import type { Benefit } from "@/lib/reference";
 import { Avatar } from "@/components/ui/avatar";

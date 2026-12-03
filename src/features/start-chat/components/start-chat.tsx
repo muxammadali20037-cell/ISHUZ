@@ -1,43 +1,31 @@
 "use client";
 
-import { createContext, Suspense, use, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { createContext, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Info, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { AiAvatar } from "@/components/shared/ai-avatar";
 import { AiPromptBox } from "@/features/find/components/ai-chat";
-import { AiJobCard, AiWorkerCard, type CardImage } from "@/features/find/components/ai-cards";
 import { ListingImageDraft, type DraftImage } from "@/features/listing-image/components/listing-image-draft";
-import { vacancyPhotoUrl } from "@/features/post/photo";
 import { WORKER_NOTE_PRESETS } from "@/features/post/notes";
 import { VacancyDescription } from "@/features/jobs/components/vacancy-description";
-import type { QuickList } from "@/features/find/quick-types";
 import { POST_EXPERIENCES } from "@/features/find/quick-post-types";
 import { CheckoutPanel } from "@/features/billing/components/checkout-panel";
-import { formatPhone } from "@/lib/format";
-import { modeOfFind, type AppMode } from "@/features/mode/mode";
-import { chooseMode } from "@/features/mode/actions";
-import { EMPTY_FIND, findHref } from "@/features/find/params";
-import { callAction } from "@/lib/action-call";
-import { toast } from "@/components/ui/toast";
-import { announceRoleSwitch } from "@/components/shared/role-switch-splash";
+import { formatPhone } from "@/lib/format/core";
+import type { AppMode } from "@/features/mode/mode";
+import { HOME_WIDTH, vacancyHref } from "../links";
+import { CardList, Latest } from "./card-list";
 import { useGuidedChat, type AiPart, type GuidedChat, type Msg, type Role } from "../guided";
 import { ChoicePicker, NextOption, PlaceIcon, ProfessionChoices } from "./chat-pickers";
 import { chatProfessionsWithListings, type ChatProfessionCount } from "../actions";
 import { ChatIntro } from "./chat-intro";
 import { HomeStart, type HomeActions } from "./home-start";
-import type { HomeData, HomeLatest } from "../home";
+import type { HomeData } from "../home";
 import { WORKER_EXTRA_OPTIONS } from "@/features/post/requirements";
 import { postExtraKey } from "../post-logic";
 
-/** Vakansiya joylash — yordamchi bilan alohida ekran (ishchi e'loni esa shu chatning o'zida, 3-bosqich) */
-export function vacancyHref(text = ""): string {
-  const q = text.replace(/\s+/g, " ").trim().slice(0, 300);
-  return `/post/vacancy?${new URLSearchParams({ ai: "1", ...(q ? { q } : {}) }).toString()}`;
-}
 
 /** Chatda birinchi ko'rinadigan kartalar soni (qolgani "Yana N tasini ko'rsatish" bilan) */
 const FIRST = 3;
@@ -419,143 +407,6 @@ function RoleStart({ chat, onPick, roles = false }: { chat: GuidedChat; onPick: 
   );
 }
 
-/** Bosh ekran konteyneri — kompyuterda keng (ega, 2026-11-23: "sahifa juda tor") */
-const HOME_WIDTH = "mx-auto w-full max-w-2xl px-4 sm:px-6 lg:max-w-5xl xl:max-w-6xl 2xl:max-w-7xl";
-
-/**
- * "/" — Bosh sahifa (ega, 2026-11-23: pastki menyuga "Bosh sahifa" qo'shildi): faqat bosh ekran — suhbat bu yerda ochilmaydi.
- * Qidiruv, "Ish qidiryapman" / "Ishchi qidiryapman" va "E'lon berish" — "Qidiruv" (/chat) bo'limida yangi suhbat bo'lib
- * davom etadi (?from=home). Shunda "Bosh sahifa" har doim bosh ekranni, "Qidiruv" esa oxirgi suhbatni ochadi.
- */
-export function StartHome({ mode, home, introSeen = false, imageEnabled = false }: { mode: AppMode | null; home: HomeData; introSeen?: boolean; imageEnabled?: boolean }) {
-  const router = useRouter();
-  const { t } = useT();
-  const [going, setGoing] = useState(false);
-  const [switching, startSwitch] = useTransition();
-  const [starting, setStarting] = useState<"jobs" | "workers" | null>(null);
-  const go = (params: Record<string, string>) => {
-    setGoing(true);
-    router.push(`/chat?${new URLSearchParams({ ...params, from: "home" })}`);
-  };
-  const act: HomeActions = {
-    pending: going || switching,
-    starting: going || switching ? starting : null,
-    find: (q, place) => {
-      const text = q.replace(/\s+/g, " ").trim();
-      // matn bo'sh — tanlangan hudud bilan "ish/ishchi qidiryapman" ketma-ketligi (kasb so'raladi)
-      go(text ? { q: text, region: place.value } : { start: home.mode, region: place.value });
-    },
-    /*
-     * «Ishchi qidiryapman» / «Ish qidiryapman» (ega, 2026-12-03: "bossa bo'limga o'tsin — rolni o'zgartirsa o'tadi-ku,
-     * shunaqa bo'lib o'tsin"): boshqa bo'lim — Profildagi rol almashtirishdek (rejim yoziladi, "Siz … paneliga o'tdingiz",
-     * bosh sahifa o'sha rolda qayta chiziladi); o'zi turgan bo'lim — shu bo'limning barcha e'lonlari ro'yxati.
-     * Kasb so'raydigan suhbat — "Qidiruv" (/chat) bo'limida, o'sha yerdagi tugmalar bilan.
-     */
-    start: (role) => {
-      const target = modeOfFind(role);
-      setStarting(role);
-      if (mode === target) {
-        setGoing(true);
-        router.push(findHref(EMPTY_FIND, { mode: role, any: true, region: "all" }));
-        return;
-      }
-      startSwitch(async () => {
-        const res = await callAction(() => chooseMode(target));
-        if (!res.ok) {
-          const known = ["network", "offline", "timeout"].includes(res.error ?? "");
-          toast.error(t(`common.errors.${known ? res.error : "generic"}`));
-          return;
-        }
-        // cookie o'zgardi — sahifa server amali javobida o'zi yangilanadi (router.refresh() kerak emas)
-        announceRoleSwitch(target);
-        window.scrollTo({ top: 0 });
-      });
-    },
-    // ish beruvchi — to'g'ri vakansiya yordamchisiga; ish izlovchi — "Qidiruv"da o'z e'loni (kimligi so'ralmaydi);
-    // rol tanlanmagan — ikkala variant
-    post: () => {
-      if (mode !== "employer") return go({ post: "offer" });
-      setGoing(true);
-      router.push(vacancyHref());
-    },
-  };
-  return (
-    <ImageEnabled.Provider value={imageEnabled}>
-      {/* balandlik ekranga bog'lanmagan (yozish maydoni yo'q): mazmundan keyin darhol pastki qism, pastki menyu uni to'smaydi */}
-      <div className={cn(HOME_WIDTH, "flex flex-col")} data-start-chat data-start-home data-chat-mode={mode ?? "guest"}>
-        <HomeStart
-          act={act}
-          mode={home.mode}
-          role={mode}
-          places={home.places}
-          place={home.place}
-          action="/chat"
-          introSeen={introSeen}
-          counts={home.counts}
-          latest={
-            <Suspense fallback={null}>
-              <Latest promise={home.latest} />
-            </Suspense>
-          }
-        />
-      </div>
-    </ImageEnabled.Provider>
-  );
-}
-
-/** Bosh ekrandagi eng yangi haqiqiy e'lonlar (2 ta) va "Barcha vakansiyalar (N)"; yo'q yoki xato — bo'lim ko'rinmaydi */
-function Latest({ promise }: { promise: Promise<HomeLatest | null> }) {
-  const { t } = useT();
-  const data = use(promise);
-  if (!data) return null;
-  const jobs = data.mode === "jobs";
-  return (
-    <section aria-labelledby="home-latest" className="space-y-3" data-home-latest={data.mode}>
-      <h2 id="home-latest" className="text-xl font-extrabold">
-        {t(jobs ? "easy.guided.home.latest_jobs" : "easy.guided.home.latest_workers")}
-      </h2>
-      {/* 2026-12-01 (ega: "professional emas"): kompyuterda 6 ta, uch ustunda (ish e'lonlari sayti kabi); telefonda 3 ta */}
-      <CardList list={data.list} saved={data.saved} limit={6} wide />
-      <Link
-        href={data.allHref}
-        prefetch={false}
-        className="press flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-base font-bold text-primary-ink hover:border-primary/50 lg:mx-auto lg:w-fit lg:px-10"
-        data-track="search_all"
-        data-home-all
-      >
-        {t(jobs ? "easy.guided.home.all_jobs" : "easy.guided.home.all_workers", { count: data.list.total })}
-        <ArrowRight className="size-5 shrink-0" aria-hidden />
-      </Link>
-    </section>
-  );
-}
-
-function CardList({ list, saved, limit, wide }: { list: QuickList; saved: string[]; limit: number; wide?: boolean }) {
-  // rasm bilan (ega, 2026-11-22: "ilovada ham rasm bilan ko'rinsin"): haqiqiy ish joyi surati, bo'lmasa — AI e'lon rasmi
-  const jobImage = (id: string): CardImage | null => {
-    const photo = vacancyPhotoUrl(list.photos[id]);
-    if (photo) return { src: photo, ai: false };
-    const ai = list.aiImages?.[id];
-    return ai ? { src: ai, ai: true } : null;
-  };
-  const workerImage = (id: string): CardImage | null => (list.aiImages?.[id] ? { src: list.aiImages[id]!, ai: true } : null);
-  return (
-    // bosh sahifa to'ri (wide): kartalar cho'ziladi — bir qatorda bir xil balandlik; rasm (yoki soha belgisi) — sarlavha yonida
-    // kichik plitada (ega, 2026-12-02: "tartibli emas" — B varianti, ixcham)
-    <ul className={cn("grid grid-cols-1 gap-3", wide && "sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 max-sm:[&>li:nth-child(n+4)]:hidden")} data-guided-cards>
-      {list.jobs.slice(0, limit).map((job) => (
-        <li key={job.id}>
-          <AiJobCard job={job} saved={saved.includes(job.id)} image={jobImage(job.id)} thumb={wide} />
-        </li>
-      ))}
-      {list.workers.slice(0, limit).map((w) => (
-        <li key={w.id}>
-          <AiWorkerCard worker={w} saved={saved.includes(w.id)} image={workerImage(w.id)} thumb={wide} />
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "results" }>; chat: GuidedChat; latest: boolean }) {
   const { t } = useT();

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getT } from "@/lib/i18n/server";
-import { formatDate, fullName } from "@/lib/format";
+import { fullName } from "@/lib/format/core";
+import { formatDate } from "@/lib/format/date";
 import { getAdminContext } from "@/features/admin/context";
 import { categoryOptions, listSkills, parseSkillFilters } from "@/features/admin/queries/reference";
 import type { SearchParams } from "@/features/admin/queries/shared";

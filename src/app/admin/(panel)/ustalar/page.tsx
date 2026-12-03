@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getT } from "@/lib/i18n/server";
-import { formatPhone, formatRelative } from "@/lib/format";
+import { formatPhone } from "@/lib/format/core";
+import { formatRelative } from "@/lib/format/date";
 import { getAdminContext } from "@/features/admin/context";
 import { AdminPageHeader } from "@/features/admin/components/notes";
 import {

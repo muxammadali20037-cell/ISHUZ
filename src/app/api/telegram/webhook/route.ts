@@ -4,7 +4,7 @@ import { getServerEnv } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { answerCallback, editBotMessage, escapeHtml, openAppKeyboard, removeKeyboard, sendTelegramMessage, shareContactKeyboard, syncBotMenuButtonOnce, type InlineKeyboard } from "@/lib/telegram/bot";
 import { makeT } from "@/lib/i18n/translate";
-import { formatPhone } from "@/lib/format";
+import { formatPhone } from "@/lib/format/core";
 import { parseBotCommand, resolveTelegramLocale, telegramUpdateSchema } from "@/features/notifications/telegram";
 import { sendTelegramHtml } from "@/features/notifications/telegram-dispatch";
 import { miniAppBaseUrl } from "@/lib/telegram/bot";

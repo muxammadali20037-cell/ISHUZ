@@ -7,7 +7,7 @@ import { createClient, type SupabaseServerClient } from "@/lib/supabase/server";
 import { getSession, type SessionContext } from "@/features/auth/session";
 import type { ActionResult } from "@/features/auth/actions";
 import { errorCode } from "@/lib/utils";
-import { normalizePhone } from "@/lib/format";
+import { normalizePhone } from "@/lib/format/phone";
 import type { Enums, TablesInsert, TablesUpdate } from "@/types/database.types";
 import {
   customSkillSchema,

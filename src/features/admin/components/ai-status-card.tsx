@@ -6,7 +6,7 @@ import { Bot, CheckCircle2, CircleAlert, PlayCircle, XCircle } from "lucide-reac
 import { useT } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import type { GeminiProbeResult } from "@/lib/ai/gemini";
 import { testAiProviders } from "../actions/ai";

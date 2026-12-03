@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getServerEnv } from "@/lib/env";
-import { formatSalaryRange, formatWorkTime } from "@/lib/format";
+import { formatSalaryRange, formatWorkTime } from "@/lib/format/core";
 import type { getT } from "@/lib/i18n/server";
 import type { VacancyDetail } from "@/features/jobs/types";
 import { promoTheme, type PromoData } from "./card";

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, Trash2 } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatRelative } from "@/lib/format";
+import { formatRelative } from "@/lib/format/date";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight, BadgeCheck, CalendarClock, MessageCircle, FileText, PartyPopper, AlertTriangle, Clock } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatDate, formatRelative, initials } from "@/lib/format";
+import { initials } from "@/lib/format/core";
+import { formatDate, formatRelative } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { initials } from "@/lib/format";
+import { initials } from "@/lib/format/core";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast";
 import { updateCompany } from "../../actions";

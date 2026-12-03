@@ -8,7 +8,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ReportDialog } from "@/features/reports/report-dialog";
-import { initials } from "@/lib/format";
+import { initials } from "@/lib/format/core";
 import type { ConversationView } from "../types";
 
 export function ChatHeader({

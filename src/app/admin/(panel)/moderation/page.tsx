@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getT } from "@/lib/i18n/server";
-import { formatDateTime, formatRelative, fullName } from "@/lib/format";
+import { fullName } from "@/lib/format/core";
+import { formatDateTime, formatRelative } from "@/lib/format/date";
 import { getAdminContext } from "@/features/admin/context";
 import { MODERATION_TABS, QUEUE_PAGE, getModerationHistory, getModerationQueue, type ModerationTab } from "@/features/admin/queries/panel";
 import { oneOf, param, parsePage, type SearchParams } from "@/features/admin/queries/shared";

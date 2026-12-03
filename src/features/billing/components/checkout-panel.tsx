@@ -6,7 +6,7 @@ import { useEffect, useState, useTransition } from "react";
 import { CheckCircle2, CreditCard, Crown, Lock, ReceiptText, RotateCcw, Wallet } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { usePurchaseLock } from "@/lib/use-purchase-lock";
-import { formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format/core";
 import { callAction } from "@/lib/action-call";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

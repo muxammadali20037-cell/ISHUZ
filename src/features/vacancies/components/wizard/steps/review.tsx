@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Pencil, Rocket, Save, Settings2, CheckCircle2 } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatWorkTime } from "@/lib/format";
+import { formatWorkTime } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";

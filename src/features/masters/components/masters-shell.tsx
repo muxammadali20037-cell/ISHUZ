@@ -5,7 +5,7 @@ import { getT } from "@/lib/i18n/server";
 import { getSession } from "@/features/auth/session";
 import { LanguageSelect } from "@/components/shared/language-switcher";
 import { Avatar } from "@/components/ui/avatar";
-import { initials } from "@/lib/format";
+import { initials } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import { GlobalBack } from "@/components/shared/global-back";
 

@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { useT } from "@/lib/i18n/client";
-import { formatMoney, formatMoneyShort } from "@/lib/format";
+import { formatMoney, formatMoneyShort } from "@/lib/format/core";
 import { Button } from "@/components/ui/button";
 import { Checkbox, RadioGroup, RadioItem } from "@/components/ui/checkbox";
 import { ChipGroup } from "@/components/ui/chip";

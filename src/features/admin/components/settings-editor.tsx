@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input, Textarea } from "@/components/ui/input";
 import { Switch, Checkbox } from "@/components/ui/checkbox";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/format/date";
 import { updateSetting } from "../actions/settings";
 import type { SettingRow } from "../queries/settings";
 import { TableWrap, Th, Td } from "./data-table";

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format/core";
+import { formatDate, formatDateTime } from "@/lib/format/date";
 import { getAdminContext } from "@/features/admin/context";
 import { AdminPageHeader, Forbidden, QueryError } from "@/features/admin/components/notes";
 import { DaysToggle } from "@/features/admin/components/daily-charts";

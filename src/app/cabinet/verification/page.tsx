@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgeCheck, Clock3, ShieldX } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format/date";
 import { requireSession } from "@/features/auth/session";
 import { Shell } from "@/components/shared/shell";
 import { Button } from "@/components/ui/button";

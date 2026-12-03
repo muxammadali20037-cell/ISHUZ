@@ -3,7 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { getT } from "@/lib/i18n/server";
 import { getListingImageUrls } from "@/features/listing-image/server";
-import { formatMoneyShort } from "@/lib/format";
+import { formatMoneyShort } from "@/lib/format/core";
 import { getCategories, getDistricts, getRegions } from "@/lib/reference";
 import type { SessionContext } from "@/features/auth/session";
 import { savedIdSet } from "@/features/saved/queries";

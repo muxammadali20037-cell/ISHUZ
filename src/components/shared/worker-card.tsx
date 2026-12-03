@@ -4,7 +4,7 @@ import { LiveStatus } from "@/features/find/components/result-cards";
 import Link from "next/link";
 import { Bookmark, Briefcase, Clock, Images, MapPin, ShieldCheck, Wallet } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatMoneyShort, formatDistance, shortName, initials } from "@/lib/format";
+import { formatMoneyShort, formatDistance, shortName, initials } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
 import type { Enums } from "@/types/database.types";
 import { Avatar } from "@/components/ui/avatar";

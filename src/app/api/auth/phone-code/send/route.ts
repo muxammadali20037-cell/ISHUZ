@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getServerEnv } from "@/lib/env";
-import { normalizePhone } from "@/lib/format";
+import { normalizePhone } from "@/lib/format/phone";
 import { makeT } from "@/lib/i18n/translate";
 import { LOCALES } from "@/lib/i18n/config";
 import { escapeHtml } from "@/lib/telegram/bot";

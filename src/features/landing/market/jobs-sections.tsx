@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, BriefcaseBusiness, Building2, Clock, MapPin, Wifi } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatRelative } from "@/lib/format";
+import { formatRelative } from "@/lib/format/date";
 import { searchVacancyCardsWithTotal } from "@/features/jobs/queries";
 import { RetryButton } from "@/features/find/components/find-client";
 import { SaveButton } from "@/features/saved/components/save-button";

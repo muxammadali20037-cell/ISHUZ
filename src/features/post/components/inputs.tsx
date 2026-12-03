@@ -2,7 +2,8 @@
 
 import { BadgeCheck, Phone } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatPhone, phoneInputChange } from "@/lib/format";
+import { formatPhone } from "@/lib/format/core";
+import { phoneInputChange } from "@/lib/format/phone";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { formatMoneyInput } from "../money";

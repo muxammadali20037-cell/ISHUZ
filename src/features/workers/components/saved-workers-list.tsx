@@ -4,7 +4,7 @@ import { useId, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { Bookmark, FolderInput, StickyNote, Trash2, UserX, Plus } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { WorkerCard } from "@/components/shared/worker-card";
 import { Button } from "@/components/ui/button";

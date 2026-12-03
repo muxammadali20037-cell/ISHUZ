@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n/config";
 import type { TFunction } from "@/lib/i18n/translate";
 import { localizedName, makeT, makeTEnum } from "@/lib/i18n/translate";
 import { getServerEnv } from "@/lib/env";
-import { formatMoney, formatMoneyShort, formatSalaryWithPeriod } from "@/lib/format";
+import { formatMoney, formatMoneyShort, formatSalaryWithPeriod } from "@/lib/format/core";
 import {
   answerCallback,
   editBotKeyboard,

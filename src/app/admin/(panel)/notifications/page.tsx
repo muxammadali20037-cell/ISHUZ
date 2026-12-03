@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getT } from "@/lib/i18n/server";
-import { formatDateTime, fullName } from "@/lib/format";
+import { fullName } from "@/lib/format/core";
+import { formatDateTime } from "@/lib/format/date";
 import { getAdminContext } from "@/features/admin/context";
 import { countRecipients } from "@/features/admin/queries/users";
 import { listBroadcasts } from "@/features/admin/queries/audit";

@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatDate, fullName, initials } from "@/lib/format";
+import { fullName, initials } from "@/lib/format/core";
+import { formatDate } from "@/lib/format/date";
 import { Avatar } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";

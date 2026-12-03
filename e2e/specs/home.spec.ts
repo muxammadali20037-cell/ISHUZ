@@ -250,3 +250,31 @@ test("bosh sahifa to'ri (ega, 2026-12-02, B — ixcham): kartalar tekis, rasm yo
     await sql("delete from public.vacancies where id = any($1::uuid[])", [[v!.id, ...others.map((o) => o.id)]]);
   }
 });
+
+test("tezlik (2026-12-03): lug'at sahifa HTML'i ichida kelmaydi — alohida, bir yilga keshlanadigan fayl; bosh sahifa suhbat kodini yuklamaydi", async ({ page, context, request }) => {
+  await asGuest(context);
+  await asMode(context, "worker");
+  const res = await page.goto("/");
+  const html = (await res!.text()) ?? "";
+  // faqat brauzer ishlatadigan matn (tanishuv) HTML'da yo'q, lug'at esa oldindan yuklanadi
+  expect(html).not.toContain("Ish izlasangiz — shu tugmani bosing");
+  const src = /<link rel="preload" href="(\/api\/i18n\/uz-[0-9a-f]{12}\.json)" as="fetch"/.exec(html)?.[1];
+  expect(src, "lug'at oldindan yuklanadi").toBeTruthy();
+  const dict = await request.get(src!);
+  expect(dict.status()).toBe(200);
+  expect(dict.headers()["cache-control"]).toContain("immutable");
+  expect(dict.headers()["set-cookie"]).toBeUndefined();
+  expect((await dict.json()) as Record<string, unknown>).toHaveProperty("easy");
+  // eski versiya (yangilanishdan oldin ochilgan sahifa) — joriy lug'at, qisqa kesh; noto'g'ri nom — 404
+  const old = await request.get("/api/i18n/uz-000000000000.json");
+  expect(old.status()).toBe(200);
+  expect(old.headers()["cache-control"]).not.toContain("immutable");
+  expect((await request.get("/api/i18n/xx-000000000000.json")).status()).toBe(404);
+  // sahifa jonlandi va matnlar o'z joyida (lug'at keldi)
+  await expect(page.locator("form[data-home-search][data-hydrated]")).toBeVisible();
+  await expect(page.locator("main [data-guided-start='jobs']")).toHaveText("Ish qidiryapman");
+  // bosh sahifa suhbat (savol-javob) kodini yuklamaydi
+  const scripts = await page.evaluate(() => performance.getEntriesByType("resource").filter((e) => e.name.includes("/_next/static/chunks/")).map((e) => e.name));
+  const bodies = await Promise.all(scripts.map((u) => request.get(u).then((r) => r.text())));
+  expect(bodies.some((b) => b.includes("data-guided-thread")), "suhbat kodi yuklanmagan").toBe(false);
+});

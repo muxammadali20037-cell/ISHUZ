@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getT } from "@/lib/i18n/server";
 import { getCategories, getRegions } from "@/lib/reference";
 import { localeAlternates } from "@/lib/seo";
-import { formatSalaryRange } from "@/lib/format";
+import { formatSalaryRange } from "@/lib/format/core";
 import { descriptionExcerpt } from "./description";
 import { countActiveFilters, jobsHref, type JobsSearchParams } from "./search-params";
 import { PROFESSION_PAGE_MIN, listingExamples } from "./listing-seo";

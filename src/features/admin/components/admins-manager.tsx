@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Pencil, Plus, UserMinus, UserCheck } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatDateTime, fullName, initials } from "@/lib/format";
+import { fullName, initials } from "@/lib/format/core";
+import { formatDateTime } from "@/lib/format/date";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

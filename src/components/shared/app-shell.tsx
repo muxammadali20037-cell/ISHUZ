@@ -9,7 +9,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Bell, Plus, Wrench } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
-import { initials } from "@/lib/format";
+import { initials } from "@/lib/format/core";
 import { BRAND } from "@/config/brand";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { LanguageSelect } from "./language-switcher";

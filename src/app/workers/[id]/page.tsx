@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { requireEmployer } from "@/features/auth/session";
 import { getT } from "@/lib/i18n/server";
 import { getBenefits } from "@/lib/reference";
-import { shortName } from "@/lib/format";
+import { shortName } from "@/lib/format/core";
 import { Shell } from "@/components/shared/shell";
 import { ContactCard } from "@/features/contacts/contact-card";
 import {

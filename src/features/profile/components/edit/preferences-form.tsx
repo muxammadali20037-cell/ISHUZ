@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useT } from "@/lib/i18n/client";
-import { formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format/core";
 import type { Benefit } from "@/lib/reference";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip";

@@ -6,7 +6,7 @@ import { Bell, Bookmark, MessageCircle, Plus } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { initials } from "@/lib/format";
+import { initials } from "@/lib/format/core";
 import { LanguageSelect } from "./language-switcher";
 import { GlobalBack } from "./global-back";
 import { DesktopNavLinks, postAction, type NavMode, type NavRole } from "./app-shell";

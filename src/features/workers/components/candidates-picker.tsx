@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Briefcase, ChevronRight, Users } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatRelative } from "@/lib/format";
+import { formatRelative } from "@/lib/format/date";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/misc";

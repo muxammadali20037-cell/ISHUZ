@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight, MessageCircle, Briefcase, UserX, Clock, CalendarClock, Eye, Check, X, Undo2, AlertTriangle, PartyPopper } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatDate, formatRelative, initials, shortName } from "@/lib/format";
+import { initials, shortName } from "@/lib/format/core";
+import { formatDate, formatRelative } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";

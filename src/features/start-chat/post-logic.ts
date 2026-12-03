@@ -1,5 +1,5 @@
 import { normalizeText } from "@/features/search/understand";
-import { normalizePhone } from "@/lib/format";
+import { normalizePhone } from "@/lib/format/phone";
 import type { QuickOption } from "@/features/find/quick-types";
 import type { PostAnswers, PostChoice, PostExperience, PostForm } from "@/features/find/quick-post-types";
 import { WORKER_EXTRA_KEYS, parseWorkerAge, pickWorkerExtras, type WorkerExtraKey, type WorkerExtras, type WorkerGender } from "@/features/post/requirements";

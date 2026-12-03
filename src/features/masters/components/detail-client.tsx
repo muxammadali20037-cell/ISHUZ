@@ -3,11 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, Phone, Send, Star } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import {
-  formatPhone,
-  formatPhoneAsYouType,
-  normalizePhone,
-} from "@/lib/format";
+import { formatPhone } from "@/lib/format/core";
+import { formatPhoneAsYouType, normalizePhone } from "@/lib/format/phone";
 import { callAction } from "@/lib/action-call";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

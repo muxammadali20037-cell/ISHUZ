@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatPhoneAsYouType, normalizePhone } from "@/lib/format";
+import { formatPhoneAsYouType, normalizePhone } from "@/lib/format/phone";
 import { callAction } from "@/lib/action-call";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

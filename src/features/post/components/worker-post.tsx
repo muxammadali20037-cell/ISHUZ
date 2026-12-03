@@ -13,7 +13,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Eye, RotateCcw } from "lucide-r
 import { AiAvatar } from "@/components/shared/ai-avatar";
 import { useT } from "@/lib/i18n/client";
 import { callAction } from "@/lib/action-call";
-import { normalizePhone } from "@/lib/format";
+import { normalizePhone } from "@/lib/format/phone";
 import type { Category, District, Region } from "@/lib/reference";
 import { Input, Textarea } from "@/components/ui/input";
 import { ProfessionPicker } from "@/features/professions/components/profession-picker";

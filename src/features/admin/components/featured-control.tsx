@@ -2,7 +2,7 @@
 
 import { Star } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/format/date";
 import { Button } from "@/components/ui/button";
 import { setVacancyFeatured } from "../actions/vacancies";
 import { useAdminAction } from "./use-admin-action";

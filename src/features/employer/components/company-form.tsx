@@ -14,7 +14,7 @@ import { companyOnboardingSchema, companySchema, COMPANY_SIZES, type CompanyForm
 import { SelectField } from "./select-field";
 import { ChoiceList, LocateAsk } from "@/components/shared/locate-ask";
 import { TelegramPhoneShare } from "@/features/contacts/telegram-phone-share";
-import { formatPhone } from "@/lib/format";
+import { formatPhone } from "@/lib/format/core";
 import type { ReferenceLists } from "./ref-types";
 
 export const EMPTY_COMPANY_FORM: CompanyFormInput = {

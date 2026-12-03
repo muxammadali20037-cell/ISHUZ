@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { getT } from "@/lib/i18n/server";
-import { fullName, initials } from "@/lib/format";
+import { fullName, initials } from "@/lib/format/core";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { LastSeenPing } from "@/components/shared/last-seen-ping";

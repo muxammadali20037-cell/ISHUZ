@@ -1,7 +1,7 @@
 import { Phone, Send, Lock } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { formatPhone, telHref } from "@/lib/format";
+import { formatPhone, telHref } from "@/lib/format/core";
 import { CopyButton } from "./copy-button";
 import { RequestContactButton } from "./request-contact-button";
 
