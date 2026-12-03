@@ -104,7 +104,8 @@
     "master_price": "Price: {value}",
     "gender_age": "Gender: {gender} · Age: {age}",
     "any": "any",
-    "position": "Position:"
+    "position": "Position:",
+    "profession": "Profession:"
   },
   "owner_post": {
     "vacancy": "✅ <b>Your listing is live!</b>\n{title} — job seekers can now find it in search.",

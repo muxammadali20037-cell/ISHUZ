@@ -115,7 +115,7 @@ describe("kanal e'lonlari: to'liq matn; raqam — faqat rozilik maydonidan, erki
       BASE,
     );
     // ega (2026-11-22): boshida oddiy yozuv, heshteglarsiz — "Ishchi ish qidiryapti", keyin kasbi
-    expect(p.html.startsWith("👤 Ishchi ish qidiryapti\n\n<b>Oshpaz</b>\n")).toBe(true);
+    expect(p.html.startsWith("👤 Ishchi ish qidiryapti\n\n📌 Kasbi: <b>Oshpaz</b>\n")).toBe(true);
     expect(p.html).not.toMatch(/ISHCHI|#/);
     expect(p.html).toContain("<i>Milliy taomlar, tel</i>");
     expect(p.html).toContain("Tajriba: 3–5 yil");

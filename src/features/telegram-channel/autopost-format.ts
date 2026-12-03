@@ -187,7 +187,8 @@ export function workerPost(d: WorkerPostData, t: T, base: string, link: LinkFn =
   const lines = [
     escapeHtml(t("bot.channel.worker_tag")),
     "",
-    `<b>${escapeHtml(sanitizeLine(d.profession, 80))}</b>`,
+    // ega (2026-12-03): vakansiyadagi «Lavozim:» kabi — kasbi alohida
+    `📌 ${escapeHtml(t("bot.channel.profession"))} <b>${escapeHtml(sanitizeLine(d.profession, 80))}</b>`,
     headline && headline.toLowerCase() !== d.profession.toLowerCase() ? `<i>${escapeHtml(headline)}</i>` : null,
     d.place ? `📍 ${escapeHtml(d.place)}` : null,
     d.experience ? `🧰 ${escapeHtml(t("bot.channel.experience", { value: d.experience }))}` : null,
