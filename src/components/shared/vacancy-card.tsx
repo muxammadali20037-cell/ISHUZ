@@ -74,7 +74,9 @@ export function VacancyCard({
 
   return (
     <article className={cn("relative rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md", v.is_featured && "border-primary/40", className)}>
-      <Link href={`/jobs/${v.slug}`} className="absolute inset-0 rounded-2xl" aria-label={v.title} />
+      {/* ro'yxatda oldindan yuklash yo'q (2026-12-03): varaqlaganda har karta uchun so'rov va tahlil asosiy oqimni band qilib,
+          telefonda silliqlik yo'qolardi (va internet sarflanardi). Bosilganda NavProgress skeleti baribir darhol chiqadi */}
+      <Link href={`/jobs/${v.slug}`} prefetch={false} className="absolute inset-0 rounded-2xl" aria-label={v.title} />
       <div className="flex items-start gap-3">
         <Avatar src={v.company_logo_url} fallback={(v.company_name ?? v.title).slice(0, 2)} square size="lg" alt="" />
         <div className="min-w-0 flex-1">

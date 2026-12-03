@@ -83,7 +83,7 @@ function OpenLink({ href }: { href: string }) {
   const { t } = useT();
   return (
     <div className="mt-auto flex justify-end">
-      <Link href={href} className={openBtnCls} data-ai-card-open>
+      <Link href={href} prefetch={false} className={openBtnCls} data-ai-card-open>
         {t("easy.aicard.open")} <ArrowRight className="size-4" aria-hidden />
       </Link>
     </div>
@@ -101,7 +101,7 @@ export function AiJobCard({ job, saved, image, thumb }: { job: JobCardData; save
       <div className="flex items-start gap-2">
         {thumb ? <CardThumb image={image} icon={job.category_icon} alt={job.title} /> : null}
         <h3 className="min-w-0 flex-1 break-words text-lg font-bold leading-snug">
-          <Link href={`/jobs/${job.slug}`} className={coverLinkCls} data-ai-card-link>
+          <Link href={`/jobs/${job.slug}`} prefetch={false} className={coverLinkCls} data-ai-card-link>
             {job.title}
           </Link>
         </h3>
@@ -141,7 +141,7 @@ export function AiWorkerCard({ worker, saved, image, thumb }: { worker: WorkerCa
         {thumb ? <CardThumb image={image} icon={worker.category_icon} alt={profession || fullName} /> : null}
         <div className="min-w-0 flex-1">
           <h3 className="break-words text-lg font-bold leading-snug">
-            <Link href={`/listing/${worker.id}`} className={coverLinkCls} data-ai-card-link>
+            <Link href={`/listing/${worker.id}`} prefetch={false} className={coverLinkCls} data-ai-card-link>
               {fullName}
             </Link>
           </h3>

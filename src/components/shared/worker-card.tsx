@@ -64,7 +64,7 @@ export function WorkerCard({
 
   return (
     <article className={cn("relative rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md", className)}>
-      <Link href={link} className="absolute inset-0 rounded-2xl" aria-label={shortName(w.first_name, w.last_initial)} />
+      <Link href={link} prefetch={false} className="absolute inset-0 rounded-2xl" aria-label={shortName(w.first_name, w.last_initial)} />
       <div className="flex items-start gap-3">
         <Avatar src={w.avatar_url} fallback={initials(w.first_name, w.last_initial)} size="lg" alt="" />
         <div className="min-w-0 flex-1">

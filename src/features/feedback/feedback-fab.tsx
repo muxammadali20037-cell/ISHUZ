@@ -1,0 +1,214 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+import { MessageSquareText } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
+import { cn } from "@/lib/utils";
+import { noteError, registerFeedbackOpener } from "@/lib/feedback-bus";
+import { useFeedbackAllowed } from "./anchor";
+import { bottomBarsHeight, interactiveTopUnder } from "./fab-position";
+import type { SheetPreset } from "./feedback-sheet";
+
+const loadSheet = () => import("./feedback-sheet");
+// oyna (Radix, forma, server amali) — alohida bo'lak: sahifa ishga tushishini (hydration) kechiktirmaydi
+const FeedbackSheet = dynamic(loadSheet, { ssr: false });
+
+/** pastga yopishgan panel (pastki menyu, "Bog'lanish", yozish maydoni) ustidan oraliq */
+const GAP = 12;
+const SIZE = 48;
+
+/**
+ * Suhbat ekranlari (xabarlar, "Qidiruv" suhbati, Yordamchi) — o'z yozish maydoni va "Yuborish" tugmasi bor; dumaloq tugma
+ * u yerda chiqmaydi (yuborish tugmasini yopardi). Xato xabaridagi «Xabar berish» u yerda ham ishlaydi.
+ */
+const NO_FAB = [/^\/messages\/.+/, /^\/chat(\/|$)/, /^\/ai(\/|$)/];
+
+/**
+ * «Fikr» — pastki o'ng burchakda oq dumaloq tugma (ega, 2026-12-03, B varianti: "fikr degan tugma juda xunuk, siljishi
+ * qattiq"). Ildizda turadi — sahifa almashganda o'chib-yonmaydi; faqat AppFrame'li sahifalarda (FeedbackAnchor).
+ *  - pastga yopishgan panellar ustida turadi (sahifa o'zgarganda, o'lcham o'zgarganda, varaqlash to'xtaganda o'lchanadi);
+ *  - pastga varaqlaganda yumshoq yashirinadi, tepaga qaytganda yana chiqadi; sahifa oxirida (pastki havolalar) — yashirin;
+ *  - yozayotganda (klaviatura ochiq) ko'rinmaydi (globals.css);
+ *  - bosilsa — pastdan oyna (feedback-sheet): taklif yoki shikoyat, «Joyini ko'rsatish».
+ * 0100: xato xabaridagi «Xabar berish» shu oynani xato matni bilan ochadi; sahifadagi skript xatolari eslab qolinadi.
+ */
+export function FeedbackFab() {
+  const { t } = useT();
+  const allowed = useFeedbackAllowed();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [preset, setPreset] = useState<SheetPreset | null>(null);
+  const [lift, setLift] = useState(0);
+  const [hidden, setHidden] = useState(false);
+  const [shown, setShown] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+
+  // birinchi chiqishi — yumshoq (sakramasdan)
+  useEffect(() => {
+    if (!allowed) return;
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
+  }, [allowed]);
+
+  // panellarsiz (lift = 0) holatdagi pastki oraliq (px) — CSS'dan (xavfsiz hudud bilan) bir marta o'qiladi
+  const restBottom = useRef<number | null>(null);
+  const measure = useCallback(() => {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const right = vw >= 768 ? 24 : 16;
+    const skip = (el: Element) => !!el.closest("[data-feedback-fab], [data-shot-skip]");
+    let next = bottomBarsHeight(vw - right - SIZE / 2, skip);
+    // sahifa varaqlanmasa — pastdagi tugma va maydonlar ham joyidan siljimaydi: ularni yopmaslik uchun ustiga chiqadi
+    const el = button.current;
+    if (el && document.documentElement.scrollHeight <= vh + 1) {
+      if (restBottom.current === null && !el.style.bottom) restBottom.current = parseFloat(getComputedStyle(el).bottom) || 16;
+      for (let i = 0; i < 3; i++) {
+        const bottom = next > 0 ? next + GAP : (restBottom.current ?? 16);
+        const top = interactiveTopUnder({ left: vw - right - SIZE, right: vw - right, top: vh - bottom - SIZE, bottom: vh - bottom }, skip);
+        if (top === null) break;
+        next = Math.max(next, Math.round(vh - top));
+      }
+    }
+    setLift(next);
+  }, []);
+
+  // sahifa almashdi: ko'rinadi va qayta o'lchanadi (kontent oqim bilan keladi — bir necha marta)
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setHidden(false);
+  }
+  useEffect(() => {
+    if (!allowed) return;
+    const raf = requestAnimationFrame(measure);
+    const timers = [300, 1000, 2500].map((ms) => window.setTimeout(measure, ms));
+    return () => {
+      cancelAnimationFrame(raf);
+      timers.forEach(clearTimeout);
+    };
+  }, [allowed, pathname, measure]);
+
+  useEffect(() => {
+    if (!allowed) return;
+    let lastY = window.scrollY;
+    let ticking = false;
+    let settle = 0;
+    const onScroll = () => {
+      window.clearTimeout(settle);
+      settle = window.setTimeout(measure, 160);
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const y = window.scrollY;
+        // sahifa oxirida (pastki qism: havolalar, mualliflik) — yashirin, ularni yopmasin; tepaga qaytilsa yana chiqadi
+        const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 40;
+        if (y < 80) setHidden(false);
+        else if (atEnd) setHidden(true);
+        else if (Math.abs(y - lastY) > 6) setHidden(y > lastY);
+        lastY = y;
+      });
+    };
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(document.body);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      window.clearTimeout(settle);
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
+    };
+  }, [allowed, measure]);
+
+  // oyna bo'lagini oldindan yuklash — sahifa tinchiganda: varaqlash paytida emas (yuklangan kodni ishga tushirish asosiy
+  // oqimni ~0.1 s band qiladi — o'sha payt varaqlansa, sakrash seziladi)
+  useEffect(() => {
+    let lastScroll = 0;
+    let timer = 0;
+    const onScroll = () => {
+      lastScroll = Date.now();
+    };
+    const preload = () => void loadSheet().catch(() => {});
+    const attempt = () => {
+      if (Date.now() - lastScroll < 1500) {
+        timer = window.setTimeout(attempt, 1500);
+        return;
+      }
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+      if (w.requestIdleCallback) w.requestIdleCallback(preload, { timeout: 3000 });
+      else preload();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    timer = window.setTimeout(attempt, 4000);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!allowed) return;
+    return registerFeedbackOpener((p) => {
+      setPreset({ error: p.error, n: Date.now() });
+      setMounted(true);
+      setOpen(true);
+    });
+  }, [allowed]);
+
+  useEffect(() => {
+    // sahifa skriptidagi xatolar (faqat o'z saytimiznikilar; kengaytmalar va brauzer shovqini emas)
+    const onError = (e: ErrorEvent) => {
+      if (e.filename && !e.filename.startsWith(window.location.origin)) return;
+      if (/ResizeObserver loop/i.test(e.message)) return;
+      noteError("js", e.message || "error");
+    };
+    const onRejection = (e: PromiseRejectionEvent) => {
+      const r = e.reason as unknown;
+      const m = r instanceof Error ? r.message : typeof r === "string" ? r : "";
+      if (!m || /^NEXT_|AbortError|aborted/i.test(m)) return;
+      noteError("js", m);
+    };
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
+
+  const sheet = mounted ? <FeedbackSheet open={open} onOpenChange={setOpen} returnFocus={button} preset={preset} /> : null;
+  if (!allowed || NO_FAB.some((re) => re.test(pathname))) return open || mounted ? sheet : null;
+  const visible = shown && !hidden;
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        data-feedback-tab
+        data-feedback-fab
+        aria-label={t("common.feedback.title")}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        title={t("common.feedback.title")}
+        onPointerEnter={() => void loadSheet().catch(() => {})}
+        onClick={() => {
+          setMounted(true);
+          setOpen(true);
+        }}
+        style={lift > 0 ? { bottom: `${lift + GAP}px` } : undefined}
+        className={cn(
+          "fixed right-4 z-30 flex size-12 items-center justify-center rounded-full border border-border bg-card text-primary-ink shadow-lg print:hidden md:right-6",
+          "transition-[translate,opacity,bottom,scale,background-color] duration-200 ease-out hover:bg-secondary active:scale-95 motion-reduce:transition-none",
+          lift > 0 ? null : "bottom-[calc(16px+var(--safe-bottom))] md:bottom-6",
+          visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
+        )}
+      >
+        <MessageSquareText className="size-5" aria-hidden />
+      </button>
+      {sheet}
+    </>
+  );
+}

@@ -214,3 +214,58 @@ test("0100 xato chiqsa — «Xabar berish»: oyna xato matni bilan ochiladi, mat
     await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
   }
 });
+
+test("«Fikr» tugmasi (B varianti): pastki panellar ustida, varaqlaganda yumshoq yashirinadi, sahifa almashganda o'chib-yonmaydi", async ({ page, context }) => {
+  await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
+  await sql(
+    `insert into public.employer_profiles (profile_id, employer_type, display_name, onboarding_completed_at)
+     values ($1, 'person', 'Dilnoza opa', now()) on conflict (profile_id) do nothing`,
+    [USERS.employer],
+  );
+  for (let i = 0; i < 8; i++) {
+    await sql(
+      `insert into public.vacancies (owner_profile_id, title, region_id, district_id, category_id, description, status, salary_from, salary_type, schedule, published_at, expires_at)
+       select $1, $2, r.id, d.id, c.id, 'Milliy taomlar oshpazi kerak, tajriba 1 yildan.', 'active', 5000000, 'monthly', '2_2', now() - make_interval(hours => $3), now() + interval '10 days'
+       from public.regions r join public.districts d on d.region_id = r.id and d.name_uz = 'Chilonzor tumani'
+       cross join (select id from public.categories where slug = 'restaurant') c where r.slug = 'tashkent_city'`,
+      [USERS.employer, `Oshpaz fab ${i + 1}`, i + 1],
+    );
+  }
+  try {
+    await asGuest(context);
+    await asMode(context, "worker");
+    await page.goto("/jobs");
+    const fab = page.locator("[data-feedback-fab]");
+    await expect(fab).toBeVisible();
+    // dumaloq, 44 px dan katta, pastki menyu ustida
+    const box = (await fab.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    const nav = (await page.locator("nav.bottom-nav").boundingBox())!;
+    await expect.poll(async () => (await fab.boundingBox())!.y + box.height).toBeLessThanOrEqual(nav.y - 4);
+
+    // sahifa almashganda — o'sha tugma (qayta yaratilmaydi, o'chib-yonmaydi)
+    await fab.evaluate((el) => ((el as HTMLElement).dataset.zzSame = "1"));
+    await page.locator("nav.bottom-nav").getByRole("link", { name: "Bosh sahifa" }).click();
+    await page.waitForURL((u) => u.pathname === "/");
+    await expect(page.locator("[data-feedback-fab][data-zz-same='1']")).toHaveCount(1);
+
+    // e'lon sahifasi: "Bog'lanish" paneli ustida turadi
+    const [v] = await sql<{ slug: string }>("select slug from public.vacancies where owner_profile_id = $1 limit 1", [USERS.employer]);
+    await page.goto(`/jobs/${v!.slug}`);
+    await page.waitForLoadState("networkidle");
+    const bar = page.locator("[data-mobile-actions]");
+    await expect(bar).toBeVisible();
+    const b = (await bar.boundingBox())!;
+    await expect.poll(async () => (await fab.boundingBox())!.y + (await fab.boundingBox())!.height).toBeLessThanOrEqual(b.y);
+
+    // varaqlash: pastga — yashirinadi (bosilmaydi), tepaga — qaytadi
+    await page.goto("/jobs");
+    await page.waitForLoadState("networkidle");
+    await page.mouse.wheel(0, 600);
+    await expect.poll(() => fab.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
+    await page.mouse.wheel(0, -300);
+    await expect.poll(() => fab.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  } finally {
+    await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
+  }
+});

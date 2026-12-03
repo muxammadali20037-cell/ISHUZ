@@ -102,7 +102,7 @@ export function StartTile({
     <button
       type="button"
       className={cn(
-        "press relative isolate flex min-h-14 w-full min-w-0 items-center gap-3 overflow-hidden rounded-2xl border px-4 py-2 text-left text-base font-bold leading-tight shadow-md backdrop-blur-md [overflow-wrap:anywhere] hover:-translate-y-0.5 disabled:opacity-60 sm:min-h-16 sm:text-lg",
+        "press relative isolate flex min-h-14 w-full min-w-0 items-center gap-3 overflow-hidden rounded-2xl border px-4 py-2 text-left text-base font-bold leading-tight shadow-md backdrop-blur-md pointer-coarse:backdrop-blur-none [overflow-wrap:anywhere] hover:-translate-y-0.5 disabled:opacity-60 sm:min-h-16 sm:text-lg",
         c.box,
         className,
       )}

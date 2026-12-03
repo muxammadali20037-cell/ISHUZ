@@ -6,6 +6,7 @@ import { I18nProvider } from "@/lib/i18n/client";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/core";
 import { Toaster } from "@/components/ui/toast";
+import { FeedbackFab } from "@/features/feedback/feedback-fab";
 import { TelegramProvider } from "@/lib/telegram/provider";
 import { TelegramAutoLogin } from "@/lib/telegram/auto-login";
 import { TelegramStartRoute } from "@/lib/telegram/start-route";
@@ -32,6 +33,7 @@ export function Providers({ locale, messages, children }: { locale: Locale; mess
         <TelegramProvider>
           {children}
           <Toaster />
+          <FeedbackFab />
           <TelegramAutoLogin />
           <TelegramStartRoute />
           <ServiceWorkerRegistrar />

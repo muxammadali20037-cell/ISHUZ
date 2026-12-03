@@ -593,12 +593,19 @@ body:has([data-global-back]) [data-header-back] { display: none; }
  * (klaviatura ochiq) pastki menyu yashiriladi — maydon ham ekran tagiga tushadi, orada bo'shliq va ostidan matn ko'rinmaydi.
  */
 .chat-composer { bottom: calc(var(--tabbar-height) + var(--safe-bottom)); }
+/* «Fikr» tugmasi (48 px + 12 px oraliq) sahifada bo'lsa — sahifa oxirida shuncha joy (page-with-tabbar) */
+body:has([data-feedback-fab]) { --fab-space: 56px; }
 @media (min-width: 48rem) {
   .chat-composer { bottom: 0; }
 }
 @media (max-width: 47.99rem) and (hover: none) and (pointer: coarse) {
   body:has(:is(input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="range"], [type="file"], [type="color"]), textarea, [contenteditable="true"]):focus) .chat-composer {
     bottom: var(--safe-bottom);
+  }
+  /* «Fikr» tugmasi — yozayotganda klaviatura ustida osilib turmasin */
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="range"], [type="file"], [type="color"]), textarea, [contenteditable="true"]):focus) [data-feedback-fab] {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -782,7 +789,8 @@ body:has([data-global-back]) [data-header-back] { display: none; }
     @apply mx-auto w-full max-w-2xl px-4 sm:px-6;
   }
   .page-with-tabbar {
-    padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 16px);
+    /* --fab-space: «Fikr» tugmasi bor sahifada sahifa oxiridagi yozuv (pastki havolalar, oxirgi karta) tugma ostida qolmasin */
+    padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 16px + var(--fab-space, 0px));
   }
 
   .line-clamp-2 {
@@ -877,6 +885,13 @@ body:has([data-global-back]) [data-header-back] { display: none; }
   background-color: color-mix(in oklch, var(--card) 82%, transparent);
   -webkit-backdrop-filter: saturate(1.4) blur(12px);
   backdrop-filter: saturate(1.4) blur(12px);
+  /* telefonda xira oyna (blur) yo'q: varaqlaganda har kadrda qayta chiziladi va arzon telefonlarda silliqlik yo'qoladi
+     (2026-12-03, 4× sekin protsessor, /jobs: kadrlarning 95%i 53 ms → 21 ms). Deyarli to'liq fon — ko'rinishi bir xil */
+  @media (hover: none) and (pointer: coarse) {
+    background-color: color-mix(in oklch, var(--card) 97%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 @utility rounded-hero {
   border-radius: 2rem;
