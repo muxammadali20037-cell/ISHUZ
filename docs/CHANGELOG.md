@@ -1,5 +1,18 @@
 # O'zgarishlar jurnali
 
+## 2026-12-03 · Kartalar yengilroq: Avatar holatsiz, "Hozir ishchi qidirmoqda" to'lqini 3 marta (`perf/light-cards`)
+
+Ega: "boshla" (kartalarni yengillashtirish). O'lchov: lokal stend, 390 px, protsessor 4× sekin, /jobs 20 karta, A/B.
+
+- `Avatar` — Radix'siz: harflar serverda, rasm bo'lsa ustidan (`loading="lazy"`, ochilmasa yashiriladi). Avval har
+  avatar uchun kontekst, holat va rasmni oldindan yuklovchi effekt — ro'yxatda 20 karta; JS ishi ~15% kam (o'lchov).
+- `LiveStatus` nuqtasi: to'lqin (`animate-ping`) cheksiz emas, 3 marta — 20 ta cheksiz animatsiya telefonni doim band
+  qilardi: uslub hisobi −43%, asosiy oqimdagi umumiy ish −11% (bir xil build, A/B).
+- Sinab ko'rilib, kiritilmadi: `content-visibility: auto` (kartalar ko'rinishga kirganda uslub ishi ko'paydi), har
+  kartaga alohida Suspense (o'lchovda farq yo'q).
+- Qolgani: sahifa ochilgan zahoti 1–2 s qotish asosan umumiy qobiq (yuqori panel, filtrlar, provayderlar) — kartasiz
+  /jobs ham shunday; keyingi qadam — qobiqdagi mijoz komponentlarini kamaytirish.
+
 ## 2026-12-03 · «Fikr» — dumaloq tugma (B), silliqlik (`feat/smooth`)
 
 Ega: "tezlik, ishlash yumshoqligi xuddi Claude'dek bo'lsin; «Fikr» tugmasi juda xunuk, siljishi qattiq". Tanlangani: B.
