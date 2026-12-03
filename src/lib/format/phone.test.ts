@@ -44,3 +44,47 @@ describe("telHref", () => {
     expect(telHref("+998991234567")).toBe("tel:+998991234567");
   });
 });
+
+/** Yengil versiya (libphonenumber'siz) = libphonenumber natijasi (O'zbekiston raqamlari) */
+describe("libphonenumber bilan tenglik", () => {
+  const ALPHA = "0123456789+ -()";
+  let seed = 12345;
+  const rnd = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+  const randomInputs = (count: number, maxLen: number, alphabet = ALPHA) =>
+    Array.from({ length: count }, () => Array.from({ length: rnd(maxLen + 1) }, () => alphabet[rnd(alphabet.length)]).join(""));
+  const structured: string[] = [];
+  for (const pre of ["", "+", "998", "+998", "8", "+998 ", "998 ", "(", "+7", "+90"]) {
+    for (const n of ["9", "90", "901", "9012", "90123", "901234", "9012345", "90123456", "901234567", "9012345678", "20", "201234567", "331234567", "711234567", "401234567", "011234567", "121234567", "211234567", "33123", "5512345678"]) {
+      structured.push(pre + n, `${pre}${n.slice(0, 2)} ${n.slice(2, 5)}-${n.slice(5)}`);
+    }
+  }
+
+  it("normalizePhone", async () => {
+    const { parsePhoneNumberFromString } = await import("libphonenumber-js");
+    const { normalizePhone: light } = await import("./phone");
+    const lib = (input: string) => {
+      const digits = input.replace(/[^\d+]/g, "");
+      const candidate = digits.startsWith("+") ? digits : digits.startsWith("998") ? `+${digits}` : `+998${digits}`;
+      const parsed = parsePhoneNumberFromString(candidate, "UZ");
+      if (!parsed || !parsed.isValid() || parsed.country !== "UZ") return null;
+      return parsed.number;
+    };
+    const inputs = [...structured, ...randomInputs(20000, 16), ...randomInputs(20000, 14, "0123456789"), ...randomInputs(5000, 14, "+998 0123456789")];
+    for (const s of inputs) expect(light(s), JSON.stringify(s)).toBe(lib(s));
+  });
+
+  // saytda formatPhoneAsYouType faqat "+" bilan chaqiriladi (phoneInputValue); "+" siz (milliy, "00…") — solishtirilmaydi
+  it("formatPhoneAsYouType (\"+998…\" — aynan bir xil; boshqa davlat kodi — guruhlanmaydi)", async () => {
+    const { AsYouType } = await import("libphonenumber-js");
+    const { formatPhoneAsYouType: light } = await import("./phone");
+    const inputs = [...structured, ...randomInputs(20000, 15, "0123456789"), ...randomInputs(20000, 15, "+9980123456789")].map((s) => `+${s.replace(/\D/g, "")}`);
+    for (const s of inputs) {
+      const want = new AsYouType("UZ").input(s);
+      if (s.startsWith("+") && !s.startsWith("+998")) {
+        expect(light(s), JSON.stringify(s)).toBe(s);
+        continue;
+      }
+      expect(light(s), JSON.stringify(s)).toBe(want);
+    }
+  });
+});

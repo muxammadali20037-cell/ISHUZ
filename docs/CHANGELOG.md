@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-12-04 — Tezlik, 2-bosqich: kam ishlatiladigan qismlar kerak paytda yuklanadi
+
+Ega: «Tezlikni oshir». O'lchov: 4× sekin protsessor, 390 px, main bilan navbatma-navbat (A/B, mediana 8).
+
+- **Telefon raqami libphonenumber'siz** (`src/lib/format/phone.ts`): O'zbekiston qoidalari (metadata v4: 9 xona, `(?:20|33|[5-9]\d)\d{7}`, "XX XXX XX XX") ichida. `normalizePhone` va `formatPhoneAsYouType("+998…")` — kutubxona bilan aynan bir xil (≈90 ming holat solishtiriladi). Kirish, chat va e'lon berish sahifalaridan ~150 KB ketdi. Boshqa davlat raqami yozish paytida guruhlanmaydi (u baribir qabul qilinmaydi); ustalar formalari boshqa telefon maydonlari kabi `phoneInputChange`.
+- **Menyular** (sayt menyusi ☰, foydalanuvchi menyusi): `lazyMenu` — avval aynan shunday oddiy tugma, kursor/fokus/barmoq tekkanda Radix menyu yuklanadi, bosilganda ochiq holda qo'yiladi. Fonda oldindan yuklanmaydi (aylantirish paytida ortiqcha ish bo'lmasin).
+- **To'lov oynasi** (`payment-sheet.tsx`), **Telegram kanal taklifi oynasi** (`channel-prompt-dialog.tsx`) — faqat ko'rsatiladigan bo'lganda yuklanadi; Radix oyna endi har sahifada emas.
+- **Tanishtiruv** (`app-tour-gate.tsx`) — faqat u chiqishi mumkin bo'lganda (bosh sahifa va hali ko'rilmagan, yoki `?tour=1`).
+- **Video-tushuntirish o'ynatkichi** (`intro-player.tsx`) — «Qanday ishlaydi?» bosilganda.
+- e2e `home.spec` «tezlik» testi: suhbat kodi yo'qligi endi sahifaning o'z skriptlari bo'yicha (oldindan yuklangan /chat bo'laklari hisobga olinmaydi — vaqtga bog'liq edi).
+- Natija (A→B): `/` — JS 285→245 KB, skript 414→378 ms; `/jobs` — skript 446→389 ms; `/chat` — JS 370→318 KB, TBT 195→174 ms.
+
 ## 2026-12-03 — Tezlik: umumiy qism yengillashtirildi (1-bosqich)
 
 Ega: «Tezlik ishlash yumshoqligi huddi sendek bo'lsin», «seni nima ishlaring bo'lsa hammasini qil». O'lchov: 4× sekin protsessor, 390 px, main bilan navbatma-navbat (A/B).

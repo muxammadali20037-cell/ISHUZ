@@ -14,7 +14,7 @@ import { AnalyticsListener } from "@/features/analytics/listener";
 import { NavProgress } from "@/components/shared/nav-progress";
 import { RoleSwitchSplash } from "@/components/shared/role-switch-splash";
 import { ChannelPrompt } from "@/components/shared/channel-prompt";
-import { AppTour } from "@/components/shared/app-tour";
+import { AppTourGate } from "@/components/shared/app-tour-gate";
 
 export function Providers({ locale, dictSrc, children }: { locale: Locale; dictSrc: string; children: ReactNode }) {
   return (
@@ -31,7 +31,7 @@ export function Providers({ locale, dictSrc, children }: { locale: Locale; dictS
         <NavProgress />
         <RoleSwitchSplash />
         <ChannelPrompt />
-        <AppTour />
+        <AppTourGate />
       </TelegramProvider>
     </I18nRoot>
   );
