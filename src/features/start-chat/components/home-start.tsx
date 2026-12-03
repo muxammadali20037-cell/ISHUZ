@@ -22,7 +22,8 @@ const noopSubscribe = () => () => {};
  * Bosh ekran — chat bo'sh holati (ega, 2026-11-23: variantlardan "C — qidiruv qatori" tanlandi, rang — sariq "E'lon
  * berish"). Tepadan: sarlavha → qidiruv qatori (kasb + hudud + "Qidirish") → uchta ingichka tugma (Ishchi qidiryapman /
  * Ish qidiryapman — yashil / E'lon berish — sariq) → tezkor bo'limlar → eng yangi haqiqiy e'lonlar → "Qanday ishlaydi?".
- * Qidiruv ham, tugmalar ham — shu chatning o'zi: natijalar, savollar va e'lon berish suhbat ichida davom etadi.
+ * Qidiruv va «E'lon berish» — shu chatning o'zi: natijalar, savollar va e'lon berish suhbat ichida davom etadi. «Ishchi/Ish
+ * qidiryapman» — "/" sahifasida bo'limga o'tish (rol almashtirishdek, 2026-12-03), /chat'da — suhbat.
  * Ish beruvchi rejimida qidiruv — ishchilar, bo'limlar — ishchilar bo'limlari.
  */
 /**
@@ -31,6 +32,8 @@ const noopSubscribe = () => () => {};
  */
 export interface HomeActions {
   pending: boolean;
+  /** bosilgan «Ishchi/Ish qidiryapman» tugmasi — belgi o'rnida aylanuvchi (bo'limga o'tilmoqda) */
+  starting?: "jobs" | "workers" | null;
   find: (q: string, place: QuickOption) => void;
   start: (role: "jobs" | "workers") => void;
   post: () => void;
@@ -152,8 +155,8 @@ export function HomeStart({
         (guided.ts commitRole). "E'lon berish"da rol tanlangan bo'lsa kimligi so'ralmaydi, mehmonda — so'raladi.
       */}
       <div className="grid gap-2 sm:gap-2.5 lg:grid-cols-3" data-guided-starts data-guided-starts-role={role ?? undefined}>
-        <StartTile look="flat" icon={UsersRound} label={t("easy.guided.start_workers")} tone="navy" disabled={act.pending} onClick={() => act.start("workers")} data-guided-start="workers" data-tour="start-workers" />
-        <StartTile look="flat" icon={BriefcaseBusiness} label={t("easy.guided.start_jobs")} tone="green" disabled={act.pending} onClick={() => act.start("jobs")} data-guided-start="jobs" data-tour="start-jobs" />
+        <StartTile look="flat" icon={UsersRound} label={t("easy.guided.start_workers")} tone="navy" disabled={act.pending} busy={act.starting === "workers"} onClick={() => act.start("workers")} data-guided-start="workers" data-tour="start-workers" />
+        <StartTile look="flat" icon={BriefcaseBusiness} label={t("easy.guided.start_jobs")} tone="green" disabled={act.pending} busy={act.starting === "jobs"} onClick={() => act.start("jobs")} data-guided-start="jobs" data-tour="start-jobs" />
         <StartTile look="flat" icon={Plus} label={t("easy.guided.home.post")} tone="yellow" disabled={act.pending} onClick={act.post} data-guided-start="post" data-tour="post" />
       </div>
 

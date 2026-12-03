@@ -1906,11 +1906,11 @@
       },
       "B1": {
         "title": "I'm looking for a job",
-        "text": "Looking for work? Tap this button. Pick a profession and region to see jobs or post a listing about yourself."
+        "text": "Looking for work? Tap this button to open the job seeker section with available jobs."
       },
       "B2": {
         "title": "I'm looking for a worker",
-        "text": "Need a worker? Tap this button to see workers or post a vacancy."
+        "text": "Need a worker? Tap this button to open the employer section with available workers."
       },
       "B3": {
         "title": "Message box",

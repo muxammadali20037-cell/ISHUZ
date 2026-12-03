@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, Suspense, use, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, Suspense, use, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Info, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound } from "lucide-react";
@@ -18,7 +18,12 @@ import type { QuickList } from "@/features/find/quick-types";
 import { POST_EXPERIENCES } from "@/features/find/quick-post-types";
 import { CheckoutPanel } from "@/features/billing/components/checkout-panel";
 import { formatPhone } from "@/lib/format";
-import type { AppMode } from "@/features/mode/mode";
+import { modeOfFind, type AppMode } from "@/features/mode/mode";
+import { chooseMode } from "@/features/mode/actions";
+import { EMPTY_FIND, findHref } from "@/features/find/params";
+import { callAction } from "@/lib/action-call";
+import { toast } from "@/components/ui/toast";
+import { announceRoleSwitch } from "@/components/shared/role-switch-splash";
 import { useGuidedChat, type AiPart, type GuidedChat, type Msg, type Role } from "../guided";
 import { ChoicePicker, NextOption, PlaceIcon, ProfessionChoices } from "./chat-pickers";
 import { chatProfessionsWithListings, type ChatProfessionCount } from "../actions";
@@ -424,19 +429,48 @@ const HOME_WIDTH = "mx-auto w-full max-w-2xl px-4 sm:px-6 lg:max-w-5xl xl:max-w-
  */
 export function StartHome({ mode, home, introSeen = false, imageEnabled = false }: { mode: AppMode | null; home: HomeData; introSeen?: boolean; imageEnabled?: boolean }) {
   const router = useRouter();
+  const { t } = useT();
   const [going, setGoing] = useState(false);
+  const [switching, startSwitch] = useTransition();
+  const [starting, setStarting] = useState<"jobs" | "workers" | null>(null);
   const go = (params: Record<string, string>) => {
     setGoing(true);
     router.push(`/chat?${new URLSearchParams({ ...params, from: "home" })}`);
   };
   const act: HomeActions = {
-    pending: going,
+    pending: going || switching,
+    starting: going || switching ? starting : null,
     find: (q, place) => {
       const text = q.replace(/\s+/g, " ").trim();
       // matn bo'sh — tanlangan hudud bilan "ish/ishchi qidiryapman" ketma-ketligi (kasb so'raladi)
       go(text ? { q: text, region: place.value } : { start: home.mode, region: place.value });
     },
-    start: (role) => go({ start: role }),
+    /*
+     * «Ishchi qidiryapman» / «Ish qidiryapman» (ega, 2026-12-03: "bossa bo'limga o'tsin — rolni o'zgartirsa o'tadi-ku,
+     * shunaqa bo'lib o'tsin"): boshqa bo'lim — Profildagi rol almashtirishdek (rejim yoziladi, "Siz … paneliga o'tdingiz",
+     * bosh sahifa o'sha rolda qayta chiziladi); o'zi turgan bo'lim — shu bo'limning barcha e'lonlari ro'yxati.
+     * Kasb so'raydigan suhbat — "Qidiruv" (/chat) bo'limida, o'sha yerdagi tugmalar bilan.
+     */
+    start: (role) => {
+      const target = modeOfFind(role);
+      setStarting(role);
+      if (mode === target) {
+        setGoing(true);
+        router.push(findHref(EMPTY_FIND, { mode: role, any: true, region: "all" }));
+        return;
+      }
+      startSwitch(async () => {
+        const res = await callAction(() => chooseMode(target));
+        if (!res.ok) {
+          const known = ["network", "offline", "timeout"].includes(res.error ?? "");
+          toast.error(t(`common.errors.${known ? res.error : "generic"}`));
+          return;
+        }
+        // cookie o'zgardi — sahifa server amali javobida o'zi yangilanadi (router.refresh() kerak emas)
+        announceRoleSwitch(target);
+        window.scrollTo({ top: 0 });
+      });
+    },
     // ish beruvchi — to'g'ri vakansiya yordamchisiga; ish izlovchi — "Qidiruv"da o'z e'loni (kimligi so'ralmaydi);
     // rol tanlanmagan — ikkala variant
     post: () => {
