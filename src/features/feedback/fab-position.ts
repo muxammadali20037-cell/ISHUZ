@@ -19,11 +19,17 @@ export function bottomBarsHeight(probeX: number, skip: (el: Element) => boolean)
 }
 
 function fixedBarAt(x: number, y: number, skip: (el: Element) => boolean): Element | null {
-  for (const hit of document.elementsFromPoint(x, y)) {
+  const vh = window.innerHeight;
+  hits: for (const hit of document.elementsFromPoint(x, y)) {
     if (skip(hit)) continue;
     for (let n: Element | null = hit; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
       const pos = getComputedStyle(n).position;
-      if (pos === "fixed" || pos === "sticky") return n;
+      if (pos === "fixed" || pos === "sticky") {
+        // butun ekranli qatlam (yopilayotgan oyna fonu, «Siz … paneliga o'tdingiz» yozuvi) — panel emas: ostiga qaraladi.
+        // Aks holda tugma ekran balandligicha ko'tarilib, ekrandan chiqib ketardi (CI, feedback.spec, 2026-12-03)
+        if (n.getBoundingClientRect().height > vh * 0.5) continue hits;
+        return n;
+      }
     }
     return null; // birinchi ko'ringan narsa oddiy kontent — panel yo'q
   }

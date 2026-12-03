@@ -25,7 +25,8 @@ function sameBg(el: Element, color: string): boolean {
 test("ish izlovchi: «Ish qidiryapman» → kasb (3 ta, qidiruv) → viloyat (3 ta, qidiruv) → «Endi nima qilamiz?» → mavjud e'lonlar", async ({ page, context }) => {
   await asGuest(context);
   await context.clearCookies({ name: "ib_mode" });
-  await page.goto("/");
+  // 2026-12-03: "/" dagi tugmalar — bo'limga o'tish; kasb so'raydigan suhbat — «Qidiruv» (/chat) bo'sh holatidan
+  await page.goto("/chat");
   const empty = page.locator("[data-guided-empty]");
   await expect(empty.getByRole("heading", { level: 1 })).toHaveText("Ishingiz shu yerdan boshlanadi!");
   // video-tushuntirish ko'rilgan (cookie) — yig'ilgan qator (bosh ekranning pastida)
@@ -66,7 +67,7 @@ test("ish izlovchi: «Ish qidiryapman» → kasb (3 ta, qidiruv) → viloyat (3 
 test("ish izlovchi: «O'zim haqimda e'lon berish» — kasb va viloyat bilan, keyingi savol — ism", async ({ page, context }) => {
   await asGuest(context);
   await asMode(context, "worker");
-  await page.goto("/");
+  await page.goto("/chat");
   await page.locator("[data-guided-start='jobs']").click();
   const prof = page.locator("[data-guided-ai='ask-profession']");
   await prof.locator("[data-choice-search]").fill("buxg");
@@ -223,14 +224,39 @@ test("rol tanlangan (ega, 2026-11-25, 2026-11-27, 2026-12-01): bosh sahifada ikk
   await page.locator("[data-guided-empty] [data-guided-start='post']").click();
   await page.waitForURL(/\/post\/vacancy\?ai=1/);
 
-  // ish beruvchi yashil «Ish qidiryapman»ni bosdi — ish qidiruvi boshlanadi (kasb so'raladi), rejim ish izlovchiga o'tadi
+  // ega (2026-12-03): "/" da «Ish qidiryapman» / «Ishchi qidiryapman» — bo'limga o'tish, Profildagi rol almashtirishdek:
+  // boshqa bo'lim — "Siz … paneliga o'tdingiz", rejim yoziladi, bosh sahifa o'sha rolda; o'zi turgan bo'lim — barcha e'lonlar
   await page.goto("/");
   await page.locator("form[data-home-search][data-hydrated]").waitFor();
+  await expect(page.locator("[data-home-start]")).toHaveAttribute("data-home-start", "workers");
   await page.locator("main [data-guided-start='jobs']").click();
-  await page.waitForURL((u) => new URL(u).pathname === "/chat");
-  await expect(page.locator("[data-ai-you]").last()).toHaveText(/Ish qidiryapman$/);
-  await expect(page.locator("[data-guided-ai='ask-profession']")).toBeVisible();
+  await expect(page.locator("[data-role-splash='worker']")).toContainText("Siz ish izlovchi paneliga o'tdingiz");
+  await expect(page.locator("[data-home-start]")).toHaveAttribute("data-home-start", "jobs");
+  expect(new URL(page.url()).pathname).toBe("/");
+  await expect(page.locator("[data-ai-you]")).toHaveCount(0);
   await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("worker");
+  await page.waitForTimeout(800);
+  await page.locator("[data-role-splash]").click();
+  await expect(page.locator("[data-role-splash]")).toHaveCount(0);
+  // butun ekranli yozuv paytidagi o'lchov «Fikr» tugmasini ekrandan chiqarib yubormaydi
+  const fab = page.locator("[data-feedback-fab]");
+  if (await fab.count()) {
+    const vh = page.viewportSize()!.height;
+    const box = (await fab.boundingBox())!;
+    expect(box.y, "«Fikr» tugmasi ekranda").toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(vh);
+  }
+  // o'zi turgan bo'lim — barcha vakansiyalar ro'yxati (suhbat emas, rol o'zgarmaydi)
+  await page.locator("main [data-guided-start='jobs']").click();
+  await page.waitForURL((u) => new URL(u).pathname === "/search" && new URL(u).searchParams.get("mode") === "jobs");
+  await expect(page.locator("[data-role-splash]")).toHaveCount(0);
+  // qaytib — «Ishchi qidiryapman»: ish beruvchi paneli
+  await page.goto("/");
+  await page.locator("form[data-home-search][data-hydrated]").waitFor();
+  await page.locator("main [data-guided-start='workers']").click();
+  await expect(page.locator("[data-role-splash='employer']")).toContainText("Siz ish beruvchi paneliga o'tdingiz");
+  await expect(page.locator("[data-home-start]")).toHaveAttribute("data-home-start", "workers");
+  await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("employer");
 });
 
 test("bosh ekrandagi qidiruv qatori: kasb + tanlangan viloyat → savolsiz natija; viloyat eslab qolinadi", async ({ page, context }) => {

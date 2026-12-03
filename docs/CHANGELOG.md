@@ -1,5 +1,13 @@
 # O'zgarishlar jurnali
 
+## 2026-12-03 — Bosh sahifa: «Ishchi qidiryapman» / «Ish qidiryapman» — bo'limga o'tish
+
+- Ega: «bossa bo'limga o'tsin — rolni o'zgartirsa o'tadi-ku, shunaqa bo'lib o'tsin».
+- "/" sahifasida boshqa bo'lim tugmasi endi Profildagi rol almashtirishdek ishlaydi: rejim yoziladi, «Siz … paneliga o'tdingiz» yozuvi chiqadi va bosh sahifa o'sha rolda qayta chiziladi (avval suhbat ochilib, kasb so'ralardi).
+- O'zi turgan bo'lim tugmasi — shu bo'limning barcha e'lonlari ro'yxati (/search).
+- «Fikr» tugmasi: butun ekranli qatlam (yopilayotgan oyna foni, «Siz … paneliga o'tdingiz» yozuvi) paytidagi o'lchov tugmani ekrandan chiqarib yubormaydi; oyna yopilgach qayta o'lchanadi (CI'dagi feedback.spec uzilishi shundan edi).
+- Kasb so'raydigan suhbat «Qidiruv» (/chat) bo'limidagi tugmalarda qoldi. Tanishuv matnlari (B1, B2) 4 tilda yangilandi; e2e testlar yangi xatti-harakatga moslandi.
+
 ## 2026-12-03 — Kanal posti: «📌 Lavozim:» / «📌 Kasbi:» qatori
 
 - Telegram kanaliga chiqadigan vakansiya postida ish nomi endi alohida qatorda: «📌 Lavozim: **Elektrik**» (avval faqat «**Elektrik**» edi). Ega: «Lavozim deb, keyin elektrik desin — ajrab tursin».

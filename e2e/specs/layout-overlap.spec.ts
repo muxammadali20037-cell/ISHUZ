@@ -87,7 +87,8 @@ test("bosh sahifa chati: savol tugmalari (viloyatlar), kartalar va «topilmadi»
     const page = await context.newPage();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
+    // 2026-12-03: kasb so'raydigan suhbat — «Qidiruv» (/chat) bo'sh holatidagi tugmadan ("/" dagisi — bo'limga o'tish)
+    await page.goto("/chat");
     // "Ish qidiryapman" → kasb yoziladi → viloyat tugmalari (bosh ekrandagi qidiruv qatorida hudud oldindan tanlanadi)
     await expect(page.locator("form[data-home-search][data-hydrated]")).toBeVisible();
     await page.locator("[data-guided-start='jobs']").click();
