@@ -7,6 +7,7 @@ import { formatDayMonth, formatMoney, formatPhone, postedDay, telHref } from "@/
 import { ProfessionImage } from "@/components/shared/profession-image";
 import { Photo } from "@/components/shared/photo";
 import { SalaryText } from "@/components/shared/salary-text";
+import { vacancyPreviewAttr } from "@/components/shared/vacancy-preview-data";
 import { levelToExperience } from "@/features/post/types";
 import type { Enums } from "@/types/database.types";
 import { cn } from "@/lib/utils";
@@ -74,6 +75,19 @@ export interface WorkerCardData extends PlaceNames {
   phone: string | null;
   /** holat ("Hozir ish qidirmoqda" — faqat `active`); ro'yxat manbai bermasa — ko'rsatilmaydi */
   status?: Enums<"worker_status"> | null;
+}
+
+/** Kartani bosganda vakansiya sahifasi darhol shu ma'lumot bilan ochiladi (vacancy-preview.tsx) */
+function jobPreview(job: JobCardData, place: string | null) {
+  return vacancyPreviewAttr({
+    title: job.title,
+    company: job.employer_name,
+    place,
+    salaryFrom: job.salary_from,
+    salaryTo: job.salary_to,
+    salaryType: job.salary_type,
+    negotiable: job.salary_negotiable,
+  });
 }
 
 export function usePlace() {
@@ -219,7 +233,7 @@ export function JobPeekRow({ job }: { job: JobCardData }) {
   const posted = usePosted();
   const org = job.employer_name ?? job.title;
   return (
-    <Link href={`/jobs/${job.slug}`} prefetch={false} className="relative flex gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:border-primary/40">
+    <Link href={`/jobs/${job.slug}`} prefetch={false} {...jobPreview(job, shortPlace(job, job.is_remote))} className="relative flex gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:border-primary/40">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-primary-soft text-lg font-extrabold uppercase text-primary-ink" aria-hidden>
         {org.trim().slice(0, 1)}
       </span>
@@ -282,7 +296,7 @@ export function JobResultCard({
     <article className={cardCls}>
       <HoverLine />
       <h3 className={cn("line-clamp-2 break-words text-lg font-bold leading-snug", saved !== undefined && "pr-10")}>
-        <Link href={`/jobs/${job.slug}`} prefetch={false} className={stretched}>
+        <Link href={`/jobs/${job.slug}`} prefetch={false} {...jobPreview(job, where)} className={stretched}>
           {job.title}
         </Link>
       </h3>
@@ -438,7 +452,7 @@ const compactRow = "press flex min-h-16 items-center gap-3 rounded-xl border bor
 export function JobCompactRow({ job }: { job: JobCardData }) {
   const place = usePlace();
   return (
-    <Link href={`/jobs/${job.slug}`} prefetch={false} className={compactRow}>
+    <Link href={`/jobs/${job.slug}`} prefetch={false} {...jobPreview(job, place(job, job.is_remote))} className={compactRow}>
       <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-ink" aria-hidden>
         <CategoryIcon name={job.category_icon} className="size-6" />
       </span>

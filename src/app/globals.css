@@ -548,14 +548,21 @@ html.no-splash .splash { display: none; }
 body:has([data-page-back]) [data-global-back] { display: none; }
 /* sarlavha yonidagi kichik "‹" (PageHeader) — umumiy "‹ Orqaga" bor bo'lsa ortiqcha: hamma joyda bir xil ko'rinish */
 body:has([data-global-back]) [data-header-back] { display: none; }
-/* tor telefonda (360–375 px) va katta shriftda: "‹ Orqaga" logotip o'rnida — panel yonga siljimasin */
+/* tor telefonda (360–375 px) va katta shriftda: "‹ Orqaga" logotip o'rnida — panel yonga siljimasin. "‹ Orqaga" (GlobalBack,
+   bar) — logotipning darhol oldidagi qo'shnisi, shuning uchun `+` bilan. Sahifaning o'z "Orqaga"si bo'lsa (umumiysi yashirin) —
+   logotip qaytadi (revert-layer: Tailwind'dagi asl display).
+   Tezlik (2026-12-04, css-perf-guard.test.ts): `header:has(…)`, `body:not(:has(…))` va :has() ga bog'liq qoidada teg nomi
+   (`> span`) ishlatilmaydi — ular har DOM o'zgarishida (bosilganda chiqadigan qatlam, menyu, bildirishnoma) 400–1060 element
+   uslubini qayta hisoblatardi (4× sekin telefonda 25–80 ms). Shuning uchun nom — `[data-bar-name]` atributi bilan */
 @container (max-width: 24rem) {
-  body:not(:has([data-page-back])) header:has([data-global-back]) [data-bar-logo] { display: none; }
+  [data-global-back] + [data-bar-logo] { display: none; }
+  body:has([data-page-back]) [data-global-back] + [data-bar-logo] { display: revert-layer; }
 }
 /* "‹ Orqaga" bor (telefon, sm dan kichik) — logotip yonida nom yozuvi ko'rsatilmaydi, faqat belgi: nom bilan
    joy yetmay, logotip markazdan ikki tomonga toshib "Orqaga" ustiga chiqib qolardi (390–430 px, 2026-11-14 auditi) */
 @media (width < 40rem) {
-  body:not(:has([data-page-back])) header:has([data-global-back]) [data-bar-logo] > span { display: none; }
+  [data-global-back] + [data-bar-logo] [data-bar-name] { display: none; }
+  body:has([data-page-back]) [data-global-back] + [data-bar-logo] [data-bar-name] { display: revert-layer; }
 }
 
 /*

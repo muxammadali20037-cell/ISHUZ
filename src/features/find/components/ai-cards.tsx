@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { SalaryText } from "@/components/shared/salary-text";
 import { SaveButton } from "@/features/saved/components/save-button";
 import { OrgMark, usePlace, type JobCardData, type WorkerCardData } from "./result-cards";
+import { vacancyPreviewAttr } from "@/components/shared/vacancy-preview-data";
 
 /**
  * Yordamchi (AI) javobidagi va bosh sahifadagi kartalar: lavozim (yoki ism va kasb) · maosh · ish beruvchi · joy →
@@ -101,7 +102,13 @@ export function AiJobCard({ job, saved, image, thumb }: { job: JobCardData; save
       <div className="flex items-start gap-2">
         {thumb ? <CardThumb image={image} icon={job.category_icon} alt={job.title} /> : null}
         <h3 className="min-w-0 flex-1 break-words text-lg font-bold leading-snug">
-          <Link href={`/jobs/${job.slug}`} prefetch={false} className={coverLinkCls} data-ai-card-link>
+          <Link
+            href={`/jobs/${job.slug}`}
+            prefetch={false}
+            {...vacancyPreviewAttr({ title: job.title, company: job.employer_name, place: place(job, job.is_remote), salaryFrom: job.salary_from, salaryTo: job.salary_to, salaryType: job.salary_type, negotiable: job.salary_negotiable })}
+            className={coverLinkCls}
+            data-ai-card-link
+          >
             {job.title}
           </Link>
         </h3>

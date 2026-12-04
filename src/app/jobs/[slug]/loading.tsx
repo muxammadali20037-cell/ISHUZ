@@ -1,5 +1,5 @@
-import { VacancyDetailSkeleton } from "@/features/jobs/components/skeletons";
+import { VacancyLoading } from "@/features/jobs/components/vacancy-loading";
 
-export default function VacancyLoading() {
-  return <VacancyDetailSkeleton />;
+export default function Loading() {
+  return <VacancyLoading />;
 }

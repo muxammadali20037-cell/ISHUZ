@@ -1,5 +1,26 @@
 # O'zgarishlar jurnali
 
+## 2026-12-04 — E'lon kartasini bosganda vakansiya darhol ochiladi
+
+Ega: «E'lon kartasini bosib ochishni tezlashtir». O'lchov (4× sekin protsessor, 120 ms tarmoq, 390 px, main bilan yonma-yon,
+mediana 7): kartani bosgach lavozim ~0.63–0.82 s dan keyin ko'rinardi.
+
+- **Darhol ko'rinish** (`vacancy-preview.tsx`): kartadagi ma'lumot (lavozim, maosh, ish beruvchi, joy) havolaning
+  `data-preview` atributida; bosilgan zahoti vakansiya sahifasi shu ma'lumot bilan sahifadagi o'rnida, qolgani skelet.
+  `jobs/[slug]/loading.tsx` ham shuni ko'rsatadi; haqiqiy sahifa xuddi shu joyga animatsiyasiz chiziladi (so'nib-yonmaydi).
+  Kartalar: qidiruv natijalari, /jobs ro'yxati, bosh sahifa bo'limlari, AI kartalari.
+- **Butun sayt bo'yicha**: ikkita CSS qoidasi (`group-has-[…]` va `body:not(:has(…)) header:has(…) … > span`) har DOM
+  o'zgarishida butun sahifa uslubini qayta hisoblatardi (1062 element, 4× sekin telefonda ~80 ms — har bosish, menyu,
+  bildirishnomada). Endi 11–77 element. Qaytmasligi uchun `css-perf-guard.test.ts`.
+- **Server**: ish beruvchi nomi va aloqa raqami ko'ruvchi holati bilan bir vaqtda so'raladi (avval ketma-ket).
+- **Navigatsiya avval ketadi**: bosishdagi qatlam havolaning o'z bosishidan (router.push) keyin chiziladi — so'rov kechikmaydi.
+- **JS bo'laklari oldindan**: ro'yxat sahifasi tinchiganda sessiyada bir marta bitta e'lon sahifasi oldindan yuklanadi
+  (`?oldindan=1` — ko'rishlar soniga qo'shilmaydi; e2e tekshiradi). Internetni tejash va 2G da — yo'q.
+- Natija: lavozim va maosh **0.12–0.17 s** da ko'rinadi (avval 0.63–0.82 s); sahifa to'liq tayyor: mehmonda 0.75 → 0.69 s,
+  0.63 → 0.57 s; kirgan foydalanuvchida 0.82 → 0.56 s, 0.65 → 0.53 s.
+- e2e `nav-instant.spec`: sekin serverda ham bosilgan zahoti lavozim va maosh; haqiqiy sahifa kelgach — qatlam yo'q;
+  oldindan yuklash ko'rish hisoblanmaydi (main'da yiqiladi, shu branchda o'tadi).
+
 ## 2026-12-04 — Bosish va o'tish: avtodrom12 dagidek silliq va tez
 
 Ega: «Tugmalar bosilishi keyingi oynalarga o'tishi avtodrom12 loyihasiga o'xshagan silliq va tez bo'lsin». avtodrom12 da sahifa

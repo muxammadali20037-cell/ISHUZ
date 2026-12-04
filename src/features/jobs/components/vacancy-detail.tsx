@@ -79,20 +79,48 @@ async function employerPublicName(ownerId: string, session: SessionContext | nul
   return data?.[0]?.display_name?.trim() || null;
 }
 
+export interface VacancyDetailQueries {
+  /** kompaniyasiz ish beruvchining ochiq nomi (kompaniya bo'lsa — null) */
+  publicName: Promise<string | null>;
+  /** e'londagi aloqa raqami (kirgan foydalanuvchiga); boshqaruvchiga ko'rsatilmaydi — VacancyDetail o'zi tashlab yuboradi */
+  adPhone: Promise<string | null>;
+}
+
+/**
+ * Sahifa uchun qo'shimcha so'rovlar — ko'ruvchi holati (getVacancyViewerState) bilan bir vaqtda boshlanadi (page.tsx): avval
+ * ketma-ket edi (vakansiya → ko'ruvchi → ish beruvchi nomi → raqam), endi ikki bosqich (2026-12-04, ega: "e'lonni ochish tez
+ * bo'lsin"). `simple_vacancy_phone` — o'qish (stable, hisoblagich yo'q), shuning uchun boshqaruvchi ekani ma'lum bo'lmasdan
+ * so'rash xavfsiz.
+ */
+export function startVacancyDetailQueries(v: VacancyDetailData, session: SessionContext | null): VacancyDetailQueries {
+  const publicName = v.company?.name == null && v.owner_profile_id ? employerPublicName(v.owner_profile_id, session).catch(() => null) : Promise.resolve(null);
+  const adPhone = session
+    ? createClient()
+        .then((supabase) => supabase.rpc("simple_vacancy_phone", { p_vacancy_id: v.id }))
+        .then(({ data }) => data ?? null)
+        .catch(() => null)
+    : Promise.resolve(null);
+  return { publicName, adPhone };
+}
+
 /** /jobs/[slug] to'liq sahifa (server). Ko'ruvchi holati serverda hisoblangan. */
 export async function VacancyDetail({
   vacancy: v,
   viewer,
   session,
+  queries,
 }: {
   vacancy: VacancyDetailData;
   viewer: VacancyViewerState;
   session: SessionContext | null;
+  /** page.tsx oldinroq boshlagan so'rovlar; berilmasa — shu yerda boshlanadi */
+  queries?: VacancyDetailQueries;
 }) {
-  const { t, tEnum, locale, name } = await getT();
+  const q = queries ?? startVacancyDetailQueries(v, session);
+  const [{ t, tEnum, locale, name }, publicName, phone] = await Promise.all([getT(), q.publicName, q.adPhone]);
   const company = v.company;
   // kompaniyasiz ish beruvchi: qidiruv kartasidagi nom (display_name — kirganlarga), mehmonga — ega ismi
-  const companyName = company?.name ?? (v.owner_profile_id ? await employerPublicName(v.owner_profile_id, session) : null) ?? (v.owner?.first_name?.trim() || t("common.role.employer"));
+  const companyName = company?.name ?? publicName ?? (v.owner?.first_name?.trim() || t("common.role.employer"));
   const isManager = viewer.kind === "manager";
   // muddati o'tgan, lekin soatlik vazifa hali yopmagan e'lon ham yopiq ko'rinadi (ariza serverda ham rad etiladi — 0065)
   const status = v.is_expired ? "expired" : v.status;
@@ -113,8 +141,7 @@ export async function VacancyDetail({
   const contactProfileId = session && !isManager ? v.owner_profile_id : null;
   // E'londagi aloqa raqami: ish beruvchi rozilik bergan bo'lsa. 0074: faqat kirgan foydalanuvchiga va kunlik limit ichida
   // (ommaviy yig'ishga qarshi); mehmonga — "kirish" taklifi.
-  const supabase = await createClient();
-  const { data: adPhone } = isManager || !session ? { data: null } : await supabase.rpc("simple_vacancy_phone", { p_vacancy_id: v.id });
+  const adPhone = isManager || !session ? null : phone;
   const guestNext = !session && !isManager ? `/jobs/${v.slug}` : null;
   // kompaniya faqat Telegram bergan bo'lsa ham (telefonsiz) — "Telegram'da yozish" mehmonga ham ko'rinadi
   const showContact = !isManager && (!!adPhone || !!contactProfileId || !!guestNext || !!telegramUsername(company?.telegram));
