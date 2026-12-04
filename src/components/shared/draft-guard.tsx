@@ -10,8 +10,17 @@ import { LAST_USER_KEY, clearAllDrafts, guestId, ownerOf, purgeForeignDrafts, ro
  * - Har safar: joriy hisob va joriy mehmonga tegishli bo'lmagan (va eski, egasiz) qoralamalar o'chiriladi.
  * Boshqa ochiq tablar LAST_USER_KEY o'zgarishini storage hodisasi orqali sezadi (use-draft.ts).
  */
+/*
+ * Shu sahifa sessiyasida qaysi hisob uchun tekshirilgan (Shell har sahifada qayta o'rnatiladi — har o'tishda localStorage'ni
+ * qayta ko'rib chiqish shart emas: hisob almashsa yoki boshqa tab yozsa — use-draft.ts storage hodisasini oladi). Tezlik:
+ * 2026-12-04 o'lchovida har o'tishda 4× sekin telefonda ~20 ms edi.
+ */
+let checkedFor: string | null | undefined;
+
 export function DraftGuard({ userId }: { userId: string | null }) {
   useEffect(() => {
+    if (checkedFor === userId) return;
+    checkedFor = userId;
     try {
       const s = window.localStorage;
       const prev = s.getItem(LAST_USER_KEY);
