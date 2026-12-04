@@ -1,18 +1,17 @@
 "use client";
 
-import { createContext, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Info, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { AiAvatar } from "@/components/shared/ai-avatar";
-import { AiPromptBox } from "@/features/find/components/ai-chat";
-import { ListingImageDraft, type DraftImage } from "@/features/listing-image/components/listing-image-draft";
+import { AiPromptBox } from "@/features/find/components/ai-prompt-box";
+import type { DraftImage } from "@/features/listing-image/components/listing-image-draft";
 import { WORKER_NOTE_PRESETS } from "@/features/post/notes";
 import { VacancyDescription } from "@/features/jobs/components/vacancy-description";
 import { POST_EXPERIENCES } from "@/features/find/quick-post-types";
-import { CheckoutPanel } from "@/features/billing/components/checkout-panel";
 import { formatPhone } from "@/lib/format/core";
 import type { AppMode } from "@/features/mode/mode";
 import { HOME_WIDTH, vacancyHref } from "../links";
@@ -29,6 +28,23 @@ import { postExtraKey } from "../post-logic";
 
 /** Chatda birinchi ko'rinadigan kartalar soni (qolgani "Yana N tasini ko'rsatish" bilan) */
 const FIRST = 3;
+
+/*
+ * Faqat e'lon joylash oxirida kerak bo'ladigan qismlar — kerak paytda yuklanadi (2026-12-04, ega: "Qidiruv bo'limini
+ * yengillashtir"): AI rasm (Radix belgi katakchalari, shikoyat tugmasi) va to'lov paneli Qidiruvni har ochishda baholanardi.
+ * Joylash savollari boshlanganda oldindan yuklanadi (preloadPostParts) — oxirgi qadamda kutish yo'q.
+ */
+const loadImageDraft = () => import("@/features/listing-image/components/listing-image-draft");
+const loadCheckout = () => import("@/features/billing/components/checkout-panel");
+const ListingImageDraft = lazy(() => loadImageDraft().then((m) => ({ default: m.ListingImageDraft })));
+const CheckoutPanel = lazy(() => loadCheckout().then((m) => ({ default: m.CheckoutPanel })));
+let postPartsPreloaded = false;
+function preloadPostParts() {
+  if (postPartsPreloaded) return;
+  postPartsPreloaded = true;
+  void loadImageDraft().catch(() => {});
+  void loadCheckout().catch(() => {});
+}
 
 /**
  * Asosiy ekran — chat. Bo'sh holatda — bosh ekran (ega, 2026-11-23, C varianti; home-start.tsx): sarlavha, qidiruv qatori
@@ -577,6 +593,8 @@ function Pills({ items, attr }: { items: { key: string; label: string; onClick: 
  */
 function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask" }>; chat: GuidedChat; open: boolean }) {
   const { t } = useT();
+  // joylash boshlandi — oxirgi qadam qismlari (AI rasm, to'lov) fonda yuklab qo'yiladi
+  useEffect(preloadPostParts, []);
   const intro = part.intro ? <Say>{t("easy.guided.post_intro")}</Say> : null;
   const kind = `post-${part.ask.replace("post_", "")}`;
   // kasbga xos savol (ega, 2026-11-24: "hamma kasblardan — har bir rol uchun aniq"): katalog — requirements.ts
@@ -781,7 +799,9 @@ function PostPreviewCard({ part, chat, open }: { part: Extract<AiPart, { kind: "
         </p>
       </article>
       {open && imageEnabled && p.loggedIn ? (
-        <ListingImageDraft entity="worker" professionId={p.answers.professionId} title={p.profession} value={image} onChange={setImage} />
+        <Suspense fallback={<div className="h-24 animate-pulse rounded-2xl bg-secondary" aria-hidden />}>
+          <ListingImageDraft entity="worker" professionId={p.answers.professionId} title={p.profession} value={image} onChange={setImage} />
+        </Suspense>
       ) : null}
       {open ? (
         <div className="space-y-2">
@@ -831,7 +851,11 @@ function PostDone({ part }: { part: Extract<AiPart, { kind: "post-done" }> }) {
       <Ai kind="post-done">
         <Say>{`${t("easy.post_ai.pay_title")}. ${t("easy.post_ai.pay_desc")}`}</Say>
         <div className="space-y-2" data-post-done={state}>
-          {state === "payment_required" ? <CheckoutPanel purpose="worker_listing" targetId={o.workerId} variant="inline" /> : null}
+          {state === "payment_required" ? (
+            <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-secondary" aria-hidden />}>
+              <CheckoutPanel purpose="worker_listing" targetId={o.workerId} variant="inline" />
+            </Suspense>
+          ) : null}
           {mine}
         </div>
       </Ai>

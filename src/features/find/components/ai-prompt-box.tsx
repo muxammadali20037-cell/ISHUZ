@@ -1,0 +1,128 @@
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type RefObject } from "react";
+import { ArrowUp, Square } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
+import { cn } from "@/lib/utils";
+import { MESSAGE_MAX_CHARS } from "@/features/assistant/types";
+import type { FinderMode } from "../ai-chat-model";
+
+const noopSubscribe = () => () => {};
+
+/**
+ * Yozish maydoni. Asosiy tugma holatga qarab almashadi (messenjerlardagi kabi):
+ *  - maydon bo'sh va brauzer ovozni qo'llaydi → katta MIKROFON; tinglayotganda → "To'xtatish" (qizil, pulsli);
+ *  - matn bor → "Yuborish"; javob kelayotganda → "Javobni to'xtatish".
+ * Aytilgan gap maydonga yoziladi — foydalanuvchi tekshiradi, kerak bo'lsa tuzatadi va o'zi yuboradi (o'zi yuborilmaydi).
+ * Mikrofon faqat tugma bosilganda va brauzer ruxsati bilan ishlaydi; ovoz saqlanmaydi.
+ */
+/** Yozish maydoni nimaga yuboradi: oddiy qidiruv (useAiChat) yoki asosiy ekrandagi chat (start-chat/guided) */
+export interface PromptTarget {
+  ask: (text: string) => boolean;
+  pending: boolean;
+  stop: () => void;
+  mode: FinderMode;
+}
+
+export function AiPromptBox({
+  chat,
+  id = "ai-finder-text",
+  autoFocus = false,
+  inputRef,
+  note = true,
+  placeholder,
+  action,
+  inputMode,
+}: {
+  chat: PromptTarget;
+  id?: string;
+  autoFocus?: boolean;
+  inputRef?: RefObject<HTMLTextAreaElement | null>;
+  /** pastdagi kichik izoh ("Faqat bazadagi haqiqiy e'lonlar…") — asosiy chatda yo'q (ortiqcha matn) */
+  note?: boolean;
+  /** maydon ichidagi ko'rsatma (bo'lmasa — rejimga qarab) */
+  placeholder?: string;
+  /** sekin telefon: skriptlar yuklanmasdan yuborilsa — matn shu manzilga ?q=… bilan oddiy forma bo'lib boradi (boshi berk yo'q) */
+  action?: string;
+  /** telefon raqami so'ralganda — raqamli klaviatura */
+  inputMode?: "text" | "tel" | "numeric";
+}) {
+  const { t } = useT();
+  const [text, setText] = useState("");
+  const ownRef = useRef<HTMLTextAreaElement>(null);
+  const ref = inputRef ?? ownRef;
+  // sahifa skriptlari yuklandi (testlar va sekin telefon: shundan keyin yozish maydoni ishlaydi)
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+
+  // maydon matn bilan birga 4 qatorgacha o'sadi
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+  }, [text, ref]);
+
+  const send = (value = text) => {
+    if (chat.ask(value)) setText("");
+    else if (!value.trim()) ref.current?.focus();
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      send();
+    }
+  };
+
+  // ChatGPT kabi: dumaloq tugma; matn yo'q paytda — xira (bosib bo'ladi, bo'sh bo'lsa maydonga fokus qaytadi)
+  const round = "press relative flex size-11 shrink-0 items-center justify-center rounded-full";
+  const empty = !text.trim();
+
+  return (
+    <form
+      action={action}
+      method={action ? "get" : undefined}
+      onSubmit={(e) => {
+        e.preventDefault();
+        send();
+      }}
+      className="space-y-1.5"
+      data-state={chat.pending ? "processing" : "idle"}
+      data-hydrated={hydrated ? "" : undefined}
+    >
+      <div className="flex items-end gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-sm transition-colors focus-within:border-ring">
+        <label htmlFor={id} className="sr-only">
+          {t("easy.finder.label")}
+        </label>
+        <textarea
+          ref={ref}
+          id={id}
+          name={action ? "q" : undefined}
+          rows={1}
+          value={text}
+          autoFocus={autoFocus}
+          onChange={(e) => setText(e.target.value.slice(0, MESSAGE_MAX_CHARS))}
+          onKeyDown={onKeyDown}
+          maxLength={MESSAGE_MAX_CHARS}
+          enterKeyHint="send"
+          inputMode={inputMode}
+          placeholder={placeholder ?? (chat.mode === "workers" ? t("easy.finder.composer_placeholder_workers") : t("easy.finder.composer_placeholder_jobs"))}
+          // fokus halqasi butun yozish qutisida (focus-within) — ichidagi maydonda ikkinchi halqa chizilmaydi
+          className="min-h-11 min-w-0 flex-1 resize-none overflow-hidden bg-transparent px-2.5 py-2.5 text-base leading-6 text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+        />
+        {/* har holatning o'z tugmasi (key): "To'xtatish" bosilganda o'sha tugma "Yuborish"ga aylanib qolmasin */}
+        {chat.pending ? (
+          <button key="stop" type="button" onClick={chat.stop} aria-label={t("easy.finder.stop_answer")} className={cn(round, "border border-border bg-card text-foreground hover:bg-secondary")}>
+            <Square className="size-4 fill-current" aria-hidden />
+          </button>
+        ) : (
+          <button key="send" type="submit" aria-label={t("easy.finder.submit")} className={cn(round, empty ? "bg-secondary text-muted-foreground" : "bg-primary text-primary-foreground hover:bg-primary-hover")}>
+            {/* ega (2026-11-22): "jo'natish belgisi tepaga ildirib tursin, qimirlab" — o'q yengil yuqoriga turtiladi */}
+            <ArrowUp className="send-nudge size-5" aria-hidden />
+          </button>
+        )}
+      </div>
+      {note ? <p className="min-h-5 px-1 text-xs text-muted-foreground">{t("easy.finder.disclaimer")}</p> : null}
+    </form>
+  );
+}

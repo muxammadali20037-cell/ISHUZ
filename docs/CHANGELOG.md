@@ -1,5 +1,20 @@
 # O'zgarishlar jurnali
 
+## 2026-12-04 — Qidiruv bo'limi yengilroq
+
+Ega: «Qidiruv bo'limini yengillashtir». O'lchov (4× sekin protsessor, 120 ms tarmoq, 390 px, main bilan yonma-yon, 3×7
+o'tish, Playwright izi o'chiq): Bosh sahifa → Qidiruv **413 → 366 ms** (mediana), Qidiruv → Bosh 291 → 272 ms.
+
+- Sabab (CPU profili + modul baholash jurnali): Qidiruvni birinchi ochishda 64 ta modul baholanardi — jumladan ochilmagan
+  oynalar (Radix Dialog, react-remove-scroll, aria-hidden), AI rasm oynasi (Radix belgi katakchalari, shikoyat tugmasi) va
+  to'lov paneli. Endi 16 ta.
+- `AiPromptBox` alohida faylda (`ai-prompt-box.tsx`): asosiy chat yozish maydoni uchun `ai-chat.tsx` ning oynalari, kartalari
+  va qidiruv amallari baholanmaydi (`ai-chat.tsx` uni qayta eksport qiladi — boshqa joylar o'zgarmagan).
+- `StartChat`: AI rasm (`ListingImageDraft`) va to'lov paneli (`CheckoutPanel`) — `React.lazy`; joylash savollari boshlanganda
+  fonda oldindan yuklanadi (oxirgi qadamda kutish yo'q).
+- `DraftGuard` (har sahifadagi Shell): qoralamalarni tekshirish sessiyada hisob bo'yicha bir marta — har o'tishda localStorage
+  qayta ko'rilmaydi (hisob almashsa — yana tekshiradi; boshqa tab — use-draft.ts storage hodisasi).
+
 ## 2026-12-04 — Ishchi kartasini bosganda e'lon darhol ochiladi
 
 Ega: «Ishchi kartasini ham» (vakansiya kartasidagidek tez). O'lchov (4× sekin protsessor, 120 ms tarmoq, 390 px, main bilan
