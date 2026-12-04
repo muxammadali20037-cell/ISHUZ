@@ -1,13 +1,14 @@
 """
-"Ish topdim" brend fayllari (2026-11-05, egasi bergan belgi): python3 scripts/brand/build-brand.py && node scripts/brand/rasterize.mjs
+"Ish topdim" brend fayllari (2026-12-04, egasi bergan yangi belgi): python3 scripts/brand/build-brand.py && node scripts/brand/rasterize.mjs
 
-Belgi — egasi bergan rasm (oq plita ichida ko'k odam va yuqoriga strelka), o'zgartirilmaydi:
-  scripts/brand/source/ishtopdim-mark-original.png (1254×1254, qora fonda) — yagona manba.
-Skript plita atrofidagi qora fonni shaffof qiladi va plitani kvadrat qilib kesadi.
+Belgi — egasi bergan rasm (to'q ko'k portfel, oq galstuk, pastda ko'k xabar pufagi), o'zgartirilmaydi:
+  scripts/brand/source/ishtopdim-original.png (1024×1024, to'q fon va shisha doira bilan) — egasi bergan asl rasm;
+  scripts/brand/source/ishtopdim-mark-cut.png — undan fonsiz ajratilgan belgi (scripts/brand/extract-mark.py, bir marta).
+Egasi tanlovi: "A — faqat belgi" — fon va doirasiz, shaffof fonda. Skript belgini kvadrat qilib kesadi (atrofida ~2% bo'sh joy).
 
 Natija:
   public/brand/ishtopdim-mark.png            — belgi (512×512, shaffof fon)
-  src/assets/brand/ishtopdim-mark.png        — xuddi shu belgi, saytdagi komponent uchun (next/image)
+  src/assets/brand/ishtopdim-mark.png        — xuddi shu belgi, saytdagi komponent va reklama kartasi uchun (256×256)
   public/brand/ishtopdim-logo.svg            — gorizontal logo (belgi + "Ish topdim")
   public/brand/ishtopdim-logo-on-dark.svg    — gorizontal, to'q fon uchun
   public/brand/ishtopdim-logo-stacked.svg    — asosiy (tik) logo
@@ -27,7 +28,8 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FONT = os.path.join(ROOT, "node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.ttf")
+# geist paketi loyihada yo'q bo'lsa: npm pack geist && tar xzf geist-*.tgz, so'ng GEIST_TTF=<...>/package/dist/fonts/geist-sans/Geist-SemiBold.ttf
+FONT = os.environ.get("GEIST_TTF") or os.path.join(ROOT, "node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.ttf")
 OUT = os.path.join(ROOT, "public/brand")
 
 # Brend ranglari (docs/BRAND_UI_GUIDE.md, globals.css bilan bir xil)
@@ -37,31 +39,20 @@ INK = "#101828"
 NAVY = "#0B1736"
 ON_DARK_ACCENT = "#8FB4FF"
 
-SOURCE = os.path.join(ROOT, "scripts/brand/source/ishtopdim-mark-original.png")
-# egasi bergan rasm: oq plita qora fonda (1254×1254, shaffoflik yo'q). Plita markazi ≈ (627, 625):
-# kvadrat kesim — yarim tomoni 580 px (plita 1139×1148 px, chetida 1–2% bo'sh joy qoladi)
-CROP = (47, 45, 1207, 1205)
+SOURCE = os.path.join(ROOT, "scripts/brand/source/ishtopdim-mark-cut.png")
+# belgi atrofidagi bo'sh joy (har tomonda, belgining katta tomoniga nisbatan)
+PAD = 0.02
 
 
 def mark_image() -> Image.Image:
-    """Plita atrofidagi qora fonni shaffof qiladi (rasmning o'zi — plita va ichidagi belgi — o'zgarmaydi).
-    Fon = chetdan boshlanib tutashgan qora piksellar; plita chegarasidagi silliqlash piksellari oq rangda, shaffofligi yorqinligidan."""
-    import numpy as np
-    from scipy import ndimage
-
-    rgb = np.asarray(Image.open(SOURCE).convert("RGB")).astype(np.float32)
-    lum = rgb.mean(axis=2)
-    dark = lum < 40
-    lab, _ = ndimage.label(dark)
-    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-    bg = np.isin(lab, list(border))
-    edge = ndimage.binary_dilation(bg, iterations=4) & ~bg
-    alpha = np.where(bg, 0.0, 255.0)
-    alpha[edge] = np.clip(lum[edge] / 250.0, 0, 1) * 255.0
-    out = rgb.copy()
-    out[edge] = 255.0  # chegara — oq plita qirrasi
-    rgba = np.dstack([out, alpha]).round().astype(np.uint8)
-    return Image.fromarray(rgba, "RGBA").crop(CROP)
+    """Fonsiz belgini kvadrat qilib kesadi: markazi — belgi chegaralarining o'rtasi, tomoni — kattasi + 2×PAD.
+    Belgining o'zi (rang, shakl) o'zgarmaydi."""
+    im = Image.open(SOURCE).convert("RGBA")
+    x0, y0, x1, y1 = im.getchannel("A").getbbox()
+    side = round(max(x1 - x0, y1 - y0) * (1 + 2 * PAD))
+    left = round((x0 + x1 - side) / 2)
+    top = round((y0 + y1 - side) / 2)
+    return im.crop((left, top, left + side, top + side))
 
 
 _MARK_URI: str | None = None

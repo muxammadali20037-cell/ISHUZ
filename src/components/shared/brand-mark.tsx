@@ -3,10 +3,10 @@ import { cn } from "@/lib/utils";
 import markPng from "@/assets/brand/ishtopdim-mark.png";
 
 /**
- * "Ish topdim" belgisi (egasi, 2026-11-05): oq plita ichida ko'k odam va yuqoriga strelka — "ish topdim, oldinga".
- * Egasi bergan rasm o'zgartirilmaydi; manba — scripts/brand/source/ishtopdim-mark-original.png, kesim va o'lchamlar —
- * scripts/brand/build-brand.py (favicon, ilova belgilari va logo fayllari ham o'sha yerdan). Plita oq bo'lgani uchun
- * och va to'q fonda bir xil ko'rinadi — alohida "to'q fon" varianti kerak emas.
+ * "Ish topdim" belgisi (egasi, 2026-12-04): to'q ko'k portfel, oq galstuk va pastda ko'k xabar pufagi; shaffof fonda
+ * (egasi tanlovi — "A, faqat belgi"). Egasi bergan rasm o'zgartirilmaydi; manba — scripts/brand/source/ishtopdim-original.png,
+ * fonsiz nusxasi — ishtopdim-mark-cut.png, kesim va o'lchamlar — scripts/brand/build-brand.py (favicon, ilova belgilari
+ * va logo fayllari ham o'sha yerdan).
  *
  * O'lcham — `className` (masalan, `size-9`); `sizes` brauzerga kerakli eng kichik faylni tanlash uchun.
  */

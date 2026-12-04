@@ -86,7 +86,20 @@ const PERSON: Record<PromoFormat, { h: number; right: number; bottom: number; ba
  * kasbga mos kiyintir". stickerSrc — kategoriya emoji-stikeri (data URI) — odam yonida kichik belgi.
  * Ikkalasi bo'lmasa — eski ko'rinish: stiker yoki lavozimning bosh harfi. Kichik belgilar matn emoji emas.
  */
-export function PromoCard({ data, format, stickerSrc, personSrc = null }: { data: PromoData; format: PromoFormat; stickerSrc: string | null; personSrc?: string | null }) {
+export function PromoCard({
+  data,
+  format,
+  stickerSrc,
+  personSrc = null,
+  logoSrc = null,
+}: {
+  data: PromoData;
+  format: PromoFormat;
+  stickerSrc: string | null;
+  personSrc?: string | null;
+  /** brend belgisi (data URI, `brandMarkDataUri`); yo'q bo'lsa — faqat nom */
+  logoSrc?: string | null;
+}) {
   const theme = promoTheme(data.categorySlug);
   const z = SIZES[format];
   const og = format === "og";
@@ -167,13 +180,13 @@ export function PromoCard({ data, format, stickerSrc, personSrc = null }: { data
       {/* yuqori: brend + "Ish bor" stikeri */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div style={{ width: z.logo, height: z.logo, borderRadius: z.logo * 0.28, background: "#fff", color: "#2457f5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: z.logo * 0.42, fontWeight: 800, letterSpacing: -1 }}>
-            <svg width={z.logo * 0.78} height={z.logo * 0.78} viewBox="0 0 512 512" fill="none" stroke="#2457f5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M196 168 V140 A28 28 0 0 1 224 112 H288 A28 28 0 0 1 316 140 V168" strokeWidth="40" />
-              <rect x="100" y="168" width="312" height="232" rx="48" strokeWidth="40" />
-              <path d="M190 284 L240 332 L326 240" strokeWidth="44" />
-            </svg>
-          </div>
+          {/* brend belgisi oq plitada: rangli fonda belgining to'q qismi yo'qolib ketmasin */}
+          {logoSrc ? (
+            <div style={{ width: z.logo, height: z.logo, borderRadius: z.logo * 0.28, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- satori (next/og) faqat <img> qabul qiladi */}
+              <img src={logoSrc} width={Math.round(z.logo * 0.8)} height={Math.round(z.logo * 0.8)} alt="" />
+            </div>
+          ) : null}
           <div style={{ display: "flex", fontSize: z.brand, fontWeight: 800, letterSpacing: -1 }}>{BRAND.name}</div>
         </div>
         <div style={{ display: "flex", transform: "rotate(6deg)", background: "#fde047", color: "#15213b", padding: `${z.brand * 0.3}px ${z.brand * 0.7}px`, borderRadius: 999, fontSize: z.brand * 0.72, fontWeight: 800, boxShadow: "0 12px 30px rgba(0,0,0,0.25)" }}>

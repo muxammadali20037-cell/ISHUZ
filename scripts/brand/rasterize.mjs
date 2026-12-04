@@ -22,7 +22,7 @@ const square = async (size, inset, bg) => {
     .png({ compressionLevel: 9 });
 };
 
-// "any": plita o'zi (shaffof chet); maskable: to'liq oq kvadrat, belgi xavfsiz zonada (≤ 80%)
+// "any": belgining o'zi (shaffof fon); maskable: to'liq oq kvadrat, belgi xavfsiz zonada (≤ 80%)
 await (await square(512, 1)).toFile(icons("icon-512.png"));
 await (await square(192, 1)).toFile(icons("icon-192.png"));
 await (await square(512, 0.74, "#FFFFFF")).toFile(icons("maskable-512.png"));
