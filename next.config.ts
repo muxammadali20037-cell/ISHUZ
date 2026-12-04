@@ -16,8 +16,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     // bir marta ochilgan sahifaga 60 s ichida qaytish — serverni kutmasdan, darhol (orqaga/oldinga va menyu bo'ylab yurish).
-    // Server amallari (revalidatePath, router.refresh) va cookie o'zgarishi keshni o'zi tozalaydi
-    staleTimes: { dynamic: 60 },
+    // Server amallari (revalidatePath, router.refresh) va cookie o'zgarishi keshni o'zi tozalaydi.
+    // static — to'liq oldindan yuklangan sahifalar (pastki menyu bo'limlari, prefetch={true}) ham 60 s (odatiy 5 daqiqa emas):
+    // E'lonlarim va Profil'dagi raqamlar bir daqiqadan ortiq eskirmaydi
+    staleTimes: { dynamic: 60, static: 60 },
   },
   // PDF CV shriftlari serverless funksiyaga qo'shiladi (fs orqali o'qiladi)
   outputFileTracingIncludes: {

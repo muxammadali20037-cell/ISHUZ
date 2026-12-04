@@ -829,6 +829,10 @@ body:has([data-feedback-fab]) { --fab-space: 56px; }
 .step-back { animation: page-in 350ms ease-out backwards; }
 /* skelet o'rniga haqiqiy kontent keldi — ikkinchi marta "sakramaydi", faqat ochiladi */
 .page-swap { animation: swap-in 200ms ease-out backwards; }
+/* Menyu yoki havola bosilib yangi sahifa ochildi (AppFrame, faqat brauzer ichidagi o'tishda — birinchi yuklanishda emas):
+ * kontent 220 ms da yumshoq paydo bo'ladi (avtodrom12 dagi kabi, ega 2026-12-04: "silliq va tez"). Faqat shaffoflik —
+ * transform emas: sahifa ichidagi `fixed` panellar (vakansiyadagi "Ariza", usta tugmalari) animatsiya paytida ham joyida */
+.route-in { animation: swap-in 220ms ease-out backwards; }
 
 /* ---------- Ro'yxat elementlari: qisqa paydo bo'lish (150 ms, ketma-ket kechikishsiz — natija darhol o'qiladi) ---------- */
 @keyframes list-in {
@@ -924,9 +928,10 @@ body:has([data-feedback-fab]) { --fab-space: 56px; }
 .nav-progress[data-state="loading"] > span { animation: nav-grow 2.4s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; }
 .nav-progress[data-state="done"] > span { animation: nav-done 380ms ease-out forwards; }
 /* Bosilgan zahoti yangi sahifa skeleti (NavProgress): kontent maydonini yopadi, yuqori panel va pastki menyu ochiq qoladi.
-   Bosishni to'smaydi; ~0.1 s da yumshoq paydo bo'ladi (oldindan yuklangan sahifa undan tezroq ochiladi — miltillamaydi) */
+   Bosishni to'smaydi; bosilgan zahoti chiziladi va 160 ms da yumshoq xiralashib chiqadi — eski sahifa "so'nadi", yangisi
+   kelishi bilan (u ham yumshoq, .route-in) almashadi: oldindan yuklangan sahifada ham keskin miltillash yo'q */
 @keyframes nav-instant-in { from { opacity: 0; } }
-.nav-instant { position: fixed; z-index: 38; overflow: hidden; pointer-events: none; background: var(--background); animation: nav-instant-in 120ms ease-out; }
+.nav-instant { position: fixed; z-index: 38; overflow: hidden; pointer-events: none; background: var(--background); animation: nav-instant-in 160ms ease-out backwards; }
 .nav-instant-full { inset: 0; z-index: 60; }
 
 /* Bosilganda darhol vizual javob: barmoq ostida biroz kichrayadi (60 ms); qolgan o'zgarishlar 200 ms (--ease-std).
@@ -957,6 +962,8 @@ body:has([data-feedback-fab]) { --fab-space: 56px; }
 @media (prefers-reduced-motion: reduce) {
   .page-enter,
   .page-swap,
+  .route-in,
+  .nav-instant,
   .step-forward,
   .step-back,
   .pop-list > *,

@@ -1,5 +1,24 @@
 # O'zgarishlar jurnali
 
+## 2026-12-04 — Bosish va o'tish: avtodrom12 dagidek silliq va tez
+
+Ega: «Tugmalar bosilishi keyingi oynalarga o'tishi avtodrom12 loyihasiga o'xshagan silliq va tez bo'lsin». avtodrom12 da sahifa
+bosilgan zahoti almashadi va 0.35 s da yumshoq paydo bo'ladi, ma'lumot keyin keladi. Bizda bosilgach ~0.3 s hech narsa
+o'zgarmay turardi (skelet qatlami 70 ms taymerda — protsessor band bo'lsa kechikardi) va bo'limlar server javobini kutardi.
+
+- Bosilgan zahoti javob: kontent o'rnidagi skelet qatlami taymersiz, bosishning o'zida chiziladi va 160 ms da yumshoq
+  xiralashib chiqadi (`nav-progress.tsx`, `.nav-instant`).
+- Yangi sahifa kontenti 220 ms da yumshoq paydo bo'ladi (`.route-in`, AppFrame) — faqat brauzer ichidagi o'tishda, birinchi
+  ochilishda emas (LCP kechikmaydi); faqat shaffoflik, transform yo'q — sahifa ichidagi `fixed` panellar joyida qoladi.
+  Filtr va sahifa raqami (o'sha sahifa) — animatsiyasiz. «Kamroq harakat» tanlanganda — hech biri yo'q.
+- Pastki menyu bo'limlari to'liq oldindan yuklanadi (`prefetch={true}`) — bosilganda server kutilmaydi. Kesh 60 s
+  (`staleTimes.static: 60`, avval 5 daqiqa): raqamlar bir daqiqadan ortiq eskirmaydi; server amallari keshni o'zi tozalaydi.
+- O'lchov (4× sekin protsessor, 120 ms tarmoq, 390 px, main bilan yonma-yon, mediana 5): birinchi vizual javob
+  mehmonda 180–200 → 60–80 ms, kirgan foydalanuvchida 270–310 → 70–90 ms; sahifa tayyor (kirgan): E'lonlarim 469 → 302 ms,
+  Profil 509 → 346 ms, Qidiruv 552 → 424 ms. Menyudan tashqari havolalar (Talabalar) — avvalgidek (~400 ms).
+- e2e: `nav-instant.spec` — bo'lim keshdan ochiladi (server so'rovisiz), kontent faqat shaffoflik bilan paydo bo'ladi,
+  «kamroq harakat»da animatsiya yo'q; `motion.spec` yangi qarorga moslandi (avval: «o'tishda animatsiya yo'q»).
+
 ## 2026-12-04 — Mehmonga ☰ sayt menyusi bo'lim tanlangan bo'lsa ham
 
 - Ega (telefon rasmi bilan): «Rasmdagidek bo'lmagan-ku» — «Ish qidiryapman»/«Ishchi qidiryapman» tanlangan mehmonda (ib_mode) yuqorida ☰ yo'q edi (2026-11-13 dan beri faqat rejim tanlanmagan mehmonga).
