@@ -1,9 +1,12 @@
 "use client";
 
 import { Suspense, useEffect, useLayoutEffect, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { BareSkeleton, PageSkeleton } from "./page-skeleton";
 import { setPendingPath } from "./nav-pending";
+import { VacancyPreview, setVacancyPreview } from "./vacancy-preview";
+import { VACANCY_WARM_PARAM, parseVacancyPreview, type VacancyPreviewData } from "./vacancy-preview-data";
 
 /**
  * Havola bosilgan zahoti yangi ekran (ega, 2026-11-16: "tugma bosilgach keyingi oynaga o'tishi sekin — tepada ko'k chiziq
@@ -28,6 +31,8 @@ interface Pending {
   n: number;
   /** kontent maydoni (sarlavha va pastki menyu orasi) — bosilgan paytdagi o'lcham */
   rect: { top: number; left: number; right: number; bottom: number };
+  /** e'lon kartasi bosildi — skelet o'rniga kartadagi ma'lumot bilan vakansiya sahifasi (vacancy-preview.tsx) */
+  preview: VacancyPreviewData | null;
 }
 
 function contentRect(): Pending["rect"] {
@@ -41,8 +46,46 @@ function contentRect(): Pending["rect"] {
   return { top: Math.max(0, Math.min(hb, vh)), left: Math.max(0, mr?.left ?? 0), right: Math.max(0, vw - (mr?.right ?? vw)), bottom: Math.max(0, vh - nb) };
 }
 
+/*
+ * E'lon sahifasining JS bo'laklari sessiyada bir marta oldindan (2026-12-04 o'lchov: birinchi e'lonni ochishda ular server
+ * javobidan keyin yuklanardi — 4× sekin telefonda ~0.75 s, yuklangan bo'lsa ~0.4 s). Ro'yxatdagi kartalar oldindan yuklanmaydi
+ * (varaqlash silliq qolsin, 2026-12-03) — sahifa tinchiganda faqat BITTA e'lon, ko'rishlar soniga qo'shilmaydigan belgi bilan.
+ * Internetni tejash rejimi va 2G da — yo'q.
+ */
+let vacancyWarmed = false;
+
+function useWarmVacancyRoute(pathname: string) {
+  const router = useRouter();
+  useEffect(() => {
+    if (vacancyWarmed) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "")) return;
+    let idle = 0;
+    const timer = window.setTimeout(() => {
+      const run = () => {
+        if (vacancyWarmed) return;
+        const a = document.querySelector<HTMLAnchorElement>("main a[href^='/jobs/'][data-preview]");
+        if (!a) return;
+        vacancyWarmed = true;
+        const u = new URL(a.href);
+        u.searchParams.set(VACANCY_WARM_PARAM, "1");
+        // "full": sahifaning o'zi ham (aks holda faqat yuklanish qobig'i keladi va sahifa bo'laklari bosilganda yuklanardi)
+        router.prefetch(u.pathname + u.search, { kind: "full" as PrefetchKind });
+      };
+      if ("requestIdleCallback" in window) idle = window.requestIdleCallback(run, { timeout: 3000 });
+      else run();
+    }, 2000);
+    return () => {
+      window.clearTimeout(timer);
+      if (idle) window.cancelIdleCallback(idle);
+    };
+  }, [pathname, router]);
+}
+
 function NavProgressBar() {
-  const url = `${usePathname()}?${useSearchParams().toString()}`;
+  const pathname = usePathname();
+  const url = `${pathname}?${useSearchParams().toString()}`;
+  useWarmVacancyRoute(pathname);
   const [pending, setPending] = useState<Pending | null>(null);
   const [shown, setShown] = useState(false);
 
@@ -71,25 +114,46 @@ function NavProgressBar() {
       if (to.pathname === window.location.pathname && to.search === window.location.search) return;
       const from = `${window.location.pathname}?${new URLSearchParams(window.location.search).toString()}`;
       const same = to.pathname === window.location.pathname;
-      setPending((p) => ({ from, to: to.pathname, same, n: (p?.n ?? 0) + 1, rect: contentRect() }));
-      // boshqa sahifa — qatlam shu bosishning o'zida (avtodrom12 uslubi, ega 2026-12-04: "silliq va tez"): taymer kutilmaydi —
-      // protsessor band bo'lsa taymer kechikib, barmoq qo'yilgandan keyin ~0.3 s hech narsa o'zgarmay turardi. Qatlam yumshoq
-      // xiralashib chiqadi (CSS), sahifa tez kelsa — yangi kontent ustidan ochiladi (AppFrame .route-in), miltillash yo'q.
-      // O'sha sahifa (filtr) — kontent qoladi, ingichka chiziq faqat kechiksa
-      setShown(!same);
-      // so'rov qismi bilan: /search?mode=workers — "Ishchilar", /search?mode=jobs — "Ishlar" (pastki menyu darhol belgilaydi)
-      if (!same) setPendingPath(to.pathname + to.search);
-      window.clearTimeout(showTimer);
-      window.clearTimeout(hideTimer);
-      if (same) showTimer = window.setTimeout(() => setShown(true), 220);
-      hideTimer = window.setTimeout(clear, 10000);
+      // e'lon kartasi: lavozim, maosh, ish beruvchi — darhol sahifadagi o'rnida (server javobini kutmasdan)
+      const preview = !same && to.pathname.startsWith("/jobs/") ? parseVacancyPreview(a.getAttribute("data-preview")) : null;
+      setVacancyPreview(preview ? to.pathname : null, preview);
+      // Qatlam va pastki menyu belgisi — havolaning o'z bosishi (Link → router.push → server so'rovi) ishlagandan KEYIN, lekin
+      // o'sha bosishning ichida (bir kadr ham kechikmaydi): avval qatlam chizilib, so'rov 4× sekin telefonda ~50 ms kech ketardi
+      // (2026-12-04 o'lchov). window'dagi oddiy (bubble) tinglovchi React ildizidagi Link onClick'dan keyin chaqiriladi; biror
+      // tugma tarqalishni to'xtatsa — keyingi vazifada (setTimeout 0) baribir chiziladi.
+      let applied = false;
+      const apply = () => {
+        if (applied) return;
+        applied = true;
+        window.removeEventListener("click", apply);
+        window.clearTimeout(fallback);
+        setPending((p) => ({ from, to: to.pathname, same, n: (p?.n ?? 0) + 1, rect: contentRect(), preview }));
+        // boshqa sahifa — qatlam shu bosishning o'zida (avtodrom12 uslubi, ega 2026-12-04: "silliq va tez"): taymer kutilmaydi —
+        // protsessor band bo'lsa taymer kechikib, barmoq qo'yilgandan keyin ~0.3 s hech narsa o'zgarmay turardi. Qatlam yumshoq
+        // xiralashib chiqadi (CSS), sahifa tez kelsa — yangi kontent ustidan ochiladi (AppFrame .route-in), miltillash yo'q.
+        // O'sha sahifa (filtr) — kontent qoladi, ingichka chiziq faqat kechiksa
+        setShown(!same);
+        // so'rov qismi bilan: /search?mode=workers — "Ishchilar", /search?mode=jobs — "Ishlar" (pastki menyu darhol belgilaydi)
+        if (!same) setPendingPath(to.pathname + to.search);
+        window.clearTimeout(showTimer);
+        window.clearTimeout(hideTimer);
+        if (same) showTimer = window.setTimeout(() => setShown(true), 220);
+        hideTimer = window.setTimeout(clear, 10000);
+      };
+      window.addEventListener("click", apply);
+      const fallback = window.setTimeout(apply, 0);
     };
     // capture: Link o'z onClick'ida preventDefault qiladi — undan oldin ushlaymiz
     document.addEventListener("click", onClick, true);
-    window.addEventListener("popstate", clear);
+    // orqaga/oldinga — bosilgan karta ma'lumoti endi tegishli emas (sahifa keshdan yoki serverdan, oddiy animatsiya bilan)
+    const onPop = () => {
+      setVacancyPreview(null, null);
+      clear();
+    };
+    window.addEventListener("popstate", onPop);
     return () => {
       document.removeEventListener("click", onClick, true);
-      window.removeEventListener("popstate", clear);
+      window.removeEventListener("popstate", onPop);
       window.clearTimeout(hideTimer);
       window.clearTimeout(showTimer);
     };
@@ -115,7 +179,7 @@ function NavProgressBar() {
           </div>
         ) : (
           <div className="nav-instant" style={pending.rect} data-nav-instant aria-hidden>
-            <PageSkeleton />
+            {pending.preview ? <VacancyPreview data={pending.preview} /> : <PageSkeleton />}
           </div>
         )
       ) : null}

@@ -80,6 +80,7 @@ export function TopBar({ role, counts, mode = null, user, site = null, menu = nu
           {/* mehmonda joy yetadi — nom har doim; kirganda (chat, qo'ng'iroqcha, avatar) faqat 400 px dan. Joy yetmasa (katta
               shrift) — nom qisqaradi ("Ish to…"), qo'shni tugmalar ustiga chiqmaydi */}
           <span
+            data-bar-name
             className={cn(
               "min-w-0 truncate",
               session ? "hidden text-lg min-[400px]:inline @max-[22rem]:hidden" : "whitespace-nowrap text-base sm:text-lg @max-[22rem]:hidden",

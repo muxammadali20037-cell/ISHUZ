@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { USERS, asMode, loginAs } from "../support";
+import { USERS, asGuest, asMode, loginAs, sql } from "../support";
 
 /**
  * Ega (2026-11-16): "tugma bosilgach keyingi oynaga o'tishi sekin — tepada ko'k chiziq kutib turadi". Endi bosilgan zahoti
@@ -108,4 +108,57 @@ test("kamroq harakat tanlanganda: o'tishda animatsiya yo'q", async ({ page, cont
   await page.locator("nav.bottom-nav").getByRole("link", { name: "E'lonlarim" }).click();
   await page.waitForURL(/\/cabinet\/elonlar$/);
   await expect(page.locator("main.route-in")).toHaveCSS("animation-name", "none");
+});
+
+/**
+ * Ega (2026-12-04): "e'lon kartasini bosib ochishni tezlashtir". Kartani bosgan zahoti — server javobini kutmasdan — lavozim,
+ * maosh va ish beruvchi sahifadagi o'rnida (kartadagi ma'lumot, vacancy-preview.tsx); javob kelgach haqiqiy sahifa xuddi shu
+ * joyda. Ro'yxat sahifasi tinchiganda bitta e'lon sahifasining JS bo'laklarini oldindan yuklaydi — bu ko'rish hisoblanmaydi.
+ */
+test("e'lon kartasi: bosilgan zahoti lavozim va maosh; oldindan yuklash ko'rishlar soniga qo'shilmaydi", async ({ page, context }) => {
+  await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
+  const [v] = await sql<{ id: string; slug: string }>(
+    `insert into public.vacancies (owner_profile_id, title, region_id, description, status, profession_node_id, salary_from, salary_to, salary_type, salary_negotiable, published_at, expires_at)
+     values ($1, 'Oshpaz kerak (tezlik sinovi)', (select id from public.regions where slug = 'tashkent_city'), 'Sinov e''loni: ish joyi tavsifi, grafik va shartlar.',
+             'active', (select id from public.profession_nodes where name_uz = 'Oshpaz' and selectable limit 1), 5000000, 7000000, 'monthly', false, now(), now() + interval '10 days')
+     returning id, slug`,
+    [USERS.employer],
+  );
+  try {
+    await asGuest(context);
+    await asMode(context, "worker");
+    // sekin server taqlidi: bosilgandan keyingi so'rov 1.5 s kechikadi (oldindan yuklash — kechikmaydi)
+    let clicked = false;
+    await page.route("**/*", async (route) => {
+      const u = new URL(route.request().url());
+      if (clicked && route.request().headers()["rsc"] === "1" && u.pathname === `/jobs/${v!.slug}` && !u.searchParams.has("oldindan")) {
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      return route.continue();
+    });
+    const warm = page.waitForRequest((r) => r.url().includes(`/jobs/${v!.slug}?oldindan=1`), { timeout: 15_000 });
+    await page.goto("/search?mode=jobs&region=all&any=1");
+    await warm;
+    await page.waitForLoadState("networkidle");
+
+    clicked = true;
+    const t0 = Date.now();
+    await page.locator(`main a[href='/jobs/${v!.slug}']`).first().click();
+    const preview = page.locator("[data-nav-instant] [data-vacancy-preview]");
+    await expect(preview).toContainText("Oshpaz kerak (tezlik sinovi)", { timeout: 400 });
+    await expect(preview).toContainText(/5 000 000/);
+    expect(Date.now() - t0).toBeLessThan(1200);
+    expect(new URL(page.url()).pathname).toBe("/search");
+
+    // javob keldi: haqiqiy sahifa, qatlam yo'q; kartadan kelingani uchun sahifa "so'nib-yonmaydi"
+    await page.waitForURL(`**/jobs/${v!.slug}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Oshpaz kerak (tezlik sinovi)" })).toBeVisible();
+    await expect(page.locator("[data-vacancy-preview]")).toHaveCount(0);
+    await expect(page.locator("main.route-in")).toHaveCount(0);
+
+    // oldindan yuklash ko'rish emas: bitta haqiqiy ochilish — bitta ko'rish
+    await expect.poll(async () => (await sql<{ n: number }>("select views_count as n from public.vacancies where id = $1", [v!.id]))[0]!.n, { timeout: 5000 }).toBe(1);
+  } finally {
+    await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
+  }
 });

@@ -10,6 +10,7 @@ import { SalaryText } from "@/components/shared/salary-text";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { SectionHead } from "./section-head";
+import { vacancyPreviewAttr } from "@/components/shared/vacancy-preview-data";
 
 
 type T = Awaited<ReturnType<typeof getT>>;
@@ -71,7 +72,12 @@ export async function LatestJobs() {
                   <Avatar src={v.company_logo_url} fallback={(v.company_name ?? v.title).slice(0, 2)} square size="lg" alt="" className="max-sm:size-11" />
                   <div className="min-w-0 flex-1">
                     <h3 className="line-clamp-2 break-words font-display text-base font-semibold leading-snug sm:line-clamp-1 sm:text-lg">
-                      <Link href={`/jobs/${v.slug}`} prefetch={false} className="after:absolute after:inset-0">
+                      <Link
+                        href={`/jobs/${v.slug}`}
+                        prefetch={false}
+                        {...vacancyPreviewAttr({ title: v.title, company: v.company_name, place: place || null, salaryFrom: v.salary_from, salaryTo: v.salary_to, salaryType: v.salary_type, negotiable: v.salary_negotiable })}
+                        className="after:absolute after:inset-0"
+                      >
                         {v.title}
                       </Link>
                     </h3>

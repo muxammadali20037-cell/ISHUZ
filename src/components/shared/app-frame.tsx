@@ -2,7 +2,9 @@
 
 import type { SocialLink } from "@/lib/social";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { vacancyPreviewFor } from "./vacancy-preview";
 import { TopBar, type TopBarProps } from "./top-bar";
 import { BottomNav, SideNav } from "./app-shell";
 import { GlobalBack } from "./global-back";
@@ -63,7 +65,10 @@ export function AppFrame({
   // brauzer ichidagi o'tishda); skelet (loading.tsx) — oniy, animatsiyasiz: bosilgan zahoti chiqqan qatlam bilan bir xil
   // o'rnatilgan paytdagi qiymat qotiriladi: keyingi qayta chizishlar (router.refresh, rol almashishi) sinfni qo'shib, birinchi
   // sahifani "qayta paydo" qilmasin
-  const [enter] = useState(() => (clientNav && !skeleton ? "route-in" : ""));
+  // e'lon kartasidan kelindi (vacancy-preview.tsx): kartadagi ma'lumot allaqachon sahifadagi o'rnida turibdi — qayta
+  // "so'nib-yonmasin", haqiqiy sahifa xuddi shu joyga animatsiyasiz chiziladi
+  const pathname = usePathname();
+  const [enter] = useState(() => (clientNav && !skeleton && !vacancyPreviewFor(pathname) ? "route-in" : ""));
 
   useEffect(() => {
     clientNav = true;

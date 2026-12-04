@@ -1,0 +1,112 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { ChevronLeft } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
+import { Skeleton } from "@/components/ui/skeleton";
+import { SalaryText } from "./salary-text";
+import type { VacancyPreviewData } from "./vacancy-preview-data";
+
+/**
+ * Vakansiya sahifasining "darhol" ko'rinishi (ega, 2026-12-04: "e'lon kartasini bosib ochishni tezlashtir", avtodrom12 uslubi):
+ * kartani bosgan zahoti server javobini kutmasdan — kartada bor ma'lumot (lavozim, maosh, ish beruvchi, joy) sahifadagi
+ * o'rnida, qolgani skelet. Server javobi kelgach haqiqiy sahifa xuddi shu joyga chiziladi (sarlavha sakramaydi).
+ *
+ * Ma'lumot kartadagi havolaning `data-preview` atributida (JSON) — NavProgress bosishda o'qiydi va bu yerga yozadi;
+ * jobs/[slug]/loading.tsx ham shu ma'lumotni ko'rsatadi (oraliq skelet umumiy bo'lib qolmasin).
+ * Faqat ko'rinish: hech qanday tugma yo'q, haqiqiy ma'lumot o'rnini bosmaydi.
+ */
+
+/* Oxirgi bosilgan karta ma'lumoti: qaysi manzil uchun (pathname). Faqat brauzerda; serverda va gidratsiyada — null */
+let current: { path: string; data: VacancyPreviewData } | null = null;
+const listeners = new Set<() => void>();
+
+export function setVacancyPreview(path: string | null, data: VacancyPreviewData | null) {
+  const next = path && data ? { path, data } : null;
+  if (current?.path === next?.path && current?.data === next?.data) return;
+  current = next;
+  listeners.forEach((fn) => fn());
+}
+
+/** Shu manzil uchun bosilgan karta ma'lumoti bormi (AppFrame: bor bo'lsa — haqiqiy sahifa animatsiyasiz almashadi) */
+export function vacancyPreviewFor(path: string): VacancyPreviewData | null {
+  return current?.path === path ? current.data : null;
+}
+
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+
+export function useVacancyPreview(path: string): VacancyPreviewData | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => vacancyPreviewFor(path),
+    () => null,
+  );
+}
+
+/** Sahifa tuzilishi vacancy-detail.tsx bilan bir xil: orqaga qatori, sarlavha kartasi (yorliq, lavozim, maosh, ish beruvchi) */
+export function VacancyPreview({ data }: { data: VacancyPreviewData }) {
+  const { t } = useT();
+  const plain = data.negotiable || (!data.salaryFrom && !data.salaryTo);
+  return (
+    <div className="container-app pb-24 pt-3 sm:pt-6 lg:pb-10" aria-busy="true" data-vacancy-preview>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="-ml-1 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-base font-medium text-muted-foreground">
+          <ChevronLeft className="size-5" aria-hidden /> {t("easy.wizard.back")}
+        </span>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
+        <div className="min-w-0 space-y-4">
+          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+            <div className="p-4 sm:p-6">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-primary-ink">{t("jobs.detail.kicker")}</p>
+              <p className="mt-1 break-words text-2xl font-extrabold leading-tight sm:text-3xl">{data.title}</p>
+              <SalaryText
+                from={data.salaryFrom}
+                to={data.salaryTo}
+                type={data.salaryType}
+                negotiable={data.negotiable}
+                className={`mt-1.5 block text-xl font-extrabold tabular sm:text-2xl ${plain ? "text-muted-foreground" : "text-primary-ink"}`}
+              />
+              {/* ro'yxatdagi kartalar — faqat faol e'lonlar: "Hozir ishchi qidirmoqda" sahifadagidek (LiveStatus'ning yengil nusxasi —
+                  result-cards butun moduli har sahifaga tushmasin), sahifa kelganda qatorlar siljimaydi */}
+              <p className="mt-2 flex items-center gap-2 text-base font-extrabold leading-tight text-destructive">
+                <span className="relative inline-flex size-2.5 shrink-0 rounded-full bg-destructive" aria-hidden />
+                <span className="min-w-0 truncate">{t("easy.card.hiring_now")}</span>
+              </p>
+              <div className="mt-4 flex items-center gap-3 border-t border-border pt-4">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-secondary text-lg font-bold uppercase text-foreground/70" aria-hidden>
+                  {(data.company ?? data.title).trim().slice(0, 1)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  {data.company ? <p className="truncate text-lg font-bold leading-tight">{data.company}</p> : <Skeleton className="h-5 w-40" />}
+                  {data.place ? <p className="mt-0.5 truncate text-sm text-muted-foreground">{data.place}</p> : null}
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border p-4 sm:grid-cols-4 sm:p-6">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="space-y-1.5">
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-4 w-24" />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-2 rounded-2xl border border-border/70 bg-card p-5">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-3" style={{ width: `${95 - i * 12}%` }} />
+            ))}
+          </div>
+        </div>
+        <div className="hidden lg:block">
+          <Skeleton className="h-40 rounded-2xl" />
+        </div>
+      </div>
+    </div>
+  );
+}

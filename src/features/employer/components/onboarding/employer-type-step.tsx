@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+
 import { Building2, Briefcase, Check, HelpCircle, Home, Landmark, Store, type LucideIcon } from "lucide-react";
 import { useId } from "react";
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
@@ -60,7 +62,7 @@ export function EmployerTypeStep({
           <label
             key={type}
             htmlFor={id}
-            className="group relative flex cursor-pointer flex-col items-center rounded-2xl border-2 border-border bg-card px-3 pb-4 pt-9 text-center transition-colors hover:border-primary/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary-soft"
+            className="relative flex cursor-pointer flex-col items-center rounded-2xl border-2 border-border bg-card px-3 pb-4 pt-9 text-center transition-colors hover:border-primary/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary-soft"
           >
             <RadioGroupPrimitive.Item
               id={id}
@@ -71,7 +73,9 @@ export function EmployerTypeStep({
                 <Check className="size-3.5 text-primary-foreground" strokeWidth={3} aria-hidden />
               </RadioGroupPrimitive.Indicator>
             </RadioGroupPrimitive.Item>
-            <span className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink group-has-[[data-state=checked]]:bg-card" aria-hidden>
+            {/* tanlangan karta — belgi foni oq (holat React'da ma'lum; guruh-has varianti emas: u har DOM o'zgarishida butun sahifa
+                uslubini qayta hisoblatardi — css-perf-guard.test.ts) */}
+            <span className={cn("flex size-14 items-center justify-center rounded-2xl text-primary-ink", value === type ? "bg-card" : "bg-primary-soft")} aria-hidden>
               <Icon className="size-7" strokeWidth={1.6} />
             </span>
             <span className="mt-3 text-base font-semibold leading-tight">{tEnum("employer_type", type)}</span>
