@@ -10,7 +10,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SalaryText } from "./salary-text";
-import { vacancyPreviewAttr } from "./vacancy-preview-data";
+import { vacancyPreviewAttr } from "./nav-preview-data";
 import { LiveStatus } from "@/features/find/components/result-cards";
 
 /** search_vacancies RPC qatori bilan mos (kerakli maydonlar) */
@@ -80,7 +80,7 @@ export function VacancyCard({
       <Link
         href={`/jobs/${v.slug}`}
         prefetch={false}
-        // bosilgan zahoti vakansiya sahifasi shu ma'lumot bilan ochiladi (vacancy-preview.tsx)
+        // bosilgan zahoti vakansiya sahifasi shu ma'lumot bilan ochiladi (nav-preview.tsx)
         {...vacancyPreviewAttr({ title: v.title, company: v.company_name, place: location || null, salaryFrom: v.salary_from, salaryTo: v.salary_to, salaryType: v.salary_type, negotiable: v.salary_negotiable })}
         className="absolute inset-0 rounded-2xl"
         aria-label={v.title}

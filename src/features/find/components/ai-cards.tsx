@@ -7,8 +7,8 @@ import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { SalaryText } from "@/components/shared/salary-text";
 import { SaveButton } from "@/features/saved/components/save-button";
-import { OrgMark, usePlace, type JobCardData, type WorkerCardData } from "./result-cards";
-import { vacancyPreviewAttr } from "@/components/shared/vacancy-preview-data";
+import { OrgMark, useListingPreview, usePlace, type JobCardData, type WorkerCardData } from "./result-cards";
+import { vacancyPreviewAttr } from "@/components/shared/nav-preview-data";
 
 /**
  * Yordamchi (AI) javobidagi va bosh sahifadagi kartalar: lavozim (yoki ism va kasb) · maosh · ish beruvchi · joy →
@@ -141,6 +141,7 @@ export function AiWorkerCard({ worker, saved, image, thumb }: { worker: WorkerCa
     ? name({ name_uz: worker.profession_name_uz, name_ru: worker.profession_name_ru ?? worker.profession_name_uz, name_en: worker.profession_name_en })
     : (worker.headline ?? "");
   const fullName = `${worker.first_name}${worker.last_initial ? ` ${worker.last_initial}.` : ""}`;
+  const listingPreview = useListingPreview();
   return (
     <article className={cardCls} data-ai-card="worker">
       {image && !thumb ? <CardBanner image={image} alt={profession || fullName} /> : null}
@@ -148,7 +149,7 @@ export function AiWorkerCard({ worker, saved, image, thumb }: { worker: WorkerCa
         {thumb ? <CardThumb image={image} icon={worker.category_icon} alt={profession || fullName} /> : null}
         <div className="min-w-0 flex-1">
           <h3 className="break-words text-lg font-bold leading-snug">
-            <Link href={`/listing/${worker.id}`} prefetch={false} className={coverLinkCls} data-ai-card-link>
+            <Link href={`/listing/${worker.id}`} prefetch={false} {...listingPreview(worker, profession)} className={coverLinkCls} data-ai-card-link>
               {fullName}
             </Link>
           </h3>

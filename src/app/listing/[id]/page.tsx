@@ -52,9 +52,19 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 /** Ish qidiruvchi e'loni (ochiq): kasb, hudud, tajriba, o'zi haqida, ruxsat bo'lsa telefon va "Qo'ng'iroq qilish" */
 export default async function ListingPage({ params }: Params) {
   const { id } = await params;
-  const [{ t, tEnum, name, locale }, w, session, unlockConfig] = await Promise.all([getT(), load(id), getSession(), getContactUnlockConfig()]);
+  // holat va sohalar e'lonning o'zi bilan bir vaqtda (ketma-ket emas — 2026-12-04, ega: "ishchi kartasi ham tez ochilsin");
+  // kasb rasmi kasbga bog'liq — e'londan keyin
+  const validId = z.uuid().safeParse(id).success;
+  const [{ t, tEnum, name, locale }, w, session, unlockConfig, statuses, categories] = await Promise.all([
+    getT(),
+    load(id),
+    getSession(),
+    getContactUnlockConfig(),
+    validId ? workerStatuses([id]) : Promise.resolve(new Map<string, never>()),
+    getCategories(),
+  ]);
   if (!w) notFound();
-  const [images, statuses, categories] = await Promise.all([getProfessionImages([w.profession_node_id]), workerStatuses([w.id]), getCategories()]);
+  const images = await getProfessionImages([w.profession_node_id]);
   const category = categories.find((c) => c.slug === w.category_slug) ?? null;
   const profession = w.profession_name_uz ? name({ name_uz: w.profession_name_uz, name_ru: w.profession_name_ru ?? w.profession_name_uz, name_en: w.profession_name_en }) : (w.headline ?? "");
   const region = w.region_name_uz ? name({ name_uz: w.region_name_uz, name_ru: w.region_name_ru ?? w.region_name_uz, name_en: w.region_name_en, name_oz: w.region_name_oz }) : null;

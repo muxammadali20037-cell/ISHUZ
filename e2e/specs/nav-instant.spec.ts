@@ -112,7 +112,7 @@ test("kamroq harakat tanlanganda: o'tishda animatsiya yo'q", async ({ page, cont
 
 /**
  * Ega (2026-12-04): "e'lon kartasini bosib ochishni tezlashtir". Kartani bosgan zahoti — server javobini kutmasdan — lavozim,
- * maosh va ish beruvchi sahifadagi o'rnida (kartadagi ma'lumot, vacancy-preview.tsx); javob kelgach haqiqiy sahifa xuddi shu
+ * maosh va ish beruvchi sahifadagi o'rnida (kartadagi ma'lumot, nav-preview.tsx); javob kelgach haqiqiy sahifa xuddi shu
  * joyda. Ro'yxat sahifasi tinchiganda bitta e'lon sahifasining JS bo'laklarini oldindan yuklaydi — bu ko'rish hisoblanmaydi.
  */
 test("e'lon kartasi: bosilgan zahoti lavozim va maosh; oldindan yuklash ko'rishlar soniga qo'shilmaydi", async ({ page, context }) => {
@@ -160,5 +160,66 @@ test("e'lon kartasi: bosilgan zahoti lavozim va maosh; oldindan yuklash ko'rishl
     await expect.poll(async () => (await sql<{ n: number }>("select views_count as n from public.vacancies where id = $1", [v!.id]))[0]!.n, { timeout: 5000 }).toBe(1);
   } finally {
     await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
+  }
+});
+
+/** Ishchi kartasi ham (2026-12-04, ega: "ishchi kartasini ham"): bosilgan zahoti kasb, ism va maosh — /listing/[id] dagi o'rnida */
+test("ishchi kartasi: bosilgan zahoti kasb, ism va maosh; javob kelgach — haqiqiy e'lon", async ({ page, context }) => {
+  type Row = { id: string; headline: string | null; custom_profession: string | null; profession_node_id: string | null; is_public: boolean; status: string; salary: number | null };
+  const [before] = await sql<Row>(
+    `select w.id, w.headline, w.custom_profession, w.profession_node_id, w.is_public, w.status::text as status, p.salary_expected as salary
+     from public.worker_profiles w left join public.worker_preferences p on p.worker_id = w.id where w.profile_id = $1 and w.is_primary`,
+    [USERS.workerA],
+  );
+  const [w] = await sql<{ id: string }>(
+    `insert into public.worker_profiles (profile_id, headline, custom_profession, profession_node_id, region_id, category_id, experience_level, is_public, status, onboarding_completed_at)
+     select $1, 'Elektrik', 'Elektrik', (select id from public.profession_nodes where name_uz = 'Elektrik' and selectable limit 1), r.id,
+            (select id from public.categories limit 1), '3_5y', true, 'active', now() from public.regions r where r.slug = 'tashkent_city'
+     on conflict (profile_id) where is_primary do update set headline = excluded.headline, custom_profession = excluded.custom_profession,
+       profession_node_id = excluded.profession_node_id, is_public = true, status = 'active', onboarding_completed_at = now()
+     returning id`,
+    [USERS.workerA],
+  );
+  await sql(
+    `insert into public.worker_preferences (worker_id, salary_expected) values ($1, 6500000)
+     on conflict (worker_id) do update set salary_expected = excluded.salary_expected`,
+    [w!.id],
+  );
+  try {
+    await asGuest(context);
+    await asMode(context, "employer");
+    let clicked = false;
+    await page.route("**/*", async (route) => {
+      const u = new URL(route.request().url());
+      if (clicked && route.request().headers()["rsc"] === "1" && u.pathname === `/listing/${w!.id}` && !u.searchParams.has("oldindan")) {
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      return route.continue();
+    });
+    await page.goto("/search?mode=workers&region=all&any=1");
+    await page.waitForLoadState("networkidle");
+
+    clicked = true;
+    await page.locator(`main a[href='/listing/${w!.id}']`).first().click();
+    const preview = page.locator("[data-nav-instant] [data-listing-preview]");
+    await expect(preview).toContainText("Elektrik", { timeout: 400 });
+    await expect(preview).toContainText("Anvar A.");
+    await expect(preview).toContainText(/6 500 000/);
+    expect(new URL(page.url()).pathname).toBe("/search");
+
+    await page.waitForURL(`**/listing/${w!.id}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Elektrik" })).toBeVisible();
+    await expect(page.locator("[data-listing-preview]")).toHaveCount(0);
+    await expect(page.locator("main.route-in")).toHaveCount(0);
+  } finally {
+    // avvalgi holat qaytariladi (boshqa testlarga ta'sir qilmasin)
+    if (!before) await sql("delete from public.worker_profiles where id = $1", [w!.id]);
+    else {
+      await sql(
+        "update public.worker_profiles set headline = $2, custom_profession = $3, profession_node_id = $4, is_public = $5, status = $6::public.worker_status where id = $1",
+        [before.id, before.headline, before.custom_profession, before.profession_node_id, before.is_public, before.status],
+      );
+      await sql("update public.worker_preferences set salary_expected = $2 where worker_id = $1", [before.id, before.salary]);
+    }
   }
 });
