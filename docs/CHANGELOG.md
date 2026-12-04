@@ -1,5 +1,18 @@
 # O'zgarishlar jurnali
 
+## 2026-12-04 — Nomzod kartasini bosganda profil darhol ochiladi
+
+Ega: «Nomzod kartalari» (e'lon va ishchi kartalaridagidek). O'lchov (4× sekin protsessor, 120 ms tarmoq, 390 px, main bilan
+yonma-yon, 3×5, ish beruvchi): «Ishchilar» ro'yxati va panel → nomzod profili (/workers/[id]) — ism **463 → 141 ms**,
+**521 → 160 ms** da ko'rinadi; to'liq tayyor bo'lish vaqti avvalgidek (~0.5 s).
+
+- `nav-preview`: yangi tur `candidate` — `WorkerCard` (ish beruvchi paneli, «Ishchilar» ro'yxati, saqlanganlar) havolasida ism,
+  kasb/soha, joy, tajriba, rasm va «Hozir ish qidirmoqda»; bosilgan zahoti profil sarlavhasi shu ma'lumot bilan.
+  `workers/[id]/loading.tsx` ham shuni ko'rsatadi (`CandidateLoading`). Rasm manzili faqat https yoki ilova ichidagi yo'l.
+- Sessiyada bir marta bitta nomzod sahifasi JS'i oldindan yuklanadi; `?oldindan=1` ko'rish hisoblamaydi — aks holda soatlik
+  cheklov (record_worker_view) tufayli ish beruvchining haqiqiy ochishi ham hisoblanmay qolardi (e2e tekshiradi).
+- e2e `nav-instant.spec`: bosilgandan 0.4 s ichida ism va kasb; oldindan yuklash ko'rish emas; ochish — bitta ko'rish.
+
 ## 2026-12-04 — Qidiruv bo'limi yengilroq
 
 Ega: «Qidiruv bo'limini yengillashtir». O'lchov (4× sekin protsessor, 120 ms tarmoq, 390 px, main bilan yonma-yon, 3×7

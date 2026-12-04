@@ -32,9 +32,10 @@ import {
 } from "@/features/workers/components/candidate-sections";
 import { PortfolioGallery } from "@/features/workers/components/portfolio-gallery";
 import { CandidateActions } from "@/features/workers/components/candidate-actions";
+import { VACANCY_WARM_PARAM } from "@/components/shared/nav-preview-data";
 
 type Params = Promise<{ id: string }>;
-type Search = Promise<{ vacancy?: string | string[] }>;
+type Search = Promise<{ vacancy?: string | string[]; [VACANCY_WARM_PARAM]?: string | string[] }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { t } = await getT();
@@ -50,6 +51,8 @@ export default async function CandidatePage({ params, searchParams }: { params: 
   const session = await requireEmployer(`/workers/${id}`);
   const sp = await searchParams;
   const vacancyParam = typeof sp.vacancy === "string" ? sp.vacancy : null;
+  // ro'yxat sahifasi JS bo'laklarini oldindan yuklayapti (nav-progress) — ish beruvchi ochmagan, ko'rish emas
+  const warmup = sp[VACANCY_WARM_PARAM] === "1";
 
   const candidate = await getCandidate(id);
   if (!candidate) notFound();
@@ -64,7 +67,7 @@ export default async function CandidatePage({ params, searchParams }: { params: 
     getCandidateReviews(candidate.profile_id),
     getContactFlags(candidate.profile_id),
     getBenefits("official_term"),
-    recordWorkerView(candidate.id),
+    warmup ? Promise.resolve() : recordWorkerView(candidate.id),
   ]);
   const officialTerms = (candidate.preferences?.official_terms ?? []).map((code) => officialTermBenefits.find((b) => b.code === code)).filter((b): b is NonNullable<typeof b> => !!b);
   const workerName = shortName(candidate.first_name, candidate.last_initial);
