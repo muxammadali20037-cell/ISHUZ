@@ -10,6 +10,7 @@ import type { Enums } from "@/types/database.types";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { candidatePreviewAttr } from "./nav-preview-data";
 
 /** search_workers RPC qatori bilan mos */
 export interface WorkerCardData {
@@ -64,7 +65,21 @@ export function WorkerCard({
 
   return (
     <article className={cn("relative rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md", className)}>
-      <Link href={link} prefetch={false} className="absolute inset-0 rounded-2xl" aria-label={shortName(w.first_name, w.last_initial)} />
+      <Link
+        href={link}
+        prefetch={false}
+        // bosilgan zahoti nomzod sahifasi shu ma'lumot bilan ochiladi (nav-preview.tsx)
+        {...candidatePreviewAttr({
+          name: shortName(w.first_name, w.last_initial),
+          title: w.headline ?? (w.category_name_uz ? name({ name_uz: w.category_name_uz, name_ru: w.category_name_ru ?? w.category_name_uz }) : null),
+          place: location || null,
+          experience: tEnum("experience_level", w.experience_level),
+          avatarUrl: w.avatar_url,
+          seeking: w.status === "active",
+        })}
+        className="absolute inset-0 rounded-2xl"
+        aria-label={shortName(w.first_name, w.last_initial)}
+      />
       <div className="flex items-start gap-3">
         <Avatar src={w.avatar_url} fallback={initials(w.first_name, w.last_initial)} size="lg" alt="" />
         <div className="min-w-0 flex-1">

@@ -47,11 +47,11 @@ function contentRect(): Pending["rect"] {
 }
 
 /*
- * E'lon va ishchi sahifalarining JS bo'laklari sessiyada (har biri) bir marta oldindan (2026-12-04 o'lchov: birinchi ochishda
+ * E'lon, ishchi va nomzod sahifalarining JS bo'laklari sessiyada (har biri) bir marta oldindan (2026-12-04 o'lchov: birinchi ochishda
  * ular server javobidan keyin yuklanardi). Ro'yxatdagi kartalar oldindan yuklanmaydi (varaqlash silliq qolsin, 2026-12-03) —
  * sahifa tinchiganda faqat BITTA sahifa, ko'rishlar soniga qo'shilmaydigan belgi bilan. Internetni tejash rejimi va 2G da — yo'q.
  */
-const WARM_TARGETS = ["/jobs/", "/listing/"] as const;
+const WARM_TARGETS = ["/jobs/", "/listing/", "/workers/"] as const;
 const warmed = new Set<string>();
 
 function useWarmDetailRoutes(pathname: string) {

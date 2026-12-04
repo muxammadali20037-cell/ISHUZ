@@ -223,3 +223,76 @@ test("ishchi kartasi: bosilgan zahoti kasb, ism va maosh; javob kelgach — haqi
     }
   }
 });
+
+/**
+ * Nomzod kartasi (2026-12-04, ega: "nomzod kartalari"): ish beruvchi ro'yxatidan bosilgan zahoti ism, kasb, joy — /workers/[id] dagi
+ * o'rnida. Ro'yxat sahifasi bitta nomzod sahifasini oldindan yuklaydi — bu ko'rish hisoblanmaydi (aks holda soatlik cheklov
+ * tufayli ish beruvchining haqiqiy ochishi ham hisoblanmay qolardi).
+ */
+test("nomzod kartasi: bosilgan zahoti ism va kasb; oldindan yuklash ko'rish hisoblanmaydi", async ({ page, context }) => {
+  const [hadEmployer] = await sql<{ n: number }>("select count(*)::int as n from public.employer_profiles where profile_id = $1", [USERS.employer]);
+  await sql(
+    `insert into public.employer_profiles (profile_id, employer_type, display_name, onboarding_completed_at)
+     values ($1, 'person', 'Dilnoza opa', now()) on conflict (profile_id) do nothing`,
+    [USERS.employer],
+  );
+  type Row = { id: string; headline: string | null; is_public: boolean; status: string; views: number };
+  const [before] = await sql<Row>(
+    "select id, headline, is_public, status::text as status, views_count as views from public.worker_profiles where profile_id = $1 and is_primary",
+    [USERS.workerA],
+  );
+  const [w] = await sql<{ id: string }>(
+    `insert into public.worker_profiles (profile_id, headline, region_id, category_id, experience_level, is_public, status, onboarding_completed_at)
+     select $1, 'Elektrik (nomzod sinovi)', r.id, (select id from public.categories limit 1), '3_5y', true, 'active', now() from public.regions r where r.slug = 'tashkent_city'
+     on conflict (profile_id) where is_primary do update set headline = excluded.headline, is_public = true, status = 'active', onboarding_completed_at = now()
+     returning id`,
+    [USERS.workerA],
+  );
+  await sql("update public.worker_profiles set views_count = 0 where id = $1", [w!.id]);
+  await sql("delete from public.rate_limits where key like $1", [`wview:${USERS.employer}%`]);
+  try {
+    await loginAs(context, USERS.employer);
+    await asMode(context, "employer");
+    let clicked = false;
+    await page.route("**/*", async (route) => {
+      const u = new URL(route.request().url());
+      if (clicked && route.request().headers()["rsc"] === "1" && u.pathname === `/workers/${w!.id}` && !u.searchParams.has("oldindan")) {
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      return route.continue();
+    });
+    const link = page.locator(`main a[href^='/workers/${w!.id}']`).first();
+    // ro'yxatda faqat shu nomzod oldindan yuklansin — u birinchi bo'lishi shart emas; kutilmasa ham test ma'nosi o'zgarmaydi
+    await page.goto("/workers");
+    await expect(link).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(3500);
+    const viewsBefore = (await sql<{ n: number }>("select views_count as n from public.worker_profiles where id = $1", [w!.id]))[0]!.n;
+    expect(viewsBefore, "oldindan yuklash ko'rish emas").toBe(0);
+
+    clicked = true;
+    await link.click();
+    // bosilgan zahotigi qatlamda yoki (yuklanish qobig'i oldindan kelgan bo'lsa) loading.tsx da — ikkalasi ham kartadagi ma'lumot bilan
+    const preview = page.locator("[data-candidate-preview]").first();
+    await expect(preview).toContainText("Anvar A.", { timeout: 400 });
+    await expect(preview).toContainText("Elektrik (nomzod sinovi)");
+    await expect(page.locator("main header h1")).toHaveCount(0);
+
+    await page.waitForURL(new RegExp(`/workers/${w!.id}`));
+    await expect(page.getByRole("heading", { level: 1, name: "Anvar A." })).toBeVisible();
+    await expect(page.locator("[data-candidate-preview]")).toHaveCount(0);
+    await expect.poll(async () => (await sql<{ n: number }>("select views_count as n from public.worker_profiles where id = $1", [w!.id]))[0]!.n, { timeout: 5000 }).toBe(1);
+  } finally {
+    await sql("delete from public.rate_limits where key like $1", [`wview:${USERS.employer}%`]);
+    if (!before) await sql("delete from public.worker_profiles where id = $1", [w!.id]);
+    else
+      await sql("update public.worker_profiles set headline = $2, is_public = $3, status = $4::public.worker_status, views_count = $5 where id = $1", [
+        before.id,
+        before.headline,
+        before.is_public,
+        before.status,
+        before.views,
+      ]);
+    if (!hadEmployer?.n) await sql("delete from public.employer_profiles where profile_id = $1", [USERS.employer]);
+  }
+});
