@@ -40,13 +40,17 @@ export async function Shell({
   const role: NavRole = forceRole ?? (session ? (mode === "employer" ? "employer" : "worker") : "guest");
   // ish qidiruvchi rejimi: telefonda bosh sahifa panelidagi hudud (eslab qolingan; bo'lmasa — butun O'zbekiston)
   const place = mode === "worker" && !hideNav && !bare ? await placeLabel() : null;
+  // mehmon: telefondagi ☰ sayt menyusi — rejim tanlangan bo'lsa ham (ega, 2026-12-04: "rasmdagidek bo'lmagan-ku");
+  // kompyuterdagi sayt bo'limlari esa faqat rejim tanlanmaganda (rejimda — rejim bo'limlari)
+  const guestSite = !session ? { pricing: billingEnabled(), registerHref: phoneLoginHref({ next: "/start" }) } : null;
   const chrome: FrameChrome = {
     social: socialLinks(getServerEnv()),
     top: {
       role,
       mode,
       counts: session ? unread : undefined,
-      site: !session && !mode ? { pricing: billingEnabled(), registerHref: phoneLoginHref({ next: "/start" }) } : null,
+      site: guestSite && !mode ? guestSite : null,
+      menu: guestSite,
       place,
       // telefonda bosh sahifa sarlavhasidagi qidiruv (TopBar faqat "/" da ko'rsatadi); kesh — admin o'zgartirsa yangilanadi
       search: home ? { ai: home.aiButton } : null,

@@ -1,5 +1,11 @@
 # O'zgarishlar jurnali
 
+## 2026-12-04 — Mehmonga ☰ sayt menyusi bo'lim tanlangan bo'lsa ham
+
+- Ega (telefon rasmi bilan): «Rasmdagidek bo'lmagan-ku» — «Ish qidiryapman»/«Ishchi qidiryapman» tanlangan mehmonda (ib_mode) yuqorida ☰ yo'q edi (2026-11-13 dan beri faqat rejim tanlanmagan mehmonga).
+- Endi telefon va planshetda ☰ har bir mehmonda (`TopBar.menu`); kompyuterdagi sayt bo'limlari va «Ish joylashtirish» tugmasi avvalgidek faqat rejim tanlanmaganda (`site`). Kirgan foydalanuvchida ☰ yo'q (menyu — «Profil»da).
+- e2e `home-market.spec`: rejim tanlagan mehmonda ☰ ochiladi, kirgan foydalanuvchida yo'q.
+
 ## 2026-12-04 — Tezlik, 2-bosqich: kam ishlatiladigan qismlar kerak paytda yuklanadi
 
 Ega: «Tezlikni oshir». O'lchov: 4× sekin protsessor, 390 px, main bilan navbatma-navbat (A/B, mediana 8).

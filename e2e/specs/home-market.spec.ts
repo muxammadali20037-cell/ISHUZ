@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { USERS, asGuest, sql } from "../support";
+import { USERS, asGuest, asMode, loginAs, sql } from "../support";
 
 /**
  * Bosh sahifa (mehmon): sayt menyusi, /kasblar, pastki qism havolalari, SEO va 320–1440 px.
@@ -90,6 +90,24 @@ test.describe("bosh sahifa (marketplace)", () => {
     await page.getByRole("menuitem", { name: "Biz haqimizda" }).click();
     await page.waitForURL(/\/about$/);
     await expect(page.locator("nav.bottom-nav")).toBeVisible();
+  });
+
+  test("telefonda: mehmon bo'lim tanlagan bo'lsa ham (☰) sayt menyusi bor — ega, 2026-12-04", async ({ page, context }) => {
+    await asGuest(context);
+    await asMode(context, "worker");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.locator("form[data-home-search][data-hydrated]").waitFor();
+    const menuButton = page.getByRole("banner").getByRole("button", { name: "Menyu" });
+    await expect(menuButton).toBeVisible();
+    await menuButton.click();
+    await expect(page.getByRole("menu").getByRole("menuitem", { name: "Biz haqimizda" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    // kirgan foydalanuvchida ☰ yo'q (menyu — pastdagi «Profil»da)
+    await loginAs(context, USERS.workerA);
+    await page.goto("/");
+    await page.locator("form[data-home-search][data-hydrated]").waitFor();
+    await expect(page.getByRole("banner").getByRole("button", { name: "Menyu" })).toHaveCount(0);
   });
 
   test("/kasblar: barcha faol sohalar (son bilan) va suratli kartalar; ro'yxatdan o'tish shart emas", async ({ page, context }) => {
