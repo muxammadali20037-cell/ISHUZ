@@ -34,6 +34,8 @@ export interface TopBarProps {
   user: TopBarUser | null;
   /** mehmon, rejim tanlanmagan: sayt bo'limlari (Bosh sahifa · Ishlar · Ishchilar · Xizmatlar · Biz haqimizda) va ro'yxatdan o'tish */
   site?: SiteNavConfig | null;
+  /** mehmon (rejim tanlangan bo'lsa ham): telefon va planshetdagi ☰ sayt menyusi */
+  menu?: SiteNavConfig | null;
   /** ish qidiruvchi: eslab qolingan hudud — telefonda bosh sahifa panelida (kompyuterda u qidiruv blokida) */
   place?: { label: string; href: string } | null;
   /** kompyuterda chap yon menyu bor (kirgan foydalanuvchi): bo'lim havolalari faqat planshetda (md) */
@@ -48,7 +50,7 @@ export interface TopBarProps {
  * Yuqori panel (barcha sahifalarda). Mijoz komponenti: ma'lumot serverda (Shell) tayyorlanadi, shuning uchun sahifa
  * yuklanayotganda ham (loading.tsx) o'sha panel joyida qoladi — AppFrame.
  */
-export function TopBar({ role, counts, mode = null, user, site = null, place = null, side = false, back = true, search = null }: TopBarProps) {
+export function TopBar({ role, counts, mode = null, user, site = null, menu = null, place = null, side = false, back = true, search = null }: TopBarProps) {
   const { t } = useT();
   const pathname = usePathname();
   const session = user;
@@ -157,17 +159,15 @@ export function TopBar({ role, counts, mode = null, user, site = null, place = n
                 <LoginLink>{t("common.nav.login")}</LoginLink>
               </Button>
               {site ? (
-                <>
-                  {/* kompyuterda: Kirish · Ish joylashtirish (asosiy amal). "Ro'yxatdan o'tish" — menyuda va "Kirish" oqimida
-                      (telefon raqami bilan kirish = ro'yxatdan o'tish): to'rt bo'limli menyu bilan sarlavhaga sig'masdi */}
-                  <Button asChild className="hidden h-11 px-4 lg:inline-flex">
-                    <Link href="/post/vacancy" data-track="home_post_vacancy" data-track-to="header">
-                      {t("common.site.post_job")}
-                    </Link>
-                  </Button>
-                  <SiteMenu {...site} />
-                </>
+                // kompyuterda: Kirish · Ish joylashtirish (asosiy amal). "Ro'yxatdan o'tish" — menyuda va "Kirish" oqimida
+                // (telefon raqami bilan kirish = ro'yxatdan o'tish): to'rt bo'limli menyu bilan sarlavhaga sig'masdi
+                <Button asChild className="hidden h-11 px-4 lg:inline-flex">
+                  <Link href="/post/vacancy" data-track="home_post_vacancy" data-track-to="header">
+                    {t("common.site.post_job")}
+                  </Link>
+                </Button>
               ) : null}
+              {(site ?? menu) ? <SiteMenu {...(site ?? menu)!} /> : null}
             </>
           )}
         </div>
