@@ -273,8 +273,10 @@ test("tezlik (2026-12-03): lug'at sahifa HTML'i ichida kelmaydi — alohida, bir
   // sahifa jonlandi va matnlar o'z joyida (lug'at keldi)
   await expect(page.locator("form[data-home-search][data-hydrated]")).toBeVisible();
   await expect(page.locator("main [data-guided-start='jobs']")).toHaveText("Ish qidiryapman");
-  // bosh sahifa suhbat (savol-javob) kodini yuklamaydi
-  const scripts = await page.evaluate(() => performance.getEntriesByType("resource").filter((e) => e.name.includes("/_next/static/chunks/")).map((e) => e.name));
+  // bosh sahifa suhbat (savol-javob) kodini yuklamaydi — sahifaning o'z skriptlari (HTML'dagi); keyin "Qidiruv" havolasi
+  // oldindan yuklaydigan /chat bo'laklari hisobga olinmaydi (vaqtga bog'liq edi)
+  const scripts = [...html.matchAll(/<script src="(\/_next\/static\/chunks\/[^"]+\.js)"/g)].map((m) => m[1]!);
+  expect(scripts.length).toBeGreaterThan(3);
   const bodies = await Promise.all(scripts.map((u) => request.get(u).then((r) => r.text())));
   expect(bodies.some((b) => b.includes("data-guided-thread")), "suhbat kodi yuklanmagan").toBe(false);
 });

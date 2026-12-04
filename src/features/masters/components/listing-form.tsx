@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatPhoneAsYouType, normalizePhone } from "@/lib/format/phone";
+import { normalizePhone, phoneInputChange, phoneInputValue } from "@/lib/format/phone";
 import { callAction } from "@/lib/action-call";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -106,7 +106,7 @@ export function ListingForm({
   const [districtId, setDistrictId] = useState(initial?.district_id ?? "");
   const [serviceArea, setServiceArea] = useState(initial?.service_area ?? "");
   const [phone, setPhone] = useState(
-    formatPhoneAsYouType(initial?.phone ?? defaults.phone ?? ""),
+    (initial?.phone ?? defaults.phone) ? phoneInputValue(initial?.phone ?? defaults.phone ?? "") : "",
   );
   const [phonePublic, setPhonePublic] = useState(
     initial?.phone_public ?? false,
@@ -401,7 +401,10 @@ export function ListingForm({
           <input
             id="m-phone"
             value={phone}
-            onChange={(e) => setPhone(formatPhoneAsYouType(e.target.value))}
+            onChange={(e) => {
+            const raw = e.target.value;
+            setPhone((prev) => phoneInputChange(raw, prev));
+          }}
             inputMode="tel"
             autoComplete="tel"
             placeholder="+998 90 123 45 67"

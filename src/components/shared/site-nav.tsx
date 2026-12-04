@@ -4,9 +4,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Menu, Sparkles, Wrench } from "lucide-react";
+import { lazyMenu, type LazyTriggerProps } from "@/components/ui/lazy-menu";
 import { useT } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
 
@@ -24,7 +24,7 @@ export interface SiteNavConfig {
  */
 type Key = "jobs" | "companies" | "professions" | "employers";
 
-function items(): { key: Key; href: string }[] {
+export function siteNavItems(): { key: Key; href: string }[] {
   return [
     { key: "jobs", href: "/jobs" },
     { key: "companies", href: "/companies" },
@@ -42,7 +42,7 @@ function activeKey(pathname: string, mode: string | null): Key | null {
   return null;
 }
 
-const LABEL: Record<Key, string> = {
+export const SITE_NAV_LABEL: Record<Key, string> = {
   jobs: "common.site.nav_find_jobs",
   companies: "common.site.nav_companies",
   professions: "common.site.nav_professions",
@@ -75,7 +75,7 @@ function DesktopLinks({ mode }: { mode: string | null }) {
   const active = activeKey(pathname, mode);
   return (
     <ul className="flex items-center gap-1">
-      {items().map((it) => (
+      {siteNavItems().map((it) => (
         <li key={it.key}>
           <Link
             href={it.href}
@@ -87,7 +87,7 @@ function DesktopLinks({ mode }: { mode: string | null }) {
               active === it.key ? "text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
-            {t(LABEL[it.key])}
+            {t(SITE_NAV_LABEL[it.key])}
           </Link>
         </li>
       ))}
@@ -136,57 +136,15 @@ export function SiteNavLinks() {
   );
 }
 
-/** Telefon va planshetda (lg dan tor): sayt bo'limlari menyusi. Pastki menyu (ilova bo'limlari) o'z joyida qoladi */
-export function SiteMenu({ pricing, registerHref }: SiteNavConfig) {
+/** Haqiqiy menyu (Radix) yuklanguncha — aynan shunday tugma; bosilsa menyu yuklanib, ochiq holda chiqadi */
+function SiteMenuTrigger({ onActivate, onIntent }: SiteNavConfig & LazyTriggerProps) {
   const { t } = useT();
-  // "Ish qidirish" — pastki menyuda bor; bu yerda qolgan bo'limlar + biz haqimizda, narxlar (yoqilgan bo'lsa), yordam
-  const extra = items().filter((it) => it.key !== "jobs");
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t("common.site.menu")}>
-          <Menu className="size-5" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-[13rem]">
-        {extra.map((it) => (
-          <DropdownMenuItem key={it.key} asChild className="min-h-11 text-base font-semibold">
-            <Link href={it.href}>{t(LABEL[it.key])}</Link>
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuItem asChild className="min-h-11 text-base font-semibold text-primary-ink focus:text-primary-ink">
-          <Link href="/ai" data-track="ai_entry" data-track-to="site_menu">
-            <Sparkles className="ai-twinkle size-4" aria-hidden /> {t("easy.aiws.nav.ai")}
-          </Link>
-        </DropdownMenuItem>
-        {MASTERS_ENABLED ? (
-          <DropdownMenuItem asChild className="theme-masters min-h-11 text-base font-semibold text-primary-ink">
-            <Link href="/ustalar" data-track="site_nav" data-track-to="masters" data-masters-entry>
-              <Wrench className="size-4" aria-hidden /> {t("masters.name")}
-            </Link>
-          </DropdownMenuItem>
-        ) : null}
-        <DropdownMenuItem asChild className="min-h-11 text-base font-semibold">
-          <Link href="/about">{t("common.site.nav_about")}</Link>
-        </DropdownMenuItem>
-        {pricing ? (
-          <DropdownMenuItem asChild className="min-h-11 text-base font-semibold">
-            <Link href="/pricing">{t("common.site.nav_services")}</Link>
-          </DropdownMenuItem>
-        ) : null}
-        <DropdownMenuItem asChild className="min-h-11 text-base font-semibold">
-          <Link href="/help">{t("common.site.nav_help")}</Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild className="min-h-11 text-base font-bold text-primary-ink focus:text-primary-ink">
-          <Link href="/post/vacancy" data-track="home_post_vacancy" data-track-to="site_menu">
-            {t("common.site.post_job")}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild className="min-h-11 text-base font-semibold">
-          <Link href={registerHref}>{t("common.site.register")}</Link>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t("common.site.menu")} aria-haspopup="menu" aria-expanded={false} data-state="closed" onPointerEnter={onIntent} onPointerDown={onIntent} onFocus={onIntent} onClick={onActivate}>
+      <Menu className="size-5" />
+    </Button>
   );
 }
+
+/** Telefon va planshetda (lg dan tor): sayt bo'limlari menyusi. Pastki menyu (ilova bo'limlari) o'z joyida qoladi */
+export const SiteMenu = lazyMenu<SiteNavConfig>(() => import("./site-menu-real").then((m) => m.default), SiteMenuTrigger);

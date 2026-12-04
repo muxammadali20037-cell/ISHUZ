@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, Phone, Send, Star } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { formatPhone } from "@/lib/format/core";
-import { formatPhoneAsYouType, normalizePhone } from "@/lib/format/phone";
+import { normalizePhone, phoneInputChange, phoneInputValue } from "@/lib/format/phone";
 import { callAction } from "@/lib/action-call";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -125,7 +125,10 @@ export function RequestForm({
         {t("masters.request.phone")}
         <input
           value={phone}
-          onChange={(e) => setPhone(formatPhoneAsYouType(e.target.value))}
+          onChange={(e) => {
+            const raw = e.target.value;
+            setPhone((prev) => phoneInputChange(raw, prev));
+          }}
           inputMode="tel"
           autoComplete="tel"
           placeholder="+998 90 123 45 67"
