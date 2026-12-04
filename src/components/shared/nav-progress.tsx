@@ -10,7 +10,8 @@ import { setPendingPath } from "./nav-pending";
  * kutib turadi, umuman yoqmayapti"):
  *  - boshqa sahifaga — eski sahifa ko'rinib turmaydi: kontent o'rnida darhol yangi sahifaning skeleti (menyu va yuqori panel
  *    joyida qoladi), pastki menyuda bosilgan bo'lim darhol belgilanadi; server javobi kelishi bilan haqiqiy sahifa almashadi.
- *    Sahifa oldindan yuklangan bo'lsa (Next prefetch, loading.tsx) — o'sha zahoti ochiladi, bu qatlam umuman ko'rinmaydi;
+ *    Qatlam bosishning o'zida chiziladi va yumshoq xiralashib chiqadi; sahifa oldindan yuklangan bo'lsa (Next prefetch,
+ *    loading.tsx) — bir zumda haqiqiy sahifa ochiladi (u ham yumshoq paydo bo'ladi — AppFrame .route-in);
  *  - o'sha sahifaning o'zida (filtr, sahifa raqami) — kontent qoladi, faqat ingichka chiziq (kechiksa).
  * Qatlam bosishni to'smaydi (pointer-events: none); 10 s da o'zi yo'qoladi (tarmoq uzilsa, o'tish bekor qilinsa).
  * loading.tsx'dan farqli: sahifaning HTTP holatiga (404, yo'naltirish) ta'sir qilmaydi.
@@ -71,13 +72,16 @@ function NavProgressBar() {
       const from = `${window.location.pathname}?${new URLSearchParams(window.location.search).toString()}`;
       const same = to.pathname === window.location.pathname;
       setPending((p) => ({ from, to: to.pathname, same, n: (p?.n ?? 0) + 1, rect: contentRect() }));
-      setShown(false);
+      // boshqa sahifa — qatlam shu bosishning o'zida (avtodrom12 uslubi, ega 2026-12-04: "silliq va tez"): taymer kutilmaydi —
+      // protsessor band bo'lsa taymer kechikib, barmoq qo'yilgandan keyin ~0.3 s hech narsa o'zgarmay turardi. Qatlam yumshoq
+      // xiralashib chiqadi (CSS), sahifa tez kelsa — yangi kontent ustidan ochiladi (AppFrame .route-in), miltillash yo'q.
+      // O'sha sahifa (filtr) — kontent qoladi, ingichka chiziq faqat kechiksa
+      setShown(!same);
       // so'rov qismi bilan: /search?mode=workers — "Ishchilar", /search?mode=jobs — "Ishlar" (pastki menyu darhol belgilaydi)
       if (!same) setPendingPath(to.pathname + to.search);
       window.clearTimeout(showTimer);
       window.clearTimeout(hideTimer);
-      // oldindan yuklangan sahifa ~0.1 s da o'zi ochiladi — undan tezroq qatlam chiqmaydi (miltillamasin)
-      showTimer = window.setTimeout(() => setShown(true), same ? 220 : 70);
+      if (same) showTimer = window.setTimeout(() => setShown(true), 220);
       hideTimer = window.setTimeout(clear, 10000);
     };
     // capture: Link o'z onClick'ida preventDefault qiladi — undan oldin ushlaymiz

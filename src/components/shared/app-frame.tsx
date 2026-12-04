@@ -1,7 +1,7 @@
 "use client";
 
 import type { SocialLink } from "@/lib/social";
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { TopBar, type TopBarProps } from "./top-bar";
 import { BottomNav, SideNav } from "./app-shell";
@@ -28,6 +28,14 @@ function subscribe(fn: () => void) {
   return () => listeners.delete(fn);
 }
 
+/*
+ * Brauzer ichida kamida bitta sahifa ochilganmi (birinchi yuklanish va gidratsiya tugagan). Shundan keyin har yangi sahifa
+ * (Shell har sahifada o'zi chiziladi — AppFrame qaytadan o'rnatiladi) kontenti yumshoq paydo bo'ladi (.route-in).
+ * Birinchi ochilishda — animatsiyasiz: server HTML darhol ko'rinadi (LCP kechikmaydi, gidratsiya mos keladi).
+ * Filtr va sahifa raqami (o'sha sahifa) — AppFrame o'rnida qoladi, animatsiya yo'q.
+ */
+let clientNav = false;
+
 /**
  * Sahifa qobig'i (mijoz): yuqori panel + kontent + (mobil) pastki menyu. AI qidiruv — sahifalarda, qidiruv yonida (suzuvchi tugma yo'q).
  * `skeleton` — loading.tsx ichida: qobiq oxirgi sahifadagidek, kontent o'rnida skelet.
@@ -51,7 +59,15 @@ export function AppFrame({
   footer?: ReactNode;
   children: ReactNode;
 }) {
-  // sahifa almashganda kontent darhol (animatsiyasiz) ko'rinadi — namunadagidek tez; skelet ham oniy
+  // ega (2026-12-04): "avtodrom12 dagidek silliq va tez" — yangi sahifa kontenti 220 ms da yumshoq paydo bo'ladi (faqat
+  // brauzer ichidagi o'tishda); skelet (loading.tsx) — oniy, animatsiyasiz: bosilgan zahoti chiqqan qatlam bilan bir xil
+  // o'rnatilgan paytdagi qiymat qotiriladi: keyingi qayta chizishlar (router.refresh, rol almashishi) sinfni qo'shib, birinchi
+  // sahifani "qayta paydo" qilmasin
+  const [enter] = useState(() => (clientNav && !skeleton ? "route-in" : ""));
+
+  useEffect(() => {
+    clientNav = true;
+  }, []);
 
   useEffect(() => {
     if (!skeleton && chrome) {
@@ -64,7 +80,7 @@ export function AppFrame({
   if (bare) {
     return (
       <div className="flex min-h-dvh flex-col">
-        <main className="flex min-w-0 flex-1 flex-col">{children}</main>
+        <main className={cn("flex min-w-0 flex-1 flex-col", enter)}>{children}</main>
         {extras}
         <FeedbackAnchor />
       </div>
@@ -83,7 +99,7 @@ export function AppFrame({
       {/* kompyuterda sahifa tepasida kichik "‹ Orqaga" (telefonda — yuqori panelda); bosh sahifada yo'q; menyusiz ustalarda —
           pastki katta "Orqaga" tugmasi bor. <main> dan tashqarida: navigatsiya, sahifa mazmuni emas */}
       {hideNav ? null : <GlobalBack />}
-      <main className={cn("min-w-0 flex-1", hideNav || footer ? "" : "page-with-tabbar md:pb-8", side && "lg:pt-2")}>
+      <main className={cn("min-w-0 flex-1", hideNav || footer ? "" : "page-with-tabbar md:pb-8", side && "lg:pt-2", enter)}>
         {/* cookie eslatmasi — oqimda, kontent tepasida: hech bir tugmani to'smaydi (ega, 2026-11-30) */}
         {skeleton ? null : <CookieNotice />}
         {children}

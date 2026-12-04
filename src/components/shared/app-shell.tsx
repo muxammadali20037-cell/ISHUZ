@@ -58,6 +58,13 @@ function FindParam({ children }: { children: (find: string | null) => ReactNode 
   return children(params.get("mode"));
 }
 
+/*
+ * Pastki menyu bo'limlari to'liq oldindan yuklanadi (ega, 2026-12-04: "avtodrom12 dagidek tez"): odatiy holatda faqat
+ * skelet (loading.tsx) oldindan kelardi va bosilgach server javobi kutilardi (4× sekin telefonda ~0.4 s). Endi bo'lim
+ * keshdan bir zumda ochiladi. Kesh 60 s (next.config staleTimes.static); server amallari va cookie o'zgarishi uni o'zi tozalaydi.
+ */
+const TAB_PREFETCH = true;
+
 /** `mode` — eski chaqiruvlar uchun: 2026-11-21 dan bo'limlar ikkala rejimda bir xil */
 export function BottomNav({ counts }: { role: NavRole; mode?: NavMode; counts?: Counts }) {
   return <WithFind>{(find) => <BottomNavView counts={counts} find={find} />}</WithFind>;
@@ -84,6 +91,7 @@ function BottomNavView({ counts, find: urlFind }: { counts?: Counts; find: strin
               <li key={item.key} className="flex min-w-0 flex-1 justify-center">
                 <Link
                   href={item.href}
+                  prefetch={TAB_PREFETCH}
                   aria-current={active ? "page" : undefined}
                   data-track="nav_chat"
                   data-tour="chat"
@@ -103,6 +111,7 @@ function BottomNavView({ counts, find: urlFind }: { counts?: Counts; find: strin
             <li key={item.key} className="min-w-0 flex-1">
               <Link
                 href={item.href}
+                prefetch={TAB_PREFETCH}
                 data-tour={item.key}
                 data-tab={item.key}
                 className={cn("press relative flex h-full min-w-0 flex-col items-center justify-center gap-0.5 text-2xs font-medium", active ? "text-primary-ink" : "text-muted-foreground hover:text-foreground")}
