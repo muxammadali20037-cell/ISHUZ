@@ -7,7 +7,7 @@ import { formatDayMonth, formatMoney, formatPhone, postedDay, telHref } from "@/
 import { ProfessionImage } from "@/components/shared/profession-image";
 import { Photo } from "@/components/shared/photo";
 import { SalaryText } from "@/components/shared/salary-text";
-import { vacancyPreviewAttr } from "@/components/shared/vacancy-preview-data";
+import { listingPreviewAttr, vacancyPreviewAttr } from "@/components/shared/nav-preview-data";
 import { levelToExperience } from "@/features/post/types";
 import type { Enums } from "@/types/database.types";
 import { cn } from "@/lib/utils";
@@ -77,7 +77,7 @@ export interface WorkerCardData extends PlaceNames {
   status?: Enums<"worker_status"> | null;
 }
 
-/** Kartani bosganda vakansiya sahifasi darhol shu ma'lumot bilan ochiladi (vacancy-preview.tsx) */
+/** Kartani bosganda vakansiya sahifasi darhol shu ma'lumot bilan ochiladi (nav-preview.tsx) */
 function jobPreview(job: JobCardData, place: string | null) {
   return vacancyPreviewAttr({
     title: job.title,
@@ -88,6 +88,24 @@ function jobPreview(job: JobCardData, place: string | null) {
     salaryType: job.salary_type,
     negotiable: job.salary_negotiable,
   });
+}
+
+/**
+ * Ishchi kartasini bosganda e'lon sahifasi (/listing/[id]) darhol shu ma'lumot bilan ochiladi (nav-preview.tsx). `seeking` —
+ * faqat holati ma'lum va faol bo'lsa (kartadagidek). Viloyat — sahifadagi odam qatoridagidek.
+ */
+export function useListingPreview() {
+  const { name } = useT();
+  return (worker: WorkerCardData, profession: string) =>
+    listingPreviewAttr({
+      title: profession || worker.headline || worker.first_name,
+      name: `${worker.first_name}${worker.last_initial ? ` ${worker.last_initial}.` : ""}`,
+      region: worker.region_name_uz
+        ? name({ name_uz: worker.region_name_uz, name_ru: worker.region_name_ru ?? worker.region_name_uz, name_en: worker.region_name_en, name_oz: worker.region_name_oz })
+        : null,
+      salary: worker.salary_expected,
+      seeking: worker.status === "active",
+    });
 }
 
 export function usePlace() {
@@ -383,6 +401,7 @@ export function JobResultCard({
 export function WorkerResultCard({ worker, imageUrl, saved, savedRefresh }: { worker: WorkerCardData; imageUrl?: string | null; saved?: boolean; savedRefresh?: boolean }) {
   const { t, tEnum, name, locale } = useT();
   const place = usePlace();
+  const listingPreview = useListingPreview();
   const profession = worker.profession_name_uz
     ? name({ name_uz: worker.profession_name_uz, name_ru: worker.profession_name_ru ?? worker.profession_name_uz, name_en: worker.profession_name_en })
     : (worker.headline ?? "");
@@ -404,7 +423,7 @@ export function WorkerResultCard({ worker, imageUrl, saved, savedRefresh }: { wo
         />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-lg font-bold leading-snug">
-            <Link href={`/listing/${worker.id}`} prefetch={false} className={stretched}>
+            <Link href={`/listing/${worker.id}`} prefetch={false} {...listingPreview(worker, profession)} className={stretched}>
               {fullName}
             </Link>
           </h3>
@@ -473,8 +492,9 @@ export function WorkerCompactRow({ worker }: { worker: WorkerCardData }) {
     ? name({ name_uz: worker.profession_name_uz, name_ru: worker.profession_name_ru ?? worker.profession_name_uz, name_en: worker.profession_name_en })
     : (worker.headline ?? "");
   const exp = levelToExperience(worker.experience_level);
+  const listingPreview = useListingPreview();
   return (
-    <Link href={`/listing/${worker.id}`} prefetch={false} className={compactRow}>
+    <Link href={`/listing/${worker.id}`} prefetch={false} {...listingPreview(worker, profession)} className={compactRow}>
       <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-ink" aria-hidden>
         <CategoryIcon name={worker.category_icon} className="size-6" />
       </span>

@@ -1,5 +1,22 @@
 # O'zgarishlar jurnali
 
+## 2026-12-04 — Ishchi kartasini bosganda e'lon darhol ochiladi
+
+Ega: «Ishchi kartasini ham» (vakansiya kartasidagidek tez). O'lchov (4× sekin protsessor, 120 ms tarmoq, 390 px, main bilan
+yonma-yon, mediana 7): «Ishchi qidiryapman» natijasidan ishchi e'loniga (/listing/[id]) kasb ~0.51–0.70 s dan keyin ko'rinardi.
+
+- **Darhol ko'rinish**: kartadagi kasb, ism, viloyat, kutilayotgan maosh va «Hozir ish qidirmoqda» — bosilgan zahoti
+  /listing/[id] dagi o'rnida, qolgani skelet; haqiqiy e'lon shu joyga animatsiyasiz chiziladi. Kartalar: qidiruv natijalari,
+  ixcham qatorlar, AI kartalari.
+- Umumiy mexanizm: `vacancy-preview` → `nav-preview` (turlar: `vacancy`, `listing`); ma'lumot turi manzilga mos kelmasa
+  ishlatilmaydi.
+- **Server**: ishchi holati va sohalar e'lonning o'zi bilan bir vaqtda so'raladi (avval ketma-ket).
+- **JS bo'laklari**: sessiyada bir marta bitta ishchi e'loni ham oldindan yuklanadi (vakansiyadagidek; /listing ko'rish
+  hisoblamaydi).
+- Natija: kasb va ism **0.13–0.17 s** da ko'rinadi (avval 0.51–0.70 s); sahifa to'liq tayyor bo'lish vaqti avvalgidek
+  (mehmon ~0.52 s, kirgan ~0.6 s).
+- e2e `nav-instant.spec`: sekin serverda bosilgandan 0.4 s ichida qatlamda kasb, ism va maosh; javob kelgach — haqiqiy e'lon.
+
 ## 2026-12-04 — E'lon kartasini bosganda vakansiya darhol ochiladi
 
 Ega: «E'lon kartasini bosib ochishni tezlashtir». O'lchov (4× sekin protsessor, 120 ms tarmoq, 390 px, main bilan yonma-yon,

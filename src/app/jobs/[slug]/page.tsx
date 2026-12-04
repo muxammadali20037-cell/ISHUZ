@@ -10,7 +10,7 @@ import { getT } from "@/lib/i18n/server";
 import { SeekerPreviewBanner } from "@/features/jobs/components/seeker-preview-banner";
 import type { VacancyViewerState } from "@/features/jobs/types";
 import { SEEKER_PREVIEW_PARAM, SEEKER_PREVIEW_VALUE } from "@/features/vacancies/preview-href";
-import { VACANCY_WARM_PARAM } from "@/components/shared/vacancy-preview-data";
+import { VACANCY_WARM_PARAM } from "@/components/shared/nav-preview-data";
 
 type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 

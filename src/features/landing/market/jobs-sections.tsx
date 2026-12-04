@@ -10,7 +10,7 @@ import { SalaryText } from "@/components/shared/salary-text";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { SectionHead } from "./section-head";
-import { vacancyPreviewAttr } from "@/components/shared/vacancy-preview-data";
+import { vacancyPreviewAttr } from "@/components/shared/nav-preview-data";
 
 
 type T = Awaited<ReturnType<typeof getT>>;

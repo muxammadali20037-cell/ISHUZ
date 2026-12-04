@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { VacancyPreview, useVacancyPreview } from "@/components/shared/vacancy-preview";
+import { VacancyPreview, useNavPreview } from "@/components/shared/nav-preview";
 import { VacancyDetailSkeleton } from "./skeletons";
 
 /**
@@ -9,6 +9,6 @@ import { VacancyDetailSkeleton } from "./skeletons";
  * sarlavha yo'qolib-chiqmaydi), aks holda — oddiy skelet. Serverda va birinchi ochilishda — oddiy skelet.
  */
 export function VacancyLoading() {
-  const preview = useVacancyPreview(usePathname());
-  return preview ? <VacancyPreview data={preview} /> : <VacancyDetailSkeleton />;
+  const preview = useNavPreview(usePathname());
+  return preview?.kind === "vacancy" ? <VacancyPreview data={preview} /> : <VacancyDetailSkeleton />;
 }

@@ -5,8 +5,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { BareSkeleton, PageSkeleton } from "./page-skeleton";
 import { setPendingPath } from "./nav-pending";
-import { VacancyPreview, setVacancyPreview } from "./vacancy-preview";
-import { VACANCY_WARM_PARAM, parseVacancyPreview, type VacancyPreviewData } from "./vacancy-preview-data";
+import { NavPreview, setNavPreview } from "./nav-preview";
+import { VACANCY_WARM_PARAM, parseNavPreview, type NavPreviewData } from "./nav-preview-data";
 
 /**
  * Havola bosilgan zahoti yangi ekran (ega, 2026-11-16: "tugma bosilgach keyingi oynaga o'tishi sekin — tepada ko'k chiziq
@@ -31,8 +31,8 @@ interface Pending {
   n: number;
   /** kontent maydoni (sarlavha va pastki menyu orasi) — bosilgan paytdagi o'lcham */
   rect: { top: number; left: number; right: number; bottom: number };
-  /** e'lon kartasi bosildi — skelet o'rniga kartadagi ma'lumot bilan vakansiya sahifasi (vacancy-preview.tsx) */
-  preview: VacancyPreviewData | null;
+  /** e'lon yoki ishchi kartasi bosildi — skelet o'rniga kartadagi ma'lumot bilan sahifa (nav-preview.tsx) */
+  preview: NavPreviewData | null;
 }
 
 function contentRect(): Pending["rect"] {
@@ -47,30 +47,32 @@ function contentRect(): Pending["rect"] {
 }
 
 /*
- * E'lon sahifasining JS bo'laklari sessiyada bir marta oldindan (2026-12-04 o'lchov: birinchi e'lonni ochishda ular server
- * javobidan keyin yuklanardi — 4× sekin telefonda ~0.75 s, yuklangan bo'lsa ~0.4 s). Ro'yxatdagi kartalar oldindan yuklanmaydi
- * (varaqlash silliq qolsin, 2026-12-03) — sahifa tinchiganda faqat BITTA e'lon, ko'rishlar soniga qo'shilmaydigan belgi bilan.
- * Internetni tejash rejimi va 2G da — yo'q.
+ * E'lon va ishchi sahifalarining JS bo'laklari sessiyada (har biri) bir marta oldindan (2026-12-04 o'lchov: birinchi ochishda
+ * ular server javobidan keyin yuklanardi). Ro'yxatdagi kartalar oldindan yuklanmaydi (varaqlash silliq qolsin, 2026-12-03) —
+ * sahifa tinchiganda faqat BITTA sahifa, ko'rishlar soniga qo'shilmaydigan belgi bilan. Internetni tejash rejimi va 2G da — yo'q.
  */
-let vacancyWarmed = false;
+const WARM_TARGETS = ["/jobs/", "/listing/"] as const;
+const warmed = new Set<string>();
 
-function useWarmVacancyRoute(pathname: string) {
+function useWarmDetailRoutes(pathname: string) {
   const router = useRouter();
   useEffect(() => {
-    if (vacancyWarmed) return;
+    if (warmed.size === WARM_TARGETS.length) return;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "")) return;
     let idle = 0;
     const timer = window.setTimeout(() => {
       const run = () => {
-        if (vacancyWarmed) return;
-        const a = document.querySelector<HTMLAnchorElement>("main a[href^='/jobs/'][data-preview]");
-        if (!a) return;
-        vacancyWarmed = true;
-        const u = new URL(a.href);
-        u.searchParams.set(VACANCY_WARM_PARAM, "1");
-        // "full": sahifaning o'zi ham (aks holda faqat yuklanish qobig'i keladi va sahifa bo'laklari bosilganda yuklanardi)
-        router.prefetch(u.pathname + u.search, { kind: "full" as PrefetchKind });
+        for (const prefix of WARM_TARGETS) {
+          if (warmed.has(prefix)) continue;
+          const a = document.querySelector<HTMLAnchorElement>(`main a[href^='${prefix}'][data-preview]`);
+          if (!a) continue;
+          warmed.add(prefix);
+          const u = new URL(a.href);
+          u.searchParams.set(VACANCY_WARM_PARAM, "1");
+          // "full": sahifaning o'zi ham (aks holda faqat yuklanish qobig'i keladi va sahifa bo'laklari bosilganda yuklanardi)
+          router.prefetch(u.pathname + u.search, { kind: "full" as PrefetchKind });
+        }
       };
       if ("requestIdleCallback" in window) idle = window.requestIdleCallback(run, { timeout: 3000 });
       else run();
@@ -85,7 +87,7 @@ function useWarmVacancyRoute(pathname: string) {
 function NavProgressBar() {
   const pathname = usePathname();
   const url = `${pathname}?${useSearchParams().toString()}`;
-  useWarmVacancyRoute(pathname);
+  useWarmDetailRoutes(pathname);
   const [pending, setPending] = useState<Pending | null>(null);
   const [shown, setShown] = useState(false);
 
@@ -114,9 +116,9 @@ function NavProgressBar() {
       if (to.pathname === window.location.pathname && to.search === window.location.search) return;
       const from = `${window.location.pathname}?${new URLSearchParams(window.location.search).toString()}`;
       const same = to.pathname === window.location.pathname;
-      // e'lon kartasi: lavozim, maosh, ish beruvchi — darhol sahifadagi o'rnida (server javobini kutmasdan)
-      const preview = !same && to.pathname.startsWith("/jobs/") ? parseVacancyPreview(a.getAttribute("data-preview")) : null;
-      setVacancyPreview(preview ? to.pathname : null, preview);
+      // e'lon/ishchi kartasi: lavozim, maosh, ism — darhol sahifadagi o'rnida (server javobini kutmasdan)
+      const preview = same ? null : parseNavPreview(a.getAttribute("data-preview"), to.pathname);
+      setNavPreview(preview ? to.pathname : null, preview);
       // Qatlam va pastki menyu belgisi — havolaning o'z bosishi (Link → router.push → server so'rovi) ishlagandan KEYIN, lekin
       // o'sha bosishning ichida (bir kadr ham kechikmaydi): avval qatlam chizilib, so'rov 4× sekin telefonda ~50 ms kech ketardi
       // (2026-12-04 o'lchov). window'dagi oddiy (bubble) tinglovchi React ildizidagi Link onClick'dan keyin chaqiriladi; biror
@@ -147,7 +149,7 @@ function NavProgressBar() {
     document.addEventListener("click", onClick, true);
     // orqaga/oldinga — bosilgan karta ma'lumoti endi tegishli emas (sahifa keshdan yoki serverdan, oddiy animatsiya bilan)
     const onPop = () => {
-      setVacancyPreview(null, null);
+      setNavPreview(null, null);
       clear();
     };
     window.addEventListener("popstate", onPop);
@@ -179,7 +181,7 @@ function NavProgressBar() {
           </div>
         ) : (
           <div className="nav-instant" style={pending.rect} data-nav-instant aria-hidden>
-            {pending.preview ? <VacancyPreview data={pending.preview} /> : <PageSkeleton />}
+            {pending.preview ? <NavPreview data={pending.preview} /> : <PageSkeleton />}
           </div>
         )
       ) : null}
