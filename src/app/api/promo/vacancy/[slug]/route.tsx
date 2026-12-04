@@ -6,6 +6,7 @@ import { clientIp, ipBucket, subjectHash } from "@/lib/security/request";
 import { getVacancyBySlug, getVacancySlugRedirect } from "@/features/jobs/queries";
 import { PROMO_SIZES, PromoCard, promoTheme, twemojiCode, type PromoFormat } from "@/features/promo/card";
 import { buildPromoData } from "@/features/promo/data";
+import { brandMarkDataUri } from "@/features/promo/brand-mark-data";
 import { BRAND } from "@/config/brand";
 import { jobArchetype } from "@/lib/job-art/archetype";
 import { personDataUri } from "@/lib/job-art/person";
@@ -78,7 +79,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const data = buildPromoData(vacancy, tt);
 
   const text = [BRAND.name, data.title, data.company, data.categoryName, data.salary, data.place, data.schedule, ...data.tags, data.url, ...Object.values(data.labels)].join(" ");
-  const [bold, semi, stickerSrc] = await Promise.all([loadFont(text, 800), loadFont(text, 600), loadSticker(promoTheme(data.categorySlug).emoji)]);
+  const [bold, semi, stickerSrc, logoSrc] = await Promise.all([loadFont(text, 800), loadFont(text, 600), loadSticker(promoTheme(data.categorySlug).emoji), brandMarkDataUri()]);
   const fonts = [
     ...(bold ? [{ name: "Manrope", data: bold, weight: 800 as const, style: "normal" as const }, { name: "Manrope", data: bold, weight: 700 as const, style: "normal" as const }] : []),
     ...(semi ? [{ name: "Manrope", data: semi, weight: 600 as const, style: "normal" as const }] : []),
@@ -90,7 +91,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const personSrc = personDataUri(archetype, prof?.id ?? vacancy.title);
 
   const size = PROMO_SIZES[format];
-  return new ImageResponse(<PromoCard data={data} format={format} stickerSrc={stickerSrc} personSrc={personSrc} />, {
+  return new ImageResponse(<PromoCard data={data} format={format} stickerSrc={stickerSrc} personSrc={personSrc} logoSrc={logoSrc} />, {
     ...size,
     fonts: fonts.length ? fonts : undefined,
     headers: cache,

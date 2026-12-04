@@ -75,23 +75,29 @@ Gradient faqat `globals.css` dagi tasdiqlangan utilitalarda — komponentlarda x
 - Yangi joyga gradient kerak bo'lsa — avval shu jadvalga utilita sifatida qo'shiladi, keyin ishlatiladi. Yaltirash, kamalak
   ranglar va 3D tugmalar qaytarilmaydi (egasining qarori, 2026-10-22).
 
-### 1.2 Logotip (2026-11-05, egasi bergan belgi)
+### 1.2 Logotip (2026-12-04, egasi bergan yangi belgi)
 
-Egasi (2026-11-05 kechqurun): "mana shu logotipdan foydalaning, endi xuddi shu bo'lsin", so'ng "mana logotipi" — tekis
-(yaltirashsiz) varianti; sayt va video uchun. Kunduzi qilingan vektor "Darvoza" belgisi (ravoq + ✓) shu belgi bilan almashtirildi.
+Egasi (2026-12-04): "logotipga shuni qoy hamma joyga" — yangi rasm berdi; uch ko'rinishdan "A — faqat belgi" ni tanladi
+(fon va shisha doirasiz, shaffof fonda). Oldingi belgi (oq plita, ko'k odam va strelka, 2026-11-05) shu bilan almashtirildi.
 
-- **Belgi:** oq plita ichida ko'k odam (bosh + to'lqin) va yuqoriga ko'tarilgan strelka — "ish topdim, oldinga".
-  Egasi bergan rasm **o'zgartirilmaydi** (rang, shakl — asl holicha). Yagona manba:
-  `scripts/brand/source/ishtopdim-mark-original.png` (1254×1254, qora fonda); skript faqat plita atrofidagi qora fonni
-  shaffof qiladi va kvadrat kesadi. Plita oq bo'lgani uchun och va to'q fonda bir xil ishlaydi (alohida "to'q fon" varianti yo'q).
+- **Belgi:** to'q ko'k portfel, oq galstuk, pastki qismi ko'k xabar pufagi — "ish va aloqa". Egasi bergan rasm
+  **o'zgartirilmaydi** (rang, shakl — asl holicha). Manbalar: `scripts/brand/source/ishtopdim-original.png` (1024×1024,
+  egasi bergan asl rasm, to'q fon va doira bilan) va undan fonsiz ajratilgan `ishtopdim-mark-cut.png`
+  (`scripts/brand/extract-mark.py`, bir marta). `build-brand.py` belgini kvadrat qilib kesadi (atrofida ~2% bo'sh joy).
+- **To'q fon:** belgining yuqori qismi to'q ko'k — to'q mavzuda kamroq ajralib turadi (egasi ko'rib, shu holicha
+  tanladi). Rangli yoki to'q rasmda (reklama kartasi) belgi oq plitaga qo'yiladi; maskable va apple-touch belgilari ham oq fonda.
 - **Yozuv:** "Ish topdim" — Geist SemiBold, "topdim" asosiy ko'k rangda. Brend nomi o'zgarmagan.
 - **Fayllar** (`python3 scripts/brand/build-brand.py && node scripts/brand/rasterize.mjs`): `public/brand/ishtopdim-mark.png`
   (512, shaffof), `ishtopdim-logo.svg/png` (gorizontal), `ishtopdim-logo-on-dark.svg/png`, `ishtopdim-logo-stacked.svg`
-  (asosiy, tik) — belgi SVG ichida PNG, yozuv konturga aylantirilgan; `public/icons/*` (192/512 — plita o'zi, maskable va
+  (asosiy, tik) — belgi SVG ichida PNG, yozuv konturga aylantirilgan; `public/icons/*` (192/512 — belgining o'zi, maskable va
   apple-touch — oq fonda), `src/app/favicon.ico` (16/32/48), ijtimoiy tarmoq rasmi `public/brand/og-default.png` (1200×630).
+  Belgi fayllari o'zgarsa — `public/sw.js` dagi `VERSION` ni oshiring (`/icons/*` keshdan olinadi).
 - **Komponentlar:** `BrandMark` (next/image, `src/assets/brand/ishtopdim-mark.png`; `sizes` — ko'rsatiladigan o'lcham),
-  `BrandLogo` (`horizontal` | `stacked`, `onDark` — faqat yozuv rangi).
-- Qoidalar: belgini cho'zmang, qirqmang, rangini o'zgartirmang, ustiga soya yoki ramka qo'shmang; atrofida kamida plita
+  `BrandLogo` (`horizontal` | `stacked`, `onDark` — faqat yozuv rangi). Vakansiya reklama kartasi (`/api/promo/vacancy`) —
+  `brandMarkDataUri()` (o'sha 256 px fayl).
+- **Sayt tashqarisida (egasi o'zi yangilaydi):** Play Market ilovasi belgisi (yangi Android yig'ma kerak) va Telegram bot
+  rasmi (BotFather) — `public/icons/icon-512.png` yoki `public/brand/ishtopdim-mark.png` dan.
+- Qoidalar: belgini cho'zmang, qirqmang, rangini o'zgartirmang, ustiga soya yoki ramka qo'shmang; atrofida kamida belgi
   kengligining ⅛ qismicha bo'sh joy.
 
 ## 2. Shrift

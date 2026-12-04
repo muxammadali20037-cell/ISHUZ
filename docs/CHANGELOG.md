@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-12-04 — Yangi logotip hamma joyda
+
+- Egasi bergan yangi belgi (to'q ko'k portfel, oq galstuk, ko'k xabar pufagi) — egasi tanlovi "A — faqat belgi": fonsiz,
+  shaffof fonda. Sarlavha, chap panel, kirish, admin, hikoyalar, favicon, ilova belgilari (192/512, maskable, apple-touch),
+  logo fayllari (SVG/PNG) va ijtimoiy tarmoq rasmi (`og-default`) yangilandi.
+- Manba: `scripts/brand/source/ishtopdim-original.png` (asl rasm) va fonsiz `ishtopdim-mark-cut.png`
+  (`scripts/brand/extract-mark.py`, OpenCV GrabCut); `build-brand.py` endi shu belgini kvadrat qilib kesadi.
+- Vakansiya reklama kartasi va havola oldindan ko'rinishi (`/api/promo/vacancy/...?f=og|square|story`): eski chizilgan
+  belgi o'rniga yangi belgi (oq plitada).
+- `sw.js` versiyasi `v5` — o'rnatilgan ilovada eski belgilar keshdan chiqib ketadi.
+- Play Market ilova belgisi va Telegram bot rasmi — egasi yangilaydi (yangi Android yig'ma, BotFather).
+
 ## 2026-12-04 — Nomzod kartasini bosganda profil darhol ochiladi
 
 Ega: «Nomzod kartalari» (e'lon va ishchi kartalaridagidek). O'lchov (4× sekin protsessor, 120 ms tarmoq, 390 px, main bilan
