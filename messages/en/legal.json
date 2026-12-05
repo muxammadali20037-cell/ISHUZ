@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-05",
   "contact_title": "Contact",
   "contact_body": "For questions or requests, write to:",
   "contact_none": "A contact address has not been published yet. If you can sign in, delete your account yourself: “Settings” → “Delete account”.",
@@ -128,7 +128,7 @@
       ],
       [
         "Convenience cookies (your choices)",
-        "- ishuz_locale — site language (Uzbek Latin/Cyrillic, Russian, English). 1 year.\n- ib_place — remembered region and district (search starts there). 1 year.\n- ib_name — the name you typed in the sign-in window (so we don't ask again). 1 year.\n- ib_aid — a random anonymous identifier used to count a guest's path through the site (for example “search → ad → application”). It contains no phone, name or IP. 1 year."
+        "- ishuz_locale — site language (Uzbek Latin/Cyrillic, Russian, English). 1 year.\n- ib_place — remembered region and district (search starts there). 1 year.\n- ib_name — the name you typed in the sign-in window (so we don't ask again). 1 year.\n- ib_aid — a random anonymous identifier used to count a guest's path through the site (for example “search → ad → application”). It contains no phone, name or IP. 1 year.\n- ib_src — where you came to the site from (for example Telegram, Instagram or Google) and the campaign name, used to count which channel is useful. It contains no phone, name or IP. 90 days."
       ],
       [
         "Browser storage (localStorage and sessionStorage)",

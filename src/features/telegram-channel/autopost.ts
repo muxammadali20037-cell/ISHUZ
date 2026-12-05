@@ -14,11 +14,15 @@ import { masterPost, sanitizeLine, vacancyPost, workerPost, type ChannelPost, ty
  * Kanal postidagi tugma havolasi. Kanalda web_app tugmasi ishlamaydi, shuning uchun BotFather'da asosiy Mini App yoqilgan
  * bo'lsa (Vercel: TELEGRAM_MAIN_APP=1) — t.me/<bot>?startapp=… : e'lon ilovaning o'zida, Telegram ichida, avtomatik kirish
  * bilan ochiladi (ega, 2026-11-18: "1-o'rinda Telegram mini app va kanal"). Yoqilmagan bo'lsa — avvalgidek sayt havolasi.
+ * Sayt havolasida manba belgisi (`utm_source=telegram&utm_medium=kanal`): Telegram ichidagi brauzer referrer bermaydi —
+ * belgisiz kanal tashriflari statistikada "to'g'ridan-to'g'ri" bo'lib ko'rinardi (analytics/source.ts).
  */
+export const CHANNEL_UTM = "utm_source=telegram&utm_medium=kanal";
+
 export function channelLink(base: string): LinkFn {
   const { TELEGRAM_MAIN_APP, TELEGRAM_BOT_USERNAME } = getServerEnv();
   const on = TELEGRAM_MAIN_APP === "1" || TELEGRAM_MAIN_APP === "true";
-  return (path) => (on ? miniAppLink(path, TELEGRAM_BOT_USERNAME) : null) ?? `${base}${path}`;
+  return (path) => (on ? miniAppLink(path, TELEGRAM_BOT_USERNAME) : null) ?? `${base}${path}${path.includes("?") ? "&" : "?"}${CHANNEL_UTM}`;
 }
 import { resolveTelegramLocale } from "@/features/notifications/telegram";
 import { MASTERS_ENABLED } from "@/features/masters/flags";

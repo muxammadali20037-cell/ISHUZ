@@ -214,7 +214,21 @@
       "tg_sent": "Telegram delivered",
       "outcomes": "Found job/worker"
     },
-    "honesty": "All numbers come from real events in the database. Search query analysis:"
+    "honesty": "All numbers come from real events in the database. Search query analysis:",
+    "sources": {
+      "title": "Traffic sources",
+      "note": "Where people came from. Add a tag like ?utm_source=telegram&utm_campaign=kanal to links in Telegram and Instagram — otherwise such visits often show up as “Direct”. Conversions are credited to the last external source (90 days).",
+      "col_source": "Source",
+      "col_visitors": "Visitors",
+      "col_sessions": "Visits",
+      "col_posts": "Posted",
+      "col_applications": "Applied",
+      "col_employers": "Employers",
+      "direct": "Direct",
+      "unknown": "Untagged (before tracking)",
+      "empty": "No data yet — source tracking starts with this update.",
+      "capped": "Many events — figures are minimums."
+    }
   },
   "users": {
     "title": "Users",
