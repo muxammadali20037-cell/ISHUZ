@@ -223,7 +223,10 @@ images and texts in the app; reports go to our moderation queue».
 
 Kodda tayyor:
 
-- Har bir sahifada sarlavha va tavsif (masalan «Ish: Toshkent shahri — vakansiyalar»), o'zbekcha va ruscha versiyalar (`hreflang`, `?lang=ru`).
+- Har bir sahifada sarlavha va tavsif odamlar yozadigan shaklda (masalan «Toshkentda ish — yangi vakansiyalar»), o'zbekcha va ruscha versiyalar (`hreflang`, `?lang=ru`).
+- Ommabop so'rovlar uchun sahifalar (2026-12-05): `/kunlik-ish`, `/tajribasiz-ish`, `/masofaviy-ish`, `/yarim-kunlik-ish` va
+  `/maslahatlar` (6 ta maqola). Chiqarilgach: Search Console → **Sitemaps** → `sitemap.xml` ni qayta yuboring va
+  **URL Inspection** da shu sahifalarni bittadan kiritib **Request indexing** ni bosing. Natija odatda 1–4 haftada ko'rinadi.
 - Har bir vakansiya Google Jobs formatida (JobPosting). Google'dagi «ish» qidiruvida alohida vakansiyalar blokiga tushishi mumkin.
 - `sitemap.xml`: barcha faol vakansiyalar, kompaniyalar, hudud va kasb sahifalari. `robots.txt`: shaxsiy sahifalar yopiq.
 - Bosh sahifada hudud va kasb bo'yicha havolalar, sayt nomi va qidiruv (Organization/WebSite JSON-LD).

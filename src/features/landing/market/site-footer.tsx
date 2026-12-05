@@ -8,8 +8,9 @@ import { BrandLogo } from "@/components/shared/brand-logo";
 import { LanguageSelect } from "@/components/shared/language-switcher";
 import { BRAND } from "@/config/brand";
 import { EMPTY_FIND, findHref } from "@/features/find/params";
-import { seekerQuickFilters } from "../quick-filters";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
+import { LANDING_BY_ID } from "@/features/seo-pages/landings";
+import { landingText } from "@/features/seo-pages/content";
 
 interface FooterLink {
   href: string;
@@ -23,20 +24,23 @@ interface FooterLink {
  * sozlangan bo'lsa (soxta ijtimoiy tarmoq havolalari yo'q).
  */
 export async function SiteFooter({ compact = false }: { compact?: boolean } = {}) {
-  const { t } = await getT();
+  const { t, locale } = await getT();
   const { SUPPORT_EMAIL, TELEGRAM_BOT_USERNAME, SOCIAL_TELEGRAM_URL, SOCIAL_INSTAGRAM_URL, SOCIAL_FACEBOOK_URL } = getServerEnv();
   const social = socialLinks({ SOCIAL_TELEGRAM_URL, SOCIAL_INSTAGRAM_URL, SOCIAL_FACEBOOK_URL });
   const bot = TELEGRAM_BOT_USERNAME?.replace(/^@/, "") || null;
-  const seek = Object.fromEntries(seekerQuickFilters({ region: null, district: null }).map((f) => [f.key, f.href])) as Record<"salary" | "noexp" | "daily" | "remote", string>;
+  // ommabop qidiruv sahifalari (/kunlik-ish va h.k.): Google ularni shu havolalar va havola matni orqali topadi
+  const landing = (id: keyof typeof LANDING_BY_ID): FooterLink => ({ href: LANDING_BY_ID[id].path, label: landingText(LANDING_BY_ID[id], locale).short });
   const columns: { title: string; links: FooterLink[] }[] = [
     {
       title: t("welcome.market.footer_seekers"),
       links: [
         { href: "/jobs", label: t("welcome.market.f_jobs") },
         { href: "/companies", label: t("common.site.nav_companies") },
-        { href: seek.daily, label: t("welcome.market.f_daily") },
-        { href: seek.remote, label: t("welcome.market.f_remote") },
+        landing("kunlik-ish"),
+        landing("masofaviy-ish"),
+        landing("tajribasiz-ish"),
         { href: "/kasblar", label: t("welcome.market.f_professions") },
+        { href: "/maslahatlar", label: t("jobs.seo.articles_short") },
         { href: "/jobs/xarita", label: t("map.title") },
         // alohida bo'limlar (sarlavhada joy tor bo'lganda ham nomi bilan topilsin)
         { href: "/ai", label: t("easy.aiws.nav.ai") },

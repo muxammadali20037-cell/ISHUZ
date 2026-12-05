@@ -9,7 +9,9 @@
     "detail_description": "{title} — {company}. {salary}. {location}.",
     "description_place": "{place}: {count} open jobs — {examples}. Filter by salary, schedule and district.",
     "and_more": " and more",
-    "place_all": "Uzbekistan"
+    "place_all": "Uzbekistan",
+    "title_region_in": "Jobs {where} — new vacancies",
+    "title_category_region_in": "{category} jobs {where}"
   },
   "search": {
     "title": "Job search",
@@ -344,5 +346,24 @@
     "title": "This is how job seekers see your job",
     "desc": "Preview only: buttons don't work here.",
     "back": "Back to management"
+  },
+  "seo": {
+    "now_count": "{count} matching listings now",
+    "all_matching": "All matching listings",
+    "latest": "New listings",
+    "empty": "No matching listings yet. Post a listing — employers can find you.",
+    "post_cta": "Post a listing — free",
+    "faq_title": "Frequently asked questions",
+    "popular_title": "Popular searches",
+    "region_jobs": "Jobs {where}",
+    "articles_title": "Tips for job seekers",
+    "articles_subtitle": "Short, practical articles on CVs, interviews, first jobs and safe job hunting.",
+    "articles_short": "Tips",
+    "articles_lang_note": "Articles are currently available in Uzbek only.",
+    "read_more": "Read",
+    "min_read": "{n} min read",
+    "home": "Home",
+    "students": "For students",
+    "related": "Useful pages"
   }
 }

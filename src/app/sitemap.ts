@@ -6,6 +6,8 @@ import { MASTERS_ENABLED } from "@/features/masters/flags";
 import { sitemapUrl } from "@/lib/seo";
 import { listingSlugsWithJobs, professionPagesWithJobs } from "@/features/jobs/listing-seo";
 import { jobsHref } from "@/features/jobs/search-params";
+import { LANDINGS } from "@/features/seo-pages/landings";
+import { ARTICLES, ARTICLES_PATH, articlePath } from "@/features/seo-pages/articles";
 
 /** Soatiga bir marta yangilanadi */
 export const revalidate = 3600;
@@ -33,6 +35,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry(base, "/about", { lastModified: now, changeFrequency: "monthly", priority: 0.4 }),
     entry(base, "/companies", { lastModified: now, changeFrequency: "daily", priority: 0.6 }),
     entry(base, "/kasblar", { lastModified: now, changeFrequency: "daily", priority: 0.6 }),
+    // ommabop qidiruv sahifalari: "kunlik ish", "tajribasiz ish", "masofaviy ish", "yarim kunlik ish"
+    ...LANDINGS.map((l) => entry(base, l.path, { lastModified: now, changeFrequency: "daily", priority: 0.7 })),
+    // maslahatlar — matni faqat o'zbekcha, shuning uchun ?lang=ru/en versiyalari ko'rsatilmaydi
+    { url: sitemapUrl(`${base}${ARTICLES_PATH}`), lastModified: now, changeFrequency: "weekly", priority: 0.5 },
+    ...ARTICLES.map((a) => ({ url: sitemapUrl(`${base}${articlePath(a.slug)}`), lastModified: new Date(a.published), changeFrequency: "monthly" as const, priority: 0.5 })),
     ...(MASTERS_ENABLED ? [entry(base, "/ustalar", { lastModified: now, changeFrequency: "daily", priority: 0.6 })] : []),
     entry(base, "/jobs/xarita", { lastModified: now, changeFrequency: "daily", priority: 0.5 }),
     entry(base, "/for-employers", { lastModified: now, changeFrequency: "monthly", priority: 0.6 }),
