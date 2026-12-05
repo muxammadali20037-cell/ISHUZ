@@ -93,17 +93,17 @@ test("soha sahifasi: bo'sh — noindex; e'lon bor — indekslanadi, tavsifda son
   }
 });
 
-test("ro'yxat sahifasining h1'i mavzuga mos (hamma sahifada «Ish qidirish» emas): o'zbekcha va ruscha", async ({ page }) => {
+test("ro'yxat sahifasining h1'i mavzuga mos va odamlar yozadigan shaklda («Toshkentda ish», «Работа в Ташкенте»)", async ({ page }) => {
   await page.goto("/jobs?region=tashkent_city");
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator("h1")).toHaveText("Ish: Toshkent shahri — vakansiyalar");
+  await expect(page.locator("h1")).toHaveText("Toshkentda ish — yangi vakansiyalar");
   await page.goto("/jobs?region=tashkent_city&lang=ru");
-  await expect(page.locator("h1")).toHaveText("Работа: Ташкент — вакансии");
+  await expect(page.locator("h1")).toHaveText("Работа в Ташкенте — свежие вакансии");
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await page.goto("/jobs?category=construction&lang=ru");
   await expect(page.locator("h1")).toHaveText(/^Строительство — работа и вакансии$/);
   await page.goto("/jobs?lang=uz");
-  await expect(page.locator("h1")).toHaveText("Ish va vakansiyalar O'zbekistonda");
+  await expect(page.locator("h1")).toHaveText("Ish e'lonlari va vakansiyalar O'zbekistonda");
 });
 
 test("kasb sahifasi: kamida 3 ta e'lon — o'z canonical'i va sarlavhasi; kam bo'lsa — canonical soha sahifasiga", async ({ page }) => {
@@ -126,7 +126,7 @@ test("kasb sahifasi: kamida 3 ta e'lon — o'z canonical'i va sarlavhasi; kam bo
     ids.push((await add())[0]!.id);
     await page.goto(url);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/jobs\\?category=${n!.cat}$`));
-    await expect(page.locator("h1")).toHaveText("Buxgalter — ish va vakansiyalar");
+    await expect(page.locator("h1")).toHaveText("Buxgalter — ish e'lonlari va vakansiyalar");
 
     ids.push((await add())[0]!.id, (await add())[0]!.id);
     await page.goto(url);
@@ -135,7 +135,7 @@ test("kasb sahifasi: kamida 3 ta e'lon — o'z canonical'i va sarlavhasi; kam bo
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /^Buxgalter: 3 ta faol vakansiya — Buxgalter\./);
     // kasb + hudud ham indekslanadi (soha+kasb bitta filtr)
     await page.goto(`${url}&region=tashkent_city`);
-    await expect(page.locator("h1")).toHaveText("Buxgalter — ish, Toshkent shahri");
+    await expect(page.locator("h1")).toHaveText("Buxgalter — Toshkentda ish");
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   } finally {
     await sql("delete from public.vacancies where id = any($1::uuid[])", [ids]);
@@ -156,7 +156,7 @@ test("bosh sahifa: WebSite va Organization belgilari — Google'da sayt nomi «I
 
 test("butun ro'yxat (/jobs): sarlavha va aniq sonli tavsif; e'lon bo'lmasa ham noindex emas", async ({ page }) => {
   await page.goto("/jobs");
-  await expect(page).toHaveTitle("Ish va vakansiyalar O'zbekistonda · Ish topdim");
+  await expect(page).toHaveTitle("Ish e'lonlari va vakansiyalar O'zbekistonda · Ish topdim");
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   const desc = await page.locator('meta[name="description"]').getAttribute("content");
   // stendda e'lon bo'lsa — "O'zbekiston: N ta faol vakansiya — …", bo'lmasa — umumiy tavsif

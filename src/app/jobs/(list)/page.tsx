@@ -30,7 +30,7 @@ export default async function JobsPage({ searchParams }: Props) {
   ]);
   return (
     <>
-      {/* "Ish: Toshkent shahri — vakansiyalar" — Google sahifa mavzusini sarlavhadan ham oladi (hamma sahifada "Ish qidirish" emas) */}
+      {/* "Toshkentda ish — yangi vakansiyalar" — Google sahifa mavzusini sarlavhadan ham oladi (hamma sahifada "Ish qidirish" emas) */}
       <h1 className="sr-only">{heading}</h1>
       {category ? (
         <DirectionBrowser kind="jobs" category={category} currentSlug={params.profession} hrefFor={(slug) => jobsHref({ ...params, profession: slug, subcategory: null, page: 1 })} />

@@ -1,5 +1,21 @@
 # O'zgarishlar jurnali
 
+## 2026-12-05 — Google'da faqat sayt nomi bilan emas, oddiy so'rovlar bilan ham chiqish
+
+Ega: «Google'da ish qidirayotganlar nima deb yozsa ham biz chiqishimiz kerak, hozir faqat "ish topdim uz" desa chiqyapti»
+(tanlov: «Hammasini»). Search Console (28 kun): faqat brend so'rovlari — sahifalar odamlar yozadigan so'zlar bilan atalmagan edi.
+
+- Sarlavhalar odamlar yozadigan shaklda: «Toshkentda ish — yangi vakansiyalar», «Samarqandda ish», «Работа в Ташкенте»,
+  «Buxgalter — ish e'lonlari va vakansiyalar» (`seo-pages/region-in.ts` — 14 ta hudud, 4 tilda «qayerda?» shakli).
+- Yangi sahifalar: `/kunlik-ish`, `/tajribasiz-ish`, `/masofaviy-ish`, `/yarim-kunlik-ish` — sarlavha, foydali matn, mos
+  e'lonlar (kunlik — faqat kunbay haqlilar; son faqat aniq bo'lsa), maslahatlar, savol-javob (FAQPage JSON-LD), «Ommabop
+  qidiruvlar» havolalari. E'lon bo'lmasa ham foydali: «E'lon berish — bepul».
+- `/maslahatlar` — 6 ta maqola: Toshkentda ish topish, tajribasiz birinchi ish, rezyume, suhbatga tayyorgarlik, kunlik ish,
+  firibgar e'lonlar (Article JSON-LD). Matn o'zbekcha (kirillcha — avtomatik); ruscha/inglizcha interfeysda izoh va canonical
+  o'zbekchaga. Uydirma statistika yo'q.
+- `sitemap.xml` ga yangi sahifalar; pastki menyuda «Kunlik ish», «Masofaviy ish», «Tajribasiz ish», «Maslahatlar» endi shu
+  sahifalarga olib boradi.
+
 ## 2026-12-04 — Yangi logotip hamma joyda
 
 - Egasi bergan yangi belgi (to'q ko'k portfel, oq galstuk, ko'k xabar pufagi) — egasi tanlovi "A — faqat belgi": fonsiz,

@@ -1,15 +1,17 @@
 {
   "meta": {
-    "title": "Ish va vakansiyalar O'zbekistonda",
+    "title": "Ish e'lonlari va vakansiyalar O'zbekistonda",
     "title_query": "«{query}» — vakansiyalar",
-    "title_category": "{category} — ish va vakansiyalar",
+    "title_category": "{category} — ish e'lonlari va vakansiyalar",
     "title_region": "Ish: {region} — vakansiyalar",
     "title_category_region": "{category} — ish, {region}",
     "description": "O'zbekiston bo'ylab faol vakansiyalar. Hudud, maosh, grafik va tajriba bo'yicha filtrlang va kerakli ishni toping.",
     "detail_description": "{title} — {company}. {salary}. {location}.",
     "description_place": "{place}: {count} ta faol vakansiya — {examples}. Maosh, grafik va tuman bo'yicha tanlang.",
     "and_more": " va boshqalar",
-    "place_all": "O'zbekiston"
+    "place_all": "O'zbekiston",
+    "title_region_in": "{where} ish — yangi vakansiyalar",
+    "title_category_region_in": "{category} — {where} ish"
   },
   "search": {
     "title": "Ish qidirish",
@@ -344,5 +346,24 @@
     "title": "Ish izlovchilar e'loningizni shunday ko'radi",
     "desc": "Bu faqat ko'rinish: tugmalar bu yerda ishlamaydi.",
     "back": "Boshqaruvga qaytish"
+  },
+  "seo": {
+    "now_count": "Hozir {count} ta mos e'lon",
+    "all_matching": "Barcha mos e'lonlar",
+    "latest": "Yangi e'lonlar",
+    "empty": "Hozircha mos e'lon yo'q. O'zingizni e'lon qiling — ish beruvchilar sizni topishi mumkin.",
+    "post_cta": "E'lon berish — bepul",
+    "faq_title": "Ko'p beriladigan savollar",
+    "popular_title": "Ommabop qidiruvlar",
+    "region_jobs": "{where} ish",
+    "articles_title": "Ish qidiruvchilar uchun maslahatlar",
+    "articles_subtitle": "Rezyume, suhbat, birinchi ish va xavfsiz ish qidirish haqida qisqa va amaliy maqolalar.",
+    "articles_short": "Maslahatlar",
+    "articles_lang_note": "Maqolalar hozircha faqat o'zbek tilida.",
+    "read_more": "O'qish",
+    "min_read": "{n} daqiqa o'qish",
+    "home": "Bosh sahifa",
+    "students": "Talabalar uchun",
+    "related": "Foydali sahifalar"
   }
 }

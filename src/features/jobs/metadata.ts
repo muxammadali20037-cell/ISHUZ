@@ -11,19 +11,22 @@ import { PROFESSION_PAGE_MIN, listingExamples } from "./listing-seo";
 import { professionNodeBySlug, searchVacancies } from "./queries";
 import type { VacancyDetail } from "./types";
 import { BRAND } from "@/config/brand";
+import { regionIn } from "@/features/seo-pages/region-in";
 
-/** Soha / hudud / so'rov bo'yicha sarlavha: `<title>` va sahifaning h1'i ("Ish: Toshkent shahri — vakansiyalar") */
+/** Soha / hudud / so'rov bo'yicha sarlavha: `<title>` va sahifaning h1'i ("Toshkentda ish — yangi vakansiyalar") */
 export async function jobsListTitle(params: JobsSearchParams): Promise<string> {
-  const { t, name } = await getT();
+  const { t, name, locale } = await getT();
   const [categories, regions] = await Promise.all([getCategories(), getRegions()]);
   const category = params.category ? (categories.find((c) => c.slug === params.category) ?? null) : null;
   const region = params.region ? (regions.find((r) => r.slug === params.region) ?? null) : null;
   // kasb sahifasi: "Quruvchi — ish, Toshkent shahri" (soha nomi o'rniga kasb nomi)
   const profession = params.profession ? await professionNodeBySlug(params.profession) : null;
   const topic = profession ? name(profession) : category ? name(category) : null;
-  if (topic && region) return t("jobs.meta.title_category_region", { category: topic, region: name(region) });
+  // odamlar Google'ga "Toshkentda ish", "Работа в Ташкенте" deb yozadi — sarlavha ham shu shaklda
+  const where = region ? regionIn(region.slug, locale) : null;
+  if (topic && region) return where ? t("jobs.meta.title_category_region_in", { category: topic, where }) : t("jobs.meta.title_category_region", { category: topic, region: name(region) });
   if (topic) return t("jobs.meta.title_category", { category: topic });
-  if (region) return t("jobs.meta.title_region", { region: name(region) });
+  if (region) return where ? t("jobs.meta.title_region_in", { where }) : t("jobs.meta.title_region", { region: name(region) });
   if (params.q) return t("jobs.meta.title_query", { query: params.q });
   return t("jobs.meta.title");
 }
