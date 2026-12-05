@@ -149,7 +149,7 @@ describe("kanalga avtomatik e'lon", () => {
     expect(await runChannelAutopost()).toMatchObject({ posted: 2, failed: 0 });
     // ega (2026-11-22): boshida oddiy yozuv, heshteglarsiz
     expect(send.mock.calls.map(([x]) => (x as { html: string }).html.split("\n")[0])).toEqual(["💼 Ish beruvchi ishchi qidiryapti", "👤 Ishchi ish qidiryapti"]);
-    expect(send.mock.calls[0]![0]).toMatchObject({ chatId: "@main", button: { text: "Ariza qoldirish", url: "https://ishuz.vercel.app/jobs/v-a" } });
+    expect(send.mock.calls[0]![0]).toMatchObject({ chatId: "@main", button: { text: "Ariza qoldirish", url: "https://ishuz.vercel.app/jobs/v-a?utm_source=telegram&utm_medium=kanal" } });
     expect(send.mock.calls[0]![0]).toMatchObject({ photo: "https://ishuz.vercel.app/api/promo/vacancy/v-a?f=post", caption: expect.stringContaining("<b>") });
     expect(send.mock.calls[1]![0]).toMatchObject({ photo: "https://ishuz.vercel.app/api/promo/worker/w" });
     expect(tables.channel_posts!.map((r) => r.status)).toEqual(["posted", "posted"]);
@@ -163,7 +163,7 @@ describe("kanalga avtomatik e'lon", () => {
     tables.worker_profiles = [worker("w", { profile_id: review })];
     tables.master_listings = [master("m", { owner_profile_id: review })];
     expect(await runChannelAutopost()).toMatchObject({ posted: 1 });
-    expect(send.mock.calls.map(([x]) => (x as { button: { url: string } }).button.url)).toEqual(["https://ishuz.vercel.app/jobs/v-b"]);
+    expect(send.mock.calls.map(([x]) => (x as { button: { url: string } }).button.url)).toEqual(["https://ishuz.vercel.app/jobs/v-b?utm_source=telegram&utm_medium=kanal"]);
   });
 
   it("vakansiya raqami — faqat show_phone va kanalga rozilik (channel_phone_at, 0083) bo'lsa; eski rozilik — raqamsiz", async () => {
@@ -174,7 +174,7 @@ describe("kanalga avtomatik e'lon", () => {
       { vacancy_id: "c", phone: "+998909999999", show_phone: false, channel_phone_at: now() },
     ];
     expect(await runChannelAutopost()).toMatchObject({ posted: 3 });
-    const caption = (slug: string) => (send.mock.calls.map(([x]) => x as { caption: string; button: { url: string } }).find((x) => x.button.url.endsWith(`/jobs/v-${slug}`))!).caption;
+    const caption = (slug: string) => (send.mock.calls.map(([x]) => x as { caption: string; button: { url: string } }).find((x) => x.button.url.endsWith(`/jobs/v-${slug}?utm_source=telegram&utm_medium=kanal`))!).caption;
     expect(caption("a")).toContain("📞 Tel: +998901234567");
     expect(caption("a")).toContain("Tushlik bepul");
     expect(caption("b")).not.toMatch(/📞|765/);
@@ -189,7 +189,7 @@ describe("kanalga avtomatik e'lon", () => {
     ];
     tables.employer_profiles = [{ profile_id: "e1", contact_phone: "+998900000001" }, { profile_id: "e2", contact_phone: "+998935556677" }, { profile_id: "e3", contact_phone: null }];
     expect(await runChannelAutopost()).toMatchObject({ posted: 3 });
-    const caption = (slug: string) => (send.mock.calls.map(([x]) => x as { caption: string; button: { url: string } }).find((x) => x.button.url.endsWith(`/jobs/v-${slug}`))!).caption;
+    const caption = (slug: string) => (send.mock.calls.map(([x]) => x as { caption: string; button: { url: string } }).find((x) => x.button.url.endsWith(`/jobs/v-${slug}?utm_source=telegram&utm_medium=kanal`))!).caption;
     expect(caption("co")).toMatch(/📞 Tel: \+998711234567$/);
     expect(caption("person")).toMatch(/📞 Tel: \+998935556677$/);
     expect(caption("none")).not.toMatch(/📞/);
@@ -202,7 +202,7 @@ describe("kanalga avtomatik e'lon", () => {
     const post = send.mock.calls[0]![0] as { html: string; button: { text: string; url: string } };
     expect(post.html).not.toMatch(/932728766|901112233|Tel:/);
     expect(post.html).toMatch(/📞 Raqam — «Bog'lanish» tugmasi orqali saytda$/);
-    expect(post.button).toEqual({ text: "📞 Bog'lanish", url: "https://ishuz.vercel.app/listing/new#contact" });
+    expect(post.button).toEqual({ text: "📞 Bog'lanish", url: "https://ishuz.vercel.app/listing/new?utm_source=telegram&utm_medium=kanal#contact" });
   });
 
   it("eski (24 soatdan oldingi), yopilgan, bloklangan muallifniki va kasbsiz ishchi — yuborilmaydi", async () => {
@@ -245,7 +245,7 @@ describe("kanalga avtomatik e'lon", () => {
     tables.vacancies = [vacancy("a")];
     tables.worker_profiles = [worker("w")];
     expect((await runChannelAutopost()).posted).toBe(1);
-    expect(send.mock.calls[0]![0]).toMatchObject({ chatId: "@ishchilar_kanal", button: { url: "https://ishuz.vercel.app/listing/w#contact" } });
+    expect(send.mock.calls[0]![0]).toMatchObject({ chatId: "@ishchilar_kanal", button: { url: "https://ishuz.vercel.app/listing/w?utm_source=telegram&utm_medium=kanal#contact" } });
   });
 
   it("e'lon egasiga: \"E'loningiz joylandi\" — rasm va ilova tugmasi bilan, bir marta; bot ishga tushmagan bo'lsa — yo'q", async () => {
@@ -276,9 +276,11 @@ describe("kanalga avtomatik e'lon", () => {
   });
 
   it("asosiy Mini App yoqilgan (TELEGRAM_MAIN_APP=1) — tugma ilovani Telegram ichida ochadi; rasm — saytdan", async () => {
-    expect(channelLink("https://ishuz.vercel.app")("/jobs/v-a")).toBe("https://ishuz.vercel.app/jobs/v-a");
+    // sayt havolasi — manba belgisi bilan (statistikada "telegram / kanal")
+    expect(channelLink("https://ishuz.vercel.app")("/jobs/v-a")).toBe("https://ishuz.vercel.app/jobs/v-a?utm_source=telegram&utm_medium=kanal");
+    expect(channelLink("https://ishuz.vercel.app")("/search?mode=jobs")).toBe("https://ishuz.vercel.app/search?mode=jobs&utm_source=telegram&utm_medium=kanal");
     env.TELEGRAM_BOT_USERNAME = "ishberuvchi_bot";
-    expect(channelLink("https://ishuz.vercel.app")("/jobs/v-a")).toBe("https://ishuz.vercel.app/jobs/v-a");
+    expect(channelLink("https://ishuz.vercel.app")("/jobs/v-a")).toBe("https://ishuz.vercel.app/jobs/v-a?utm_source=telegram&utm_medium=kanal");
     env.TELEGRAM_MAIN_APP = "1";
     expect(channelLink("https://ishuz.vercel.app")("/jobs/v-a")).toBe("https://t.me/ishberuvchi_bot?startapp=j_v-a");
     tables.vacancies = [vacancy("a")];
@@ -303,7 +305,7 @@ describe("ustalar — ishchi e'lonlari kanaliga (ega, 2026-11-24)", () => {
     expect(call.html).toContain("🛠 Universal ustalar xizmati");
     expect(call.html).toContain("<b>Santexnik</b>");
     expect(call.html).toContain("📍 Chilonzor, Toshkent shahri");
-    expect(call.button.url).toBe("https://ishuz.vercel.app/ustalar/santexnik-m#contact");
+    expect(call.button.url).toBe("https://ishuz.vercel.app/ustalar/santexnik-m?utm_source=telegram&utm_medium=kanal#contact");
     // rasm yo'q — rasmsiz xabar
     expect(call.photo).toBeUndefined();
     expect(tables.channel_posts).toEqual([expect.objectContaining({ entity_type: "master", entity_id: "m", chat_id: "@ishchilar", status: "posted" })]);
@@ -316,7 +318,7 @@ describe("ustalar — ishchi e'lonlari kanaliga (ega, 2026-11-24)", () => {
     tables.master_listings = [master("a", { photos: ["u1/ish.jpg"] }), master("b", { photos: ["u2/ish.jpg"] })];
     tables.listing_images = [{ entity: "master", entity_id: "a", status: "ready", image_url: "https://img.test/a.png" }];
     await runChannelAutopost();
-    const photos = Object.fromEntries(send.mock.calls.map(([x]) => [(x as { button: { url: string } }).button.url.split("/").pop(), (x as { photo?: string }).photo]));
+    const photos = Object.fromEntries(send.mock.calls.map(([x]) => [(x as { button: { url: string } }).button.url.replace("?utm_source=telegram&utm_medium=kanal", "").split("/").pop(), (x as { photo?: string }).photo]));
     expect(photos).toEqual({ "santexnik-a#contact": "https://img.test/a.png", "santexnik-b#contact": "https://sb.test/vacancy-photos/u2/ish.jpg" });
   });
 

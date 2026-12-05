@@ -1,5 +1,24 @@
 # O'zgarishlar jurnali
 
+## 2026-12-05 — Trafik manbalari: odamlar qayerdan kelyapti
+
+Ega: «30 kunda 1 000 haqiqiy foydalanuvchi» rejasi. Audit: 30 kunda 330 ta tashrifchi, lekin hech birining manbasi
+yozilmagan — Telegram, Instagram yoki TikTok'dan qaysi biri ishlayotganini bilib bo'lmasdi.
+
+- **Manba aniqlash** (`analytics/source.ts`): `utm_source/medium/campaign` → `?source=pwa` → `?app=android` → Telegram
+  Mini App (`#tgWebAppData`, `tgWebAppStartParam` — kampaniya) → referrer (Google/Yandex — organic, Telegram/Instagram/
+  TikTok/Facebook… — social, boshqa sayt — referral) → `direct`. Qiymatlar tozalanadi (kichik lotin, `_ . -`, 32 belgi).
+- **`landing` hodisasi** (`analytics/landing.ts`, AnalyticsListener): sessiyada bir marta (yangi kampaniya havolasi bilan —
+  yana bir marta), props: `src`, `med`, `cmp`, `path`. Admin panelda yo'q.
+- **`ib_src` cookie** (90 kun, oxirgi tashqi manba; to'g'ridan-to'g'ri kirish o'chirmaydi). Server `post_publish`,
+  `application_submit`, `employer_register` ga manbani shu cookie'dan qo'shadi (faqat Server Action / Route Handler'dan
+  yoziladigan hodisalar — Server Component `after()` ichida cookie o'qib bo'lmaydi).
+- **Admin → Statistika → «Trafik manbalari»**: manba bo'yicha noyob tashrifchilar, kirishlar, e'lon, ariza, ish beruvchi.
+  Migratsiyasiz — `analytics_events` dan service role bilan (sahifa `analytics.view` ni tekshirgach), 50 ming qator chegarasi.
+- **Telegram kanal postlari**: sayt havolalariga `utm_source=telegram&utm_medium=kanal` (Mini App havolasi — o'zgarmagan).
+- Cookie siyosatiga `ib_src` qo'shildi (4 tilda), `updated` = 2026-12-05.
+- Tayyor belgili havolalar: `docs/MARKETING_LINKS.md`.
+- Testlar: `source.test.ts` (manba qoidalari, cookie qiymati), `admin/sources.test.ts` (jadval), `autopost.test.ts`.
 ## 2026-12-05 — Google'da faqat sayt nomi bilan emas, oddiy so'rovlar bilan ham chiqish
 
 Ega: «Google'da ish qidirayotganlar nima deb yozsa ham biz chiqishimiz kerak, hozir faqat "ish topdim uz" desa chiqyapti»
