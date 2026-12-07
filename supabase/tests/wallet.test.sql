@@ -49,7 +49,8 @@ insert into auth.users (id, phone, phone_confirmed_at, raw_user_meta_data) value
   ('63000000-0000-0000-0000-00000000000a', '+998906300001', now(), '{"first_name":"Aziz"}'),
   ('63000000-0000-0000-0000-00000000000b', '+998906300002', now(), '{"first_name":"Dilnoza"}'),
   ('63000000-0000-0000-0000-00000000000c', '+998906300003', now(), '{"first_name":"Sardor"}'),
-  ('63000000-0000-0000-0000-00000000000d', '+998906300004', now(), '{"first_name":"Bekzod"}');
+  ('63000000-0000-0000-0000-00000000000d', '+998906300004', now(), '{"first_name":"Bekzod"}'),
+  ('63000000-0000-0000-0000-00000000000e', '+998906300005', now(), '{"first_name":"Malika"}');
 
 -- ===== mehmon =====
 select pg_temp.anon();
@@ -79,7 +80,36 @@ select pg_temp.ok(pg_temp.bal('63000000-0000-0000-0000-00000000000a') = 50000, '
 select pg_temp.ok((public.payme_perform('w-tx1') -> 'result' ->> 'state') = '2' and pg_temp.bal('63000000-0000-0000-0000-00000000000a') = 50000, 'qayta Perform — balans ikki marta oshmaydi');
 select public.apply_payment_internal((select (j ->> 'id')::uuid from t1));
 select pg_temp.ok(pg_temp.bal('63000000-0000-0000-0000-00000000000a') = 50000, 'apply_payment_internal qayta chaqirilsa ham balans o''zgarmaydi');
-select pg_temp.ok((public.payme_cancel('w-tx1', 5) -> 'error' ->> 'code') = '-31007', 'bajarilgan to''ldirishni Payme bekor qila olmaydi');
+
+-- 0102: Payme bajarilgan to'ldirishni bekor qiladi (sandbox talabi) — tushgan summa (to'ldirish + bonus) hamyondan qaytariladi;
+--       pul ishlatilgan bo'lsa — -31007. Alohida foydalanuvchi (M), A'ning balansiga tegmaydi.
+select pg_temp.login('63000000-0000-0000-0000-00000000000e');
+create temp table c1 as select public.create_topup(100000) as j;
+grant select on c1 to public;
+select pg_temp.superuser();
+select public.payme_create('w-cx1', (extract(epoch from now()) * 1000)::bigint, (select j ->> 'order_no' from c1), 10000000);
+select pg_temp.ok((public.payme_perform('w-cx1') -> 'result' ->> 'state') = '2' and pg_temp.bal('63000000-0000-0000-0000-00000000000e') = 110000,
+  'M: 100 000 + 10 000 bonus tushdi');
+select pg_temp.ok((public.payme_cancel('w-cx1', 5) -> 'result' ->> 'state') = '-2', 'payme: bajarilgan to''ldirish bekor (-2)');
+select pg_temp.ok(pg_temp.bal('63000000-0000-0000-0000-00000000000e') = 0, 'bekor qilingach to''ldirish va bonus hamyondan qaytarildi');
+select pg_temp.ok((select count(*) = 1 and sum(delta) = -110000 from public.wallet_ledger
+  where profile_id = '63000000-0000-0000-0000-00000000000e' and kind = 'adjust' and payment_id = (select (j ->> 'id')::uuid from c1)), 'tarixda bitta qaytarish yozuvi (-110 000)');
+select pg_temp.ok((select status = 'cancelled' and provider_state = -2 and cancel_reason = 5 from public.payments where id = (select (j ->> 'id')::uuid from c1)), 'to''lov: cancelled, -2, sabab 5');
+select pg_temp.ok((public.payme_check('w-cx1') -> 'result' ->> 'state') = '-2' and (public.payme_check('w-cx1') -> 'result' ->> 'reason') = '5', 'CheckTransaction: -2, sabab 5');
+select pg_temp.ok((public.payme_cancel('w-cx1', 5) -> 'result' ->> 'state') = '-2' and pg_temp.bal('63000000-0000-0000-0000-00000000000e') = 0
+  and (select count(*) = 1 from public.wallet_ledger where payment_id = (select (j ->> 'id')::uuid from c1) and kind = 'adjust'), 'takroriy Cancel — o''sha natija, ikki marta yechilmaydi');
+select pg_temp.ok((public.payme_perform('w-cx1') -> 'error' ->> 'code') = '-31008', 'bekor qilingan to''ldirish qayta bajarilmaydi');
+-- pul ishlatilgan — bekor qilib bo'lmaydi
+select pg_temp.login('63000000-0000-0000-0000-00000000000e');
+create temp table c2 as select public.create_topup(50000) as j;
+grant select on c2 to public;
+select pg_temp.superuser();
+select public.payme_create('w-cx2', (extract(epoch from now()) * 1000)::bigint, (select j ->> 'order_no' from c2), 5000000);
+select public.payme_perform('w-cx2');
+update public.wallets set balance = 20000 where profile_id = '63000000-0000-0000-0000-00000000000e'; -- 30 000 ishlatildi
+select pg_temp.ok((public.payme_cancel('w-cx2', 5) -> 'error' ->> 'code') = '-31007', 'to''ldirilgan pul ishlatilgan — bekor qilib bo''lmaydi (-31007)');
+select pg_temp.ok(pg_temp.bal('63000000-0000-0000-0000-00000000000e') = 20000
+  and (select provider_state = 2 and status = 'paid' from public.payments where id = (select (j ->> 'id')::uuid from c2)), 'rad etilganda balans va to''lov o''zgarmaydi');
 
 -- 100 000 dan — 10% bonus
 select pg_temp.login('63000000-0000-0000-0000-00000000000a');

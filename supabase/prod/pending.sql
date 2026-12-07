@@ -1,4 +1,4 @@
--- ISH TOPDIM · prod bazani yangilash: 0101…0101 migratsiyalari BITTA faylda (1 ta).
+-- ISH TOPDIM · prod bazani yangilash: 0102…0102 migratsiyalari BITTA faylda (1 ta).
 -- BU FAYL AVTOMATIK YARATILADI (scripts/gen-prod-pending.mjs) — qo'lda tahrirlamang.
 --
 -- Qanday qo'llanadi (ega):
@@ -12,131 +12,87 @@
 
 begin;
 
--- ═══════════════ 0101_latin_slugs.sql ═══════════════
--- 0101: Manzillar (slug) faqat lotincha (ega, 2026-12-03: "qilishing kerak bo'lgan hammasini qil").
--- Kirill sarlavhali e'lon, kompaniya va usta e'lonlarining manzili kirillcha edi (/jobs/ҳамшира-мухаммадали-…): Google'da
--- foiz-kodlangan uzun havola bo'lib ko'rinadi, Telegram'da sindiriladi, kompaniya sahifasi esa 404 berardi.
+-- ═══════════════ 0102_payme_sandbox.sql ═══════════════
+-- 0102: Payme sandbox (test.paycom.uz) talablariga moslash.
 --
---  · public.slug_translit — kirill (o'zbek va rus) → lotin, tutuq belgilari (o', g', ʻ) olib tashlanadi;
---  · public.slugify — endi faqat [a-z0-9-] beradi (yangi e'lonlar va kompaniyalar lotin manzil oladi);
---  · eski manzillar *_slug_history jadvallarida saqlanadi (trigger — har qanday manzil o'zgarishida), sahifalar eski
---    manzilni yangisiga doimiy yo'naltiradi (308): kanal postlari, ulashilgan havolalar va Google indeksi buzilmaydi;
---  · mavjud kirill manzillar lotinga o'tkaziladi (faqat slug; moderatsiya, holat, muddatlar o'zgarmaydi).
--- Qayta ishga tushirsa xavfsiz.
+-- 1) CreateTransaction: buyurtmada boshqa faol (state=1) tranzaksiya bo'lsa endi -31008 («Невозможно выполнить операцию»).
+--    Sandbox «В ожидании оплаты» holatidagi buyurtmaga yangi tranzaksiya uchun aynan -31008 ni kutadi (oldin -31099 edi).
+-- 2) CancelTransaction state=2: sandbox bajarilgan tranzaksiyani bekor qilish muvaffaqiyatli bo'lishini kutadi.
+--    Hamyonni to'ldirish (wallet_topup) bekor qilinadi: shu to'lov bilan tushgan summa (to'ldirish + bonus) hamyondan
+--    qaytarib olinadi (tarixda 'adjust', manfiy), holat -2. Hamyonda shuncha pul qolmagan bo'lsa (ishlatilgan) — -31007.
+--    Boshqa xizmatlar (e'lon, TOP, raqam ochish) allaqachon berilgan — avvalgidek -31007 (Payme protokoliga mos).
+-- Takror qo'llash xavfsiz (create or replace; imzo va huquqlar o'zgarmaydi).
 
--- kirill → lotin (manzil uchun): ш/щ→sh, ч→ch, ё→yo, ю→yu, я→ya, ц→ts, ж→j, х→x, ў→o, ғ→g, қ→q, ҳ→h, ъ/ь — tushib qoladi
-create or replace function public.slug_translit(input text)
-returns text language sql immutable parallel safe set search_path = public as $$
-  select translate(
-    replace(replace(replace(replace(replace(replace(replace(replace(
-      regexp_replace(lower(coalesce(input, '')), '[''‘’ʻʼ`´]', '', 'g'),
-      'щ', 'sh'), 'ш', 'sh'), 'ч', 'ch'), 'ё', 'yo'), 'ю', 'yu'), 'я', 'ya'), 'ц', 'ts'), 'ж', 'j'),
-    'абвгдезийклмнопрстуфхыэўқғҳъь',
-    'abvgdeziyklmnoprstufxieoqgh');
-$$;
-
--- "Kassir-konsultant INDEX" → "kassir-konsultant-index"; "Ҳамшира" → "hamshira"; "O'qituvchi" → "oqituvchi"
-create or replace function public.slugify(input text)
-returns text language sql immutable parallel safe set search_path = public, extensions as $$
-  select trim(both '-' from regexp_replace(lower(extensions.unaccent(public.slug_translit(input))), '[^a-z0-9]+', '-', 'g'));
-$$;
-
-grant execute on function public.slug_translit(text) to anon, authenticated, service_role;
-
--- ---------- eski manzillar ----------
-create table if not exists public.vacancy_slug_history (
-  old_slug   text primary key,
-  vacancy_id uuid not null references public.vacancies(id) on delete cascade,
-  created_at timestamptz not null default now()
-);
-create index if not exists vacancy_slug_history_vacancy_idx on public.vacancy_slug_history (vacancy_id);
-
-create table if not exists public.company_slug_history (
-  old_slug   text primary key,
-  company_id uuid not null references public.companies(id) on delete cascade,
-  created_at timestamptz not null default now()
-);
-create index if not exists company_slug_history_company_idx on public.company_slug_history (company_id);
-
-create table if not exists public.master_slug_history (
-  old_slug   text primary key,
-  listing_id uuid not null references public.master_listings(id) on delete cascade,
-  created_at timestamptz not null default now()
-);
-create index if not exists master_slug_history_listing_idx on public.master_slug_history (listing_id);
-
--- faqat server va quyidagi funksiyalar orqali (to'g'ridan-to'g'ri o'qish/yozish yo'q)
-alter table public.vacancy_slug_history enable row level security;
-alter table public.company_slug_history enable row level security;
-alter table public.master_slug_history enable row level security;
-revoke all on public.vacancy_slug_history, public.company_slug_history, public.master_slug_history from anon, authenticated;
-grant all on public.vacancy_slug_history, public.company_slug_history, public.master_slug_history to service_role;
-
--- manzil o'zgarsa — eskisi yoziladi; yangi manzil avval kimningdir eski manzili bo'lgan bo'lsa — o'sha yozuv o'chadi
-create or replace function public.trg_vacancy_slug_history()
-returns trigger language plpgsql security definer set search_path = public as $$
+create or replace function public.payme_create(p_txn text, p_time bigint, p_order text, p_amount bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  p public.payments;
+  r jsonb;
+  now_ms bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint;
 begin
-  delete from public.vacancy_slug_history where old_slug = new.slug;
-  insert into public.vacancy_slug_history (old_slug, vacancy_id) values (old.slug, new.id)
-  on conflict (old_slug) do update set vacancy_id = excluded.vacancy_id, created_at = now();
-  return null;
-end $$;
-drop trigger if exists trg_vacancy_slug_history on public.vacancies;
-create trigger trg_vacancy_slug_history after update on public.vacancies
-  for each row when (old.slug is distinct from new.slug) execute function public.trg_vacancy_slug_history();
+  select * into p from public.payments where provider = 'payme' and provider_txn_id = p_txn for update;
+  if p.id is not null then
+    if p.provider_state <> 1 then return public.payme_error(-31008, 'Amalni bajarib bo''lmaydi', 'Невозможно выполнить операцию', 'Unable to perform operation'); end if;
+    if now_ms - p.provider_create_time > 43200000 then
+      update public.payments set provider_state = -1, status = 'cancelled', cancel_reason = 4, provider_cancel_time = now_ms, cancelled_at = now() where id = p.id;
+      return public.payme_error(-31008, 'Tranzaksiya muddati o''tgan', 'Время транзакции истекло', 'Transaction timed out');
+    end if;
+    return jsonb_build_object('result', jsonb_build_object('create_time', p.provider_create_time, 'transaction', p.id::text, 'state', 1));
+  end if;
 
-create or replace function public.trg_company_slug_history()
-returns trigger language plpgsql security definer set search_path = public as $$
+  r := public.payme_validate_order(p_order, p_amount);
+  if r ? 'error' then return r; end if;
+  select * into p from public.payments where id = (r ->> 'payment_id')::uuid for update;
+  -- Buyurtma boshqa tranzaksiyada to'lanmoqda («В ожидании оплаты») — sandbox talabi: -31008
+  if p.provider_txn_id is not null and p.provider_state = 1 then
+    return public.payme_error(-31008, 'Buyurtma boshqa tranzaksiyada to''lanmoqda', 'Заказ ожидает оплаты в другой транзакции', 'Order is awaiting payment in another transaction');
+  end if;
+  update public.payments
+  set provider = 'payme', provider_txn_id = p_txn, provider_state = 1, provider_create_time = p_time,
+      provider_perform_time = null, provider_cancel_time = null, cancel_reason = null
+  where id = p.id;
+  return jsonb_build_object('result', jsonb_build_object('create_time', p_time, 'transaction', p.id::text, 'state', 1));
+end $$;
+
+create or replace function public.payme_cancel(p_txn text, p_reason int)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  p public.payments;
+  now_ms bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint;
+  credited bigint;
+  bal bigint;
 begin
-  delete from public.company_slug_history where old_slug = new.slug;
-  insert into public.company_slug_history (old_slug, company_id) values (old.slug, new.id)
-  on conflict (old_slug) do update set company_id = excluded.company_id, created_at = now();
-  return null;
+  select * into p from public.payments where provider = 'payme' and provider_txn_id = p_txn for update;
+  if p.id is null then return public.payme_error(-31003, 'Tranzaksiya topilmadi', 'Транзакция не найдена', 'Transaction not found'); end if;
+  if p.provider_state = 1 then
+    update public.payments set provider_state = -1, status = 'cancelled', cancel_reason = p_reason, provider_cancel_time = now_ms, cancelled_at = now() where id = p.id;
+    return jsonb_build_object('result', jsonb_build_object('transaction', p.id::text, 'cancel_time', now_ms, 'state', -1));
+  end if;
+  if p.provider_state = 2 then
+    if p.purpose::text <> 'wallet_topup' or p.profile_id is null then
+      -- Xizmat allaqachon berilgan (vakansiya e'lon qilingan / TOP yoqilgan / raqam ochilgan) — bekor qilib bo'lmaydi
+      return public.payme_error(-31007, 'Xizmat ko''rsatilgan, bekor qilib bo''lmaydi', 'Услуга оказана, отмена невозможна', 'Service delivered, cannot cancel');
+    end if;
+    -- Hamyonni to'ldirish: shu to'lov bilan tushgan summa (to'ldirish + bonus) qaytarib olinadi
+    select coalesce(sum(delta), 0) into credited from public.wallet_ledger where payment_id = p.id and kind in ('topup', 'bonus');
+    select balance into bal from public.wallets where profile_id = p.profile_id for update;
+    if credited > 0 and coalesce(bal, 0) < credited then
+      return public.payme_error(-31007, 'Hamyondagi mablag'' ishlatilgan, bekor qilib bo''lmaydi', 'Средства уже использованы, отмена невозможна', 'Funds already spent, cannot cancel');
+    end if;
+    if credited > 0 then
+      update public.wallets set balance = balance - credited, updated_at = now() where profile_id = p.profile_id;
+      insert into public.wallet_ledger (profile_id, delta, kind, payment_id) values (p.profile_id, -credited, 'adjust', p.id);
+    end if;
+    update public.payments set provider_state = -2, status = 'cancelled', cancel_reason = p_reason, provider_cancel_time = now_ms, cancelled_at = now() where id = p.id;
+    return jsonb_build_object('result', jsonb_build_object('transaction', p.id::text, 'cancel_time', now_ms, 'state', -2));
+  end if;
+  return jsonb_build_object('result', jsonb_build_object('transaction', p.id::text, 'cancel_time', p.provider_cancel_time, 'state', p.provider_state));
 end $$;
-drop trigger if exists trg_company_slug_history on public.companies;
-create trigger trg_company_slug_history after update on public.companies
-  for each row when (old.slug is distinct from new.slug) execute function public.trg_company_slug_history();
 
-create or replace function public.trg_master_slug_history()
-returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  delete from public.master_slug_history where old_slug = new.slug;
-  insert into public.master_slug_history (old_slug, listing_id) values (old.slug, new.id)
-  on conflict (old_slug) do update set listing_id = excluded.listing_id, created_at = now();
-  return null;
-end $$;
-drop trigger if exists trg_master_slug_history on public.master_listings;
-create trigger trg_master_slug_history after update on public.master_listings
-  for each row when (old.slug is distinct from new.slug) execute function public.trg_master_slug_history();
-
--- eski manzil → hozirgi manzil (faqat ommaga chiqqan narsa; aks holda null — sahifa 404 beradi)
-create or replace function public.vacancy_slug_redirect(p_slug text)
-returns text language sql stable security definer set search_path = public as $$
-  select v.slug from public.vacancy_slug_history h join public.vacancies v on v.id = h.vacancy_id
-  where h.old_slug = p_slug and v.published_at is not null;
-$$;
-create or replace function public.company_slug_redirect(p_slug text)
-returns text language sql stable security definer set search_path = public as $$
-  select c.slug from public.company_slug_history h join public.companies c on c.id = h.company_id
-  where h.old_slug = p_slug and not c.is_blocked;
-$$;
-create or replace function public.master_slug_redirect(p_slug text)
-returns text language sql stable security definer set search_path = public as $$
-  select l.slug from public.master_slug_history h join public.master_listings l on l.id = h.listing_id
-  where h.old_slug = p_slug and l.status = 'active';
-$$;
-revoke all on function public.vacancy_slug_redirect(text), public.company_slug_redirect(text), public.master_slug_redirect(text) from public;
-grant execute on function public.vacancy_slug_redirect(text), public.company_slug_redirect(text), public.master_slug_redirect(text) to anon, authenticated, service_role;
-
--- ---------- mavjud kirill manzillarni lotinga ----------
--- kompaniya: slug bo'shatiladi — trg_company_slug nomdan qayta yasaydi (band bo'lsa -2, -3 …)
-update public.companies set slug = null where slug ~ '[а-яёўқғҳ]';
--- e'lon: slug bo'shatiladi — trg_vacancy_before_write sarlavha + kompaniya + hududdan qayta yasaydi (oxirida id bo'lagi)
-update public.vacancies set slug = null where slug ~ '[а-яёўқғҳ]';
--- usta e'loni: ilovadagi masterSlug bilan bir xil — sarlavha (60 belgigacha) + id'ning 8 belgisi
-update public.master_listings
-   set slug = coalesce(nullif(rtrim(left(public.slugify(title), 60), '-'), ''), 'usta') || '-' || left(id::text, 8)
- where slug ~ '[а-яёўқғҳ]';
+revoke execute on function public.payme_create(text, bigint, text, bigint) from public, anon, authenticated;
+grant execute on function public.payme_create(text, bigint, text, bigint) to service_role;
+revoke execute on function public.payme_cancel(text, int) from public, anon, authenticated;
+grant execute on function public.payme_cancel(text, int) to service_role;
 
 commit;
 
@@ -172,6 +128,7 @@ from (values
   ('0093', 'kasb rasmi: foydalanuvchi va admin navbati (claim_profession_image_by)', to_regprocedure('public.claim_profession_image_by(uuid, uuid, text, text, boolean, boolean)') is not null),
   ('0094', 'ishchi e''loni bepul, vakansiya pullik (worker_listings_paid)', to_regprocedure('public.worker_listings_paid()') is not null),
   ('0098', 'Click Prepare Payme''dagi ochiq tranzaksiyani egallamaydi', position('another provider' in pg_get_functiondef('public.click_prepare(bigint, text, numeric, integer)'::regprocedure)) > 0),
+  ('0102', 'Payme sandbox: band buyurtma -31008, bajarilgan to''ldirish bekor (-2)', position('wallet_topup' in pg_get_functiondef('public.payme_cancel(text, integer)'::regprocedure)) > 0),
   ('0099', 'taklif va shikoyat (feedback jadvali)', to_regclass('public.feedback') is not null),
   ('0100', '«Fikr»: rasm va avtomatik ma''lumot (feedback.context, shot_path)', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'feedback' and column_name = 'shot_path')),
   ('0101', 'manzillar faqat lotincha, eski manzillar yo''naltiriladi (slug_history)', to_regclass('public.vacancy_slug_history') is not null)

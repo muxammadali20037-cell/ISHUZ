@@ -102,7 +102,7 @@ select pg_temp.ok((select public.payme_check_perform((select j ->> 'order_no' fr
 select pg_temp.ok((select (public.payme_check_perform((select j ->> 'order_no' from pay), 5000000) -> 'result' ->> 'allow')::boolean), 'payme: CheckPerform allow');
 select pg_temp.ok((select (public.payme_create('tx1', (extract(epoch from now()) * 1000)::bigint, (select j ->> 'order_no' from pay), 5000000) -> 'result' ->> 'state') = '1'), 'payme: CreateTransaction state 1');
 select pg_temp.ok((select (public.payme_create('tx1', (extract(epoch from now()) * 1000)::bigint, (select j ->> 'order_no' from pay), 5000000) -> 'result' ->> 'state') = '1'), 'payme: takroriy Create idempotent');
-select pg_temp.ok((select public.payme_create('tx2', (extract(epoch from now()) * 1000)::bigint + 1, (select j ->> 'order_no' from pay), 5000000) -> 'error' ->> 'code') = '-31099', 'payme: band buyurtmaga ikkinchi tranzaksiya yo''q');
+select pg_temp.ok((select public.payme_create('tx2', (extract(epoch from now()) * 1000)::bigint + 1, (select j ->> 'order_no' from pay), 5000000) -> 'error' ->> 'code') = '-31008', 'payme: band buyurtmaga ikkinchi tranzaksiya yo''q (-31008, sandbox, 0102)');
 select pg_temp.ok((select (public.payme_perform('tx1') -> 'result' ->> 'state') = '2'), 'payme: PerformTransaction state 2');
 select pg_temp.ok((select (public.payme_perform('tx1') -> 'result' ->> 'state') = '2'), 'payme: takroriy Perform idempotent');
 select pg_temp.ok((select status = 'active' and paid_until > now() + interval '29 days' from public.vacancies where title = 'V3'), 'to''lovdan keyin vakansiya 30 kunga e''lon qilindi');

@@ -53,16 +53,17 @@ Kalitlar faqat Vercel'ga (Production; sinov uchun Preview) — chatga yuborilmay
 
 test.paycom.uz → kassa sinovi. Biz tekshirgan holatlar (SQL va route testlarida bor):
 noto'g'ri kalit (-32504), noma'lum buyurtma (-31050), noto'g'ri summa (-31001), CheckPerform (allow + detail),
-Create (takroriy — o'sha natija; band buyurtmaga ikkinchi tranzaksiya — -31099), Perform (takroriy — o'sha natija;
-12 soatdan eski — -31008), Cancel (to'lanmagan — -1, takroriy — o'sha; bajarilgan — -31007), CheckTransaction
+Create (takroriy — o'sha natija; band buyurtmaga ikkinchi tranzaksiya — -31008, sandbox talabi, 0102), Perform (takroriy — o'sha natija;
+12 soatdan eski — -31008), Cancel (to'lanmagan — -1, takroriy — o'sha; bajarilgan hamyon to'ldirish — -2, pul hamyondan qaytariladi; pul ishlatilgan yoki boshqa xizmat — -31007), CheckTransaction
 (sabab va vaqtlar), GetStatement, noma'lum tranzaksiya (-31003), SetFiscalData.
 Click: imzo xato (-1), summa (-2, "50000.00" ham mos), noma'lum buyurtma (-5), begona tranzaksiya (-6),
 takroriy Complete (-4), Payme'da ochiq tranzaksiyasi bor buyurtma (-9, 0098 — Payme tranzaksiyasi buzilmaydi). Click xatosi bilan kelgan Complete (masalan mablag' yetmasa) buyurtmani bekor qiladi (-9) —
 SQL'da bor, sandbox'da tekshiriladi.
 
-**Qaytarish:** to'langan (bajarilgan) xizmatni Payme orqali bekor qilish hozircha yo'q — Payme qoidasiga mos -31007
-qaytadi (xizmat berilgan). Pul qaytarish kerak bo'lsa — Payme/Click kabinetidan va admin'da qo'lda. Avtomatik
-qaytarish (TOP'ni o'chirish, hamyondan yechish) — kerak bo'lsa alohida ish.
+**Qaytarish (0102):** Payme bajarilgan **hamyon to'ldirish**ni bekor qilsa — tushgan summa (to'ldirish + bonus) hamyondan
+qaytarib olinadi, holat -2 (sandbox shu stsenariyni talab qiladi — sinov buyurtmalari hamyon to'ldirish bo'lsin).
+Hamyondagi pul ishlatilgan bo'lsa yoki boshqa xizmat (e'lon, TOP, raqam ochish) — -31007 (xizmat berilgan, Payme
+protokoliga mos). Bunday hollarda pul qaytarish — Payme/Click kabinetidan va admin'da qo'lda.
 
 ## 5. Yoqish (ega ruxsati bilan)
 
