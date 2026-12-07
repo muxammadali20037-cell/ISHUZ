@@ -53,7 +53,7 @@ Kalitlar faqat Vercel'ga (Production; sinov uchun Preview) — chatga yuborilmay
 
 test.paycom.uz → kassa sinovi. Biz tekshirgan holatlar (SQL va route testlarida bor):
 noto'g'ri kalit (-32504), noma'lum buyurtma (-31050), noto'g'ri summa (-31001), CheckPerform (allow + detail),
-Create (takroriy — o'sha natija; band buyurtmaga ikkinchi tranzaksiya — -31008, sandbox talabi, 0102), Perform (takroriy — o'sha natija;
+Create (takroriy — o'sha natija; band buyurtmaga ikkinchi tranzaksiya — -31099, sandbox -31099…-31050 ni talab qiladi, 0103), Perform (takroriy — o'sha natija;
 12 soatdan eski — -31008), Cancel (to'lanmagan — -1, takroriy — o'sha; bajarilgan hamyon to'ldirish — -2, pul hamyondan qaytariladi; pul ishlatilgan yoki boshqa xizmat — -31007), CheckTransaction
 (sabab va vaqtlar), GetStatement, noma'lum tranzaksiya (-31003), SetFiscalData.
 Click: imzo xato (-1), summa (-2, "50000.00" ham mos), noma'lum buyurtma (-5), begona tranzaksiya (-6),
