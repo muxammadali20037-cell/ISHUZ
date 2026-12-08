@@ -133,6 +133,18 @@
     "listing_expired_title": "Your listing has expired",
     "listing_expired_body": "You're no longer visible in search. Tap to extend."
   },
+  "still_looking": {
+    "title": "Still looking for a job?",
+    "body": "Your listing is in the workers list. If you've found a job, let us know — we'll close the listing so employers don't call for nothing.",
+    "body_many": "You have {count} listings in the workers list. If you've found a job, let us know — we'll close them so employers don't call for nothing.",
+    "btn_yes": "✅ Yes, still looking",
+    "btn_found": "🎉 I got a job",
+    "btn_open": "My listings",
+    "done_yes": "✅ Thanks! Your listings stay in the list. We'll ask again in {days} days.",
+    "done_found": "🎉 Congratulations! Your listings are closed — employers won't call anymore. If you need work again, turn them back on in «My listings».",
+    "none_open": "You have no open listings right now. Open the app to post a new one.",
+    "failed": "Couldn't save your answer. Please answer in the app, under «My listings»."
+  },
   "match": {
     "worker_title": "We found a new job that matches you!",
     "worker_title_many": "We found {count} jobs that match you!",

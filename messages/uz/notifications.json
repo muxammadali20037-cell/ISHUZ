@@ -133,6 +133,18 @@
     "listing_expired_title": "E'loningiz muddati tugadi",
     "listing_expired_body": "Siz endi qidiruvda ko'rinmaysiz. Uzaytirish uchun bosing."
   },
+  "still_looking": {
+    "title": "Hali ish qidiryapsizmi?",
+    "body": "E'loningiz ishchilar ro'yxatida turibdi. Ish topgan bo'lsangiz, ayting — e'lonni yopamiz, ish beruvchilar bekorga qo'ng'iroq qilmaydi.",
+    "body_many": "{count} ta e'loningiz ishchilar ro'yxatida turibdi. Ish topgan bo'lsangiz, ayting — e'lonlarni yopamiz, ish beruvchilar bekorga qo'ng'iroq qilmaydi.",
+    "btn_yes": "✅ Ha, qidiryapman",
+    "btn_found": "🎉 Ishga joylashdim",
+    "btn_open": "E'lonlarim",
+    "done_yes": "✅ Rahmat! E'lonlaringiz ro'yxatda turibdi. {days} kundan keyin yana so'raymiz.",
+    "done_found": "🎉 Tabriklaymiz! E'lonlaringiz yopildi — ish beruvchilar endi qo'ng'iroq qilmaydi. Yana ish kerak bo'lsa, «E'lonlarim»dan qayta yoqasiz.",
+    "none_open": "Hozir ochiq e'loningiz yo'q. Yangi e'lon joylash uchun ilovani oching.",
+    "failed": "Javobni saqlab bo'lmadi. Ilovada «E'lonlarim» bo'limidan javob bering."
+  },
   "match": {
     "worker_title": "Sizga mos yangi ish topildi!",
     "worker_title_many": "Sizga {count} ta mos ish topildi!",

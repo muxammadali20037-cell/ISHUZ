@@ -11,6 +11,7 @@ import { renderNotification } from "./render";
 import { jobSlugFromLink, vacancyStillOpen } from "./eligibility";
 import { isTelegramBlockedError, resolveTelegramLocale } from "./telegram";
 import { employerMatchHtml, workerMatchHtml, type MatchReasonLite, type VacancyMatchItem, type WorkerMatchItem } from "./match-message";
+import { stillLookingKeyboard } from "./still-looking";
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 type Row = Tables<"notifications">;
@@ -199,6 +200,13 @@ export async function dispatchTelegramNotifications(admin: AdminClient, opts: { 
   const activeAlerts = new Set(
     aiAlertIds.length ? ((await admin.from("ai_job_alerts").select("id").in("id", aiAlertIds).eq("is_active", true)).data ?? []).map((a) => a.id) : [],
   );
+  // «Hali ish qidiryapsizmi?» (0104): yuborish paytida ochiq ishchi e'loni qolgan egalar (yopgan bo'lsa — yuborilmaydi)
+  const askProfiles = [...new Set(rows.filter((r) => rec(r.payload).kind === "still_looking").map((r) => r.profile_id))];
+  const stillOpen = new Set(
+    askProfiles.length
+      ? ((await admin.from("worker_profiles").select("profile_id").in("profile_id", askProfiles).eq("is_public", true).neq("status", "not_looking")).data ?? []).map((w) => w.profile_id)
+      : [],
+  );
   const nowIso = () => new Date().toISOString();
 
   const mark = async (ids: number[], patch: TablesUpdate<"notifications">) => {
@@ -344,9 +352,16 @@ export async function dispatchTelegramNotifications(admin: AdminClient, opts: { 
         }
         if (v?.salary_type) payload = { ...rec(r.payload), salary_type: v.salary_type } as typeof r.payload;
       }
+      const stillLooking = rec(r.payload).kind === "still_looking";
+      // ilovada javob bergan (xabar o'qilgan) yoki e'lonlarini yopgan — so'ralmaydi
+      if (stillLooking && (r.read_at || !stillOpen.has(profileId))) {
+        skippedIds.push(r.id);
+        continue;
+      }
       const rendered = renderNotification(r.type, payload, t, locale);
       const html = rendered.body ? `<b>${escapeHtml(rendered.title)}</b>\n${escapeHtml(rendered.body)}` : `<b>${escapeHtml(rendered.title)}</b>`;
-      messages.push({ rows: [r], html, markup: keyboard([[{ text: t("notifications.telegram.open"), url: trackedUrl(r.open_token) }]]) });
+      const markup = stillLooking ? stillLookingKeyboard(t, trackedUrl(r.open_token)) : keyboard([[{ text: t("notifications.telegram.open"), url: trackedUrl(r.open_token) }]]);
+      messages.push({ rows: [r], html, markup });
     }
 
     if (skippedIds.length) {

@@ -6,9 +6,10 @@ import { cn } from "@/lib/utils";
 import { requireSession } from "@/features/auth/session";
 import { getMode } from "@/features/mode/server";
 import { Shell } from "@/components/shared/shell";
-import { getMyListings } from "@/features/cabinet/queries";
+import { getMyListings, getStillLookingAsked } from "@/features/cabinet/queries";
 import { getMyMasterListings } from "@/features/masters/queries";
 import { MyListingsSection } from "@/features/cabinet/components/my-listings";
+import { StillLookingCard } from "@/features/cabinet/components/still-looking-card";
 import { LISTING_BUCKETS, bucketSlug, masterBucket, parseBucket, vacancyBucket, workerBucket } from "@/features/cabinet/listing-buckets";
 import { RoleSwitchRow } from "@/features/landing/role-switch-row";
 
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function MyListingsPage({ searchParams }: { searchParams: Promise<{ holat?: string | string[] }> }) {
   const session = await requireSession("/cabinet/elonlar");
-  const [{ t }, mine, allMasters, mode, sp] = await Promise.all([getT(), getMyListings(session), getMyMasterListings(session.userId), getMode(), searchParams]);
+  const [{ t }, mine, allMasters, mode, sp, asked] = await Promise.all([getT(), getMyListings(session), getMyMasterListings(session.userId), getMode(), searchParams, getStillLookingAsked(session.userId)]);
   // rollar aralashmaydi (ega, 2026-11-20): ish beruvchi rejimida faqat vakansiyalar, ish izlovchida — o'zi haqidagi va
   // usta e'lonlari (rejim hali tanlanmagan bo'lsa — hammasi)
   const employer = mode === "employer";
@@ -33,6 +34,9 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
   const vacancies = worker ? [] : mine.vacancies;
   const masters = employer ? [] : allMasters;
   const bucket = parseBucket(sp.holat);
+  // 0104: «Hali ish qidiryapsizmi?» — savol bor, javob yo'q va qidiruvda ko'rinib turgan ishchi e'loni bor
+  const listedWorkers = workers.filter((w) => w.status === "listed").length;
+  const askStillLooking = asked && listedWorkers > 0;
 
   const inBucket = {
     workers: (b: string) => workers.filter((w) => workerBucket({ status: w.status, listedUntil: w.listedUntil, moderationState: w.moderation.state }) === b),
@@ -77,6 +81,8 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
             );
           })}
         </nav>
+
+        {askStillLooking ? <StillLookingCard count={listedWorkers} /> : null}
 
         {none ? (
           <p className="rounded-2xl bg-secondary p-4 text-base text-muted-foreground" data-my-listings-empty>

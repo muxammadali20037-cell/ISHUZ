@@ -166,3 +166,14 @@ export async function getMyListings(
   });
   return { workers, vacancies, paid, workerPaid };
 }
+
+/**
+ * 0104 · «Hali ish qidiryapsizmi?»: savol berilgan, lekin hali javob yo'q — «E'lonlarim»da karta chiqadi.
+ * Jadval hali yo'q bazada (migratsiyadan oldin) — karta chiqmaydi.
+ */
+export async function getStillLookingAsked(userId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("worker_looking_checks").select("asked_at, answered_at").eq("profile_id", userId).maybeSingle();
+  if (error || !data?.asked_at) return false;
+  return !data.answered_at || new Date(data.answered_at) < new Date(data.asked_at);
+}
