@@ -215,6 +215,11 @@ export function renderNotification(type: NotificationType, payload: Json | Paylo
       if (str(p, "kind") === "saved_search") {
         return { title: t("saved.searches.notification_title"), body: t("saved.searches.notification_body", { label: str(p, "label"), count: num(p, "count") ?? 0 }), icon: "match_vacancy" };
       }
+      if (str(p, "kind") === "still_looking") {
+        // 0104: ishchi e'loni 14 kundan beri ochiq — "Hali ish qidiryapsizmi?" (Telegram'da javob tugmalari bilan)
+        const count = num(p, "count") ?? 1;
+        return { title: t("notifications.still_looking.title"), body: count > 1 ? t("notifications.still_looking.body_many", { count }) : t("notifications.still_looking.body"), icon: "system" };
+      }
       if (str(p, "kind") === "listing_expiring" || str(p, "kind") === "listing_expired") {
         const key = str(p, "kind") === "listing_expiring" ? "listing_expiring" : "listing_expired";
         return { title: t(`notifications.listing.${key}_title`), body: t(`notifications.listing.${key}_body`), icon: "system" };

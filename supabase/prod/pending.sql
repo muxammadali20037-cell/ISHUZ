@@ -1,4 +1,4 @@
--- ISH TOPDIM · prod bazani yangilash: 0103…0103 migratsiyalari BITTA faylda (1 ta).
+-- ISH TOPDIM · prod bazani yangilash: 0104…0104 migratsiyalari BITTA faylda (1 ta).
 -- BU FAYL AVTOMATIK YARATILADI (scripts/gen-prod-pending.mjs) — qo'lda tahrirlamang.
 --
 -- Qanday qo'llanadi (ega):
@@ -12,48 +12,118 @@
 
 begin;
 
--- ═══════════════ 0103_payme_busy_order.sql ═══════════════
--- 0103: Band buyurtmaga ikkinchi CreateTransaction — yana -31099 (0102 dagi -31008 xato edi).
+-- ═══════════════ 0104_still_looking.sql ═══════════════
+-- 0104: «Hali ish qidiryapsizmi?» (ega, 2026-12-08: "ishchilar o'zini e'lonini joyladimi — ish topmaguncha tursin
+-- e'lonlari"; tanlagani — eslatma).
 --
--- Payme sandbox (test.paycom.uz) 2026-12-07 da haqiqiy sinovda shu holat uchun -31099…-31050 oralig'idagi xatoni
--- talab qildi («Метод должен вернуть ошибку с кодом в диапазоне от -31099 и -31050»); 0102 hujjatning qisqa
--- mazmuniga tayanib -31008 qo'ygan edi — sandbox'da yiqildi. 0019 dagi asl javob (-31099, data 'order_id') qaytarildi.
--- 0102 ning ikkinchi qismi (bajarilgan hamyon to'ldirishni bekor qilish, -2) sandbox'da o'tdi — o'zgarmaydi.
--- Takror qo'llash xavfsiz (create or replace; imzo va huquqlar o'zgarmaydi).
+-- Ishchi e'loni muddatsiz (0094): ishchi «Ishga joylashdim» demaguncha ro'yxatda turadi. Ro'yxat eskirmasligi uchun
+-- e'lon egasidan har 14 kunda bir marta so'raladi (ilovada xabar, Telegram'da tugmalar bilan):
+--   · «Ha, qidiryapman»  — e'lonlar turaveradi, keyingi savol 14 kundan keyin;
+--   · «Ishga joylashdim» — egasining barcha ochiq ishchi e'lonlari yopiladi (status not_looking, qidiruvdan chiqadi);
+--     kerak bo'lsa «E'lonlarim»dan qayta yoqadi;
+--   · javob bo'lmasa — e'lon O'CHIRILMAYDI, savol 14 kundan keyin takrorlanadi.
+-- Bir odamda bir nechta e'lon bo'lsa ham — bitta savol. Usta e'lonlari va vakansiyalarga tegmaydi.
+-- Mavjud ma'lumot o'zgarmaydi; qayta ishga tushirsa xavfsiz.
 
-create or replace function public.payme_create(p_txn text, p_time bigint, p_order text, p_amount bigint)
-returns jsonb language plpgsql security definer set search_path = public as $$
+insert into public.app_settings (key, value, is_public)
+values ('still_looking_days', '14'::jsonb, false)
+on conflict (key) do nothing;
+
+-- Har bir ishchi (profil) uchun oxirgi savol va javob. Faqat server funksiyalari yozadi; egasi o'zinikini o'qiydi.
+create table if not exists public.worker_looking_checks (
+  profile_id uuid primary key references public.profiles (id) on delete cascade,
+  asked_at timestamptz,
+  answered_at timestamptz,
+  answer text check (answer in ('looking', 'found')),
+  asked_count int not null default 0
+);
+alter table public.worker_looking_checks enable row level security;
+drop policy if exists worker_looking_checks_own on public.worker_looking_checks;
+create policy worker_looking_checks_own on public.worker_looking_checks
+  for select to authenticated using (profile_id = (select auth.uid()));
+revoke all on public.worker_looking_checks from anon, authenticated;
+grant select on public.worker_looking_checks to authenticated;
+grant all on public.worker_looking_checks to service_role;
+
+-- Kunlik: kimdan so'rash kerak. Profilning ochiq e'lonlari (qidiruvda ko'rinadigan) bor va eng yangisi ham, oxirgi
+-- savol/javob ham 14 kundan eski bo'lsa — bitta xabar. Avvalgi o'qilmagan savol o'qilgan bo'ladi (qo'ng'iroqchada
+-- ikkita bir xil xabar turmasin).
+create or replace function public.ask_still_looking()
+returns int language plpgsql security definer set search_path = public as $$
 declare
-  p public.payments;
-  r jsonb;
-  now_ms bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint;
+  d interval := make_interval(days => greatest(public.setting_int('still_looking_days', 14), 3));
+  r record;
+  n int := 0;
 begin
-  select * into p from public.payments where provider = 'payme' and provider_txn_id = p_txn for update;
-  if p.id is not null then
-    if p.provider_state <> 1 then return public.payme_error(-31008, 'Amalni bajarib bo''lmaydi', 'Невозможно выполнить операцию', 'Unable to perform operation'); end if;
-    if now_ms - p.provider_create_time > 43200000 then
-      update public.payments set provider_state = -1, status = 'cancelled', cancel_reason = 4, provider_cancel_time = now_ms, cancelled_at = now() where id = p.id;
-      return public.payme_error(-31008, 'Tranzaksiya muddati o''tgan', 'Время транзакции истекло', 'Transaction timed out');
-    end if;
-    return jsonb_build_object('result', jsonb_build_object('create_time', p.provider_create_time, 'transaction', p.id::text, 'state', 1));
-  end if;
-
-  r := public.payme_validate_order(p_order, p_amount);
-  if r ? 'error' then return r; end if;
-  select * into p from public.payments where id = (r ->> 'payment_id')::uuid for update;
-  -- Buyurtma boshqa tranzaksiyada to'lanmoqda — sandbox (test.paycom.uz, 2026-12-07) -31099…-31050 oralig'ini kutadi
-  if p.provider_txn_id is not null and p.provider_state = 1 then
-    return public.payme_error(-31099, 'Buyurtma boshqa tranzaksiyada to''lanmoqda', 'Заказ ожидает оплаты в другой транзакции', 'Order is awaiting payment in another transaction', 'order_id');
-  end if;
-  update public.payments
-  set provider = 'payme', provider_txn_id = p_txn, provider_state = 1, provider_create_time = p_time,
-      provider_perform_time = null, provider_cancel_time = null, cancel_reason = null
-  where id = p.id;
-  return jsonb_build_object('result', jsonb_build_object('create_time', p_time, 'transaction', p.id::text, 'state', 1));
+  for r in
+    select w.profile_id, count(*)::int as listings
+    from public.worker_profiles w
+    left join public.worker_looking_checks c on c.profile_id = w.profile_id
+    where w.is_public and w.status <> 'not_looking' and not public.is_blocked(w.profile_id)
+    group by w.profile_id, c.asked_at, c.answered_at
+    having max(greatest(w.created_at, w.moderated_at)) < now() - d
+       and coalesce(greatest(c.asked_at, c.answered_at), '-infinity'::timestamptz) < now() - d
+    limit 2000
+  loop
+    update public.notifications set read_at = now()
+     where profile_id = r.profile_id and type = 'system' and payload ->> 'kind' = 'still_looking' and read_at is null;
+    perform public.notify(r.profile_id, 'system', jsonb_build_object('kind', 'still_looking', 'count', r.listings), '/cabinet/elonlar');
+    insert into public.worker_looking_checks as c (profile_id, asked_at, asked_count)
+    values (r.profile_id, now(), 1)
+    on conflict (profile_id) do update set asked_at = now(), asked_count = c.asked_count + 1;
+    n := n + 1;
+  end loop;
+  return n;
 end $$;
 
-revoke execute on function public.payme_create(text, bigint, text, bigint) from public, anon, authenticated;
-grant execute on function public.payme_create(text, bigint, text, bigint) to service_role;
+-- Javob (server: Telegram tugmasi — service_role). «found» — barcha ochiq ishchi e'lonlari yopiladi.
+-- Natija: {answer, closed — yopilgan e'lonlar soni, open — ochiq qolgan e'lonlar soni}
+create or replace function public.answer_still_looking_for(p_profile_id uuid, p_answer text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  closed int := 0;
+  open_left int := 0;
+begin
+  if p_profile_id is null then raise exception 'not_authenticated' using errcode = '42501'; end if;
+  if p_answer is null or p_answer not in ('looking', 'found') then raise exception 'invalid_answer' using errcode = '22023'; end if;
+  if public.is_blocked(p_profile_id) then raise exception 'blocked' using errcode = '42501'; end if;
+
+  if p_answer = 'found' then
+    update public.worker_profiles set status = 'not_looking', is_public = false
+     where profile_id = p_profile_id and status <> 'not_looking';
+    get diagnostics closed = row_count;
+  end if;
+  select count(*)::int into open_left from public.worker_profiles
+   where profile_id = p_profile_id and is_public and status <> 'not_looking';
+
+  insert into public.worker_looking_checks as c (profile_id, answered_at, answer)
+  values (p_profile_id, now(), p_answer)
+  on conflict (profile_id) do update set answered_at = now(), answer = excluded.answer;
+  update public.notifications set read_at = now()
+   where profile_id = p_profile_id and type = 'system' and payload ->> 'kind' = 'still_looking' and read_at is null;
+
+  return jsonb_build_object('answer', p_answer, 'closed', closed, 'open', open_left);
+end $$;
+
+-- Javob (ilova: «E'lonlarim»dagi karta) — faqat o'zi uchun
+create or replace function public.answer_still_looking(p_answer text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  return public.answer_still_looking_for(auth.uid(), p_answer);
+end $$;
+
+revoke execute on function public.ask_still_looking(), public.answer_still_looking_for(uuid, text) from public, anon, authenticated;
+grant execute on function public.ask_still_looking(), public.answer_still_looking_for(uuid, text) to service_role;
+revoke execute on function public.answer_still_looking(text) from public, anon;
+grant execute on function public.answer_still_looking(text) to authenticated, service_role;
+
+-- Har kuni 10:15 (Toshkent, UTC+5) — kechasi xabar bormasin. Telegram yuboruvchi (har daqiqa) bir daqiqada yetkazadi.
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('ishuz-still-looking', '15 5 * * *', $job$select public.ask_still_looking();$job$);
+  end if;
+end $$;
 
 commit;
 
@@ -91,6 +161,7 @@ from (values
   ('0098', 'Click Prepare Payme''dagi ochiq tranzaksiyani egallamaydi', position('another provider' in pg_get_functiondef('public.click_prepare(bigint, text, numeric, integer)'::regprocedure)) > 0),
   ('0102', 'Payme sandbox: band buyurtma -31008, bajarilgan to''ldirish bekor (-2)', position('wallet_topup' in pg_get_functiondef('public.payme_cancel(text, integer)'::regprocedure)) > 0),
   ('0103', 'Payme: band buyurtmaga ikkinchi tranzaksiya — -31099', position('-31099' in pg_get_functiondef('public.payme_create(text, bigint, text, bigint)'::regprocedure)) > 0),
+  ('0104', '«Hali ish qidiryapsizmi?» (worker_looking_checks, ask_still_looking)', to_regclass('public.worker_looking_checks') is not null and to_regprocedure('public.ask_still_looking()') is not null),
   ('0099', 'taklif va shikoyat (feedback jadvali)', to_regclass('public.feedback') is not null),
   ('0100', '«Fikr»: rasm va avtomatik ma''lumot (feedback.context, shot_path)', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'feedback' and column_name = 'shot_path')),
   ('0101', 'manzillar faqat lotincha, eski manzillar yo''naltiriladi (slug_history)', to_regclass('public.vacancy_slug_history') is not null)

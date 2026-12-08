@@ -1,5 +1,20 @@
 # O'zgarishlar jurnali
 
+## 2026-12-08 — «Hali ish qidiryapsizmi?» (0104)
+
+Ega: «ishchilar o'zini e'lonini joyladimi — ish topmaguncha tursin e'lonlari» (tanlov: «Hali qidiryapsizmi?» eslatma).
+Ishchi e'loni 0094 dan beri muddatsiz — ishchi «Ishga joylashdim» demaguncha turadi. Ro'yxat eskirmasligi uchun endi egasidan
+14 kunda bir marta so'raladi; javob bo'lmasa e'lon o'chmaydi.
+
+- 0104: `worker_looking_checks` (oxirgi savol/javob, egasi faqat o'zinikini o'qiydi), `ask_still_looking()` — har kuni 10:15
+  (Toshkent; `ishuz-still-looking`), ochiq e'loni 14 kundan eski bo'lgan har bir odamga BITTA xabar (bir nechta e'lon bo'lsa ham);
+  `answer_still_looking(_for)` — «Ha» (e'lonlar turadi) yoki «Ishga joylashdim» (barcha ochiq ishchi e'lonlari yopiladi).
+  Usta e'lonlari va vakansiyalarga tegmaydi. Sozlama: `still_looking_days` (14).
+- Telegram: xabar ostida «✅ Ha, qidiryapman», «🎉 Ishga joylashdim», «E'lonlarim» — bosilganda bot o'sha xabarni javob bilan
+  almashtiradi (ilova ochilmaydi). Ilovada javob berilgan yoki e'lon yopilgan bo'lsa, Telegram'ga yuborilmaydi.
+- Ilovada: qo'ng'iroqchada xabar va «E'lonlarim» tepasida karta (bitta e'lon bo'lsa — birlik shaklida); «Ishga joylashdim» —
+  tasdiqlab. Testlar: SQL, webhook unit, e2e.
+
 ## 2026-12-05 — Google'da faqat sayt nomi bilan emas, oddiy so'rovlar bilan ham chiqish
 
 Ega: «Google'da ish qidirayotganlar nima deb yozsa ham biz chiqishimiz kerak, hozir faqat "ish topdim uz" desa chiqyapti»

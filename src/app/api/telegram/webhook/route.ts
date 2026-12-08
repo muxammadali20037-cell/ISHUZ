@@ -12,6 +12,7 @@ import { ensureTelegramProfile, normalizeContactPhone } from "@/features/auth/te
 import { WEB_LOGIN_CALLBACK, WEB_LOGIN_START_PREFIX, WEB_LOGIN_TOKEN, sha256hex } from "@/features/auth/telegram-web-login";
 import { createSiteHandoff } from "@/features/auth/telegram-web-handoff";
 import { botMenuKeyboard, continueAfterPhone, handleBotCallback, handleBotText, sendCvPdf, sendLanguagePicker, sendMatchingJobs, startCv, type BotCtx } from "@/features/bot/cv-bot";
+import { STILL_LOOKING_CALLBACK, handleStillLookingCallback } from "@/features/notifications/still-looking";
 import { logSecurityEvent } from "@/lib/security/events";
 import { reportError } from "@/lib/monitoring";
 import type { createAdminClient as CreateAdmin } from "@/lib/supabase/admin";
@@ -204,7 +205,7 @@ export async function POST(req: NextRequest) {
     if (callback.from.is_bot || !chat || chat.type !== "private" || !callback.data) return NextResponse.json({ ok: true, ignored: "callback" });
     try {
       const admin = createAdminClient();
-      const { data: account } = await admin.from("telegram_accounts").select("language_code, profiles(locale, is_blocked)").eq("telegram_user_id", callback.from.id).maybeSingle();
+      const { data: account } = await admin.from("telegram_accounts").select("profile_id, language_code, profiles(locale, is_blocked)").eq("telegram_user_id", callback.from.id).maybeSingle();
       const locale = resolveTelegramLocale([account?.profiles?.locale, account?.language_code, callback.from.language_code]);
       const t = makeT(locale);
       const tt: TT = (key, params) => escapeHtml(t(`notifications.telegram.${key}`, params));
@@ -236,6 +237,13 @@ export async function POST(req: NextRequest) {
       if (account?.profiles?.is_blocked) {
         await answerCallback(callback.id, t("common.errors.blocked"));
         return NextResponse.json({ ok: true, ignored: "blocked" });
+      }
+      // «Hali ish qidiryapsizmi?» (0104): «Ha, qidiryapman» / «Ishga joylashdim»
+      const stillLooking = STILL_LOOKING_CALLBACK.exec(callback.data);
+      if (stillLooking) {
+        await answerCallback(callback.id);
+        await handleStillLookingCallback({ admin, chatId: chat.id, messageId: callback.message?.message_id ?? null, profileId: account?.profile_id, choice: stillLooking[1] as "y" | "f", t });
+        return NextResponse.json({ ok: true, callback: "still_looking" });
       }
       const ctx: BotCtx = { admin, from: callback.from, chatId: chat.id, locale, t };
       await handleBotCallback(ctx, callback.id, callback.data, callback.message?.message_id ?? null);

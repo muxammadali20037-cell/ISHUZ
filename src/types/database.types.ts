@@ -4776,6 +4776,39 @@ export type Database = {
           },
         ];
       };
+      worker_looking_checks: {
+        Row: {
+          answer: string | null;
+          answered_at: string | null;
+          asked_at: string | null;
+          asked_count: number;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer?: string | null;
+          answered_at?: string | null;
+          asked_at?: string | null;
+          asked_count?: number;
+          profile_id: string;
+        };
+        Update: {
+          answer?: string | null;
+          answered_at?: string | null;
+          asked_at?: string | null;
+          asked_count?: number;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "worker_looking_checks_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       worker_portfolio: {
         Row: {
           created_at: string;
@@ -5280,6 +5313,11 @@ export type Database = {
         Args: { s: Database["public"]["Enums"]["application_status"] };
         Returns: number;
       };
+      answer_still_looking: { Args: { p_answer: string }; Returns: Json };
+      answer_still_looking_for: {
+        Args: { p_answer: string; p_profile_id: string };
+        Returns: Json;
+      };
       apply_payment_internal: {
         Args: { p_payment_id: string };
         Returns: undefined;
@@ -5288,6 +5326,7 @@ export type Database = {
         Args: { p_message?: string; p_vacancy_id: string };
         Returns: string;
       };
+      ask_still_looking: { Args: Record<PropertyKey, never>; Returns: number };
       billing_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
       billing_promo_active: {
         Args: Record<PropertyKey, never>;
