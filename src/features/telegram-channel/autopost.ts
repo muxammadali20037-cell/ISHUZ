@@ -8,13 +8,19 @@ import { miniAppLink } from "@/lib/telegram/start-param";
 import { channelChatId, editChannelPhoto, sendChannelMessage } from "./channel";
 import { channelChatIdFrom } from "./media";
 import { AUTOPOST_KEY, parseAutopost } from "./autopost-settings";
-import { masterPost, sanitizeLine, vacancyPost, workerPost, type ChannelPost, type LinkFn } from "./autopost-format";
+import { masterPost, sanitizeLine, vacancyPost, workerPost, type ChannelPost, type ChannelSocial, type LinkFn } from "./autopost-format";
+import { socialLinks } from "@/lib/social";
 
 /**
  * Kanal postidagi tugma havolasi. Kanalda web_app tugmasi ishlamaydi, shuning uchun BotFather'da asosiy Mini App yoqilgan
  * bo'lsa (Vercel: TELEGRAM_MAIN_APP=1) — t.me/<bot>?startapp=… : e'lon ilovaning o'zida, Telegram ichida, avtomatik kirish
  * bilan ochiladi (ega, 2026-11-18: "1-o'rinda Telegram mini app va kanal"). Yoqilmagan bo'lsa — avvalgidek sayt havolasi.
  */
+/** post ostidagi rasmiy sahifalar (ega, 2026-12-08: kanal va Instagram havolasi) — Vercel SOCIAL_*_URL dan */
+function channelSocial(): ChannelSocial[] {
+  return socialLinks(getServerEnv()).filter((s) => s.key === "telegram" || s.key === "instagram");
+}
+
 export function channelLink(base: string): LinkFn {
   const { TELEGRAM_MAIN_APP, TELEGRAM_BOT_USERNAME } = getServerEnv();
   const on = TELEGRAM_MAIN_APP === "1" || TELEGRAM_MAIN_APP === "true";
@@ -186,6 +192,7 @@ async function vacancyPosts(db: Db, ids: string[] | null, since: string): Promis
   const t = makeT("uz");
   const base = miniAppBaseUrl();
   const link = channelLink(base);
+  const social = channelSocial();
   const phones = await vacancyChannelPhones(db, (data ?? []).map((v) => ({ id: v.id, owner: v.owner_profile_id, companyPhone: one(v.company)?.phone ?? null })));
   const out = new Map<string, ChannelPost>();
   for (const v of data ?? []) {
@@ -216,6 +223,7 @@ async function vacancyPosts(db: Db, ids: string[] | null, since: string): Promis
         t,
         base,
         link,
+        social,
       ),
     );
   }
@@ -249,6 +257,7 @@ async function workerPosts(db: Db, ids: string[] | null, since: string): Promise
   const t = makeT("uz");
   const base = miniAppBaseUrl();
   const link = channelLink(base);
+  const social = channelSocial();
   const out = new Map<string, ChannelPost>();
   for (const w of data ?? []) {
     if (one(w.owner)?.is_blocked) continue;
@@ -273,6 +282,7 @@ async function workerPosts(db: Db, ids: string[] | null, since: string): Promise
         t,
         base,
         link,
+        social,
       ),
     );
   }
@@ -303,6 +313,7 @@ async function masterPosts(db: Db, ids: string[] | null, since: string): Promise
   const t = makeT("uz");
   const base = miniAppBaseUrl();
   const link = channelLink(base);
+  const social = channelSocial();
   const out = new Map<string, ChannelPost>();
   for (const m of rows) {
     out.set(
@@ -326,6 +337,7 @@ async function masterPosts(db: Db, ids: string[] | null, since: string): Promise
         t,
         base,
         link,
+        social,
       ),
     );
   }
@@ -400,7 +412,7 @@ async function runEntity(db: Db, entity: Entity, chatId: string, budget: number,
 
 /** Band qilingan yozuv bo'yicha kanalga yuborish va natijani yozish. true — kanal darajasidagi xato (qadam to'xtasin) */
 async function sendClaimed(db: Db, rowId: number, chatId: string, post: ChannelPost, res: AutopostResult): Promise<boolean> {
-  const sent = await sendChannelMessage({ chatId, html: post.html, button: post.button, photo: post.photo, caption: post.caption });
+  const sent = await sendChannelMessage({ chatId, html: post.html, button: post.button, extraButton: post.postButton, photo: post.photo, caption: post.caption });
   if (sent.ok) {
     await db.from("channel_posts").update({ status: "posted", message_id: sent.messageId, posted_at: new Date().toISOString(), error: null }).eq("id", rowId);
     res.posted += 1;
@@ -500,7 +512,7 @@ export async function refreshChannelPhoto(entity: Entity, id: string, version: s
     const photo = `${post.photo}${post.photo.includes("?") ? "&" : "?"}img=${encodeURIComponent(version)}`;
     let done = 0;
     for (const r of targets) {
-      if (await editChannelPhoto({ chatId: r.chat_id, messageId: r.message_id!, photo, caption: post.caption ?? post.html, button: post.button })) done += 1;
+      if (await editChannelPhoto({ chatId: r.chat_id, messageId: r.message_id!, photo, caption: post.caption ?? post.html, button: post.button, extraButton: post.postButton })) done += 1;
     }
     return done;
   } catch (e) {

@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-12-08 — Kanal posti: «📝 E'lon berish» tugmasi, kanal va Instagram havolasi
+
+Ega: «kanalga boradigan xabar tagida e'lon berish ham tursin — alohida tugma; kanal havolasi, keyin Instagram yozuvi,
+ostida Instagram havolasi».
+
+- Har bir kanal posti (vakansiya, ishchi, usta) ostida ikkinchi tugma «📝 E'lon berish» — o'sha turdagi e'lon joylashga
+  (`/post/vacancy`, `/post/worker`, `/ustalar/elon`; asosiy Mini App yoqilgan bo'lsa — Telegram ichida). Asosiy tugma
+  («Ariza qoldirish» / «📞 Bog'lanish») joyida.
+- Matn oxirida: «📢 Kanalimiz: @ish_topdim_uz» va «📸 Instagram: @ishtopdim» — bosiladigan havola. Manzillar Vercel'dagi
+  `SOCIAL_TELEGRAM_URL` / `SOCIAL_INSTAGRAM_URL` dan; sozlanmagani ko'rsatilmaydi. Uzun tavsif qisqaradi — izoh 1024 belgidan
+  oshmaydi. Rasm keyin almashganda ham ikkinchi tugma qoladi.
+
 ## 2026-12-08 — «Hali ish qidiryapsizmi?» (0104)
 
 Ega: «ishchilar o'zini e'lonini joyladimi — ish topmaguncha tursin e'lonlari» (tanlov: «Hali qidiryapsizmi?» eslatma).

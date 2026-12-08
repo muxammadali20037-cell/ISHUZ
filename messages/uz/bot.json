@@ -105,7 +105,10 @@
     "gender_age": "Jinsi: {gender} · Yoshi: {age}",
     "any": "farqi yo'q",
     "position": "Lavozim:",
-    "profession": "Kasbi:"
+    "profession": "Kasbi:",
+    "post_ad": "📝 E'lon berish",
+    "footer_telegram": "Kanalimiz: {handle}",
+    "footer_instagram": "Instagram: {handle}"
   },
   "owner_post": {
     "vacancy": "✅ <b>E'loningiz joylandi!</b>\n{title} — endi qidiruvda ko'rinadi, ish izlovchilar ko'radi.",

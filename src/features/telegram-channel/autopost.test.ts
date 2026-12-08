@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * Kanalga avtomatik e'lon (autopost.ts): har e'lon har kanalga bir marta, bir qadamda ko'pi bilan 4 ta, bloklangan muallif
@@ -152,6 +152,9 @@ describe("kanalga avtomatik e'lon", () => {
     expect(send.mock.calls[0]![0]).toMatchObject({ chatId: "@main", button: { text: "Ariza qoldirish", url: "https://ishuz.vercel.app/jobs/v-a" } });
     expect(send.mock.calls[0]![0]).toMatchObject({ photo: "https://ishuz.vercel.app/api/promo/vacancy/v-a?f=post", caption: expect.stringContaining("<b>") });
     expect(send.mock.calls[1]![0]).toMatchObject({ photo: "https://ishuz.vercel.app/api/promo/worker/w" });
+    // ega (2026-12-08): «📝 E'lon berish» — alohida tugma (o'sha turdagi e'lon joylashga)
+    expect(send.mock.calls[0]![0]).toMatchObject({ extraButton: { text: "📝 E'lon berish", url: "https://ishuz.vercel.app/post/vacancy" } });
+    expect(send.mock.calls[1]![0]).toMatchObject({ extraButton: { text: "📝 E'lon berish", url: "https://ishuz.vercel.app/post/worker" } });
     expect(tables.channel_posts!.map((r) => r.status)).toEqual(["posted", "posted"]);
     expect(await runChannelAutopost()).toMatchObject({ posted: 0 });
     expect(send).toHaveBeenCalledTimes(2);
@@ -409,5 +412,20 @@ describe("ishchi e'loni matnidagi ✅ bandlar (kanal uchun)", () => {
     expect(aboutNotes("Oshpaz sifatida ish qidiryapman.\n\n✅ Erkak, 28 yosh\n✅ Tel: 90 123 45 67\n✅ t.me/xyz\n✅ Obed tekin")).toEqual(["Erkak, 28 yosh", "Obed tekin"]);
     expect(aboutNotes(null)).toEqual([]);
     expect(aboutNotes(Array.from({ length: 9 }, (_, i) => `✅ Band ${i}`).join("\n"))).toHaveLength(6);
+  });
+});
+
+describe("kanal posti ostida rasmiy sahifalar (ega, 2026-12-08)", () => {
+  afterEach(() => {
+    delete env.SOCIAL_TELEGRAM_URL;
+    delete env.SOCIAL_INSTAGRAM_URL;
+  });
+  it("Vercel'da sozlangan kanal va Instagram havolasi har post oxirida; sozlanmagan bo'lsa — yo'q", async () => {
+    env.SOCIAL_TELEGRAM_URL = "https://t.me/ish_topdim_uz";
+    env.SOCIAL_INSTAGRAM_URL = "https://www.instagram.com/ishtopdim/";
+    tables.vacancies = [vacancy("a")];
+    await runChannelAutopost();
+    const html = (send.mock.calls[0]![0] as { html: string }).html;
+    expect(html.split("\n").slice(-2)).toEqual(['📢 <a href="https://t.me/ish_topdim_uz">Kanalimiz: @ish_topdim_uz</a>', '📸 <a href="https://www.instagram.com/ishtopdim/">Instagram: @ishtopdim</a>']);
   });
 });

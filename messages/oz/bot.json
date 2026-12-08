@@ -105,7 +105,10 @@
     "gender_age": "Жинси: {gender} · Ёши: {age}",
     "any": "фарқи йўқ",
     "position": "Лавозим:",
-    "profession": "Касби:"
+    "profession": "Касби:",
+    "post_ad": "📝 Эълон бериш",
+    "footer_telegram": "Каналимиз: {handle}",
+    "footer_instagram": "Instagram: {handle}"
   },
   "owner_post": {
     "vacancy": "✅ <b>Эълонингиз жойланди!</b>\n{title} — энди қидирувда кўринади, иш изловчилар кўради.",
