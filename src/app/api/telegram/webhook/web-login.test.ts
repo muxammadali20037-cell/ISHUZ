@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 /**
@@ -61,6 +61,10 @@ const post = async (body: unknown) => {
 };
 
 describe("telegram webhook: kodsiz kirish tasdig'i", () => {
+  // route og'ir modul: to'liq to'plamda birinchi import 5 s dan oshib, birinchi test vaqti tugardi (2026-12-08) — oldindan yuklanadi
+  beforeAll(async () => {
+    await import("./route");
+  }, 60_000);
   beforeEach(() => {
     vi.clearAllMocks();
     rpc.mockImplementation(okRpc);

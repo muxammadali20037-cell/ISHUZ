@@ -15,6 +15,9 @@ import { formatSalaryWithPeriod } from "@/lib/format/core";
  * "kanalda nomer ustiga bossa telefon qilishga o'tsin — raqamlarni qo'shib yozish kerak"): raqam bo'shliqsiz, xalqaro
  * ko'rinishda (+998901234567) — Telegram uni bosiladigan raqamga aylantiradi, bosilsa qo'ng'iroq.
  * Erkin matndagi (sarlavha, tavsif) telefon, @nik, havola va email olib tashlanadi — raqam faqat rozilik maydonidan.
+ *
+ * Post ostida (ega, 2026-12-08): ikkinchi tugma «📝 E'lon berish» (o'sha turdagi e'lon joylashga) va oxirgi qatorlarda
+ * rasmiy kanal hamda Instagram havolasi (Vercel SOCIAL_*_URL; sozlanmagani ko'rsatilmaydi).
  */
 export type T = (key: string, params?: Record<string, string | number>) => string;
 
@@ -84,6 +87,8 @@ export interface ChannelPost {
   /** to'liq matn — rasmsiz xabar (yoki rasm ketmasa) */
   html: string;
   button: { text: string; url: string };
+  /** ikkinchi tugma — «📝 E'lon berish» (ega, 2026-12-08: "tagda e'lon berish ham tursin — alohida tugma") */
+  postButton?: { text: string; url: string };
   /** rasm manzili (Telegram o'zi yuklab oladi) va rasm ostidagi matn (to'liq — html bilan bir xil, ≤ 1024) */
   photo?: string;
   caption?: string;
@@ -139,7 +144,36 @@ function phoneTail(phones: string[], t: T): string[] {
   return list.length ? ["", `📞 ${escapeHtml(t("bot.channel.phone", { value: list.join(", ") }))}`] : [];
 }
 
-export function vacancyPost(d: VacancyPostData, t: T, base: string, link: LinkFn = (p) => `${base}${p}`): ChannelPost {
+/** rasmiy sahifa (Vercel SOCIAL_*_URL; lib/social.ts) — kanal posti ostida havola sifatida */
+export interface ChannelSocial {
+  key: "telegram" | "instagram" | "facebook";
+  href: string;
+  handle: string | null;
+}
+
+/**
+ * Post oxiri (ega, 2026-12-08: "kanal havolasi, keyin Instagram yozuvi — ostida Instagram havolasi"):
+ *   📢 Kanalimiz: @ish_topdim_uz
+ *   📸 Instagram: @ishtopdim
+ * Faqat egasi sozlagan sahifalar (sozlanmagani — qator yo'q, soxta havola yo'q).
+ */
+export function socialFooter(social: ChannelSocial[], t: T): string[] {
+  const line = (key: "telegram" | "instagram", icon: string) => {
+    const s = social.find((x) => x.key === key && x.href.startsWith("https://"));
+    if (!s) return null;
+    const label = t(`bot.channel.footer_${key}`, { handle: s.handle ?? "" }).replace(/:\s*$/, "").trim();
+    return `${icon} <a href="${escapeHtml(s.href)}">${escapeHtml(label)}</a>`;
+  };
+  const lines = [line("telegram", "📢"), line("instagram", "📸")].filter((l): l is string => !!l);
+  return lines.length ? ["", ...lines] : [];
+}
+
+/** «📝 E'lon berish» — o'sha turdagi e'lon joylash sahifasiga (ko'rgan odam o'zinikini ham joylasin) */
+function postButton(t: T, link: LinkFn, path: string): { text: string; url: string } {
+  return { text: t("bot.channel.post_ad"), url: link(path) };
+}
+
+export function vacancyPost(d: VacancyPostData, t: T, base: string, link: LinkFn = (p) => `${base}${p}`, social: ChannelSocial[] = []): ChannelPost {
   const salary = formatSalaryWithPeriod(
     { from: d.salaryFrom, to: d.salaryTo, type: d.salaryType, negotiable: d.negotiable },
     "uz",
@@ -163,7 +197,7 @@ export function vacancyPost(d: VacancyPostData, t: T, base: string, link: LinkFn
     `👤 ${escapeHtml(t("bot.channel.gender_age", { gender: d.gender ?? t("bot.channel.any"), age: d.age ?? t("bot.channel.any") }))}`,
     step == null ? null : `🧰 ${escapeHtml(step === 0 ? t("bot.channel.no_experience") : t("bot.channel.experience", { value: t(`enums.experience_min_months.${step}`) }))}`,
   ].filter((l) => l !== null);
-  const tail = phoneTail(d.phone ? [d.phone] : [], t);
+  const tail = [...phoneTail(d.phone ? [d.phone] : [], t), ...socialFooter(social, t)];
   // tavsif — qolgan joyga sig'guncha (escape kengaytirishi uchun zaxira: belgi soni ~1.2×)
   const used = [...head, ...tail].join("\n").length + 2;
   const room = Math.floor((CAPTION_MAX - used) / 1.2);
@@ -173,12 +207,13 @@ export function vacancyPost(d: VacancyPostData, t: T, base: string, link: LinkFn
   return {
     html,
     button: { text: t("bot.channel.apply"), url: link(`/jobs/${encodeURIComponent(d.slug)}`) },
+    postButton: postButton(t, link, "/post/vacancy"),
     photo: `${base}/api/promo/vacancy/${encodeURIComponent(d.slug)}?f=post`,
-    caption: html.length <= CAPTION_MAX ? html : `<b>${escapeHtml(title)}</b>`,
+    caption: html.length <= CAPTION_MAX ? html : [`<b>${escapeHtml(title)}</b>`, ...socialFooter(social, t)].join("\n"),
   };
 }
 
-export function workerPost(d: WorkerPostData, t: T, base: string, link: LinkFn = (p) => `${base}${p}`): ChannelPost {
+export function workerPost(d: WorkerPostData, t: T, base: string, link: LinkFn = (p) => `${base}${p}`, social: ChannelSocial[] = []): ChannelPost {
   const salary = d.salary
     ? formatSalaryWithPeriod({ from: d.salary, to: null, type: d.salaryType, negotiable: false }, "uz", salaryLabels(t), (type) => t(`enums.salary_type_suffix.${type}`))
     : t("bot.channel.negotiable");
@@ -197,6 +232,7 @@ export function workerPost(d: WorkerPostData, t: T, base: string, link: LinkFn =
     ...(d.notes?.length ? ["", ...d.notes.map((n) => `✅ ${escapeHtml(n)}`)] : []),
     "",
     `📞 ${escapeHtml(t("bot.channel.contact_on_site"))}`,
+    ...socialFooter(social, t),
   ];
   const html = lines.filter((l) => l !== null).join("\n");
   // Mini App havolasida (t.me/…?startapp=) # bo'lmaydi — e'lon sahifasi; oddiy havolada — to'g'ri raqam ochish bo'limiga
@@ -204,9 +240,10 @@ export function workerPost(d: WorkerPostData, t: T, base: string, link: LinkFn =
   return {
     html,
     button: { text: t("bot.channel.contact"), url: url.startsWith(base) ? `${url}#contact` : url },
+    postButton: postButton(t, link, "/post/worker"),
     // rasm — vakansiyadagidek (ega, 2026-11-17: "e'lon joylandimi — shunaqa rasm bo'lib kelsin"): kasbi, tajriba, joyi, maosh
     photo: `${base}/api/promo/worker/${d.id}`,
-    caption: html.length <= CAPTION_MAX ? html : `<b>${escapeHtml(sanitizeLine(d.profession, 80))}</b>`,
+    caption: html.length <= CAPTION_MAX ? html : [`<b>${escapeHtml(sanitizeLine(d.profession, 80))}</b>`, ...socialFooter(social, t)].join("\n"),
   };
 }
 
@@ -215,7 +252,7 @@ export function workerPost(d: WorkerPostData, t: T, base: string, link: LinkFn =
  * telefon YO'Q — ishchi e'lonidagidek (ega, 2026-11-22: raqam saytda ochiladi): "📞 Bog'lanish" — saytdagi e'longa.
  * Rasm — e'lon rasmi (AI) yoki ustaning birinchi ish namunasi; ikkalasi ham yo'q — rasmsiz xabar.
  */
-export function masterPost(d: MasterPostData, t: T, base: string, link: LinkFn = (p) => `${base}${p}`): ChannelPost {
+export function masterPost(d: MasterPostData, t: T, base: string, link: LinkFn = (p) => `${base}${p}`, social: ChannelSocial[] = []): ChannelPost {
   const other = d.categorySlug === "other";
   const title = sanitizeLine(d.title, 100);
   // "Boshqa xizmatlar" — umumiy nom; sarlavha — ustaning o'z yozgani ("Tokar")
@@ -237,7 +274,7 @@ export function masterPost(d: MasterPostData, t: T, base: string, link: LinkFn =
     d.experienceYears && d.experienceYears > 0 ? `🧰 ${escapeHtml(t("bot.channel.master_experience", { value: d.experienceYears }))}` : null,
     price ? `💰 ${escapeHtml(t("bot.channel.master_price", { value: price }))}` : null,
   ].filter((l) => l !== null);
-  const tail = ["", `📞 ${escapeHtml(t("bot.channel.contact_on_site"))}`];
+  const tail = ["", `📞 ${escapeHtml(t("bot.channel.contact_on_site"))}`, ...socialFooter(social, t)];
   const used = [...head, ...tail].join("\n").length + 2;
   const room = Math.floor((CAPTION_MAX - used) / 1.2);
   // avtomatik tavsif ("Santexnik: Kran almashtirish. Hudud: …" — usta o'zi yozmagan) — takror, tashlanadi
@@ -248,6 +285,7 @@ export function masterPost(d: MasterPostData, t: T, base: string, link: LinkFn =
   return {
     html,
     button: { text: t("bot.channel.contact"), url: url.startsWith(base) ? `${url}#contact` : url },
-    ...(d.photo ? { photo: d.photo, caption: html.length <= CAPTION_MAX ? html : `<b>${escapeHtml(category)}</b>` } : {}),
+    postButton: postButton(t, link, "/ustalar/elon"),
+    ...(d.photo ? { photo: d.photo, caption: html.length <= CAPTION_MAX ? html : [`<b>${escapeHtml(category)}</b>`, ...socialFooter(social, t)].join("\n") } : {}),
   };
 }

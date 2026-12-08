@@ -145,14 +145,22 @@ export function isChannelLevelError(description: string): boolean {
  * Kanalda allaqachon chiqqan postning rasmini almashtirish (e'lon rasmi keyin tayyor bo'lganda): matn va tugma o'sha-o'sha.
  * Rasm manzili yangi bo'lishi kerak (Telegram manzil bo'yicha keshlaydi). Faqat rasmli post bo'lsa ishlaydi.
  */
-export async function editChannelPhoto(input: { chatId: string; messageId: number; photo: string; caption: string; button: { text: string; url: string } }): Promise<boolean> {
+export async function editChannelPhoto(input: {
+  chatId: string;
+  messageId: number;
+  photo: string;
+  caption: string;
+  button: { text: string; url: string };
+  /** «📝 E'lon berish» — rasm almashganda ham qolsin */
+  extraButton?: { text: string; url: string };
+}): Promise<boolean> {
   const r = await tg<unknown>(
     "editMessageMedia",
     {
       chat_id: input.chatId,
       message_id: input.messageId,
       media: { type: "photo", media: input.photo, caption: input.caption, parse_mode: "HTML" },
-      reply_markup: { inline_keyboard: [[{ text: input.button.text, url: input.button.url }]] },
+      reply_markup: { inline_keyboard: [[{ text: input.button.text, url: input.button.url }], ...(input.extraButton ? [[{ text: input.extraButton.text, url: input.extraButton.url }]] : [])] },
     },
     40_000,
   );
@@ -167,8 +175,11 @@ export async function sendChannelMessage(input: {
   caption?: string;
   /** shaxsiy chat (e'lon egasiga): tugma ilovani Telegram ichida ochadi (kanalda web_app tugmasi ishlamaydi) */
   webApp?: boolean;
+  /** ikkinchi qatordagi tugma — kanal postida «📝 E'lon berish» (ega, 2026-12-08) */
+  extraButton?: { text: string; url: string };
 }): Promise<{ ok: true; messageId: number } | { ok: false; description: string; channelLevel: boolean }> {
-  const reply_markup = { inline_keyboard: [[input.webApp ? { text: input.button.text, web_app: { url: input.button.url } } : { text: input.button.text, url: input.button.url }]] };
+  const main = input.webApp ? { text: input.button.text, web_app: { url: input.button.url } } : { text: input.button.text, url: input.button.url };
+  const reply_markup = { inline_keyboard: [[main], ...(input.extraButton ? [[{ text: input.extraButton.text, url: input.extraButton.url }]] : [])] };
   const caption = input.caption ?? input.html;
   if (input.photo && caption.length <= 1024) {
     // rasmni Telegram saytdan o'zi yuklaydi (chizish 1–3 s) — kutish uzunroq

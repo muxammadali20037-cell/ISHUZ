@@ -105,7 +105,10 @@
     "gender_age": "Пол: {gender} · Возраст: {age}",
     "any": "не важно",
     "position": "Должность:",
-    "profession": "Профессия:"
+    "profession": "Профессия:",
+    "post_ad": "📝 Разместить объявление",
+    "footer_telegram": "Наш канал: {handle}",
+    "footer_instagram": "Instagram: {handle}"
   },
   "owner_post": {
     "vacancy": "✅ <b>Ваше объявление опубликовано!</b>\n{title} — теперь его видят соискатели в поиске.",

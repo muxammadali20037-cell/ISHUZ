@@ -48,6 +48,12 @@ describe("kanalga e'lon yuborish", () => {
     expect(calls[1]!.body.reply_markup).toEqual(KEYBOARD);
   });
 
+  it("«📝 E'lon berish» — ikkinchi qatorda alohida tugma (ega, 2026-12-08)", async () => {
+    const POST = { text: "📝 E'lon berish", url: "https://ishuz.vercel.app/post/vacancy" };
+    await sendChannelMessage({ chatId: "@kanal", html: "<b>Oshpaz</b>", caption: "<b>Oshpaz</b>", photo: "https://x/p.png", button: BUTTON, extraButton: POST });
+    expect(calls[0]!.body.reply_markup).toEqual({ inline_keyboard: [[BUTTON], [POST]] });
+  });
+
   it("rasmsiz e'lon (ishchi) — oddiy matn", async () => {
     await sendChannelMessage({ chatId: "@kanal", html: "<b>Oshpaz</b>", button: BUTTON });
     expect(calls.map((c) => c.method)).toEqual(["sendMessage"]);

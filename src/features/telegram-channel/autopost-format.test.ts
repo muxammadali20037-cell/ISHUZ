@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeT } from "@/lib/i18n/translate";
-import { dialable, masterPost, sanitizeLine, sanitizeText, vacancyPost, workerPost } from "./autopost-format";
+import { dialable, masterPost, sanitizeLine, sanitizeText, socialFooter, vacancyPost, workerPost, type ChannelSocial } from "./autopost-format";
 
 const t = makeT("uz");
 const BASE = "https://ishuz.vercel.app";
@@ -224,5 +224,55 @@ describe("kanal: usta e'loni (ega, 2026-11-24: ishchi e'lonlari kanaliga)", () =
   it("Mini App havolasi — # siz", () => {
     const p = masterPost(base, t, BASE, (path) => `https://t.me/bot?startapp=${encodeURIComponent(path)}`);
     expect(p.button.url).toBe("https://t.me/bot?startapp=%2Fustalar%2Fsantexnik-abc123");
+  });
+});
+
+/**
+ * Ega (2026-12-08): "kanalga boradigan xabar tagida «E'lon berish» ham tursin — alohida tugma; kanal havolasi, keyin
+ * Instagram yozuvi — ostida Instagram havolasi". Havolalar — egasi sozlagan SOCIAL_*_URL (soxta havola yo'q).
+ */
+describe("kanal posti: «📝 E'lon berish» tugmasi va kanal/Instagram havolalari", () => {
+  const SOCIAL: ChannelSocial[] = [
+    { key: "telegram", href: "https://t.me/ish_topdim_uz", handle: "@ish_topdim_uz" },
+    { key: "instagram", href: "https://www.instagram.com/ishtopdim/", handle: "@ishtopdim" },
+    { key: "facebook", href: "https://facebook.com/x", handle: "@x" },
+  ];
+  const FOOTER = ["", '📢 <a href="https://t.me/ish_topdim_uz">Kanalimiz: @ish_topdim_uz</a>', '📸 <a href="https://www.instagram.com/ishtopdim/">Instagram: @ishtopdim</a>'];
+  const vac = { slug: "oshpaz-x1", title: "Oshpaz", company: null, place: "Toshkent", remote: false, salaryFrom: 5_000_000, salaryTo: null, salaryType: "monthly", negotiable: false, schedule: null, profession: null };
+  const worker = { id: "0b9c8a3e-1f2d-4c5b-9a8e-7d6c5b4a3f21", profession: "Oshpaz", headline: null, place: "Toshkent", experience: null, salary: null, salaryType: null, schedules: [] };
+  const master = { slug: "santexnik-abc123", category: "Santexnik", title: "Santexnik", services: [], place: "Toshkent", experienceYears: null, priceFrom: null, priceTo: null, negotiable: true, photo: "https://x/p.jpg" };
+
+  it("havolalar post oxirida: kanal, keyin Instagram; Facebook qo'shilmaydi", () => {
+    expect(socialFooter(SOCIAL, t)).toEqual(FOOTER);
+    const p = vacancyPost({ ...vac, phone: "+998901234567" }, t, BASE, undefined, SOCIAL);
+    expect(p.html.split("\n").slice(-5)).toEqual(["", "📞 Tel: +998901234567", ...FOOTER]);
+    expect(p.caption).toBe(p.html);
+    expect(workerPost(worker, t, BASE, undefined, SOCIAL).html.split("\n").slice(-3)).toEqual(FOOTER);
+    expect(masterPost(master, t, BASE, undefined, SOCIAL).caption!.split("\n").slice(-3)).toEqual(FOOTER);
+  });
+
+  it("sozlanmagan sahifa — qatori yo'q; nomi aniqlanmasa — faqat «Kanalimiz»; havoladagi qo'shtirnoq xavfsiz", () => {
+    expect(socialFooter([], t)).toEqual([]);
+    expect(socialFooter([{ key: "instagram", href: "https://www.instagram.com/ishtopdim/", handle: "@ishtopdim" }], t)).toEqual(["", FOOTER[2]]);
+    expect(socialFooter([{ key: "telegram", href: "https://t.me/+abc", handle: null }], t)).toEqual(["", '📢 <a href="https://t.me/+abc">Kanalimiz</a>']);
+    expect(socialFooter([{ key: "telegram", href: 'https://t.me/a"b', handle: null }], t)[1]).toContain('href="https://t.me/a&quot;b"');
+    expect(socialFooter([{ key: "telegram", href: "http://t.me/x", handle: "@x" }], t)).toEqual([]);
+    // havolasiz chaqiruv (eski) — post o'zgarmaydi
+    expect(vacancyPost(vac, t, BASE).html).not.toContain("<a href");
+  });
+
+  it("«📝 E'lon berish» — alohida tugma, o'sha turdagi e'lon joylashga (Mini App yoqilgan bo'lsa — Telegram ichida)", () => {
+    expect(vacancyPost(vac, t, BASE).postButton).toEqual({ text: "📝 E'lon berish", url: `${BASE}/post/vacancy` });
+    expect(workerPost(worker, t, BASE).postButton).toEqual({ text: "📝 E'lon berish", url: `${BASE}/post/worker` });
+    expect(masterPost(master, t, BASE).postButton).toEqual({ text: "📝 E'lon berish", url: `${BASE}/ustalar/elon` });
+    const mini = (path: string) => `https://t.me/ishberuvchi_bot?startapp=${encodeURIComponent(path)}`;
+    expect(workerPost(worker, t, BASE, mini).postButton!.url).toBe(mini("/post/worker"));
+  });
+
+  it("uzun tavsif — havolalar ham sig'adi, izoh 1024 belgidan oshmaydi", () => {
+    const long = vacancyPost({ ...vac, description: "Juda uzun matn. ".repeat(200), phone: "+998901234567" }, t, BASE, undefined, SOCIAL);
+    expect(long.caption!.length).toBeLessThanOrEqual(1024);
+    expect(long.caption!.endsWith(FOOTER.slice(1).join("\n"))).toBe(true);
+    expect(long.caption).toContain("📞 Tel: +998901234567");
   });
 });
