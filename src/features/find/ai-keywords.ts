@@ -1,3 +1,5 @@
+import { isNoiseWord } from "./noise-words";
+
 /**
  * AI qidiruvning oxirgi chorasi: matndan kasb aniqlanmasa (kasblar ro'yxatida yo'q so'z, kompaniya nomi, erkin lavozim),
  * e'lon matnlari (sarlavha, tavsif, kompaniya nomi) bo'yicha qidirish uchun kalit so'zlar ajratiladi.
@@ -29,6 +31,8 @@ const STOP = new Set(
     "работа работу работы работать ищу ищем нужна нужен нужно нужны требуется требуются есть для или вакансия вакансии вакансию",
     "хочу найти найди найдите мне меня где как рядом возле зарплата зарплатой оклад опыт опыта без опытом привет здравствуйте пожалуйста",
     "сотрудник сотрудника работник работника человек",
+    // o'zini tanishtirgan gapdagi to'ldiruvchilar (2026-12-09)
+    "nima oshiq oshik ortiq нима ошик ошиқ ортиқ йилдан yildan",
     // inglizcha
     "job jobs work working need needs looking for find want the and with near nearby salary experience without please hello worker employee",
     // pul birliklari
@@ -68,7 +72,8 @@ export function textKeywords(text: string, placeNames: string[] = [], limit = 4)
   const words = normalize(text)
     .split(/[^\p{L}']+/u)
     .map((w) => w.replace(/^'+|'+$/g, ""))
-    .filter((w) => w.length >= 3 && !STOP.has(w) && !places.some((p) => w.startsWith(p)));
+    // fe'l va familiya ("пиширганман", "Каримова") — kalit so'z emas (noise-words.ts, 2026-12-09)
+    .filter((w) => w.length >= 3 && !STOP.has(w) && !places.some((p) => w.startsWith(p)) && !isNoiseWord(w));
   const unique = [...new Set(words)].sort((a, b) => b.length - a.length);
   const out: string[] = [];
   for (const w of unique) {

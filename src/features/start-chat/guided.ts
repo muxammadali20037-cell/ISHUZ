@@ -12,7 +12,7 @@ import type { PostAnswers, PostChoice, PostExperience } from "@/features/find/qu
 import { chooseMode } from "@/features/mode/actions";
 import type { AppMode } from "@/features/mode/mode";
 import { NO_FILTERS, type QuickOption } from "@/features/find/quick-types";
-import { answerPlace, draftFromForm, isAnyProfession, nextAsk, withPlace, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, type AiPart, type Ask, type Draft, type Msg, type Role } from "./guided-logic";
+import { answerPlace, draftFromForm, isAnyProfession, nextAsk, withPlace, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, type AiPart, type Ask, type Draft, type Msg, type Role } from "./guided-logic";
 import type { ChatProfession } from "./actions";
 import { isPostAsk, matchRegion, nextPostAsk, parseExperience, parseName, parsePhone, postAnswers, postDraftFromForm, postExtraKey, withProfession, type PostAsk, type PostDraft } from "./post-logic";
 import { WORKER_EXTRA_OPTIONS, parseWorkerAge, parseWorkerExtra, parseWorkerGender, type WorkerExtraKey, type WorkerGender } from "@/features/post/requirements";
@@ -194,7 +194,7 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
       kind: "ask",
       ask: a,
       mode: r,
-      word: a === "profession" && !d.nodeId && d.profession.trim() ? shownWord(d.profession, d.text) : undefined,
+      word: a === "profession" ? unknownWord(d) : undefined,
       profession: a === "role" ? d.profession.trim() || undefined : undefined,
       options: a === "place" && r ? placeChoices(d.places, r) : undefined,
     });
