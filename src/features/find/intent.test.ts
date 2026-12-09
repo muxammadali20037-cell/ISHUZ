@@ -99,6 +99,25 @@ describe("professionCandidates", () => {
     expect(c).not.toContain("opit");
     expect(c).not.toContain("zarplata");
   });
+  it("o'zini tanishtirgan uzun gap (ism, sana, shahar, nima qilgani): kasb so'zlari ro'yxatda, fe'l va familiya yo'q", () => {
+    // ega, 2026-12-09 (skrinshot): "…somsa va tortlar pishirganman" — 14 ta nomzod ism, shahar, kafe nomi bilan to'lib,
+    // "somsa", "tort" umuman qidirilmagan. Matn — o'xshash, to'qilgan (haqiqiy shaxs ma'lumoti emas).
+    const cyr = professionCandidates("Каримова Дилноза 1985.12.03 Москвада 10 йилдан ошик ишладим Восточная кафеда Слаённый сомса ва тортлар пиширганман нима");
+    expect(cyr).toEqual(expect.arrayContaining(["somsa", "tort"]));
+    for (const w of ["karimova", "karimov", "каримов", "ishladim", "pishirganman", "пиширганман", "nima", "oshik", "йилдан"]) expect(cyr).not.toContain(w);
+    // "keyin" ("Ta'mirdan keyingi tozalash ustasi" ga o'xshab qolardi), "endi", "bo'ladi" — kasb emas
+    const filler = professionCandidates("Moskvada 10 yildan oshiq ishladim, keyin uyda o'tirdim, endi nima qilsam bo'ladi");
+    for (const w of ["keyin", "endi", "qilsam", "bo'ladi", "o'tirdim", "ishladim"]) expect(filler).not.toContain(w);
+    expect(cyr.length).toBeLessThanOrEqual(22);
+    const lat = professionCandidates("Aliyeva Malika 1990 yil Toshkentda 5 yil enagaman bolalarga qarardim, ish kerak");
+    expect(lat).toEqual(expect.arrayContaining(["enagaman", "enaga"]));
+    expect(lat).not.toContain("aliyeva");
+    expect(lat).not.toContain("qarardim");
+  });
+  it("qisqa so'rovda fe'l/familiya filtri ishlamaydi (o'zgarish faqat uzun gapda)", () => {
+    expect(professionCandidates("Karimova kerak")).toEqual(["karimova", "karimov"]);
+    expect(professionCandidates("Oshpaz kerak")).toEqual(["oshpaz"]);
+  });
   it("uzun gapda ham ikki so'zli kasb qoladi", () => {
     const c = professionCandidates("Menga Toshkentda yuk mashinasi haydovchisi sifatida ish kerak, tajribam 5 yil");
     expect(c).toEqual(expect.arrayContaining(["haydovchisi", "yuk mashinasi"]));

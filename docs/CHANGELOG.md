@@ -1,5 +1,19 @@
 # O'zgarishlar jurnali
 
+## 2026-12-09 — Qidiruv: o'zini tanishtirgan uzun matndan ham kasb topiladi
+
+Ega skrinshoti: ishchi Qidiruvga o'zi haqida yozgan (ism, tug'ilgan sana, "Moskvada 10 yildan oshiq ishladim … somsa va
+tortlar pishirganman nima"). Javob: «пиширганман» degan kasbni tushunmadim.
+
+- Sabab: uzun gapda kasb nomzodlari 14 ta bilan cheklangan — ism, shahar va kafe nomi ro'yxatni to'ldirib, «somsa», «tort»
+  umuman qidirilmagan; tushunilmagan so'z sifatida eng uzun so'z (fe'l) ko'rsatilgan.
+- `find/noise-words.ts`: fe'l shakllari (-dim, -ganman, -yapman, -moqdaman…) kasb nomzodi emas; uzun gapda familiya
+  (-ova, -eva, -ovna…) ham. To'ldiruvchi so'zlar (nima, oshiq, keyin, endi…) — lotin va kirillda.
+- Uzun gapda nomzodlar 22 tagacha. Natija (lokal, AI'siz): «Somsa ustasi».
+- «X degan kasbni tushunmadim» — faqat qisqa so'rovda (≤ 6 so'z); uzun gapda oddiy savol «Kasbingiz qanday?».
+- AI tahlilchisiga: matn odamning o'zi haqidagi hikoyasi bo'lishi mumkin — ish qidiradi, kasb — qilgan ishiga mos;
+  ism, sana, telefon e'tiborga olinmaydi; xorijdagi sobiq ish joyi — qidiruv hududi emas.
+
 ## 2026-12-09 — E'lon berishdan oldingi tanlov oynasi: reklama sahifasi ko'rinishi
 
 Ega: «shu oyna borku menga xunuk ko'rinyapti» (`/post/worker` — Instagram reklamasidan kelganlarning birinchi ekrani).

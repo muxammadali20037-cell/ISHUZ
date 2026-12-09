@@ -99,6 +99,18 @@ export function shownWord(word: string, text: string): string {
   return i >= 0 ? text.slice(i, i + w.length) : w;
 }
 
+/**
+ * «X degan kasbni tushunmadim» — faqat qisqa so'rovda (kasbni o'zi yozgan: "kosmonavt kerak"). Uzun gapda (o'zini
+ * tanishtirish: ism, sana, qayerda ishlagani) tasodifiy so'z ko'rsatilmaydi — oddiy savol "Qanday ish qidiryapsiz?"
+ * (ega, 2026-12-09: "…tortlar пиширганман нима" — «пиширганман» degan kasbni tushunmadim, deb javob berilgan)
+ */
+export const UNKNOWN_WORD_MAX_WORDS = 6;
+export function unknownWord(d: Pick<Draft, "nodeId" | "profession" | "text">): string | undefined {
+  if (d.nodeId || !d.profession.trim()) return undefined;
+  if (normalizeText(d.text).split(" ").filter(Boolean).length > UNKNOWN_WORD_MAX_WORDS) return undefined;
+  return shownWord(d.profession, d.text);
+}
+
 export function draftFromForm(form: QuickForm): Draft {
   return {
     text: form.text,

@@ -33,3 +33,11 @@ describe("textKeywords — e'lon matnlari bo'yicha qidiruv uchun kalit so'zlar",
     expect(textKeywords("ab cd")).toEqual([]);
   });
 });
+
+describe("textKeywords: fe'l va familiya kalit so'z emas (2026-12-09)", () => {
+  it("«пиширганман» kabi fe'l va «Каримова» kabi familiya tanlanmaydi", () => {
+    const k = textKeywords("Каримова Дилноза 1985.12.03 Москвада 10 йилдан ошик ишладим Восточная кафеда Слаённый сомса ва тортлар пиширганман нима", [], 6);
+    for (const w of ["пиширганман", "ишладим", "каримова", "нима", "ошик", "йилдан"]) expect(k).not.toContain(w);
+    expect(textKeywords("pishirganman qarardim ishladim")).toEqual([]);
+  });
+});

@@ -1,4 +1,5 @@
 import { normalizeText } from "@/features/search/understand";
+import { isNoiseWord, isSurnameWord, isVerbWord } from "./noise-words";
 import { fixManagerTypo } from "./manager-family";
 
 export type FindMode = "jobs" | "workers";
@@ -88,13 +89,21 @@ const STOP = new Set(
     "tajriba tajribam tajribasi tajribasiz kamida oylik maosh maoshi million ming so'm som sum yil yildan kun kunlik " +
     "hafta haftasiga haftada tuman tumani tumanida bo'lsa bolsa bo'lsin mumkin gacha sifatida ishlayman " +
     "opit opita opitom goda god let zarplata zarplatoy oklad tisyach mln rayon rayona rayone ryadom ili gde xochu rabotat " +
-    "mojno jelatelno nedelyu nedelya dney chasov"
+    "mojno jelatelno nedelyu nedelya dney chasov " +
+    // o'zini tanishtirgan uzun gapdagi to'ldiruvchilar ("10 yildan oshiq ishladim … nima?") — 2026-12-09
+    "nima nimaga nimadir oshiq oshik ortiq ortik ko'p kop ko'proq koproq qanaqa qanday keyin endi hozir oldin avval " +
+    "qilsam bo'ladi boladi"
   ).split(" "),
 );
 
 /** Uzun gap: bundan ko'p so'z qolsa, avval bitta so'zlar (ular kesilib qolmasin), keyin ikki so'zli bo'laklar */
 const LONG_TEXT_WORDS = 4;
 const MAX_CANDIDATES = 14;
+/**
+ * Uzun gapda (o'zini tanishtirish: ism, sana, shahar, ish joyi, nima qilgani) kasb so'zi oxirroqda keladi — ro'yxat
+ * kengroq (2026-12-09: "…somsa va tortlar pishirganman" — 14 ta nomzod ism, shahar va kafe nomi bilan to'lib qolardi)
+ */
+const MAX_CANDIDATES_LONG = 22;
 
 /** Qo'shimchalar: "buxgalterlik" → "buxgalter", "haydovchilar" → "haydovchi", "Toshkentda" → "toshkent" */
 // "-man/-miz" (kesim: "instruktorman" — "men instruktorman", "oshpazmiz") ham — o'zak bilan birga asl so'z ham qidiriladi
@@ -126,16 +135,18 @@ const CYR_STOP = new Set(
     "мен менга мени менинг сен сиз биз бизга улар я мне меня мой моя мы вы салом ассалому алайкум здравствуйте привет " +
     // to'ldiruvchi so'zlar (yuqoridagi STOP bilan bir xil sabab)
     "опыт опыта опытом года год лет зарплата зарплатой оклад тысяч млн район района районе рядом или где хочу работать " +
-    "можно желательно неделю неделя дней часов тажриба тажрибам ойлик маош минг сўм йил кун ҳафта ҳафтасига туман тумани бўлса камида"
+    "можно желательно неделю неделя дней часов тажриба тажрибам ойлик маош минг сўм йил кун ҳафта ҳафтасига туман тумани бўлса камида " +
+    // o'zini tanishtirgan uzun gapdagi to'ldiruvchilar (2026-12-09)
+    "йилдан ошик ошиқ ортиқ нима нимага кўп кўпроқ қанақа кейин энди ҳозир олдин аввал қилсам бўлади"
   ).split(" "),
 );
 // "-ман/-миз" (кесим: "ўқитувчиман") — ўзаги ҳам қидирилади
 const CYR_SUFFIXES = ["ами", "ями", "ого", "ему", "ман", "миз", "ом", "ем", "ой", "ей", "ах", "ях", "ам", "ям", "а", "я", "у", "ю", "ы", "и", "е"];
 
-function cyrillicCandidates(text: string): string[] {
+function cyrillicCandidates(text: string, skip: (w: string) => boolean = () => false): string[] {
   const out: string[] = [];
   for (const w of text.toLowerCase().split(/[^\p{L}'ʻ’-]+/u)) {
-    if (w.length < 3 || !/[а-яёўқғҳ]/.test(w) || CYR_STOP.has(w)) continue;
+    if (w.length < 3 || !/[а-яёўқғҳ]/.test(w) || CYR_STOP.has(w) || skip(w)) continue;
     out.push(w);
     for (const suf of CYR_SUFFIXES) if (w.length - suf.length >= 4 && w.endsWith(suf)) out.push(w.slice(0, -suf.length));
   }
@@ -179,18 +190,19 @@ export function professionCandidates(text: string): string[] {
   const words = dropTimeWords(normalizeText(text).split(" "))
     // "meneger", "menedjer" ("менеджер" lotinda) → "menejer" (manager-family.ts)
     .map((w) => SLANG[w] ?? fixManagerTypo(w))
-    .filter((w) => (w.length >= 3 || SHORT_TERMS.has(w)) && !STOP.has(w) && !/^\d/.test(w));
+    // fe'l ("ishladim", "pishirganman") — kasb emas (noise-words.ts, 2026-12-09)
+    .filter((w) => (w.length >= 3 || SHORT_TERMS.has(w)) && !STOP.has(w) && !/^\d/.test(w) && !isVerbWord(w));
+  const long = words.length > LONG_TEXT_WORDS;
+  // uzun gapda familiya ("Karimova") ham kasb nomzodi emas; qisqa so'rov ("Karimova kerak") o'zgarmaydi
+  const kept = long ? words.filter((w) => !isSurnameWord(w)) : words;
   const pairs: string[] = [];
-  for (let i = 0; i < words.length - 1; i++) pairs.push(`${words[i]} ${words[i + 1]}`);
-  const singles = words.flatMap((w) => [w, ...stripSuffix(w)]);
-  const cyr = cyrillicCandidates(text);
+  for (let i = 0; i < kept.length - 1; i++) pairs.push(`${kept[i]} ${kept[i + 1]}`);
+  const singles = kept.flatMap((w) => [w, ...stripSuffix(w)]);
+  const cyr = cyrillicCandidates(text, long ? isNoiseWord : isVerbWord);
   // qisqa so'rov ("bosh buxgalter kerak"): to'liq ibora → juftlar → bitta so'zlar. Uzun gapda to'liq ibora hech qachon kasb
   // nomi emas, juftlar esa ro'yxatni to'ldirib, bitta so'zli kasbni ("sotuvchi") chiqarib yuborardi — avval bitta so'zlar.
-  const out =
-    words.length > LONG_TEXT_WORDS
-      ? [...singles, ...cyr, ...pairs]
-      : [...(words.length > 1 ? [words.join(" ")] : []), ...pairs, ...singles, ...cyr];
-  return [...new Set(out)].slice(0, MAX_CANDIDATES);
+  const out = long ? [...singles, ...cyr, ...pairs] : [...(kept.length > 1 ? [kept.join(" ")] : []), ...pairs, ...singles, ...cyr];
+  return [...new Set(out)].slice(0, long ? MAX_CANDIDATES_LONG : MAX_CANDIDATES);
 }
 
 /**

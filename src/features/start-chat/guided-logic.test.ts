@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NO_FILTERS, type QuickForm } from "@/features/find/quick-types";
-import { answerPlace, draftFromForm, isAnyProfession, nextAsk, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, withPlace } from "./guided-logic";
+import { answerPlace, draftFromForm, isAnyProfession, nextAsk, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, withPlace } from "./guided-logic";
 
 const base = { nodeId: "n1", profession: "Haydovchi", placeKnown: true, askedProfession: false };
 
@@ -137,5 +137,19 @@ describe("bosh sahifadagi qidiruv qatori: tanlangan hudud (ega, 2026-11-23 — C
   it("hudud berilmagan — o'zgarmaydi", () => {
     const d = draftFromForm(form);
     expect(withPlace(d, "jobs")).toBe(d);
+  });
+});
+
+describe("unknownWord — «X degan kasbni tushunmadim» faqat qisqa so'rovda (2026-12-09)", () => {
+  it("qisqa: tushunilmagan so'z odam yozgandek ko'rsatiladi", () => {
+    expect(unknownWord({ nodeId: null, profession: "kosmonavt", text: "Kosmonavt kerak" })).toBe("Kosmonavt");
+    expect(unknownWord({ nodeId: null, profession: "kosmonavt", text: "Toshkentda kosmonavt bo'lib ishlamoqchiman" })).toBe("kosmonavt");
+  });
+  it("uzun gap (o'zini tanishtirish) — so'z ko'rsatilmaydi, oddiy savol beriladi", () => {
+    expect(unknownWord({ nodeId: null, profession: "пиширганман", text: "Каримова Дилноза 1985.12.03 Москвада 10 йилдан ошик ишладим кафеда пиширганман нима" })).toBeUndefined();
+  });
+  it("kasb tushunilgan yoki so'z yo'q — hech narsa", () => {
+    expect(unknownWord({ nodeId: "n1", profession: "Oshpaz", text: "oshpaz" })).toBeUndefined();
+    expect(unknownWord({ nodeId: null, profession: " ", text: "salom" })).toBeUndefined();
   });
 });
