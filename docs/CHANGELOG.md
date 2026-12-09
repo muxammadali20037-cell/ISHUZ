@@ -1,5 +1,18 @@
 # O'zgarishlar jurnali
 
+## 2026-12-09 — E'lon berishdan oldingi tanlov oynasi: reklama sahifasi ko'rinishi
+
+Ega: «shu oyna borku menga xunuk ko'rinyapti» (`/post/worker` — Instagram reklamasidan kelganlarning birinchi ekrani).
+
+- «Siz ish qidiryapsizmi?» / «Sizga xodim kerakmi?» oynasi (`ModeGate`, `variant="post"`): umumiy rasm o'rniga navy
+  sarlavha (bosh sahifa bilan bir uslub, `.hero-navy`) — kichik belgi («E'lon — 2 qadamda» / «E'lon — bir daqiqada»),
+  sarlavha va izoh.
+- E'lon nima berishini aytadigan 3 ta qisqa band (faqat haqiqatda bor narsa, «bepul» va'dasi yo'q): ish izlovchiga —
+  2 qadam, «Tajribam yo'q» varianti, qidiruv + Telegram kanal (telefon kanalda ko'rinmaydi); ish beruvchiga — yordamchi
+  to'ldiradi, arizalar va chat, Telegram kanal.
+- Asosiy amal bitta: «Ha, …» — katta tugma; ikkinchi tanlov — ikkinchi darajali tugma (nomi o'zgarmagan, E2E mos).
+  Pastda joy — suzuvchi chat tugmasi matnni yopmaydi. 4 tilda (uz, oz, ru, en).
+
 ## 2026-12-08 — Kanal posti: «📝 E'lon berish» tugmasi, kanal va Instagram havolasi
 
 Ega: «kanalga boradigan xabar tagida e'lon berish ham tursin — alohida tugma; kanal havolasi, keyin Instagram yozuvi,
