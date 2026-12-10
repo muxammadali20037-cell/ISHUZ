@@ -74,3 +74,22 @@ export async function regenerateProfessionImage(input: unknown): Promise<ActionR
   revalidatePath("/admin/professions");
   return res.ok ? { ok: true, data: { url: res.url } } : { ok: false, error: res.error };
 }
+
+/**
+ * Barcha kasblarga rasm (ega, 2026-12-10, 0105): fonda bosqichma-bosqich yaratishni yoqish/to'xtatish. Xarajat chegarasi
+ * bazada (profession_images_backfill_daily); hammasi tayyor bo'lgach fon vazifasi o'zi to'xtaydi. Har o'zgarish — auditda.
+ */
+export async function setProfessionImagesBackfill(input: unknown): Promise<ActionResult> {
+  const parsed = z.object({ on: z.boolean() }).safeParse(input);
+  if (!parsed.success) return { ok: false, error: "validation" };
+  const guard = await requirePerm("categories.manage");
+  if (!guard.ok) return guard;
+  const { error } = await createAdminClient()
+    .from("app_settings")
+    .upsert({ key: "profession_images_backfill", value: parsed.data.on, is_public: false }, { onConflict: "key" });
+  if (error) return { ok: false, error: "unavailable" };
+  const supabase = await createClient();
+  await logAdmin(supabase, "profession_images.backfill", "app_settings", null, null, { on: parsed.data.on });
+  revalidatePath("/admin/professions");
+  return { ok: true };
+}

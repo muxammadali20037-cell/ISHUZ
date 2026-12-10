@@ -659,7 +659,18 @@
       "started": "Bajarildi — yangi rasmlar ro'yxatda",
       "replace": "Almashtirish",
       "replaced": "Rasm almashtirildi",
-      "empty": "Hozircha tayyor rasm yo'q."
+      "empty": "Hozircha tayyor rasm yo'q.",
+      "all": {
+        "title": "Barcha kasblarga rasm",
+        "progress": "{ready} / {total} ta kasbda rasm bor",
+        "off_desc": "Yoqsangiz, fonda har 15 daqiqada navbatdagi kasblarga rasm yaratiladi — avval e'lonlarda ishlatilgani, keyin ommabop, keyin qolgani. Sutkada ko'pi bilan {daily} ta, har rasm ≈ $0.04–0.06. Hammasi tayyor bo'lgach o'zi to'xtaydi.",
+        "on_desc": "Yoqilgan — fonda ishlayapti (sutkada ko'pi bilan {daily} ta). Istalgan vaqtda to'xtatishingiz mumkin.",
+        "start": "Yoqish",
+        "stop": "To'xtatish",
+        "started": "Yoqildi — rasmlar fonda yaratiladi",
+        "stopped": "To'xtatildi",
+        "done": "Hamma kasbda rasm bor."
+      }
     }
   },
   "mfa": {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getCategories } from "@/lib/reference";
 import { getAdminContext } from "@/features/admin/context";
 import { getProfessionTrail } from "@/features/professions/queries";
@@ -30,10 +31,21 @@ export default async function AdminProfessionsPage({ searchParams }: { searchPar
 
   if (!category) {
     const supabase = await createClient();
-    const [{ count: ready }, { data: latest }] = await Promise.all([
+    const [{ count: ready }, { data: latest }, { count: total }, { count: readyAll }, { data: settings }] = await Promise.all([
       supabase.from("profession_images").select("node_id", { count: "exact", head: true }).eq("status", "ready"),
       supabase.from("profession_images").select("node_id, image_url").eq("status", "ready").order("updated_at", { ascending: false }).limit(8),
+      supabase.from("profession_nodes").select("id", { count: "exact", head: true }).eq("selectable", true).eq("is_active", true),
+      supabase
+        .from("profession_images")
+        .select("node_id, profession_nodes!inner(id)", { count: "exact", head: true })
+        .eq("status", "ready")
+        .eq("profession_nodes.selectable", true)
+        .eq("profession_nodes.is_active", true),
+      // yopiq sozlamalar (is_public = false) — sahifa faqat categories.manage uchun ochiladi (yuqorida tekshirilgan)
+      createAdminClient().from("app_settings").select("key, value").in("key", ["profession_images_backfill", "profession_images_backfill_daily"]),
     ]);
+    const setting = (key: string) => settings?.find((r) => r.key === key)?.value;
+    const backfill = { total: total ?? 0, ready: readyAll ?? 0, on: setting("profession_images_backfill") === true, daily: Number(setting("profession_images_backfill_daily") ?? 300) || 300 };
     const ids = (latest ?? []).map((r) => r.node_id);
     const { data: named } = ids.length ? await supabase.from("profession_nodes").select("id, name_uz, name_ru, name_en").in("id", ids) : { data: [] };
     const names = new Map((named ?? []).map((n) => [n.id, name(n)]));
@@ -41,7 +53,7 @@ export default async function AdminProfessionsPage({ searchParams }: { searchPar
     return (
       <div>
         <AdminPageHeader title={t("admin.professions.title")} subtitle={t("admin.professions.subtitle")} />
-        <ProfessionImagesCard ready={ready ?? 0} items={items} canManage={ctx.can("categories.manage")} />
+        <ProfessionImagesCard ready={ready ?? 0} items={items} canManage={ctx.can("categories.manage")} backfill={backfill} />
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((c) => (
             <Link key={c.id} href={`/admin/professions?category=${c.id}`} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 font-medium hover:border-primary">
