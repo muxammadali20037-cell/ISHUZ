@@ -39,7 +39,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   }),
 }));
 
-const { ensureProfessionImages, generateProfessionImage, imageGenConfig } = await import("./server");
+const { backfillProfessionImages, ensureProfessionImages, generateProfessionImage, imageGenConfig } = await import("./server");
 
 describe("kasb rasmi (generateProfessionImage)", () => {
   beforeEach(() => {
@@ -115,6 +115,60 @@ describe("kasb rasmi (generateProfessionImage)", () => {
   it("kalit yo'q — not_configured, bazaga ham so'rov yo'q", async () => {
     env.value = {};
     expect(await generateProfessionImage("n1", "u1")).toEqual({ ok: false, error: "not_configured" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("barcha kasblarga rasm (backfillProfessionImages)", () => {
+  const rows = [{ node_id: "n1" }, { node_id: "n2" }, { node_id: "n3" }];
+  const claims = { value: [] as string[] };
+  beforeEach(() => {
+    vi.clearAllMocks();
+    updates.length = 0;
+    env.value = { OPENAI_API_KEY: "sk-test", SUPABASE_SERVICE_ROLE_KEY: "srv" };
+    verdict.value = "allow";
+    current.value = { attempts: 1, image_url: null };
+    claims.value = [];
+    rpc.mockImplementation(async (name: string) => {
+      if (name === "profession_images_backfill_candidates") return { data: rows, error: null };
+      return { data: claims.value.shift() ?? "ok", error: null };
+    });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ data: [{ b64_json: Buffer.from("jpeg").toString("base64") }] }), { status: 200 })));
+  });
+
+  it("navbatdagi kasblar birma-bir: o'z navbat funksiyasi bilan, hammasi saqlanadi", async () => {
+    expect(await backfillProfessionImages({ max: 3 })).toEqual({ generated: 3, failed: 0, skipped: 0, stop: null });
+    expect(rpc.mock.calls[0]).toEqual(["profession_images_backfill_candidates", { p_limit: 3 }]);
+    const claimCalls = rpc.mock.calls.filter(([n]) => n === "claim_profession_image_backfill");
+    expect(claimCalls.map(([, a]) => a.p_node_id)).toEqual(["n1", "n2", "n3"]);
+    expect(claimCalls[0]![1]).toMatchObject({ p_model: "gpt-image-2.6-flare" });
+    expect(upload).toHaveBeenCalledTimes(3);
+  });
+
+  it("tayyor yoki band — o'tkazib yuboriladi; chegara yoki o'chirilgan — to'xtaydi", async () => {
+    claims.value = ["exists", "daily_limit"];
+    expect(await backfillProfessionImages()).toEqual({ generated: 0, failed: 0, skipped: 1, stop: "daily_limit" });
+    claims.value = ["off"];
+    expect(await backfillProfessionImages()).toMatchObject({ stop: "off", generated: 0 });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("provayder limiti (429) — shu chaqiruv to'xtaydi, keyingisida davom etadi", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response('{"error":{"code":"rate_limit_exceeded"}}', { status: 429 })));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expect(await backfillProfessionImages()).toEqual({ generated: 0, failed: 1, skipped: 0, stop: "provider_unavailable" });
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
+  it("vaqt tugasa — qolgani keyingi chaqiruvga", async () => {
+    expect(await backfillProfessionImages({ budgetMs: -1 })).toEqual({ generated: 0, failed: 0, skipped: 0, stop: null });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("kalit yo'q — not_configured, bazaga so'rov yo'q", async () => {
+    env.value = {};
+    expect(await backfillProfessionImages()).toEqual({ generated: 0, failed: 0, skipped: 0, stop: "not_configured" });
     expect(rpc).not.toHaveBeenCalled();
   });
 });

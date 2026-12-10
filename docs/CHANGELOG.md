@@ -1,5 +1,18 @@
 # O'zgarishlar jurnali
 
+## 2026-12-10 — Barcha kasblarga rasm (fonda, bosqichma-bosqich)
+
+Ega: «hamma kasblarga rasm yaratib saqlab qo'y». 1876 ta tanlanadigan kasbdan 53 tasida rasm bor edi: rasm faqat
+kasbga birinchi marta kerak bo'lganda (e'lon, soatlik cron — faqat faol e'lonlardagi kasblar) yaratilardi.
+
+- 0105: ixtiyoriy "to'ldirish" rejimi. Admin «Kasblar» sahifasida «Barcha kasblarga rasm» — yoqish/to'xtatish va
+  jarayon (N / 1876). Yoqilganda pg_cron har 15 daqiqada `/api/cron/profession-images?mode=backfill` ni chaqiradi:
+  navbat — avval e'lonlarda ishlatilgan kasblar, keyin ommabop, keyin qolgani; hammasi tayyor bo'lgach o'zi to'xtaydi.
+- Xarajat nazorati: standart O'CHIQ; o'z sutkalik chegarasi (`profession_images_backfill_daily`, 300), boshqa
+  limitlarga (foydalanuvchi, admin tugmasi, soatlik cron) tegmaydi; provayder xatosida (429/5xx) shu chaqiruv to'xtaydi.
+- Eski model yopilgani sababli qulflangan kasblar (400 invalid_value, 3 urinish) — shu rejimda bir marta qayta
+  urinadi; boshqa sabab bilan 3 marta yiqilgani — urinilmaydi. Har yoqish/o'chirish — audit jurnalida.
+
 ## 2026-12-10 — E'lon rasmlari: yopilgan OpenAI modeli almashtirildi
 
 Ega: «Nimaga e'lonlar rasmsiz joylanyapti». OpenAI gpt-image-1.5 ni 2026-12-01 da yopdi — shundan beri har rasm so'rovi

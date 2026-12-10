@@ -5380,6 +5380,10 @@ export type Database = {
         Args: { p_model: string; p_node_id: string; p_prompt: string };
         Returns: boolean;
       };
+      claim_profession_image_backfill: {
+        Args: { p_model: string; p_node_id: string; p_prompt: string };
+        Returns: string;
+      };
       claim_profession_image_by: {
         Args: { p_batch?: boolean; p_force?: boolean; p_model: string; p_node_id: string; p_owner: string; p_prompt: string };
         Returns: string;
@@ -5553,6 +5557,10 @@ export type Database = {
         }[];
       };
       dispatch_app_cron: { Args: { p_path: string }; Returns: number };
+      dispatch_profession_images_backfill_cron: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       dispatch_profession_images_cron: {
         Args: Record<PropertyKey, never>;
         Returns: number;
@@ -6115,6 +6123,10 @@ export type Database = {
           sort_order: number;
           workers: number;
         }[];
+      };
+      profession_images_backfill_candidates: {
+        Args: { p_limit?: number };
+        Returns: { node_id: string }[];
       };
       profession_node_trail: {
         Args: { p_node_id: string };
