@@ -65,7 +65,7 @@ describe("kasb rasmi (generateProfessionImage)", () => {
     expect(res).toEqual({ ok: true, url: expect.stringMatching(/^https:\/\/cdn\.example\/n1-\d+\.jpg$/) });
     const [, args] = rpc.mock.calls[0]!;
     expect(rpc.mock.calls[0]![0]).toBe("claim_profession_image_by");
-    expect(args).toMatchObject({ p_node_id: "n1", p_owner: "u1", p_batch: false, p_force: false, p_model: "gpt-image-1.5" });
+    expect(args).toMatchObject({ p_node_id: "n1", p_owner: "u1", p_batch: false, p_force: false, p_model: "gpt-image-2.6-flare" });
     expect(args.p_prompt).toMatch(/Job: Cook\./);
     expect(args.p_prompt).toMatch(/No portrait/);
     const body = JSON.parse(String((vi.mocked(fetch).mock.calls[0]![1] as RequestInit).body));

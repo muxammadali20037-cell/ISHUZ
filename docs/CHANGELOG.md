@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-12-10 — E'lon rasmlari: yopilgan OpenAI modeli almashtirildi (0105)
+
+Ega: «Nimaga e'lonlar rasmsiz joylanyapti». OpenAI gpt-image-1.5 ni 2026-12-01 da yopdi — shundan beri har rasm so'rovi
+«400 invalid_value» (param: model) qaytardi. Kasb rasmi 3 urinishdan keyin qulflanib qoldi: 66 ta ochiq ishchi
+e'lonidan 28 tasi rasmsiz (vakansiyalar — hammasi rasmli).
+
+- `lib/ai/openai-image.ts`: standart model — `gpt-image-2.6-flare`; model yopilsa — `gpt-image-2.5-flare` bilan bir marta.
+  Xato kodida model xatosi ajratiladi (`…_invalid_value_model`), u urinish sanalmaydi (provayder xatosi) va jurnalga
+  ogohlantirish bo'lib tushadi. `LISTING_IMAGE_MODEL` — Vercel'da qo'lda almashtirish uchun (avvalgidek).
+- 0105: o'sha xato bilan to'xtagan kasb va e'lon rasmlarining urinishlari 0 ga — soatlik cron ularni qayta yaratadi
+  (soatiga 5 tadan). Hech narsa o'chirilmaydi.
+
 ## 2026-12-09 — Qidiruv: o'zini tanishtirgan uzun matndan ham kasb topiladi
 
 Ega skrinshoti: ishchi Qidiruvga o'zi haqida yozgan (ism, tug'ilgan sana, "Moskvada 10 yildan oshiq ishladim … somsa va
