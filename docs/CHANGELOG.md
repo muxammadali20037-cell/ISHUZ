@@ -10,6 +10,11 @@ qaysi savolda to'xtalayotgani yozilmasdi.
 - Kanal oynasi (ega o'sha kuni: "kanal so'rovi ekranda suzib chiqsin — 1-chi kirganlarga"): birinchi tashrifda — kirishi
   bilan (2,5 s); qaytib kelganda — 20 s dan keyin; e'lon joylangach — darhol (sessiyada hali chiqmagan bo'lsa). Biror
   maydonga yozayotgan bo'lsa — kutadi. Ko'rsatildi / «Keyinroq» ham yoziladi.
+- Oyna ekran tagidan suzib chiqadi, belgidan ekran bo'ylab yengil to'lqin tarqaladi (ega: "suzib chiqsin", "yengil
+  to'lqin", "umuman qotmasin"). Oyna kodi va server javobi oldindan tayyorlanadi, sahifa bo'shaganda chiqadi; animatsiya
+  faqat transform/opacity. Lokal o'lchov (mobil 390): 60 kadr/s, tushib qolgan kadr yo'q. Protsessor 4 marta sekin
+  bo'lganda: oyna paydo bo'lishidan oldin ~0,08 s chizish va oynadan 1,1 s keyin bitta ~0,07 s to'xtash — ikkinchisi
+  oynasiz ham bor (bosh sahifaning fondagi kod yuklashi, alohida ko'riladi).
 - Mehmon «Joylash» → kirish: javoblar serverda 1 soat (0106, `guest_post_handoffs`; kalit havolada, bazada xeshi, bir
   martalik). Telegram botdagi «Ochish» endi kirish so'ralgan sahifani ochadi (`telegram_web_logins.next_path`) — boshqa
   brauzerda ochilsa ham e'lon qaytadi va **o'zi joylanadi** («Joylash»ni qayta bosish shart emas). Yozuv yangilandi.
