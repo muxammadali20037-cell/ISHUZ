@@ -1,4 +1,14 @@
 {
   "common.app.name": "Ish topdim",
-  "easy.nav.tab_chat": "Қидирув"
+  "easy.nav.tab_chat": "Қидирув",
+  "welcome.hire.placeholder": "Масалан: Чилонзордаги кафега официант керак, 4 млн сўм",
+  "welcome.hire.roles.cafe_1": "Официант",
+  "welcome.hire.roles.cafe_1_text": "Кафега официант керак",
+  "welcome.hire.roles.delivery_1": "Курьер",
+  "welcome.hire.roles.delivery_1_text": "Етказиб бериш хизматига курьер керак",
+  "welcome.hire.roles.factory_1_text": "Цехга станок оператори керак",
+  "welcome.hire.roles.factory_2_text": "Тикув цехига тикувчи керак",
+  "welcome.hire.roles.factory_3_text": "Цехга қадоқловчи керак",
+  "welcome.hire.roles.service_2_text": "Колл-марказга оператор керак",
+  "welcome.hire.titles.delivery": "Курьер ёки ҳайдовчи керакми?"
 }

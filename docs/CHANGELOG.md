@@ -1,5 +1,20 @@
 # O'zgarishlar jurnali
 
+## 2026-12-10 — /xodim-kerak: ish beruvchilar reklamasi uchun alohida sahifa
+
+Ega: «birinchi 30 ta ish beruvchini olib kelamiz (kafe, do'kon, qurilish, ishlab chiqarish, yetkazib berish, xizmat
+ko'rsatish) — reklamadagi tugma ish beruvchiga maksimal qulay oynaga olib o'tsin, chiqib ketmasin».
+
+- `src/app/xodim-kerak` + `src/features/hire`: to'liq ekran (panel, menyu, chalg'ituvchi havolalar yo'q), birinchi ekranda
+  yozuv bloki — 6 soha → 4 tadan tez lavozim (tayyor gap) yoki o'zi yozadi → «Davom etish»: rejim «ish beruvchi» bo'ladi va
+  `/post/vacancy?q=…` — yordamchi shu gap bilan darhol boshlaydi (gate oynasi o'tkazib yuboriladi). Kirish — e'lon tayyor bo'lganda.
+- Pastda: 3 qadam, e'lon nima beradi (tayyor nomzodlar, Telegram kanal, moslik bo'yicha saralash), savollar (narx —
+  `listings_paid()` dan), yakuniy tugma; telefonda yozuv bloki ekrandan chiqsa — pastki yopishqoq «Vakansiya joylash».
+- Har soha reklamasi — o'z havolasi: `?soha=kafe|dokon|qurilish|sex|yetkazib-berish|xizmat` — soha oldindan tanlangan
+  (lavozimlar darhol ko'rinadi), sarlavha sohaga mos («Kafe yoki restoraningizga xodim kerakmi?»).
+- Matnlar `welcome.hire.*` (uz, ru, en; oz — generator + `oz-overrides`: официант, курьер, цех, колл-марказ).
+- Sahifa qidiruvda indekslanmaydi (`/for-employers` bilan takrorlanmasin); bosishlar: `home_chip` (hire_<soha>),
+  `home_post_vacancy` (hire).
 ## 2026-12-10 — Odamlarni saytda olib qolish: kanal oynasi, kirishdan keyin e'lon o'zi joylanadi, chat qadamlari
 
 Ega: «odamlar qayerda qolib ketyapti, qaysi tugmadan keyin chiqib ketyapti» → «odamlar qolsin, e'lonini joylasin».
