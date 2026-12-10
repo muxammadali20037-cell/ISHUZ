@@ -2,9 +2,9 @@ import { expect, test, type BrowserContext } from "@playwright/test";
 import { USERS, asGuest, asMode, homeBox, loginAs } from "../support";
 
 /**
- * Ega (2026-11-18): "Telegram kanalga ulanish tugmasi chiqsin, bossa kanalga olib borsin". 2026-12-10 (ega: "odamlar
- * qolsin, e'lonini joylasin"; statistika: saytdan eng ko'p shu oynadagi «Kanalga o'tish» bilan chiqib ketilgan):
- *  - birinchi tashrifda kirishda CHIQMAYDI; e'lon joylangach chiqadi;
+ * Ega (2026-11-18): "Telegram kanalga ulanish tugmasi chiqsin, bossa kanalga olib borsin"; 2026-12-10: "kanal so'rovi
+ * ekranda suzib chiqsin — 1-chi kirganlarga":
+ *  - birinchi tashrifda — kirishi bilan (~2.5 s); e'lon joylangach — darhol (shu sessiyada hali chiqmagan bo'lsa);
  *  - qaytib kelgan odamga (2-tashrifdan) ~20 s dan keyin, sessiyada bir marta; biror maydonga yozayotgan bo'lsa — kutadi;
  *  - "Keyinroq" — keyingi tashrifda yana; "Kanalga o'tish" — kanal ochiladi va 30 kun so'ralmaydi;
  *  - admin/kirish sahifalarida — chiqmaydi.
@@ -28,25 +28,35 @@ async function visitedBefore(ctx: BrowserContext, n: number) {
 
 const RETURNING = 25_000;
 
-test("kanal taklifi: birinchi tashrifda kirishda chiqmaydi — e'lon joylangach chiqadi", async ({ page, context }) => {
+test("kanal taklifi: birinchi tashrifda kirishi bilan chiqadi; «Keyinroq» — shu sessiyada (e'lon joylansa ham) qayta yo'q", async ({ page, context }) => {
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await withoutJoinedCookie(context);
   await page.goto("/");
-  await page.waitForTimeout(4000);
-  await expect(page.locator("[data-channel-prompt]")).toHaveCount(0);
-  // e'lon joylandi (chatdagi signal) — darhol
-  await page.evaluate(() => window.dispatchEvent(new Event("ishuz:channel-moment")));
   const prompt = page.locator("[data-channel-prompt]");
   await expect(prompt).toBeVisible({ timeout: 10_000 });
   await expect(prompt.getByRole("heading")).toHaveText("Telegram kanalimizga qo'shiling");
   await expect(prompt).toContainText("Har kuni yangi ishlar va ishchilar — @ish_topdim_uz");
   await prompt.getByRole("button", { name: "Keyinroq" }).click();
   await expect(prompt).toHaveCount(0);
-  // shu sessiyada — boshqa joylashda ham qayta chiqmaydi
+  // shu sessiyada — boshqa sahifada va e'lon joylanganda ham qayta chiqmaydi
+  await page.goto("/jobs");
+  await page.waitForTimeout(3500);
   await page.evaluate(() => window.dispatchEvent(new Event("ishuz:channel-moment")));
   await page.waitForTimeout(1500);
   await expect(prompt).toHaveCount(0);
+});
+
+test("kanal taklifi: oyna chiqmagan sessiyada e'lon joylansa — darhol chiqadi", async ({ page, context }) => {
+  await loginAs(context, USERS.workerA);
+  await asMode(context, "worker");
+  await withoutJoinedCookie(context);
+  await visitedBefore(context, 1);
+  await page.goto("/");
+  await page.waitForTimeout(4000);
+  await expect(page.locator("[data-channel-prompt]")).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event("ishuz:channel-moment")));
+  await expect(page.locator("[data-channel-prompt]")).toBeVisible({ timeout: 10_000 });
 });
 
 test("kanal taklifi: qaytib kelganda ~20 s dan keyin bir marta; «Kanalga o'tish» — kanal ochiladi va boshqa so'ralmaydi", async ({ page, context }) => {

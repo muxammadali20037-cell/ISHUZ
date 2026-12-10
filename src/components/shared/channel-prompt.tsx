@@ -12,12 +12,14 @@ import { CHANNEL_MOMENT_EVENT } from "@/features/start-chat/channel-moment";
 import { track } from "@/features/analytics/client";
 
 /**
- * "Telegram kanalimizga qo'shiling" oynasi.
- *  · 2026-11-18 (ega): har kirganda, 2,5 soniyadan keyin chiqardi. 2026-12-10 statistikasi: 3–10 dekabrda 739 kishi
- *    shu oynadagi «Kanalga o'tish»ni bosgan, 517 tashrif aynan shu bilan tugagan (Telegram ochiladi, saytga qaytilmaydi) —
- *    saytdan eng ko'p chiqib ketiladigan tugma. Ega: "odamlar qolsin, e'lonini joylasin".
- *  · Endi: birinchi tashrifda kirishda CHIQMAYDI. Chiqadi: (1) e'lon joylangach (CHANNEL_MOMENT_EVENT — odam ishini
- *    bitirdi); (2) qaytib kelgan odamga (2-tashrifdan) 20 soniyadan keyin — biror maydonga yozayotgan bo'lsa, kutadi.
+ * "Telegram kanalimizga qo'shiling" oynasi (pastdan suzib chiqadi).
+ *  · 2026-11-18 (ega): har kirganda, 2,5 soniyadan keyin. 2026-12-10: kirishda olib tashlangan edi (statistika: 517 tashrif
+ *    shu oynadagi «Kanalga o'tish» bilan tugagan), o'sha kuni ega qaytardi: "kanal so'rovi ekranda suzib chiqsin — 1-chi
+ *    kirganlarga". Shuning uchun:
+ *    (1) birinchi tashrifda — kirishi bilan (2,5 s);
+ *    (2) qaytib kelganda — 20 s dan keyin (sahifaga qarab olsin);
+ *    (3) e'lon joylangach — darhol (CHANNEL_MOMENT_EVENT; shu sessiyada hali chiqmagan bo'lsa).
+ *    Biror maydonga yozayotgan bo'lsa — yozuvining ustiga chiqmaydi, 10 s dan keyin yana qaraladi.
  *  · Kanal havolasi sozlanmagan yoki Telegram orqali kirgan foydalanuvchi kanalda bo'lsa — chiqmaydi (server tekshiradi).
  *  · "Kanalga o'tish" bosilsa — 30 kun so'ralmaydi (ib_channel); "Keyinroq" — keyingi tashrifda yana. Sessiyada bir marta.
  *  · Admin, kirish va ro'yxatdan o'tish sahifalarida — chiqmaydi; birinchi ochilishdagi tanishtiruv ochiq bo'lsa — u tugagach.
@@ -27,6 +29,7 @@ const SEEN_KEY = "ishuz:channel-prompt";
 const VISITS_KEY = "ishuz:visits";
 const VISIT_COUNTED = "ishuz:visit-counted";
 const JOINED_COOKIE = "ib_channel";
+const FIRST_DELAY_MS = 2500;
 const RETURNING_DELAY_MS = 20_000;
 const TYPING_RETRY_MS = 10_000;
 const SKIP = ["/admin", "/auth", "/onboarding", "/start", "/dev", "/blocked", "/account-deletion"];
@@ -104,10 +107,10 @@ export function ChannelPrompt() {
         })
         .catch(() => undefined);
     };
-    // e'lon joylandi — darhol (birinchi tashrifda ham)
+    // e'lon joylandi — darhol
     window.addEventListener(CHANNEL_MOMENT_EVENT, show);
-    // qaytib kelgan odam — biroz vaqt o'tib
-    if (visits >= 2) timer = window.setTimeout(show, RETURNING_DELAY_MS);
+    // birinchi tashrif — kirishi bilan; qaytib kelgan — biroz vaqt o'tib
+    timer = window.setTimeout(show, visits >= 2 ? RETURNING_DELAY_MS : FIRST_DELAY_MS);
     return () => {
       window.removeEventListener(CHANNEL_MOMENT_EVENT, show);
       window.clearTimeout(timer);

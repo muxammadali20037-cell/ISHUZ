@@ -67,15 +67,13 @@ test("xavfli start_param — bosh sahifada qoladi", async ({ page }) => {
 });
 
 test("kanal oynasi Mini App ichida: «Kanalga o'tish» — kanal Telegram'ning o'zida ochiladi", async ({ page, context }) => {
-  // 2026-11-21: chatda kanal qatori yo'q — oyna chiqadi (ega: "Obuna bo'lish yoki Keyinroq"); 2026-12-10 dan — kirishda emas,
-  // e'lon joylangach yoki qaytib kelganda (channel-prompt.spec) — bu yerda "joylandi" signali bilan
+  // 2026-11-21: chatda kanal qatori yo'q — kirgandan keyin oyna chiqadi (ega: "Obuna bo'lish yoki Keyinroq")
   const keep = (await context.cookies()).filter((c) => c.name !== "ib_channel");
   await context.clearCookies();
   await context.addCookies(keep);
   await miniApp(page, null);
   await page.goto("/");
   await streamed(page);
-  await page.evaluate(() => window.dispatchEvent(new Event("ishuz:channel-moment")));
   const prompt = page.locator("[data-channel-prompt]");
   await expect(prompt).toBeVisible({ timeout: 10_000 });
   await prompt.getByRole("button", { name: "Kanalga o'tish" }).click();

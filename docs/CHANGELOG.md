@@ -7,8 +7,9 @@ Ega: «odamlar qayerda qolib ketyapti, qaysi tugmadan keyin chiqib ketyapti» �
 ~6%); kirmasdan e'lon kartasigacha yetgan 34 kishidan taxminan uchdan ikkisi «Joylash»dagi kirishda to'xtagan; chatdagi
 qaysi savolda to'xtalayotgani yozilmasdi.
 
-- Kanal oynasi: birinchi tashrifda kirishda chiqmaydi. Chiqadi — e'lon joylangach (odam ishini bitirgach) yoki qaytib
-  kelganda 20 soniyadan keyin; biror maydonga yozayotgan bo'lsa kutadi. Ko'rsatildi / «Keyinroq» ham yoziladi.
+- Kanal oynasi (ega o'sha kuni: "kanal so'rovi ekranda suzib chiqsin — 1-chi kirganlarga"): birinchi tashrifda — kirishi
+  bilan (2,5 s); qaytib kelganda — 20 s dan keyin; e'lon joylangach — darhol (sessiyada hali chiqmagan bo'lsa). Biror
+  maydonga yozayotgan bo'lsa — kutadi. Ko'rsatildi / «Keyinroq» ham yoziladi.
 - Mehmon «Joylash» → kirish: javoblar serverda 1 soat (0106, `guest_post_handoffs`; kalit havolada, bazada xeshi, bir
   martalik). Telegram botdagi «Ochish» endi kirish so'ralgan sahifani ochadi (`telegram_web_logins.next_path`) — boshqa
   brauzerda ochilsa ham e'lon qaytadi va **o'zi joylanadi** («Joylash»ni qayta bosish shart emas). Yozuv yangilandi.
