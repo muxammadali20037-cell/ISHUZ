@@ -1,5 +1,15 @@
 # O'zgarishlar jurnali
 
+## 2026-12-10 — Play do'kon rasmlari yangi logotipda
+
+Ega: «logotip Google'da va Play Market'da eski, o'zgartirish kerak». Sayt belgilari 2026-12-04 dan yangi (#177), lekin
+Play do'koni rasmlari (2026-12-02) va Play'dagi `.aab` (2026-11-29) eski belgida qolgan edi.
+
+- `docs/play-store/icon-512.png` — yangi belgi oq fonda (512×512, 32-bit PNG).
+- `feature-graphic-{uz,ru}.png`, `screenshots-{uz,ru}/01–06.jpg` va `public/store/01–03.jpg`: sarlavhadagi eski belgi
+  o'rniga yangisi qo'yildi (qolgan ekran o'zgarmagan; 04 da belgi yo'q edi).
+- Google qidiruvi: Search Console'da bosh sahifa qayta indekslashga yuborildi (favicon fayllari allaqachon yangi).
+- Ilova belgisi (telefondagi ikona) uchun `.aab` PWABuilder'da qayta yig'iladi — `docs/PLAY_MARKET.md`, 2-bo'lim.
 ## 2026-12-10 — Barcha kasblarga rasm (fonda, bosqichma-bosqich)
 
 Ega: «hamma kasblarga rasm yaratib saqlab qo'y». 1876 ta tanlanadigan kasbdan 53 tasida rasm bor edi: rasm faqat
