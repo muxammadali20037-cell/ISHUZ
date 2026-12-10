@@ -73,6 +73,11 @@ Payme/Click tugmasi ilovada bo'lsa, ilova rad etilishi yoki o'chirilishi mumkin.
 **Holat (2026-11-29):** paket yasaldi (versiya `1.0.0.0`, version code `1`, key alias `ishtopdim`).
 Zip egasining kompyuterida, kalit faqat egasida. Keyingi yangilanishda version code'ni oshiring va **shu kalit** bilan imzolang («Use mine»).
 
+**Holat (2026-12-10):** 1.0.0 paketida eski belgi bor (yangi belgi saytga 2026-12-04 da tushgan). Telefondagi ikona
+yangilanishi uchun PWABuilder'da qayta yig'ing: version code `2`, version name `1.0.1`, signing key — «Use mine»
+(o'sha `signing.keystore`, alias `ishtopdim`) → Play Console → Yopiq test → «Создать выпуск» → yangi `.aab`.
+Do'kon sahifasidagi ikona, banner va skrinshotlar — `docs/play-store` (2026-12-10 yangilandi), Play Console → Do'kon sahifasi.
+
 ## 3. Play Console'da ilova yaratish
 
 **Create app** → nom: `Ish topdim` → til: o'zbek → App (not game) → Free.
