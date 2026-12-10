@@ -513,6 +513,25 @@ html.no-splash .splash { display: none; }
   color: #ffffff;
   background: var(--telegram);
   box-shadow: 0 10px 28px -10px color-mix(in oklch, var(--telegram) 70%, transparent);
+  animation: channel-bob 2.6s ease-in-out 0.9s infinite;
+}
+/* Kanal oynasi pastdan "suzib" chiqadi (ega, 2026-12-10: "ekranda suzib chiqsin"): ekran tagidan ko'tarilib, biroz
+   yuqoriga o'tib, joyiga tushadi; ichidagi Telegram belgisi sekin tebranib turadi */
+.channel-prompt-float {
+  animation: channel-float-in 0.75s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+@keyframes channel-float-in {
+  0% { opacity: 0; transform: translateY(110%); }
+  60% { opacity: 1; transform: translateY(-10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes channel-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .channel-prompt-float { animation: fade-in 0.2s ease-out both; }
+  .channel-prompt-icon { animation: none; }
 }
 
 /* Rol almashganda: butun ekranda yumshoq katta yozuv — yonib chiqadi, sekin o'chadi (3 s, RoleSwitchSplash) */

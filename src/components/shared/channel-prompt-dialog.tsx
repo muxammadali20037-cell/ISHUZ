@@ -31,7 +31,7 @@ export default function ChannelPromptDialog({ info, webAppOpen, onClose }: { inf
             e.preventDefault();
             (e.currentTarget as HTMLElement | null)?.focus();
           }}
-          className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl bg-card p-6 text-center shadow-lg data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-4 data-[state=open]:duration-300 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2"
+          className="channel-prompt-float fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl bg-card p-6 text-center shadow-lg sm:bottom-6"
           style={{ marginBottom: "var(--safe-bottom)" }}
         >
           <span className="channel-prompt-icon mx-auto flex size-16 items-center justify-center rounded-full" aria-hidden>
