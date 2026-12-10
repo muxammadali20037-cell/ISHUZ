@@ -79,7 +79,7 @@ const serverSchema = z.object({
    * Bo'lmasa savol umuman chiqmaydi. Har rasm pulli — kunlik cheklov bazada (listing_images_daily_limit).
    */
   OPENAI_API_KEY: z.string().optional(),
-  /** standart: gpt-image-1.5 (sifat: LISTING_IMAGE_QUALITY — low | medium | high, standart medium) */
+  /** standart: gpt-image-2.6-flare (1.5 — 2026-12-01 da yopilgan); sifat: LISTING_IMAGE_QUALITY — low | medium | high, standart medium */
   LISTING_IMAGE_MODEL: z.string().optional(),
   LISTING_IMAGE_QUALITY: z.enum(["low", "medium", "high"]).optional(),
   /** Faqat sinov uchun: OpenAI API o'rniga boshqa manzil (lokal soxta server) */

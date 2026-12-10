@@ -83,7 +83,7 @@ describe("e'lon rasmi (generateListingImage)", () => {
     const [url, init] = (fetch as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls[0]!;
     expect(url).toBe("https://api.openai.com/v1/images/generations");
     const body = JSON.parse(String(init.body));
-    expect(body).toMatchObject({ model: "gpt-image-1.5", size: "1536x1024", quality: "medium", n: 1 });
+    expect(body).toMatchObject({ model: "gpt-image-2.6-flare", size: "1536x1024", quality: "medium", n: 1, output_format: "jpeg" });
     expect(body.prompt).toContain("Job: Cleaner.");
     expect(body.prompt).toMatch(/no text/);
     expect((init.headers as Record<string, string>).authorization).toBe("Bearer sk-test");
