@@ -536,38 +536,9 @@ html.no-splash .splash { display: none; }
   0%, 100% { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(0, -6px, 0); }
 }
-/*
- * Chiqqanda — belgidan ekran bo'ylab yengil to'lqin (ega: "chiqqanda ekranda yengil to'lqin sodir bo'lsin"): ikki halqa
- * ketma-ket. Halqa to'liq o'lchamda bir marta chiziladi va KICHRAYTIRILGAN holdan kattalashadi (scale 0.07 → 1) — har kadrda
- * qayta chizilmaydi, xira ham bo'lmaydi. Bosishga xalaqit bermaydi.
- */
-.channel-prompt-icon::before,
-.channel-prompt-icon::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 900px;
-  height: 900px;
-  margin: -450px 0 0 -450px;
-  border-radius: 9999px;
-  pointer-events: none;
-  border: 10px solid color-mix(in oklch, var(--telegram) 45%, transparent);
-  opacity: 0;
-  transform: scale(0.07);
-  will-change: transform, opacity;
-  animation: channel-wave 1.7s cubic-bezier(0.2, 0.6, 0.35, 1) 0.55s 1 both;
-}
-.channel-prompt-icon::after { animation-delay: 0.9s; }
-@keyframes channel-wave {
-  0% { opacity: 0.7; transform: scale(0.07); }
-  100% { opacity: 0; transform: scale(1); }
-}
 @media (prefers-reduced-motion: reduce) {
   .channel-prompt-float { animation: fade-in 0.2s ease-out both; }
   .channel-prompt-icon { animation: none; }
-  .channel-prompt-icon::before,
-  .channel-prompt-icon::after { display: none; }
 }
 
 /* Rol almashganda: butun ekranda yumshoq katta yozuv — yonib chiqadi, sekin o'chadi (3 s, RoleSwitchSplash) */

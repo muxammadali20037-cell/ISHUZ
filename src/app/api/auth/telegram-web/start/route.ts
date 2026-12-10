@@ -40,12 +40,11 @@ export async function POST(req: NextRequest) {
   const next = typeof body?.next === "string" ? safeInternalPath(body.next, "") : "";
   const token = newSecret();
   const nonce = newSecret();
-  const { data: id, error } = await createAdminClient().rpc("telegram_web_login_create", {
-    p_token_hash: sha256hex(token),
-    p_browser_hash: sha256hex(nonce),
-    p_user_agent: shortUserAgent(req.headers.get("user-agent")),
-    p_next_path: next && next.length <= 300 ? next : null,
-  });
+  const admin = createAdminClient();
+  const base = { p_token_hash: sha256hex(token), p_browser_hash: sha256hex(nonce), p_user_agent: shortUserAgent(req.headers.get("user-agent")) };
+  let { data: id, error } = await admin.rpc("telegram_web_login_create", { ...base, p_next_path: next && next.length <= 300 ? next : null });
+  // 0106 hali qo'llanmagan baza (funksiya 3 argumentli) — qaytish sahifasisiz, avvalgidek
+  if (error && next) ({ data: id, error } = await admin.rpc("telegram_web_login_create", base));
   if (error || !id) return NextResponse.json({ error: "unavailable" }, { status: 503 });
 
   const res = NextResponse.json({ url: `https://t.me/${bot}?start=${WEB_LOGIN_START_PREFIX}${token}`, ttl: WEB_LOGIN_TTL_SECONDS });
