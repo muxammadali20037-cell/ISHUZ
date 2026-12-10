@@ -9,9 +9,10 @@ const POLL_MS = 2000;
 const GIVE_UP_MS = 6 * 60 * 1000;
 
 /** bir martalik kirish havolasi (0085); bot yoki baza sozlanmagan bo'lsa — null (eski havola ishlatiladi) */
-async function requestLoginUrl(): Promise<string | null> {
+async function requestLoginUrl(next: string): Promise<string | null> {
   try {
-    const r = await fetch("/api/auth/telegram-web/start", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    // next — botdagi "Ochish" ham shu sahifani ochsin (0106; boshqa brauzerda ochilsa ham)
+    const r = await fetch("/api/auth/telegram-web/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ next }) });
     const j = r.ok ? ((await r.json()) as { url?: string }) : null;
     return j?.url ?? null;
   } catch {
@@ -35,13 +36,13 @@ export function TelegramWebLoginButton({ botUsername, next, className, children 
 
   useEffect(() => {
     let alive = true;
-    void requestLoginUrl().then((u) => {
+    void requestLoginUrl(next).then((u) => {
       if (alive) setUrl(u);
     });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [next]);
 
   const poll = useCallback(async () => {
     if (Date.now() - startedAt.current > GIVE_UP_MS) {
@@ -82,7 +83,7 @@ export function TelegramWebLoginButton({ botUsername, next, className, children 
   const retry = async () => {
     setPhase("idle");
     setUrl(null);
-    setUrl(await requestLoginUrl());
+    setUrl(await requestLoginUrl(next));
   };
 
   return (

@@ -188,3 +188,30 @@ export function roleOfMode(mode: AppMode | null): Role | null {
   return mode === "employer" ? "workers" : mode === "worker" ? "jobs" : null;
 }
 
+/**
+ * Chat qadamining nomi — statistika uchun (2026-12-10, ega: "odamlar qayerda qolib ketyapti"): har savol, natija va
+ * joylash holati alohida yoziladi, shunda qaysi savoldan keyin suhbat to'xtagani ko'rinadi. Matn yozilmaydi.
+ */
+export function chatStepName(ai: AiPart): string | null {
+  switch (ai.kind) {
+    case "ask":
+      return `ask_${ai.ask}`;
+    case "post-ask":
+      return ai.retry ? `${ai.ask}_retry` : ai.ask;
+    case "post-preview":
+      return "post_preview";
+    case "post-done":
+      return `post_done_${ai.outcome.info.state}`;
+    case "results":
+      return ai.result.total > 0 ? "results" : ai.result.similar ? "results_similar" : "results_none";
+    case "next":
+      return "next";
+    case "post":
+      return "post_choice";
+    case "error":
+      return "error";
+    default:
+      return null;
+  }
+}
+

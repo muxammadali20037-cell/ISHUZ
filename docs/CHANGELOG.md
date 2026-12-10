@@ -1,5 +1,25 @@
 # O'zgarishlar jurnali
 
+## 2026-12-10 — Odamlarni saytda olib qolish: kanal oynasi, kirishdan keyin e'lon o'zi joylanadi, chat qadamlari
+
+Ega: «odamlar qayerda qolib ketyapti, qaysi tugmadan keyin chiqib ketyapti» → «odamlar qolsin, e'lonini joylasin».
+3–10 dekabr statistikasi (~2250 tashrif): 517 tashrif kanal oynasidagi «Kanalga o'tish» bilan tugagan (saytga qaytgani
+~6%); kirmasdan e'lon kartasigacha yetgan 34 kishidan taxminan uchdan ikkisi «Joylash»dagi kirishda to'xtagan; chatdagi
+qaysi savolda to'xtalayotgani yozilmasdi.
+
+- Kanal oynasi (ega o'sha kuni: "kanal so'rovi ekranda suzib chiqsin — 1-chi kirganlarga"): birinchi tashrifda — kirishi
+  bilan (2,5 s); qaytib kelganda — 20 s dan keyin; e'lon joylangach — darhol (sessiyada hali chiqmagan bo'lsa). Biror
+  maydonga yozayotgan bo'lsa — kutadi. Ko'rsatildi / «Keyinroq» ham yoziladi.
+- Oyna ekran tagidan suzib chiqadi (ega: "suzib chiqsin", "umuman qotmasin"; to'lqin sinab ko'rildi — ega: "to'lqinsiz").
+  Oyna kodi va server javobi oldindan tayyorlanadi, sahifa bo'shaganda chiqadi; animatsiya faqat transform/opacity.
+  Lokal o'lchov (mobil 390): 60 kadr/s, tushib qolgan kadr yo'q. Protsessor 4 marta sekin bo'lganda: oyna paydo
+  bo'lishidan oldin ~0,08 s chizish va oynadan 1,1 s keyin bitta ~0,07 s to'xtash — ikkinchisi oynasiz ham bor (bosh
+  sahifaning fondagi kod yuklashi, alohida ko'riladi).
+- Mehmon «Joylash» → kirish: javoblar serverda 1 soat (0106, `guest_post_handoffs`; kalit havolada, bazada xeshi, bir
+  martalik). Telegram botdagi «Ochish» endi kirish so'ralgan sahifani ochadi (`telegram_web_logins.next_path`) — boshqa
+  brauzerda ochilsa ham e'lon qaytadi va **o'zi joylanadi** («Joylash»ni qayta bosish shart emas). Yozuv yangilandi.
+- Chatdagi har qadam (`chat_step`: savol, natija, karta, joylash holati) — qaysi savoldan keyin to'xtashayotgani ko'rinadi.
+
 ## 2026-12-10 — Play do'kon rasmlari yangi logotipda
 
 Ega: «logotip Google'da va Play Market'da eski, o'zgartirish kerak». Sayt belgilari 2026-12-04 dan yangi (#177), lekin
@@ -10,6 +30,7 @@ Play do'koni rasmlari (2026-12-02) va Play'dagi `.aab` (2026-11-29) eski belgida
   o'rniga yangisi qo'yildi (qolgan ekran o'zgarmagan; 04 da belgi yo'q edi).
 - Google qidiruvi: Search Console'da bosh sahifa qayta indekslashga yuborildi (favicon fayllari allaqachon yangi).
 - Ilova belgisi (telefondagi ikona) uchun `.aab` PWABuilder'da qayta yig'iladi — `docs/PLAY_MARKET.md`, 2-bo'lim.
+
 ## 2026-12-10 — Barcha kasblarga rasm (fonda, bosqichma-bosqich)
 
 Ega: «hamma kasblarga rasm yaratib saqlab qo'y». 1876 ta tanlanadigan kasbdan 53 tasida rasm bor edi: rasm faqat

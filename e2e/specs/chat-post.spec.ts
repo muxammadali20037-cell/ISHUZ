@@ -5,12 +5,14 @@ import { USERS, asGuest, asMode, chatSend, loginAs, sql } from "../support";
  * 3-bosqich (master prompt; ega, 2026-11-21: "kasb, viloyat, ism, tajriba — tajriba bormi degan joyiga yozsin; raqamingizni
  * to'lagan deyilmasin"): ishchi e'loni chatning o'zida — savollar bittadan (kasb yoziladi, viloyat — tugmalar, ism yoziladi,
  * tajriba — yoziladi yoki tugma, telefon — yoziladi, majburiy), keyin tayyor e'lon kartasi, "Joylash" va uning ostida rozilik
- * yozuvi (to'lov haqida so'z yo'q). Mehmon — bir marta kirib qaytadi va o'sha karta qaytadi. Vakansiya — alohida ekran.
+ * yozuvi (to'lov haqida so'z yo'q). Mehmon — bir marta kirib qaytadi va e'lon o'zi joylanadi (0106: boshqa brauzerda ham).
+ * Vakansiya — alohida ekran.
  */
 
 test.use({ serviceWorkers: "block" });
 
 test.afterEach(async () => {
+  await sql("delete from public.guest_post_handoffs");
   await sql("delete from public.worker_listing_phones where worker_id in (select id from public.worker_profiles where profile_id = $1)", [USERS.workerB]);
   await sql("delete from public.worker_profiles where profile_id = $1", [USERS.workerB]);
   await sql("update public.profiles set first_name = 'Botir', last_name = 'Boboyev' where id = $1", [USERS.workerB]);
@@ -188,7 +190,7 @@ test("kasbga qarab savol (ega, 2026-11-24: «ishchiga ham»): «C toifa haydovch
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-region");
 });
 
-test("mehmon: gapda kasb aytilgan — so'ralmaydi; ism yoziladi; «Joylash» — bir marta kirib qaytadi va o'sha karta qaytadi", async ({ page, context }) => {
+test("mehmon: gapda kasb aytilgan — so'ralmaydi; ism yoziladi; «Joylash» — bir marta kirib qaytadi va e'lon o'zi joylanadi (boshqa brauzerda ham)", async ({ page, context, browser }) => {
   test.setTimeout(90_000);
   await sql("delete from public.worker_profiles where profile_id = $1", [USERS.workerB]);
   await asGuest(context);
@@ -232,23 +234,46 @@ test("mehmon: gapda kasb aytilgan — so'ralmaydi; ism yoziladi; «Joylash» —
   await expect(preview).toHaveAttribute("data-guided-ai", "post-preview");
   await expect(preview.locator("[data-post-card]")).toContainText("Botir");
   await expect(preview.locator("[data-post-card]")).toContainText("Samarqand");
-  await expect(preview.locator("[data-post-login-note]")).toHaveText("Joylash uchun bir marta kirasiz — javoblaringiz saqlanib qoladi.");
+  await expect(preview.locator("[data-post-login-note]")).toHaveText("Joylash uchun bir marta kirasiz — kirgach e'loningiz o'zi joylanadi, savollarga qayta javob bermaysiz.");
 
   await preview.locator("[data-post-publish]").click();
   await page.waitForURL(/\/auth/);
   const url = new URL(page.url());
-  expect(url.searchParams.get("next")).toBe("/chat?post=1");
+  // javoblar serverda ham (0106): qaytish manzilida bir martalik kalit
+  const next = url.searchParams.get("next") ?? "";
+  expect(next).toMatch(/^\/chat\?post=1&h=[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}$/);
   expect(url.searchParams.get("phone")).toBe("+998901234567");
+  expect(await sql("select 1 from public.guest_post_handoffs")).toHaveLength(1);
 
+  // Telegram'dagi "Ochish" saytni BOSHQA brauzerda ochadi (bu brauzerning xotirasi yo'q) — e'lon baribir qaytadi va o'zi joylanadi
+  const other = await browser.newContext({ baseURL: new URL(page.url()).origin, serviceWorkers: "block" });
+  await loginAs(other, USERS.workerB);
+  const otherPage = await other.newPage();
+  await otherPage.goto(next);
+  const back = otherPage.locator("[data-guided-ai='post-preview']");
+  await expect(back.locator("[data-post-card]")).toContainText("Tajribam — 3 yildan ko'p.");
+  await expect(otherPage.locator("[data-guided-ai='post-done']")).toContainText("Tabriklaymiz! E'loningiz joylandi", { timeout: 30_000 });
+  await expect(back.locator("[data-post-publish]")).toHaveCount(0);
+  await expect(otherPage).toHaveURL(/\/chat$/);
+  // bir martalik: serverdagi nusxa o'chdi; havola qayta ochilsa — ikkinchi e'lon joylanmaydi
+  expect(await sql("select 1 from public.guest_post_handoffs")).toHaveLength(0);
+  const count = async () => (await sql("select 1 from public.worker_profiles where profile_id = $1", [USERS.workerB])).length;
+  expect(await count()).toBe(1);
+  await otherPage.goto(next);
+  await otherPage.waitForTimeout(2500);
+  // suhbat shu oynada tiklanadi (bitta "joylandi"), yangi joylash yo'q
+  await expect(otherPage.locator("[data-guided-ai='post-done']")).toHaveCount(1);
+  expect(await count()).toBe(1);
+  await other.close();
+
+  // birinchi brauzerda ham kirsa (shu qurilmadagi zaxira nusxa) — xuddi shunday o'zi joylanadi (o'sha kasb va hudud — yangilanadi)
   await loginAs(context, USERS.workerB);
   await page.goto("/chat?post=1");
-  // kirgach — o'sha karta; "Joylash" endi darhol joylaydi
-  const back = page.locator("[data-guided-ai='post-preview']");
-  await expect(back.locator("[data-post-card]")).toContainText("Tajribam — 3 yildan ko'p.");
-  await expect(page).toHaveURL(/\/chat$/);
-  await back.locator("[data-post-publish]").click();
   await expect(page.locator("[data-guided-ai='post-done']")).toContainText("Tabriklaymiz! E'loningiz joylandi", { timeout: 30_000 });
+  expect(await count()).toBe(1);
 });
+
+
 
 test("guruh kasbi («men o'qituvchiman») — «aynan qaysi biri?» tugmalari; yangi maqsad yozilsa e'lon to'xtaydi", async ({ page, context }) => {
   await loginAs(context, USERS.workerB);

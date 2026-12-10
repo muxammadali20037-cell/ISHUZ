@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ChatPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[]; post?: string | string[]; region?: string | string[]; start?: string | string[]; from?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; post?: string | string[]; h?: string | string[]; region?: string | string[]; start?: string | string[]; from?: string | string[] }>;
 }) {
   const [session, mode, params, jar] = await Promise.all([getSession(), getMode(), searchParams, cookies()]);
   if (session?.profile.is_blocked) redirect("/blocked");
@@ -43,6 +43,7 @@ export default async function ChatPage({
         initialRegion={typeof params.region === "string" ? params.region : null}
         initialStart={params.start === "jobs" || params.start === "workers" ? params.start : null}
         fromHome={params.from === "home"}
+        handoff={params.post === "1" && typeof params.h === "string" && /^[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}$/.test(params.h) ? params.h : null}
       />
     </Shell>
   );
