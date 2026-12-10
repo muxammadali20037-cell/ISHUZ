@@ -67,6 +67,7 @@ export function StartChat({
   initialRegion = null,
   initialStart = null,
   fromHome = false,
+  handoff = null,
 }: {
   mode: AppMode | null;
   /** foydalanuvchi id yoki "guest" — suhbat shu odamniki */
@@ -74,7 +75,7 @@ export function StartChat({
   /** ?q=… — sekin telefonda skriptlar yuklanmasdan yuborilgan matn: yuklangach o'zi yuboriladi */
   initialQuery?: string;
   /**
-   * ?post=1 — mehmon e'lonni joylash uchun kirib qaytdi: o'sha e'lon kartasi "Joylash" bilan qaytadi;
+   * ?post=1 — mehmon e'lonni joylash uchun kirib qaytdi: o'sha e'lon kartasi qaytadi va o'zi joylanadi;
    * ?post=new — "E'lonlarim"dagi "+ E'lon joylash": e'lon savollari darhol boshlanadi
    */
   post?: "resume" | "new" | "offer" | null;
@@ -90,6 +91,8 @@ export function StartChat({
   initialStart?: "jobs" | "workers" | null;
   /** ?from=home — bosh sahifadan kelindi: suhbat yangidan boshlanadi (avvalgisi tozalanadi) */
   fromHome?: boolean;
+  /** ?h=… (post=1 bilan) — mehmonning kirishdan oldingi e'loni serverda (0106): boshqa brauzerda ham qaytadi */
+  handoff?: string | null;
 }) {
   const { t } = useT();
   const chat = useGuidedChat(mode, owner);
@@ -112,9 +115,9 @@ export function StartChat({
     if (!chat.ready || posted.current || (post !== "resume" && post !== "new")) return;
     posted.current = true;
     window.history.replaceState(null, "", window.location.pathname);
-    if (post === "resume") chat.resumePost();
+    if (post === "resume") chat.resumePost(handoff);
     else chat.beginPost("", t("easy.guided.post_new_you"));
-  }, [chat, post, t]);
+  }, [chat, post, handoff, t]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const who = mode === "employer" ? "employer" : mode === "worker" ? "worker" : "guest";
   // ko'rsatma — har savolga mos (ega, 2026-11-22: "telefon so'raganda «Masalan: men oshpazman» nima bu — har so'rovda o'zgarsin")

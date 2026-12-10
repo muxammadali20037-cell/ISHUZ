@@ -45,7 +45,7 @@ export default function ChannelPromptDialog({ info, webAppOpen, onClose }: { inf
             <Button size="lg" className="h-12 w-full text-base" onClick={join} data-track="channel_cta" data-track-to="prompt">
               <Send className="size-5" aria-hidden /> {t("easy.channel_prompt.join")}
             </Button>
-            <Button size="lg" variant="ghost" className="h-12 w-full text-base" onClick={close}>
+            <Button size="lg" variant="ghost" className="h-12 w-full text-base" onClick={close} data-track="channel_prompt" data-track-to="later">
               {t("easy.channel_prompt.later")}
             </Button>
           </div>

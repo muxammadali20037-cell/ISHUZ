@@ -1,5 +1,19 @@
 # O'zgarishlar jurnali
 
+## 2026-12-10 — Odamlarni saytda olib qolish: kanal oynasi, kirishdan keyin e'lon o'zi joylanadi, chat qadamlari
+
+Ega: «odamlar qayerda qolib ketyapti, qaysi tugmadan keyin chiqib ketyapti» → «odamlar qolsin, e'lonini joylasin».
+3–10 dekabr statistikasi (~2250 tashrif): 517 tashrif kanal oynasidagi «Kanalga o'tish» bilan tugagan (saytga qaytgani
+~6%); kirmasdan e'lon kartasigacha yetgan 34 kishidan taxminan uchdan ikkisi «Joylash»dagi kirishda to'xtagan; chatdagi
+qaysi savolda to'xtalayotgani yozilmasdi.
+
+- Kanal oynasi: birinchi tashrifda kirishda chiqmaydi. Chiqadi — e'lon joylangach (odam ishini bitirgach) yoki qaytib
+  kelganda 20 soniyadan keyin; biror maydonga yozayotgan bo'lsa kutadi. Ko'rsatildi / «Keyinroq» ham yoziladi.
+- Mehmon «Joylash» → kirish: javoblar serverda 1 soat (0106, `guest_post_handoffs`; kalit havolada, bazada xeshi, bir
+  martalik). Telegram botdagi «Ochish» endi kirish so'ralgan sahifani ochadi (`telegram_web_logins.next_path`) — boshqa
+  brauzerda ochilsa ham e'lon qaytadi va **o'zi joylanadi** («Joylash»ni qayta bosish shart emas). Yozuv yangilandi.
+- Chatdagi har qadam (`chat_step`: savol, natija, karta, joylash holati) — qaysi savoldan keyin to'xtashayotgani ko'rinadi.
+
 ## 2026-12-10 — Barcha kasblarga rasm (fonda, bosqichma-bosqich)
 
 Ega: «hamma kasblarga rasm yaratib saqlab qo'y». 1876 ta tanlanadigan kasbdan 53 tasida rasm bor edi: rasm faqat

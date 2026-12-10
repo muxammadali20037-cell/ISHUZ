@@ -1,12 +1,13 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
-import { USERS, asGuest, asMode, loginAs, stack } from "../support";
+import { USERS, asGuest, asMode, homeBox, loginAs } from "../support";
 
 /**
- * Ega (2026-11-18): "har kirganda ilovaga Telegram kanalga ulanish tugmasi chiqsin, bossa kanalga olib borsin".
- *  - har kirishda (sessiyada) bir marta, ~2.5 s dan keyin; "Keyinroq" — shu sessiyada qayta chiqmaydi, yangi kirishda yana;
- *  - "Kanalga o'tish" — kanal ochiladi va 30 kun so'ralmaydi;
- *  - admin/kirish sahifalarida — chiqmaydi; birinchi ochilishda (2026-11-21 dan til ekranisiz) — chiqadi, tanishtiruv bo'lsa
- *    u tugagach.
+ * Ega (2026-11-18): "Telegram kanalga ulanish tugmasi chiqsin, bossa kanalga olib borsin". 2026-12-10 (ega: "odamlar
+ * qolsin, e'lonini joylasin"; statistika: saytdan eng ko'p shu oynadagi «Kanalga o'tish» bilan chiqib ketilgan):
+ *  - birinchi tashrifda kirishda CHIQMAYDI; e'lon joylangach chiqadi;
+ *  - qaytib kelgan odamga (2-tashrifdan) ~20 s dan keyin, sessiyada bir marta; biror maydonga yozayotgan bo'lsa — kutadi;
+ *  - "Keyinroq" — keyingi tashrifda yana; "Kanalga o'tish" — kanal ochiladi va 30 kun so'ralmaydi;
+ *  - admin/kirish sahifalarida — chiqmaydi.
  */
 async function withoutJoinedCookie(ctx: BrowserContext) {
   const keep = (await ctx.cookies()).filter((c) => c.name !== "ib_channel");
@@ -14,57 +15,83 @@ async function withoutJoinedCookie(ctx: BrowserContext) {
   await ctx.addCookies(keep);
 }
 
-test("kanal taklifi: har kirishda bir marta; «Keyinroq» — yana keyingi kirishda; «Kanalga o'tish» — kanal ochiladi va boshqa so'ralmaydi", async ({ page, context }) => {
+/** shu brauzerda avval N marta kirilgan (yangi sessiyada N+1 bo'ladi) */
+async function visitedBefore(ctx: BrowserContext, n: number) {
+  await ctx.addInitScript((v) => {
+    try {
+      if (!sessionStorage.getItem("ishuz:visit-counted") && !localStorage.getItem("ishuz:visits")) localStorage.setItem("ishuz:visits", String(v));
+    } catch {
+      /* */
+    }
+  }, n);
+}
+
+const RETURNING = 25_000;
+
+test("kanal taklifi: birinchi tashrifda kirishda chiqmaydi — e'lon joylangach chiqadi", async ({ page, context }) => {
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await withoutJoinedCookie(context);
-  // kanal sahifasi — tashqi tarmoq yo'q: shu yerda javob beriladi
-  await context.route("https://t.me/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<title>kanal</title>" }));
-
   await page.goto("/");
+  await page.waitForTimeout(4000);
+  await expect(page.locator("[data-channel-prompt]")).toHaveCount(0);
+  // e'lon joylandi (chatdagi signal) — darhol
+  await page.evaluate(() => window.dispatchEvent(new Event("ishuz:channel-moment")));
   const prompt = page.locator("[data-channel-prompt]");
   await expect(prompt).toBeVisible({ timeout: 10_000 });
   await expect(prompt.getByRole("heading")).toHaveText("Telegram kanalimizga qo'shiling");
   await expect(prompt).toContainText("Har kuni yangi ishlar va ishchilar — @ish_topdim_uz");
   await prompt.getByRole("button", { name: "Keyinroq" }).click();
   await expect(prompt).toHaveCount(0);
-
-  // shu kirishda (sessiyada) — boshqa sahifalarda ham qayta chiqmaydi
-  await page.goto("/jobs");
-  await page.waitForTimeout(3500);
+  // shu sessiyada — boshqa joylashda ham qayta chiqmaydi
+  await page.evaluate(() => window.dispatchEvent(new Event("ishuz:channel-moment")));
+  await page.waitForTimeout(1500);
   await expect(prompt).toHaveCount(0);
+});
 
-  // yangi kirish (yangi oyna — yangi sessiya): yana chiqadi; "Kanalga o'tish" — kanal ochiladi
-  const again = await context.newPage();
-  await again.goto("/");
-  const prompt2 = again.locator("[data-channel-prompt]");
-  await expect(prompt2).toBeVisible({ timeout: 10_000 });
-  const [popup] = await Promise.all([again.waitForEvent("popup"), prompt2.getByRole("button", { name: "Kanalga o'tish" }).click()]);
+test("kanal taklifi: qaytib kelganda ~20 s dan keyin bir marta; «Kanalga o'tish» — kanal ochiladi va boshqa so'ralmaydi", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await loginAs(context, USERS.workerA);
+  await asMode(context, "worker");
+  await withoutJoinedCookie(context);
+  await visitedBefore(context, 1);
+  // kanal sahifasi — tashqi tarmoq yo'q: shu yerda javob beriladi
+  await context.route("https://t.me/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<title>kanal</title>" }));
+
+  await page.goto("/jobs");
+  const prompt = page.locator("[data-channel-prompt]");
+  await page.waitForTimeout(5000);
+  await expect(prompt).toHaveCount(0);
+  await expect(prompt).toBeVisible({ timeout: RETURNING });
+  const [popup] = await Promise.all([page.waitForEvent("popup"), prompt.getByRole("button", { name: "Kanalga o'tish" }).click()]);
   await popup.waitForURL(/^https:\/\/t\.me\/ish_topdim_uz/);
   await popup.close();
-  await expect(prompt2).toHaveCount(0);
+  await expect(prompt).toHaveCount(0);
   expect((await context.cookies()).find((c) => c.name === "ib_channel")?.value).toBe("1");
 
   // keyingi kirish — so'ralmaydi
   const third = await context.newPage();
-  await third.goto("/");
-  await third.waitForTimeout(3500);
+  await third.goto("/jobs");
+  await third.waitForTimeout(RETURNING);
   await expect(third.locator("[data-channel-prompt]")).toHaveCount(0);
 });
 
-test("kanal taklifi: kirish sahifasida chiqmaydi; birinchi ochilishda (til ekranisiz, darhol chat) — chiqadi", async ({ page, context }) => {
+test("kanal taklifi: yozayotgan odamning ustiga chiqmaydi; kirish sahifasida — yo'q", async ({ page, context }) => {
+  test.setTimeout(120_000);
   await asGuest(context);
   await withoutJoinedCookie(context);
+  await visitedBefore(context, 3);
   await page.goto("/auth");
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(RETURNING);
   await expect(page.locator("[data-channel-prompt]")).toHaveCount(0);
 
-  // 2026-11-21: birinchi ochilishda xush kelibsiz ekrani yo'q ("ib_intro" yo'q) — ega: "kirgandan keyin chiqsin"
-  const host = new URL(stack.app).hostname;
-  const keep = (await context.cookies()).filter((c) => c.name !== "ib_intro");
-  await context.clearCookies();
-  await context.addCookies(keep.map((c) => ({ ...c, domain: host })));
   const fresh = await context.newPage();
-  await fresh.goto("/");
-  await expect(fresh.locator("[data-channel-prompt]")).toBeVisible({ timeout: 10_000 });
+  await fresh.goto("/chat");
+  // bosh ekrandagi qidiruv qatori (birinchi xabar shu yerdan yoziladi)
+  await homeBox(fresh).click();
+  await fresh.waitForTimeout(RETURNING);
+  await expect(fresh.locator("[data-channel-prompt]")).toHaveCount(0);
+  // yozishni bitirdi (maydondan chiqdi) — keyingi tekshiruvda chiqadi
+  await fresh.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await expect(fresh.locator("[data-channel-prompt]")).toBeVisible({ timeout: 15_000 });
 });

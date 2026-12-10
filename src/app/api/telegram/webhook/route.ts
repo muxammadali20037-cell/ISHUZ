@@ -11,6 +11,7 @@ import { miniAppBaseUrl } from "@/lib/telegram/bot";
 import { ensureTelegramProfile, normalizeContactPhone } from "@/features/auth/telegram-session";
 import { WEB_LOGIN_CALLBACK, WEB_LOGIN_START_PREFIX, WEB_LOGIN_TOKEN, sha256hex } from "@/features/auth/telegram-web-login";
 import { createSiteHandoff } from "@/features/auth/telegram-web-handoff";
+import { safeInternalPath } from "@/lib/security/safe-path";
 import { botMenuKeyboard, continueAfterPhone, handleBotCallback, handleBotText, sendCvPdf, sendLanguagePicker, sendMatchingJobs, startCv, type BotCtx } from "@/features/bot/cv-bot";
 import { STILL_LOOKING_CALLBACK, handleStillLookingCallback } from "@/features/notifications/still-looking";
 import { logSecurityEvent } from "@/lib/security/events";
@@ -142,8 +143,10 @@ async function confirmWebLogin(admin: Admin, chatId: number, messageId: number |
   }
   const { data: status } = await admin.rpc("telegram_web_login_confirm", { p_id: id, p_telegram_user_id: from.id, p_profile_id: profileId });
   if (status === "ok") {
-    // "Ochish" — saytni ochadi va o'sha brauzerni ham kiritadi (bir martalik havola); bo'lmasa — avvalgidek Mini App
-    const site = await createSiteHandoff(admin, from.id, profileId).catch(() => null);
+    // "Ochish" — saytni ochadi va o'sha brauzerni ham kiritadi (bir martalik havola); bo'lmasa — avvalgidek Mini App.
+    // Kirish so'ralgan sahifa (0106, masalan mehmonning joylanmagan e'loni) — o'sha sahifa ochiladi, bosh chat emas
+    const { data: req } = await admin.from("telegram_web_logins").select("next_path").eq("id", id).maybeSingle();
+    const site = await createSiteHandoff(admin, from.id, profileId, safeInternalPath(req?.next_path ?? null, "/chat")).catch(() => null);
     const keyboard: InlineKeyboard = site ? { inline_keyboard: [[{ text: tt("open"), url: site }]] } : openAppKeyboard(tt("open"), "/");
     const edited = messageId ? await editBotMessage(chatId, messageId, tt("web_login_ok"), keyboard) : null;
     if (!edited) await sendTelegramMessage(chatId, tt("web_login_ok"), keyboard);

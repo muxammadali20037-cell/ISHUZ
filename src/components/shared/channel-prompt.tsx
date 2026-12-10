@@ -8,24 +8,53 @@ import { channelPromptInfo, type ChannelPromptInfo } from "@/features/telegram-c
 /** Oynaning o'zi (Radix oyna) — ko'rsatiladigan bo'lgandagina yuklanadi (2026-12-03, tezlik) */
 const ChannelPromptDialog = lazy(() => import("./channel-prompt-dialog"));
 import { TOUR_DONE_EVENT } from "@/features/tour/steps";
+import { CHANNEL_MOMENT_EVENT } from "@/features/start-chat/channel-moment";
+import { track } from "@/features/analytics/client";
 
 /**
- * Ilovaga har kirganda (brauzer/Telegram sessiyasida bir marta) — "Telegram kanalimizga qo'shiling" oynasi (ega, 2026-11-18:
- * "har kirganda ilovaga Telegram kanalga ulanish tugmasi chiqsin, bossa kanalga olib borsin").
+ * "Telegram kanalimizga qo'shiling" oynasi.
+ *  · 2026-11-18 (ega): har kirganda, 2,5 soniyadan keyin chiqardi. 2026-12-10 statistikasi: 3–10 dekabrda 739 kishi
+ *    shu oynadagi «Kanalga o'tish»ni bosgan, 517 tashrif aynan shu bilan tugagan (Telegram ochiladi, saytga qaytilmaydi) —
+ *    saytdan eng ko'p chiqib ketiladigan tugma. Ega: "odamlar qolsin, e'lonini joylasin".
+ *  · Endi: birinchi tashrifda kirishda CHIQMAYDI. Chiqadi: (1) e'lon joylangach (CHANNEL_MOMENT_EVENT — odam ishini
+ *    bitirdi); (2) qaytib kelgan odamga (2-tashrifdan) 20 soniyadan keyin — biror maydonga yozayotgan bo'lsa, kutadi.
  *  · Kanal havolasi sozlanmagan yoki Telegram orqali kirgan foydalanuvchi kanalda bo'lsa — chiqmaydi (server tekshiradi).
- *  · "Kanalga o'tish" bosilsa — 30 kun so'ralmaydi (ib_channel); "Keyinroq" — keyingi kirishda yana.
+ *  · "Kanalga o'tish" bosilsa — 30 kun so'ralmaydi (ib_channel); "Keyinroq" — keyingi tashrifda yana. Sessiyada bir marta.
  *  · Admin, kirish va ro'yxatdan o'tish sahifalarida — chiqmaydi; birinchi ochilishdagi tanishtiruv ochiq bo'lsa — u tugagach.
  * Mini App ichida kanal Telegram'ning o'zida ochiladi (openTelegramLink), brauzerda — yangi oynada.
  */
 const SEEN_KEY = "ishuz:channel-prompt";
+const VISITS_KEY = "ishuz:visits";
+const VISIT_COUNTED = "ishuz:visit-counted";
 const JOINED_COOKIE = "ib_channel";
-const DELAY_MS = 2500;
+const RETURNING_DELAY_MS = 20_000;
+const TYPING_RETRY_MS = 10_000;
 const SKIP = ["/admin", "/auth", "/onboarding", "/start", "/dev", "/blocked", "/account-deletion"];
 
-let asked = false;
 
 function hasCookie(name: string): boolean {
   return document.cookie.split("; ").some((c) => c.startsWith(`${name}=`));
+}
+
+/** shu brauzerdagi tashriflar soni (har brauzer sessiyasida bir marta oshadi) */
+function visitCount(): number {
+  try {
+    let n = Number(localStorage.getItem(VISITS_KEY)) || 0;
+    if (!sessionStorage.getItem(VISIT_COUNTED)) {
+      sessionStorage.setItem(VISIT_COUNTED, "1");
+      n += 1;
+      localStorage.setItem(VISITS_KEY, String(n));
+    }
+    return n;
+  } catch {
+    return 1;
+  }
+}
+
+/** odam hozir biror maydonga yozyapti — oyna uning ustiga chiqmasin */
+function typing(): boolean {
+  const el = document.activeElement;
+  return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || (el as HTMLElement).isContentEditable);
 }
 
 export function ChannelPrompt() {
@@ -37,26 +66,31 @@ export function ChannelPrompt() {
 
   useEffect(() => {
     current.current = pathname;
-    if (asked || skipped(pathname)) return;
-    // 2026-11-21: birinchi ochilishda til/rol ekrani yo'q (bosh sahifa — darhol chat), shuning uchun "ib_intro" kutilmaydi —
-    // ega: "kirgandan keyin «Obuna bo'lish» yoki «Keyinroq» deb chiqsin". Tanishtiruv ochiq bo'lsa — u tugagach (pastda)
-    asked = true;
+  }, [pathname]);
+
+  useEffect(() => {
+    let visits = 1;
     try {
       if (sessionStorage.getItem(SEEN_KEY) || hasCookie(JOINED_COOKIE)) return;
+      visits = visitCount();
     } catch {
       return;
     }
-    // sahifa almashsa ham taymer to'xtamaydi (komponent ildizda); vaqti kelganda yana tekshiriladi
+    let done = false;
+    let timer = 0;
     const show = () => {
-      if (skipped(current.current)) {
-        asked = false;
-        return;
-      }
+      if (done) return;
+      if (skipped(current.current)) return;
       // birinchi kirgandagi tanishtiruv (app-tour) ochiq — u tugagach chiqamiz, ustma-ust emas
       if (document.documentElement.dataset.tour === "open") {
         window.addEventListener(TOUR_DONE_EVENT, () => window.setTimeout(show, 1200), { once: true });
         return;
       }
+      if (typing()) {
+        timer = window.setTimeout(show, TYPING_RETRY_MS);
+        return;
+      }
+      done = true;
       try {
         sessionStorage.setItem(SEEN_KEY, "1");
       } catch {
@@ -64,12 +98,21 @@ export function ChannelPrompt() {
       }
       channelPromptInfo()
         .then((res) => {
-          if (res) setInfo(res);
+          if (!res) return;
+          setInfo(res);
+          track("channel_prompt", { to: "view" });
         })
         .catch(() => undefined);
     };
-    window.setTimeout(show, DELAY_MS);
-  }, [pathname]);
+    // e'lon joylandi — darhol (birinchi tashrifda ham)
+    window.addEventListener(CHANNEL_MOMENT_EVENT, show);
+    // qaytib kelgan odam — biroz vaqt o'tib
+    if (visits >= 2) timer = window.setTimeout(show, RETURNING_DELAY_MS);
+    return () => {
+      window.removeEventListener(CHANNEL_MOMENT_EVENT, show);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   if (!info) return null;
   return (
