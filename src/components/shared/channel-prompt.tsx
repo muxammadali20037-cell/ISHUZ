@@ -81,6 +81,24 @@ export function ChannelPrompt() {
     }
     let done = false;
     let timer = 0;
+    let idle = 0;
+    /**
+     * oyna va ma'lumot OLDINDAN tayyorlanadi (ega, 2026-12-10: "umuman qotmasin"): oyna chiqayotgan paytda tarmoq kutilmaydi
+     * va kod yuklanmaydi — animatsiya bir tekis o'tadi. Sahifa bo'shaganda (requestIdleCallback) boshlanadi.
+     */
+    let ready: Promise<ChannelPromptInfo | null> | null = null;
+    const prepare = () => {
+      ready ??= Promise.all([import("./channel-prompt-dialog"), channelPromptInfo()]).then(
+        ([, res]) => res,
+        () => null,
+      );
+      return ready;
+    };
+    const whenIdle = (fn: () => void, timeout: number) => {
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+      if (w.requestIdleCallback) idle = w.requestIdleCallback(fn, { timeout });
+      else window.setTimeout(fn, 200);
+    };
     const show = () => {
       if (done) return;
       if (skipped(current.current)) return;
@@ -99,21 +117,27 @@ export function ChannelPrompt() {
       } catch {
         /* xususiy rejim — baribir bir marta */
       }
-      channelPromptInfo()
-        .then((res) => {
-          if (!res) return;
-          setInfo(res);
+      void prepare().then((res) => {
+        if (!res) return;
+        // sahifa chizib bo'lingan kadrda — animatsiya boshqa ish bilan to'qnashmasin
+        whenIdle(() => {
+          requestAnimationFrame(() => setInfo(res));
           track("channel_prompt", { to: "view" });
-        })
-        .catch(() => undefined);
+        }, 800);
+      });
     };
     // e'lon joylandi — darhol
     window.addEventListener(CHANNEL_MOMENT_EVENT, show);
-    // birinchi tashrif — kirishi bilan; qaytib kelgan — biroz vaqt o'tib
-    timer = window.setTimeout(show, visits >= 2 ? RETURNING_DELAY_MS : FIRST_DELAY_MS);
+    // birinchi tashrif — kirishi bilan; qaytib kelgan — biroz vaqt o'tib. Tayyorgarlik — chiqishidan ~2 s oldin, sahifa
+    // bo'shaganda (oyna chiqmaydigan qisqa tashrifda serverga ortiqcha so'rov yo'q)
+    const delay = visits >= 2 ? RETURNING_DELAY_MS : FIRST_DELAY_MS;
+    const prep = window.setTimeout(() => whenIdle(() => void prepare(), 1500), Math.max(0, delay - 2000));
+    timer = window.setTimeout(show, delay);
     return () => {
       window.removeEventListener(CHANNEL_MOMENT_EVENT, show);
       window.clearTimeout(timer);
+      window.clearTimeout(prep);
+      (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idle);
     };
   }, []);
 

@@ -513,47 +513,61 @@ html.no-splash .splash { display: none; }
   color: #ffffff;
   background: var(--telegram);
   box-shadow: 0 10px 28px -10px color-mix(in oklch, var(--telegram) 70%, transparent);
-  animation: channel-bob 2.6s ease-in-out 0.9s infinite;
+  position: relative;
+  /* qisqa tebranish (3 marta) — doimiy animatsiya telefonni qizdirmasin */
+  animation: channel-bob 2.4s ease-in-out 1s 3;
+  will-change: transform;
 }
-/* Kanal oynasi pastdan "suzib" chiqadi (ega, 2026-12-10: "ekranda suzib chiqsin"): ekran tagidan ko'tarilib, biroz
-   yuqoriga o'tib, joyiga tushadi; ichidagi Telegram belgisi sekin tebranib turadi */
+/*
+ * Kanal oynasi pastdan "suzib" chiqadi (ega, 2026-12-10: "ekranda suzib chiqsin"; "qotmasin"). Faqat transform va opacity
+ * — videokarta (GPU) chizadi, sahifa qayta hisoblanmaydi; oyna alohida qatlamda.
+ */
 .channel-prompt-float {
-  animation: channel-float-in 0.75s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  animation: channel-float-in 0.7s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 @keyframes channel-float-in {
-  0% { opacity: 0; transform: translateY(110%); }
-  60% { opacity: 1; transform: translateY(-10px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% { opacity: 0; transform: translate3d(0, 110%, 0); }
+  60% { opacity: 1; transform: translate3d(0, -10px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes channel-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
 }
-/* chiqqanda — belgidan butun ekran bo'ylab yengil to'lqin (ega, 2026-12-10: "chiqqanda ekranda yengil to'lqin sodir
-   bo'lsin"): ikki halqa ketma-ket kengayib, so'nib ketadi; bosishga xalaqit bermaydi */
-.channel-prompt-icon { position: relative; }
+/*
+ * Chiqqanda — belgidan ekran bo'ylab yengil to'lqin (ega: "chiqqanda ekranda yengil to'lqin sodir bo'lsin"): ikki halqa
+ * ketma-ket. Halqa to'liq o'lchamda bir marta chiziladi va KICHRAYTIRILGAN holdan kattalashadi (scale 0.07 → 1) — har kadrda
+ * qayta chizilmaydi, xira ham bo'lmaydi. Bosishga xalaqit bermaydi.
+ */
 .channel-prompt-icon::before,
 .channel-prompt-icon::after {
   content: "";
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  width: 900px;
+  height: 900px;
+  margin: -450px 0 0 -450px;
   border-radius: 9999px;
   pointer-events: none;
-  border: 2px solid color-mix(in oklch, var(--telegram) 70%, transparent);
-  background: color-mix(in oklch, var(--telegram) 14%, transparent);
+  border: 10px solid color-mix(in oklch, var(--telegram) 45%, transparent);
   opacity: 0;
-  animation: channel-wave 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) 0.6s 1 both;
+  transform: scale(0.07);
+  will-change: transform, opacity;
+  animation: channel-wave 1.7s cubic-bezier(0.2, 0.6, 0.35, 1) 0.55s 1 both;
 }
-.channel-prompt-icon::after { animation-delay: 0.95s; }
+.channel-prompt-icon::after { animation-delay: 0.9s; }
 @keyframes channel-wave {
-  0% { opacity: 0.55; transform: scale(1); }
-  100% { opacity: 0; transform: scale(14); }
+  0% { opacity: 0.7; transform: scale(0.07); }
+  100% { opacity: 0; transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
   .channel-prompt-float { animation: fade-in 0.2s ease-out both; }
   .channel-prompt-icon { animation: none; }
   .channel-prompt-icon::before,
-  .channel-prompt-icon::after { animation: none; display: none; }
+  .channel-prompt-icon::after { display: none; }
 }
 
 /* Rol almashganda: butun ekranda yumshoq katta yozuv — yonib chiqadi, sekin o'chadi (3 s, RoleSwitchSplash) */
