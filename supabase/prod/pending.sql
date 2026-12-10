@@ -1,4 +1,4 @@
--- ISH TOPDIM · prod bazani yangilash: 0105…0105 migratsiyalari BITTA faylda (1 ta).
+-- ISH TOPDIM · prod bazani yangilash: —…— migratsiyalari BITTA faylda (0 ta).
 -- BU FAYL AVTOMATIK YARATILADI (scripts/gen-prod-pending.mjs) — qo'lda tahrirlamang.
 --
 -- Qanday qo'llanadi (ega):
@@ -11,24 +11,6 @@
 -- allaqachon bor narsalar qayta yaratilmaydi, ma'lumot o'chirilmaydi.
 
 begin;
-
--- ═══════════════ 0105_image_model_retry.sql ═══════════════
--- 0105: rasm modeli yopilgani sababli to'xtagan rasmlar — qayta navbatga (2026-12-10).
---
--- Ega: "Nimaga e'lonlar rasmsiz joylanyapti". OpenAI gpt-image-1.5 ni 2026-12-01 da yopdi; shundan beri har so'rov
--- "400 invalid_value" (param: model) qaytardi va urinish sifatida sanaldi — 3 urinishdan keyin kasb rasmi qulflanib
--- qoldi (claim_profession_image → 'too_many'). Natija: 66 ta ochiq ishchi e'lonidan 28 tasi rasmsiz.
--- Kod endi gpt-image-2.6-flare ishlatadi va model xatosini urinish deb sanamaydi. Bu yerda faqat o'sha xato bilan
--- to'xtagan yozuvlarning urinishlar soni 0 ga qaytariladi — soatlik cron (ishuz-profession-images) va "Rasm yaratish"
--- tugmasi ularni qayta yaratadi. Hech narsa o'chirilmaydi; tayyor rasmlarga tegilmaydi; qayta ishga tushirsa xavfsiz.
-
-update public.profession_images
-set attempts = 0, updated_at = now() - interval '1 hour'
-where status = 'failed' and attempts > 0 and last_error = 'provider_http_400_invalid_value';
-
-update public.listing_images
-set attempts = 0, updated_at = now() - interval '1 hour'
-where status = 'failed' and attempts > 0 and last_error = 'provider_http_400_invalid_value';
 
 commit;
 
@@ -67,7 +49,6 @@ from (values
   ('0102', 'Payme sandbox: band buyurtma -31008, bajarilgan to''ldirish bekor (-2)', position('wallet_topup' in pg_get_functiondef('public.payme_cancel(text, integer)'::regprocedure)) > 0),
   ('0103', 'Payme: band buyurtmaga ikkinchi tranzaksiya — -31099', position('-31099' in pg_get_functiondef('public.payme_create(text, bigint, text, bigint)'::regprocedure)) > 0),
   ('0104', '«Hali ish qidiryapsizmi?» (worker_looking_checks, ask_still_looking)', to_regclass('public.worker_looking_checks') is not null and to_regprocedure('public.ask_still_looking()') is not null),
-  ('0105', 'Rasm modeli: model xatosi bilan qulflangan rasmlar qayta navbatda', not exists (select 1 from public.profession_images where status = 'failed' and attempts > 0 and last_error = 'provider_http_400_invalid_value')),
   ('0099', 'taklif va shikoyat (feedback jadvali)', to_regclass('public.feedback') is not null),
   ('0100', '«Fikr»: rasm va avtomatik ma''lumot (feedback.context, shot_path)', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'feedback' and column_name = 'shot_path')),
   ('0101', 'manzillar faqat lotincha, eski manzillar yo''naltiriladi (slug_history)', to_regclass('public.vacancy_slug_history') is not null)
