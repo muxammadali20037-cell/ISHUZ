@@ -1,5 +1,15 @@
 # O'zgarishlar jurnali
 
+## 2026-12-11 — «Qanday ishchi kerak?»: rasmli kasb kartalari
+
+Ega (ish beruvchilar reklamasi ochadigan oyna — /chat?start=workers): «mana shu oyna umuman yoqmayapti». Oldin — 2 ta kasb,
+«Hammasini ko'rish · 30 ta», ikkita qidiruv qatori; ishchilar ko'rinmasdi.
+
+- Endi: «Hamma ishchilar · N ta» (katta tugma) va hozir ishchisi BOR kasblar rasmli kartalarda (ko'pi bilan 8 ta, «N ta
+  ishchi»), bosilsa bo'sh natija chiqmaydi; «Boshqa kasbni qidirish» bosilsa — qidiruv. Ishchi e'loni yo'q bo'lsa — avvalgi.
+- Xato tuzatildi: ishchi e'lonlarini kasb bo'yicha sanash ochiq mijoz bilan qilinardi — RLS sababli doim 0 edi ("topilmadi"
+  dagi takliflar ham bo'sh chiqardi). Endi server kaliti bilan, simple_search_workers shartlari bilan (faqat kasb va son).
+
 ## 2026-12-10 — /xodim-kerak: ish beruvchilar reklamasi uchun alohida sahifa
 
 Ega: «birinchi 30 ta ish beruvchini olib kelamiz (kafe, do'kon, qurilish, ishlab chiqarish, yetkazib berish, xizmat

@@ -17,7 +17,7 @@ import type { AppMode } from "@/features/mode/mode";
 import { HOME_WIDTH, vacancyHref } from "../links";
 import { CardList, Latest } from "./card-list";
 import { useGuidedChat, type AiPart, type GuidedChat, type Msg, type Role } from "../guided";
-import { ChoicePicker, NextOption, PlaceIcon, ProfessionChoices } from "./chat-pickers";
+import { ChoicePicker, NextOption, PlaceIcon, ProfessionChoices, WorkerTiles } from "./chat-pickers";
 import { chatProfessionsWithListings, type ChatProfessionCount } from "../actions";
 import { ChatIntro } from "./chat-intro";
 import { HomeStart, type HomeActions } from "./home-start";
@@ -339,11 +339,15 @@ function Answer({ msg, part, chat, latest }: { msg: Msg; part: AiPart; chat: Gui
           <Ai kind="ask-profession">
             <Say>{part.word ? t("easy.guided.ask_prof_unknown", { word: part.word }) : t(`easy.guided.ask_prof_${mode}`)}</Say>
             {open ? (
-              <ProfessionChoices
-                mode={mode}
-                onPick={chat.pickProfession}
-                lead={{ key: "any", label: t(mode === "jobs" ? "easy.guided.any_jobs" : "easy.guided.any_workers"), onClick: () => chat.pickAnyProfession(t(mode === "jobs" ? "easy.guided.any_jobs" : "easy.guided.any_workers")) }}
-              />
+              mode === "workers" ? (
+                <WorkerTiles onPick={chat.pickProfession} lead={{ key: "any", label: t("easy.guided.any_workers"), onClick: () => chat.pickAnyProfession(t("easy.guided.any_workers")) }} />
+              ) : (
+                <ProfessionChoices
+                  mode={mode}
+                  onPick={chat.pickProfession}
+                  lead={{ key: "any", label: t("easy.guided.any_jobs"), onClick: () => chat.pickAnyProfession(t("easy.guided.any_jobs")) }}
+                />
+              )
             ) : null}
           </Ai>
         );

@@ -4,11 +4,13 @@ import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { getT } from "@/lib/i18n/server";
 import { createPublicClient } from "@/lib/supabase/public";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { searchProfessions } from "@/features/professions/queries";
 import { isProhibitedProfession } from "@/features/moderation/policy";
 import { withWorkerExtraKeys } from "@/features/find/worker-extras";
 import type { WorkerExtraKey } from "@/features/post/requirements";
 import { byCommonness } from "./common-professions";
+import { getProfessionImages } from "@/lib/profession-images/server";
 
 export interface ChatProfession {
   id: string;
@@ -75,13 +77,29 @@ export interface ChatProfessionCount extends ChatProfession {
  * Faqat RLS bo'yicha hammaga ko'rinadigan qatorlar sanaladi. Keshsiz: faqat "topilmadi" holatida chaqiriladi, soni esa
  * hozirgi bo'lishi kerak (keshdagi eski son bosilganda "topilmadi" chiqarishi mumkin edi).
  */
+/**
+ * Ishchi e'lonlari mehmonga RLS bo'yicha to'g'ridan-to'g'ri ko'rinmaydi (faqat simple_search_workers RPC orqali) — shuning
+ * uchun sanash server kaliti bilan, o'sha RPC'dagi shartlar bilan: ochiq, to'ldirilgan, "ish topdim" emas, egasi bloklanmagan.
+ * Tashqariga faqat kasb va son chiqadi (shaxsiy ma'lumot yo'q). 2026-12-11: avval ochiq mijoz bilan 0 qaytarardi.
+ */
+const visibleWorkers = () =>
+  createAdminClient()
+    .from("worker_profiles")
+    .select("profession_node_id, profiles!worker_profiles_profile_id_fkey!inner(is_blocked)")
+    .eq("is_public", true)
+    .not("onboarding_completed_at", "is", null)
+    .neq("status", "not_looking")
+    .eq("profiles.is_blocked", false);
+
 const withListings = async (mode: "jobs" | "workers"): Promise<Array<Node & { count: number }>> => {
   const db = createPublicClient();
   const nowIso = new Date().toISOString();
-  const rows =
+  const res =
     mode === "jobs"
-      ? (await db.from("vacancies").select("profession_node_id").eq("status", "active").or(`expires_at.is.null,expires_at.gt.${nowIso}`).not("profession_node_id", "is", null).limit(5000)).data
-      : (await db.from("worker_profiles").select("profession_node_id").eq("is_public", true).not("profession_node_id", "is", null).limit(5000)).data;
+      ? await db.from("vacancies").select("profession_node_id").eq("status", "active").or(`expires_at.is.null,expires_at.gt.${nowIso}`).not("profession_node_id", "is", null).limit(5000)
+      : await visibleWorkers().not("profession_node_id", "is", null).limit(5000);
+  if (res.error) console.error("[chat] listings by profession", mode, res.error.message);
+  const rows = res.data;
   const count = new Map<string, number>();
   for (const r of rows ?? []) if (r.profession_node_id) count.set(r.profession_node_id, (count.get(r.profession_node_id) ?? 0) + 1);
   const top = [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
@@ -107,6 +125,48 @@ export async function chatProfessionsWithListings(input: unknown): Promise<ChatP
   } catch (e) {
     console.error("[chat] professions with listings", e instanceof Error ? e.message : e);
     return [];
+  }
+}
+
+export interface ChatProfessionTile extends ChatProfessionCount {
+  /** kasb rasmi (tayyor bo'lsa) */
+  image: string | null;
+}
+
+/**
+ * ishchi qidirishdagi rasmli kartalar uchun xom ma'lumot (tilsiz). Keshsiz — `withListings` kabi: soni hozirgi bo'lsin
+ * (eski keshdagi kasb bosilsa "topilmadi" chiqmasin); faqat ishchi qidirish boshlanganda chaqiriladi.
+ */
+const workerTilesRaw = async () => {
+  const [top, { count }] = await Promise.all([
+    withListings("workers"),
+    createAdminClient()
+      .from("worker_profiles")
+      .select("id, profiles!worker_profiles_profile_id_fkey!inner(is_blocked)", { count: "exact", head: true })
+      .eq("is_public", true)
+      .not("onboarding_completed_at", "is", null)
+      .neq("status", "not_looking")
+      .eq("profiles.is_blocked", false),
+  ]);
+  const items = top.slice(0, 8);
+  const images = await getProfessionImages(items.map((n) => n.id));
+  return { total: count ?? 0, items: items.map((n) => ({ ...n, image: images[n.id] ?? null })) };
+};
+
+/**
+ * "Qanday ishchi kerak?" — rasmli kartalar (ega, 2026-12-11: eski oyna "umuman yoqmayapti"; reklamadan kelgan ish beruvchi
+ * darhol ishchilar borligini ko'rsin): hozir ochiq e'loni BOR kasblar (ko'pi bilan 8 ta, soni bilan — bosilsa bo'sh
+ * natija chiqmaydi) va jami ochiq ishchi e'lonlari soni. Faqat RLS bo'yicha hammaga ko'rinadigan qatorlar sanaladi.
+ */
+export async function chatWorkerTiles(): Promise<{ total: number; items: ChatProfessionTile[] }> {
+  const { name } = await getT();
+  try {
+    const raw = await workerTilesRaw();
+    const named = await withWorkerExtraKeys(raw.items.map((n) => ({ id: n.id, name: name(n), selectable: n.selectable })));
+    return { total: raw.total, items: named.map((p, i) => ({ ...p, count: raw.items[i]!.count, image: raw.items[i]!.image })) };
+  } catch (e) {
+    console.error("[chat] worker tiles", e instanceof Error ? e.message : e);
+    return { total: 0, items: [] };
   }
 }
 
