@@ -2004,7 +2004,7 @@
     "role_jobs": "Men ish qidiryapman",
     "role_workers": "Menga ishchi kerak",
     "ask_prof_jobs": "Kasbingiz qanday? Pastdan tanlang yoki yozing.",
-    "ask_prof_workers": "Qanday ishchi kerak?",
+    "ask_prof_workers": "Qanday ishchi kerak? Pastdan tanlang yoki yozing.",
     "ask_prof_unknown": "«{word}» degan kasbni tushunmadim. Iltimos, boshqacha yozing — masalan: haydovchi, sotuvchi, oshpaz.",
     "ask_place_jobs": "Qaysi viloyatda ishlamoqchisiz? Pastdan tanlang.",
     "ask_place_workers": "Ishchi qaysi viloyatdan bo'lsin? Pastdan tanlang.",
@@ -2426,10 +2426,7 @@
     "ask_post_sport_place": "Qayerda mashg'ulot o'tkazmoqchisiz?",
     "placeholder_post_sport_place": "Masalan: sport zalda",
     "ask_post_term_pref": "Qanday ish qidiryapsiz?",
-    "placeholder_post_term_pref": "Masalan: doimiy",
-    "tiles_count": "{count} ta",
-    "tiles_workers": "{count} ta ishchi",
-    "tiles_other": "Boshqa kasbni qidirish"
+    "placeholder_post_term_pref": "Masalan: doimiy"
   },
   "intro": {
     "title": "Ish topdim qanday ishlaydi",

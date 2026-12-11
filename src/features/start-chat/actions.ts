@@ -10,7 +10,6 @@ import { isProhibitedProfession } from "@/features/moderation/policy";
 import { withWorkerExtraKeys } from "@/features/find/worker-extras";
 import type { WorkerExtraKey } from "@/features/post/requirements";
 import { byCommonness } from "./common-professions";
-import { getProfessionImages } from "@/lib/profession-images/server";
 
 export interface ChatProfession {
   id: string;
@@ -125,48 +124,6 @@ export async function chatProfessionsWithListings(input: unknown): Promise<ChatP
   } catch (e) {
     console.error("[chat] professions with listings", e instanceof Error ? e.message : e);
     return [];
-  }
-}
-
-export interface ChatProfessionTile extends ChatProfessionCount {
-  /** kasb rasmi (tayyor bo'lsa) */
-  image: string | null;
-}
-
-/**
- * ishchi qidirishdagi rasmli kartalar uchun xom ma'lumot (tilsiz). Keshsiz — `withListings` kabi: soni hozirgi bo'lsin
- * (eski keshdagi kasb bosilsa "topilmadi" chiqmasin); faqat ishchi qidirish boshlanganda chaqiriladi.
- */
-const workerTilesRaw = async () => {
-  const [top, { count }] = await Promise.all([
-    withListings("workers"),
-    createAdminClient()
-      .from("worker_profiles")
-      .select("id, profiles!worker_profiles_profile_id_fkey!inner(is_blocked)", { count: "exact", head: true })
-      .eq("is_public", true)
-      .not("onboarding_completed_at", "is", null)
-      .neq("status", "not_looking")
-      .eq("profiles.is_blocked", false),
-  ]);
-  const items = top.slice(0, 8);
-  const images = await getProfessionImages(items.map((n) => n.id));
-  return { total: count ?? 0, items: items.map((n) => ({ ...n, image: images[n.id] ?? null })) };
-};
-
-/**
- * "Qanday ishchi kerak?" — rasmli kartalar (ega, 2026-12-11: eski oyna "umuman yoqmayapti"; reklamadan kelgan ish beruvchi
- * darhol ishchilar borligini ko'rsin): hozir ochiq e'loni BOR kasblar (ko'pi bilan 8 ta, soni bilan — bosilsa bo'sh
- * natija chiqmaydi) va jami ochiq ishchi e'lonlari soni. Faqat RLS bo'yicha hammaga ko'rinadigan qatorlar sanaladi.
- */
-export async function chatWorkerTiles(): Promise<{ total: number; items: ChatProfessionTile[] }> {
-  const { name } = await getT();
-  try {
-    const raw = await workerTilesRaw();
-    const named = await withWorkerExtraKeys(raw.items.map((n) => ({ id: n.id, name: name(n), selectable: n.selectable })));
-    return { total: raw.total, items: named.map((p, i) => ({ ...p, count: raw.items[i]!.count, image: raw.items[i]!.image })) };
-  } catch (e) {
-    console.error("[chat] worker tiles", e instanceof Error ? e.message : e);
-    return { total: 0, items: [] };
   }
 }
 

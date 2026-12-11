@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { USERS, asGuest, asMode, homeSearch, loginAs, sql } from "../support";
+import { USERS, asGuest, asMode, homeSearch, loginAs } from "../support";
 
 /**
  * Chat ketma-ketligi (ega, 2026-11-22): bo'sh ekranda ikki katta tugma — «Ish qidiryapman» / «Ishchi qidiryapman»; keyin kasb
@@ -91,9 +91,6 @@ test("ish beruvchi: «Ishchi qidiryapman» → … → «Vakansiya joylash» —
   await page.locator("[data-guided-start='workers']").click();
   const prof = page.locator("[data-guided-ai='ask-profession']");
   await expect(prof).toContainText("Qanday ishchi kerak?");
-  // 2026-12-11: ishchisi bor kasblar — rasmli kartalarda; boshqa kasb — «Boshqa kasbni qidirish» ostida (ishchi bo'lmasa — avvalgi tanlov)
-  await expect(prof.locator("[data-worker-tiles], [data-choice-picker]").first()).toBeVisible();
-  if (await prof.locator("[data-worker-tiles-more]").count()) await prof.locator("[data-worker-tiles-more]").click();
   await prof.locator("[data-choice-search]").fill("buxg");
   await prof.locator("[data-guided-prof]", { hasText: "Buxgalter" }).first().click();
   await page.locator("[data-guided-ai='ask-place'] [data-guided-place='all']").click();
@@ -280,53 +277,40 @@ test("bosh ekrandagi qidiruv qatori: kasb + tanlangan viloyat → savolsiz natij
   await expect(page.locator("[data-home-place]")).toHaveValue("samarkand");
 });
 
-test("ish beruvchi: «Qanday ishchi kerak?» — «Hamma ishchilar · N ta» va hozir ishchisi BOR kasblar rasmli kartalarda (soni bilan)", async ({ page, context }) => {
-  // namuna ishchi e'lonlari: 2 ta sotuvchi, 1 ta oshpaz
-  const seed = [["Aziza", "Sotuvchi"], ["Bekzod", "Sotuvchi"], ["Charos", "Oshpaz"]] as const;
-  const ids = seed.map((_, i) => `7e2e0000-0000-4000-8000-0000000012b${i}`);
-  const [r] = await sql<{ id: string }>("select id from public.regions where slug = 'tashkent_city'");
-  for (const [i, [who, prof]] of seed.entries()) {
-    const [n] = await sql<{ id: string; category_id: string }>("select id, category_id from public.profession_nodes where name_uz = $1 and selectable limit 1", [prof]);
-    await sql(`insert into auth.users (id, phone, phone_confirmed_at, raw_user_meta_data) values ($1, $2, now(), json_build_object('first_name', $3::text)) on conflict (id) do nothing`, [ids[i], `+99890777120${i}`, who]);
-    await sql("delete from public.worker_profiles where profile_id = $1", [ids[i]]);
-    await sql(
-      `insert into public.worker_profiles (profile_id, headline, about, region_id, profession_node_id, category_id, experience_level, onboarding_completed_at, is_public)
-       values ($1, $2, 'Ishga tayyorman', $3, $4, $5, '1_2y', now(), true)`,
-      [ids[i], prof, r!.id, n!.id, n!.category_id],
-    );
-  }
-  try {
-    await loginAs(context, USERS.employer);
-    await asMode(context, "employer");
-    // ko'rinadigan ishchi e'lonlari — simple_search_workers shartlari bilan
-    const VISIBLE = "w.is_public and w.onboarding_completed_at is not null and w.status <> 'not_looking' and not pf.is_blocked";
-    const total = (await sql<{ n: string }>(`select count(*)::text as n from public.worker_profiles w join public.profiles pf on pf.id = w.profile_id where ${VISIBLE}`))[0]!.n;
-    const top = (
-      await sql<{ name: string; n: string }>(
-        `select p.name_uz as name, count(*)::text as n from public.worker_profiles w join public.profiles pf on pf.id = w.profile_id
-         join public.profession_nodes p on p.id = w.profession_node_id where ${VISIBLE} group by p.name_uz order by count(*) desc, p.name_uz limit 1`,
-      )
-    )[0]!;
-    await page.goto("/chat?start=workers");
-    const prof = page.locator("[data-guided-ai='ask-profession']");
-    await expect(prof).toContainText("Qanday ishchi kerak?");
-    await expect(prof).not.toContainText("Pastdan tanlang");
-    const all = prof.locator("[data-guided-prof='any']");
-    await expect(all).toContainText("Hamma ishchilar");
-    await expect(all).toContainText(`${total} ta`);
-    const tiles = prof.locator("[data-worker-tiles] li [data-guided-prof]");
-    expect(await tiles.count()).toBeGreaterThan(0);
-    expect(await tiles.count()).toBeLessThanOrEqual(8);
-    await expect(tiles.first()).toContainText(top.name);
-    await expect(tiles.first()).toContainText(`${top.n} ta ishchi`);
-    // ikkinchi qidiruv qatori yo'q — faqat pastdagi yozish maydoni; «Boshqa kasbni qidirish» bosilsa — qidiruv
-    await expect(prof.locator("[data-choice-search]")).toHaveCount(0);
-    // kartani bosish — o'sha kasb bo'yicha davom etadi
-    await tiles.first().click();
-    await expect(page.locator("[data-ai-you]").last()).toContainText(top.name);
-    await expect(page.locator("[data-guided-ai='ask-place'], [data-guided-ai='next'], [data-guided-ai='results']").last()).toBeVisible({ timeout: 20_000 });
-  } finally {
-    await sql("delete from public.worker_profiles where profile_id = any($1)", [ids]);
-  }
+test("«Qanday ishchi kerak?» / «Kasbingiz qanday?» — ro'yxat, bir ustun: har tanlov alohida qator, oxirida «Hammasini ko'rish», ostida qidiruv", async ({ page, context }) => {
+  await loginAs(context, USERS.employer);
+  await asMode(context, "employer");
+  await page.goto("/chat?start=workers");
+  const prof = page.locator("[data-guided-ai='ask-profession']");
+  await expect(prof).toContainText("Qanday ishchi kerak? Pastdan tanlang yoki yozing.");
+  const list = prof.locator("[data-choice-list]");
+  await expect(list).toBeVisible();
+  // avvalgidek: «Hamma ishchilar» birinchi, jami 3 ta qator; keyin «Hammasini ko'rish» (ro'yxat ichida, oxirgi qator)
+  const rows = list.locator("[data-guided-prof]");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toHaveAttribute("data-guided-prof", "any");
+  await expect(rows.first()).toHaveText("Hamma ishchilar");
+  const all = list.locator("[data-choice-all]");
+  await expect(all).toContainText("Hammasini ko'rish");
+  // bir ustun: qatorlar bir xil kenglikda, bir-birining ostida
+  const boxes = await rows.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: Math.round(r.x), w: Math.round(r.width), y: Math.round(r.y) })));
+  expect(new Set(boxes.map((b) => b.x)).size).toBe(1);
+  expect(new Set(boxes.map((b) => b.w)).size).toBe(1);
+  expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y);
+  // qidiruv — ro'yxat ostida (bitta)
+  await expect(prof.locator("[data-choice-search]")).toHaveCount(1);
+  const [listBox, searchBox] = [await list.boundingBox(), await prof.locator("[data-choice-search]").boundingBox()];
+  expect(searchBox!.y).toBeGreaterThan(listBox!.y + listBox!.height - 1);
+  // «Hammasini ko'rish» — ochiladi, qator bosilsa tanlanadi
+  await all.click();
+  expect(await rows.count()).toBeGreaterThan(3);
+  await rows.nth(1).click();
+  await expect(page.locator("[data-ai-you]").last()).not.toHaveText("Ishchi qidiryapman");
+
+  // ish qidirishda ham — xuddi shunday
+  await asMode(context, "worker");
+  await page.goto("/chat?start=jobs&from=home");
+  const jobs = page.locator("[data-guided-ai='ask-profession']").last();
+  await expect(jobs.locator("[data-choice-list] [data-guided-prof]").first()).toHaveText("Hamma ishlar");
 });
 

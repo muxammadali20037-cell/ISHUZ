@@ -2004,7 +2004,7 @@
     "role_jobs": "I'm looking for a job",
     "role_workers": "I need a worker",
     "ask_prof_jobs": "What's your profession? Pick below or type it.",
-    "ask_prof_workers": "What kind of worker do you need?",
+    "ask_prof_workers": "What kind of worker do you need? Pick below or type it.",
     "ask_prof_unknown": "I didn't understand the profession «{word}». Please type it differently — for example: driver, sales clerk, cook.",
     "ask_place_jobs": "In which region do you want to work? Pick below.",
     "ask_place_workers": "Which region should the worker be from? Pick below.",
@@ -2426,10 +2426,7 @@
     "ask_post_sport_place": "Where do you want to train people?",
     "placeholder_post_sport_place": "For example: at a gym",
     "ask_post_term_pref": "What kind of job are you looking for?",
-    "placeholder_post_term_pref": "For example: permanent",
-    "tiles_count": "{count}",
-    "tiles_workers": "{count} workers",
-    "tiles_other": "Search another profession"
+    "placeholder_post_term_pref": "For example: permanent"
   },
   "intro": {
     "title": "How Ish topdim works",

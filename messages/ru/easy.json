@@ -2004,7 +2004,7 @@
     "role_jobs": "Я ищу работу",
     "role_workers": "Мне нужен работник",
     "ask_prof_jobs": "Какая у вас профессия? Выберите ниже или напишите.",
-    "ask_prof_workers": "Какой работник нужен?",
+    "ask_prof_workers": "Какой работник нужен? Выберите ниже или напишите.",
     "ask_prof_unknown": "Я не понял профессию «{word}». Пожалуйста, напишите иначе — например: водитель, продавец, повар.",
     "ask_place_jobs": "В какой области хотите работать? Выберите ниже.",
     "ask_place_workers": "Из какой области нужен работник? Выберите ниже.",
@@ -2426,10 +2426,7 @@
     "ask_post_sport_place": "Где хотите проводить занятия?",
     "placeholder_post_sport_place": "Например: в спортзале",
     "ask_post_term_pref": "Какую работу ищете?",
-    "placeholder_post_term_pref": "Например: постоянную",
-    "tiles_count": "{count}",
-    "tiles_workers": "Работников: {count}",
-    "tiles_other": "Найти другую профессию"
+    "placeholder_post_term_pref": "Например: постоянную"
   },
   "intro": {
     "title": "Как работает Ish topdim",

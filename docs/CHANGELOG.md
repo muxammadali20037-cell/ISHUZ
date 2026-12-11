@@ -1,14 +1,15 @@
 # O'zgarishlar jurnali
 
-## 2026-12-11 — «Qanday ishchi kerak?»: rasmli kasb kartalari
+## 2026-12-12 — «Qanday ishchi kerak?» / «Kasbingiz qanday?»: ro'yxat ko'rinishi
 
-Ega (ish beruvchilar reklamasi ochadigan oyna — /chat?start=workers): «mana shu oyna umuman yoqmayapti». Oldin — 2 ta kasb,
-«Hammasini ko'rish · 30 ta», ikkita qidiruv qatori; ishchilar ko'rinmasdi.
+Ega (ish beruvchilar reklamasi ochadigan oyna — /chat?start=workers): «mana shu oyna umuman yoqmayapti». Rasmli kartalar
+sinab ko'rildi — ega: «yo'q, oldingisi tursin, tuzilishi o'zgarsin faqat» → «Ro'yxat, bir ustun».
 
-- Endi: «Hamma ishchilar · N ta» (katta tugma) va hozir ishchisi BOR kasblar rasmli kartalarda (ko'pi bilan 8 ta, «N ta
-  ishchi»), bosilsa bo'sh natija chiqmaydi; «Boshqa kasbni qidirish» bosilsa — qidiruv. Ishchi e'loni yo'q bo'lsa — avvalgi.
+- Tanlovlar o'sha-o'sha («Hamma ishchilar»/«Hamma ishlar» + 2 ta kasb, «Hammasini ko'rish · N ta», qidiruv), lekin ro'yxat:
+  har biri alohida qator, o'ngda strelka, oralarida ingichka chiziq; «Hammasini ko'rish» — ro'yxatning oxirgi qatori;
+  qidiruv — ostida. Ish qidirishda ham xuddi shunday.
 - Xato tuzatildi: ishchi e'lonlarini kasb bo'yicha sanash ochiq mijoz bilan qilinardi — RLS sababli doim 0 edi ("topilmadi"
-  dagi takliflar ham bo'sh chiqardi). Endi server kaliti bilan, simple_search_workers shartlari bilan (faqat kasb va son).
+  dagi takliflar bo'sh chiqardi). Endi server kaliti bilan, simple_search_workers shartlari bilan (tashqariga faqat kasb va son).
 
 ## 2026-12-10 — /xodim-kerak: ish beruvchilar reklamasi uchun alohida sahifa
 

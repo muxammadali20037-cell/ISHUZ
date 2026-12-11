@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import Link from "next/link";
-import { BriefcaseBusiness, ChevronDown, ChevronUp, Loader2, MapPin, Search, Users } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Loader2, MapPin, Search } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { latinToCyrillic } from "@/lib/i18n/translit";
 import { cn } from "@/lib/utils";
-import { chatProfessions, chatWorkerTiles, type ChatProfession, type ChatProfessionTile } from "../actions";
+import { chatProfessions, type ChatProfession } from "../actions";
 
 /** Chatdagi tanlov tugmasi (viloyat, kasb, "aynan qaysi biri") — korporativ: to'rtburchak, ingichka chiziq */
 export interface PickItem {
@@ -61,6 +61,32 @@ function Row({ items, icon, attr }: { items: PickItem[]; icon?: ReactNode; attr:
 }
 
 /**
+ * Ro'yxat ko'rinishi (ega, 2026-12-12: "oldingisi tursin, tuzilishi o'zgarsin" → "Ro'yxat, bir ustun"): har tanlov alohida
+ * qator, o'ngda strelka, oralarida ingichka chiziq; oxirgi qator — "Hammasini ko'rish" (bo'lsa).
+ */
+function ListRows({ items, attr, icon, tail }: { items: PickItem[]; attr: string; icon?: ReactNode; tail?: ReactNode }) {
+  return (
+    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border-strong bg-card shadow-sm" data-choice-list {...{ [`data-${attr}s`]: "" }}>
+      {items.map((it) => (
+        <li key={it.key}>
+          <button
+            type="button"
+            onClick={it.onClick}
+            className="press flex min-h-13 w-full items-center gap-2.5 px-4 py-3 text-left text-base font-semibold text-foreground hover:bg-primary-soft/40"
+            {...{ [`data-${attr}`]: it.key }}
+          >
+            {icon}
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{it.label}</span>
+            <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          </button>
+        </li>
+      ))}
+      {tail ? <li>{tail}</li> : null}
+    </ul>
+  );
+}
+
+/**
  * Tanlov (ega, 2026-11-22: "boshida 3 tasi ko'rinsin, «Tanlash» bosilsa hammasi chiqsin, yoki qidiruvga yozsin — qidirsa
  * chiqadi, tanlaydi"): avval birinchi 3 tasi, "Hammasini ko'rish · N ta" — hammasi (guruh bo'lsa — guruhlab), pastda
  * qidiruv maydoni — yozilgani bo'yicha darhol saralanadi. `remote` — ro'yxatda yo'qlarini serverdan ham qidiradi (kasblar).
@@ -73,6 +99,7 @@ export function ChoicePicker({
   searchPlaceholder,
   remote,
   featured,
+  list = false,
 }: {
   items: PickItem[];
   attr: string;
@@ -83,6 +110,8 @@ export function ChoicePicker({
   remote?: { search: (q: string) => Promise<PickItem[]> };
   /** yopiq holatda ko'rinadigan 3 tasi (bo'lmasa — ro'yxat boshidagi 3 tasi); masalan, har yo'nalishdan bittadan */
   featured?: PickItem[];
+  /** ro'yxat ko'rinishi: bir ustun, har biri alohida qator (2026-12-12) */
+  list?: boolean;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -125,6 +154,55 @@ export function ChoicePicker({
   // yopiq holatdagi 3 tasi: tanlanganlari (bo'lsa), yetmasa — ro'yxat boshidan
   const collapsed = featured?.length ? [...featured, ...items.filter((i) => !featured.some((f) => f.key === i.key))].slice(0, FIRST) : items.slice(0, FIRST);
 
+  const moreText = open ? t("easy.guided.pick_less") : (moreLabel ?? ((n) => t("easy.guided.pick_all", { count: n })))(items.length);
+  const moreBtn = (inList: boolean) => (
+    <button
+      type="button"
+      onClick={() => setOpen((v) => !v)}
+      aria-expanded={open}
+      className={cn(
+        "press flex w-full items-center justify-between gap-2 text-primary-ink hover:bg-primary-soft/40",
+        inList ? "min-h-13 px-4 py-3 text-base font-bold" : "min-h-11 rounded-lg border border-border bg-card px-3.5 text-sm font-bold",
+      )}
+      data-choice-all
+    >
+      <span>{moreText}</span>
+      {open ? <ChevronUp className={inList ? "size-5" : "size-4"} aria-hidden /> : <ChevronDown className={inList ? "size-5" : "size-4"} aria-hidden />}
+    </button>
+  );
+
+  if (list) {
+    const shown = query ? results : open ? items : collapsed;
+    return (
+      <div className="space-y-2.5" data-choice-picker={attr}>
+        {query && !results.length ? (
+          busy ? null : (
+            <p className="px-1 text-sm text-muted-foreground" data-choice-none>
+              {t("easy.guided.pick_none")}
+            </p>
+          )
+        ) : (
+          <ListRows items={shown} attr={attr} icon={icon} tail={!query && hidden > 0 ? moreBtn(true) : undefined} />
+        )}
+      {items.length > FIRST || remote ? (
+          <label className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/20">
+            {busy ? <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden /> : <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
+            <span className="sr-only">{searchPlaceholder}</span>
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={searchPlaceholder}
+              enterKeyHint="search"
+              className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground"
+              data-choice-search
+            />
+          </label>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-2.5" data-choice-picker={attr}>
       {query ? (
@@ -146,18 +224,7 @@ export function ChoicePicker({
         <Row items={open ? items : collapsed} icon={icon} attr={attr} />
       )}
 
-      {!query && hidden > 0 ? (
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          className="press flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-bold text-primary-ink hover:bg-primary-soft/40"
-          data-choice-all
-        >
-          <span>{open ? t("easy.guided.pick_less") : (moreLabel ?? ((n) => t("easy.guided.pick_all", { count: n })))(items.length)}</span>
-          {open ? <ChevronUp className="size-4" aria-hidden /> : <ChevronDown className="size-4" aria-hidden />}
-        </button>
-      ) : null}
+      {!query && hidden > 0 ? moreBtn(false) : null}
 
       {items.length > FIRST || remote ? (
         <label className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/20">
@@ -195,11 +262,14 @@ export function ProfessionChoices({
   onPick,
   attr = "guided-prof",
   lead,
+  list: asList = false,
 }: {
   mode: "jobs" | "workers";
   onPick: (p: ChatProfession) => void;
   attr?: string;
   lead?: PickItem;
+  /** ro'yxat ko'rinishi (bir ustun) — qidiruvdagi "Kasbingiz qanday?" / "Qanday ishchi kerak?" (2026-12-12) */
+  list?: boolean;
 }) {
   const { t } = useT();
   const [list, setList] = useState<ChatProfession[] | null>(null);
@@ -236,91 +306,8 @@ export function ProfessionChoices({
       moreLabel={(n) => t("easy.guided.pick_all", { count: lead ? n - 1 : n })}
       searchPlaceholder={t("easy.guided.pick_search_prof")}
       remote={remote}
+      list={asList}
     />
-  );
-}
-
-let tilesCache: Promise<{ total: number; items: ChatProfessionTile[] }> | null = null;
-
-/**
- * "Qanday ishchi kerak?" (ega, 2026-12-11: eski oyna — 2 ta kasb, "Hammasini ko'rish", ikkita qidiruv qatori — "umuman
- * yoqmayapti"): tepada "Hamma ishchilar · N ta", ostida hozir ishchisi BOR kasblar rasmli kartalarda (soni bilan), pastda
- * "Boshqa kasbni qidirish" — bosilsa qidiruv ochiladi. Ishchi e'loni hali yo'q bo'lsa — avvalgi tanlov.
- */
-export function WorkerTiles({ onPick, lead }: { onPick: (p: ChatProfession) => void; lead: PickItem }) {
-  const { t } = useT();
-  const [data, setData] = useState<{ total: number; items: ChatProfessionTile[] } | null>(null);
-  const [more, setMore] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    tilesCache ??= chatWorkerTiles().catch(() => ({ total: 0, items: [] }));
-    tilesCache.then((r) => alive && setData(r));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  if (!data) {
-    return (
-      <p className="inline-flex items-center gap-2 px-1 text-sm text-muted-foreground" role="status">
-        <Loader2 className="size-4 animate-spin" aria-hidden /> {t("easy.guided.thinking")}
-      </p>
-    );
-  }
-  if (!data.items.length) return <ProfessionChoices mode="workers" onPick={onPick} lead={lead} />;
-  return (
-    <div className="space-y-2.5" data-worker-tiles>
-      <button
-        type="button"
-        onClick={lead.onClick}
-        className="press flex min-h-14 w-full items-center gap-3 rounded-xl border border-primary bg-primary px-4 py-2.5 text-left text-primary-foreground shadow-sm hover:bg-primary-hover"
-        data-guided-prof="any"
-      >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/15">
-          <Users className="size-5" aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1 text-base font-extrabold">{lead.label}</span>
-        <span className="shrink-0 rounded-full bg-primary-foreground/15 px-2.5 py-1 text-sm font-bold tabular-nums">{t("easy.guided.tiles_count", { count: data.total })}</span>
-      </button>
-      <ul className="grid grid-cols-2 gap-2.5" data-guided-profs="">
-        {data.items.map((p) => (
-          <li key={p.id} className="min-w-0">
-            <button
-              type="button"
-              onClick={() => onPick(p)}
-              className="press block w-full overflow-hidden rounded-xl border border-border-strong bg-card text-left shadow-sm hover:border-primary/50"
-              data-guided-prof={p.id}
-            >
-              <span className="relative block aspect-[16/9] w-full bg-primary-soft">
-                {p.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- kasb rasmi (Supabase saqlovi), kichik kartada
-                  <img src={p.image} alt="" width={300} height={200} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
-                ) : (
-                  <span className="absolute inset-0 flex items-center justify-center text-primary-ink">
-                    <BriefcaseBusiness className="size-8" aria-hidden />
-                  </span>
-                )}
-              </span>
-              <span className="block px-3 pb-2.5 pt-2">
-                <span className="block truncate text-[15px] font-bold leading-snug">{p.name}</span>
-                <span className="mt-0.5 block text-xs font-semibold text-muted-foreground">{t("easy.guided.tiles_workers", { count: p.count })}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {more ? (
-        <ProfessionChoices mode="workers" onPick={onPick} />
-      ) : (
-        <button
-          type="button"
-          onClick={() => setMore(true)}
-          className="press flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong bg-card px-3.5 text-sm font-bold text-primary-ink hover:bg-primary-soft/40"
-          data-worker-tiles-more
-        >
-          <Search className="size-4" aria-hidden /> {t("easy.guided.tiles_other")}
-        </button>
-      )}
-    </div>
   );
 }
 
