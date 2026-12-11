@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appLaunchHtml, appLaunchTarget, isAppLaunchRequest } from "./app-launch";
+import { appLaunchHtml, appLaunchTarget, isAppLaunchRequest, launchTheme } from "./app-launch";
 
 /** Android ilova ochilishi: "/?app=android" — darhol yengil kadr, keyin "/" (ilova logotipi ekrani uzoq turmasin) */
 describe("ilova ochilishi — tezkor birinchi kadr", () => {
@@ -30,5 +30,15 @@ describe("ilova ochilishi — tezkor birinchi kadr", () => {
     const evil = appLaunchHtml('/?q=</script><script>alert(1)</script>"');
     expect(evil).not.toContain("</script><script>alert");
     expect(evil).not.toMatch(/url=[^>]*"[^>]*alert/);
+  });
+
+  it("mavzu: saytda qorong'i tanlangan bo'lsa skelet ham qorong'i (oq chaqnash yo'q)", () => {
+    expect(launchTheme(undefined)).toBe("light");
+    expect(launchTheme("dark")).toBe("dark");
+    expect(launchTheme("system")).toBe("system");
+    expect(launchTheme("<x>")).toBe("light");
+    expect(appLaunchHtml("/")).not.toContain("#020618");
+    expect(appLaunchHtml("/", "dark")).toContain("html,body{background:#020618}");
+    expect(appLaunchHtml("/", "system")).toContain("@media (prefers-color-scheme:dark){html,body{background:#020618}");
   });
 });

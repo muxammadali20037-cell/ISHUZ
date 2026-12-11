@@ -3,7 +3,7 @@ import { updateSession } from "@/lib/supabase/middleware";
 import { prefCookie } from "@/lib/security/cookies";
 import { LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
 import { ANDROID_APP, APP_COOKIE, isAndroidAppLaunch } from "@/lib/app-platform";
-import { appLaunchHtml, appLaunchTarget, isAppLaunchRequest } from "@/lib/app-launch";
+import { appLaunchHtml, appLaunchTarget, isAppLaunchRequest, launchTheme } from "@/lib/app-launch";
 import { adminHostRoute } from "@/lib/admin-host";
 import { isMalformedRequestPath, safeInternalPath } from "@/lib/security/safe-path";
 import { SEARCH_URL_HEADER } from "@/features/find/params";
@@ -68,7 +68,7 @@ export async function proxy(request: NextRequest) {
   // Android ilova ochilishi ("/?app=android"): kutmasdan yengil birinchi kadr — ilova logotipi ekrani darhol yo'qoladi,
   // sahifa o'zi "/" ga o'tadi (lib/app-launch). Kirish tekshiruvi va ma'lumotlar — keyingi so'rovda.
   if (adminRoute.kind !== "rewrite" && isAppLaunchRequest(request.method, request.nextUrl.pathname, request.nextUrl.searchParams)) {
-    const res = new NextResponse(appLaunchHtml(appLaunchTarget(request.nextUrl.searchParams)), {
+    const res = new NextResponse(appLaunchHtml(appLaunchTarget(request.nextUrl.searchParams), launchTheme(request.cookies.get("ishuz_theme")?.value)), {
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": NOINDEX },
     });
     res.cookies.set(APP_COOKIE, ANDROID_APP, prefCookie(60 * 60 * 24 * 365));
