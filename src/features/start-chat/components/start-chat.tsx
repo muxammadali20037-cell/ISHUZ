@@ -339,9 +339,11 @@ function Answer({ msg, part, chat, latest }: { msg: Msg; part: AiPart; chat: Gui
           <Ai kind="ask-profession">
             <Say>{part.word ? t("easy.guided.ask_prof_unknown", { word: part.word }) : t(`easy.guided.ask_prof_${mode}`)}</Say>
             {open ? (
+              // 2026-12-12 (ega): oldingi tanlov, faqat tuzilishi — ro'yxat, bir ustun (har biri alohida qator, o'ngda strelka)
               <ProfessionChoices
                 mode={mode}
                 onPick={chat.pickProfession}
+                list
                 lead={{ key: "any", label: t(mode === "jobs" ? "easy.guided.any_jobs" : "easy.guided.any_workers"), onClick: () => chat.pickAnyProfession(t(mode === "jobs" ? "easy.guided.any_jobs" : "easy.guided.any_workers")) }}
               />
             ) : null}

@@ -276,3 +276,41 @@ test("bosh ekrandagi qidiruv qatori: kasb + tanlangan viloyat → savolsiz natij
   await page.locator("[data-guided-new]").click();
   await expect(page.locator("[data-home-place]")).toHaveValue("samarkand");
 });
+
+test("«Qanday ishchi kerak?» / «Kasbingiz qanday?» — ro'yxat, bir ustun: har tanlov alohida qator, oxirida «Hammasini ko'rish», ostida qidiruv", async ({ page, context }) => {
+  await loginAs(context, USERS.employer);
+  await asMode(context, "employer");
+  await page.goto("/chat?start=workers");
+  const prof = page.locator("[data-guided-ai='ask-profession']");
+  await expect(prof).toContainText("Qanday ishchi kerak? Pastdan tanlang yoki yozing.");
+  const list = prof.locator("[data-choice-list]");
+  await expect(list).toBeVisible();
+  // avvalgidek: «Hamma ishchilar» birinchi, jami 3 ta qator; keyin «Hammasini ko'rish» (ro'yxat ichida, oxirgi qator)
+  const rows = list.locator("[data-guided-prof]");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toHaveAttribute("data-guided-prof", "any");
+  await expect(rows.first()).toHaveText("Hamma ishchilar");
+  const all = list.locator("[data-choice-all]");
+  await expect(all).toContainText("Hammasini ko'rish");
+  // bir ustun: qatorlar bir xil kenglikda, bir-birining ostida
+  const boxes = await rows.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: Math.round(r.x), w: Math.round(r.width), y: Math.round(r.y) })));
+  expect(new Set(boxes.map((b) => b.x)).size).toBe(1);
+  expect(new Set(boxes.map((b) => b.w)).size).toBe(1);
+  expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y);
+  // qidiruv — ro'yxat ostida (bitta)
+  await expect(prof.locator("[data-choice-search]")).toHaveCount(1);
+  const [listBox, searchBox] = [await list.boundingBox(), await prof.locator("[data-choice-search]").boundingBox()];
+  expect(searchBox!.y).toBeGreaterThan(listBox!.y + listBox!.height - 1);
+  // «Hammasini ko'rish» — ochiladi, qator bosilsa tanlanadi
+  await all.click();
+  expect(await rows.count()).toBeGreaterThan(3);
+  await rows.nth(1).click();
+  await expect(page.locator("[data-ai-you]").last()).not.toHaveText("Ishchi qidiryapman");
+
+  // ish qidirishda ham — xuddi shunday
+  await asMode(context, "worker");
+  await page.goto("/chat?start=jobs&from=home");
+  const jobs = page.locator("[data-guided-ai='ask-profession']").last();
+  await expect(jobs.locator("[data-choice-list] [data-guided-prof]").first()).toHaveText("Hamma ishlar");
+});
+
