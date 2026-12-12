@@ -171,7 +171,7 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
   const THINKING: AiPart = { kind: "thinking" };
   /** foydalanuvchi bubble'i (bo'lsa) va yordamchining "o'ylayapman" javobi */
   const push = (you: string | null, mid: number) =>
-    setMsgs((cur) => [...cur, ...(you !== null ? [{ id: id(), you }] : []), { id: mid, ai: THINKING }].slice(-KEEP));
+    setMsgs((cur) => [...cur, ...(you !== null ? [{ id: id(), you, at: Date.now() }] : []), { id: mid, ai: THINKING, at: Date.now() }].slice(-KEEP));
   const replace = (mid: number, ai: AiPart) => setMsgs((cur) => cur.map((m) => (m.id === mid ? { ...m, ai } : m)));
   const markAnswered = () =>
     setMsgs((cur) => cur.map((m) => ((m.ai?.kind === "ask" || m.ai?.kind === "post-ask" || m.ai?.kind === "post-preview" || m.ai?.kind === "post") && !m.answered ? { ...m, answered: true } : m)));
@@ -513,11 +513,11 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
   const runPublish = (answers: PostAnswers, card?: PostPreview) => {
     const mid = id();
     const publishing: AiPart = { kind: "thinking", text: t("easy.guided.post_publishing") };
-    setMsgs((cur) => [...cur, { id: mid, ai: publishing }].slice(-KEEP));
+    setMsgs((cur) => [...cur, { id: mid, ai: publishing, at: Date.now() }].slice(-KEEP));
     const run = ++runRef.current;
     const fail = (message: string) => {
       if (!card) return replace(mid, { kind: "error", message });
-      setMsgs((cur) => [...cur.map((m) => (m.id === mid ? { ...m, ai: { kind: "error", message } as AiPart } : m)), { id: id(), ai: { kind: "post-preview", preview: card } as AiPart }].slice(-KEEP));
+      setMsgs((cur) => [...cur.map((m) => (m.id === mid ? { ...m, ai: { kind: "error", message } as AiPart } : m)), { id: id(), ai: { kind: "post-preview", preview: card } as AiPart, at: Date.now() }].slice(-KEEP));
     };
     quickPostPublish(answers).then(
       (res) => {
@@ -560,7 +560,7 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
       }
     };
     const mid = id();
-    setMsgs((cur) => [...cur, { id: mid, ai: THINKING }].slice(-KEEP));
+    setMsgs((cur) => [...cur, { id: mid, ai: THINKING, at: Date.now() }].slice(-KEEP));
     const run = ++runRef.current;
     const answersP: Promise<PostAnswers | null> = token
       ? claimGuestPost(token).then(
@@ -627,8 +627,8 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
     setDraft(null);
     setPost(null);
     const offer: Msg[] = [
-      { id: id(), you: label },
-      { id: id(), ai: { kind: "post", who: null, query: "" } },
+      { id: id(), you: label, at: Date.now() },
+      { id: id(), ai: { kind: "post", who: null, query: "" }, at: Date.now() },
     ];
     setMsgs((cur) => [...cur, ...offer].slice(-KEEP));
   };

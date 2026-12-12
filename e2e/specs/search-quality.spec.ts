@@ -29,13 +29,10 @@ async function search(page: Page, text: string) {
   await homeSearch(page, text);
   await settled(page);
 }
-/** savol-javobdan keyin (hudud qatorda tanlangan) — "Mavjud e'lonlarni ko'rish" */
+/** savol-javobdan keyin (hudud qatorda tanlangan) — darhol natija (2026-12-12: «Endi nima qilamiz?» yo'q) */
 async function see(page: Page) {
-  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "next");
-  await expect(lastAi(page).locator("[data-guided-summary]")).toContainText("Butun O'zbekiston");
-  await box(page).blur();
-  await lastAi(page).locator("[data-guided-next-to='see']").click();
   await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", /^(results|none)$/);
 }
 
 const VACANCIES: [title: string, node: string][] = [
@@ -122,10 +119,6 @@ test("hech narsa yo'q — haqiqiy e'loni bor kasblar taklif qilinadi (soni bilan
   // tushunilmagan kasb — bir marta aniqlashtiriladi; o'sha so'z bilan qidiriladi
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "ask-profession");
   await send(page, "kosmonavt");
-  if ((await lastAi(page).getAttribute("data-guided-ai")) === "next") {
-    await lastAi(page).locator("[data-guided-next-to='see']").click();
-    await settled(page);
-  }
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "none");
   const sug = lastAi(page).locator("[data-guided-suggested]");
   await expect(sug).toContainText("Hozir shu kasblarda ish bor:");

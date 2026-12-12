@@ -2,11 +2,10 @@
 
 import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, Briefcase, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UserRound, UsersRound } from "lucide-react";
+import { ArrowRight, BellRing, Briefcase, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { BrandMark } from "@/components/shared/brand-mark";
 import { AiPromptBox } from "@/features/find/components/ai-prompt-box";
 import type { DraftImage } from "@/features/listing-image/components/listing-image-draft";
 import { WORKER_NOTE_PRESETS } from "@/features/post/notes";
@@ -30,6 +29,8 @@ import { postExtraKey } from "../post-logic";
 
 /** Chatda birinchi ko'rinadigan kartalar soni (qolgani "Yana N tasini ko'rsatish" bilan) */
 const FIRST = 3;
+/** natijada avval nechta e'lon (ega, 2026-12-12: "4 tami 2 tami mavjud e'lonni chiqarib, tagiga «Barchasini ko'rish»"): 2 ta — kartalar baland, «Barchasini ko'rish» va «E'lon berish» ham bir ekranda ko'rinsin */
+const PREVIEW = 2;
 
 /*
  * Faqat e'lon joylash oxirida kerak bo'ladigan qismlar — kerak paytda yuklanadi (2026-12-04, ega: "Qidiruv bo'limini
@@ -222,17 +223,21 @@ function Thread({ chat }: { chat: GuidedChat }) {
         {chat.msgs.map((m) => (
           <li key={m.id} ref={m.id === last?.id ? lastRef : undefined} className="scroll-mt-16 scroll-mb-40">
             {m.you !== undefined ? (
-              <div className="ai-bubble-in flex items-end justify-end gap-2">
-                <p data-ai-you className="max-w-[80%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-base text-primary-foreground shadow-glow [overflow-wrap:anywhere]">
-                  <span className="sr-only">{t("easy.finder.you")}: </span>
-                  {m.you}
-                </p>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-primary-ink shadow-sm ring-1 ring-border/60" aria-hidden>
-                  <UserRound className="size-4.5" />
-                </span>
+              <div className="ai-bubble-in flex justify-end">
+                {/* Telegram kabi: o'ngda, pastki o'ng burchakda dumcha (globals.css .bubble-out), ichida vaqt */}
+                <div className="bubble-out max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2 text-base text-primary-foreground shadow-sm [overflow-wrap:anywhere]">
+                  {/* vaqt matndan tashqarida (data-ai-you — faqat yozilgani) */}
+                  <span data-ai-you>
+                    <span className="sr-only">{t("easy.finder.you")}: </span>
+                    {m.you}
+                  </span>
+                  <Clock at={m.at} onPrimary />
+                </div>
               </div>
             ) : m.ai ? (
-              <Answer msg={m} part={m.ai} chat={chat} latest={m.id === last?.id} />
+              <MsgTime.Provider value={m.at}>
+                <Answer msg={m} part={m.ai} chat={chat} latest={m.id === last?.id} />
+              </MsgTime.Provider>
             ) : null}
           </li>
         ))}
@@ -241,28 +246,48 @@ function Thread({ chat }: { chat: GuidedChat }) {
   );
 }
 
+/** Pufakchadagi vaqt (Telegram kabi): xabar qachon yaratilgani — Thread har xabar uchun beradi */
+const MsgTime = createContext<number | undefined>(undefined);
+
+function Clock({ at, onPrimary = false }: { at: number | undefined; onPrimary?: boolean }) {
+  const { locale } = useT();
+  if (!at) return null;
+  const text = new Date(at).toLocaleTimeString(locale === "en" ? "en-GB" : locale === "ru" ? "ru-RU" : "uz-UZ", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return (
+    <span
+      suppressHydrationWarning
+      className={cn("float-right ml-2 mt-1.5 translate-y-1 text-2xs leading-none tabular-nums", onPrimary ? "text-primary-foreground/75" : "text-muted-foreground")}
+      data-msg-time
+    >
+      {text}
+    </span>
+  );
+}
+
+/**
+ * Yordamchi javobi. Ega (2026-12-12): "ilova ekrani o'rtasida qil, yozishmalar ikki tomonlama bo'lsin — xuddi Telegram
+ * kabi": yordamchi pufakchalari chapda, foydalanuvchiniki o'ngda (belgilarsiz); kartalar, ro'yxat va tugmalar — ekran
+ * o'rtasida, to'liq kenglikda (oldin chapdagi belgi ustuni sabab o'ngga surilib turardi).
+ */
 function Ai({ children, busy = false, kind }: { children: ReactNode; busy?: boolean; kind: string }) {
   const { t } = useT();
   return (
-    <div className="ai-bubble-in flex items-start gap-2.5" data-guided-ai={kind}>
-      {/* ega (2026-12-12, namuna): yordamchi belgisi — sayt logotipi, oq yumaloq kvadratda, yumshoq soya bilan */}
-      <span
-        aria-hidden
-        data-busy={busy || undefined}
-        className={cn("mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-card shadow-md ring-1 ring-border/60", busy && "animate-pulse")}
-      >
-        <BrandMark className="size-6" sizes="24px" />
-      </span>
-      <div className="min-w-0 flex-1 space-y-3">
-        <span className="sr-only">{t("easy.finder.assistant_title")}: </span>
-        {children}
-      </div>
+    <div className="ai-bubble-in space-y-3" data-guided-ai={kind} data-busy={busy || undefined}>
+      <span className="sr-only">{t("easy.finder.assistant_title")}: </span>
+      {children}
     </div>
   );
 }
 
 function Say({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl rounded-tl-md bg-card px-4 py-3 text-base leading-relaxed shadow-md ring-1 ring-border/50 [overflow-wrap:anywhere]">{children}</p>;
+  const at = useContext(MsgTime);
+  return (
+    // Telegram kabi: chapda, pastki chap burchakda dumcha (globals.css .bubble-in), ichida vaqt
+    <p className="bubble-in w-fit max-w-[85%] rounded-2xl rounded-bl-sm bg-card px-3.5 py-2 text-base leading-relaxed shadow-sm [overflow-wrap:anywhere]">
+      {children}
+      <Clock at={at} />
+    </p>
+  );
 }
 
 function Answer({ msg, part, chat, latest }: { msg: Msg; part: AiPart; chat: GuidedChat; latest: boolean }) {
@@ -447,7 +472,7 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
   const r = part.result;
   const jobs = part.mode === "jobs";
   const loaded = r.jobs.length + r.workers.length;
-  const shown = expanded ? loaded : Math.min(loaded, FIRST);
+  const shown = expanded ? loaded : Math.min(loaded, PREVIEW);
 
   const summary = (
     <div className="flex flex-wrap items-center gap-1.5" data-guided-summary>
@@ -466,8 +491,9 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
         {summary}
         <CardList list={r} saved={r.saved} limit={shown} />
         {loaded > shown ? (
-          <Button type="button" variant="outline" size="lg" fullWidth className="text-base" onClick={() => setExpanded(true)} data-guided-more>
-            <ChevronDown className="size-5" aria-hidden /> {t("easy.guided.more", { count: loaded - shown })}
+          // «Barchasini ko'rish · N ta» — avval yuklanganlari shu yerda ochiladi; ko'p bo'lsa keyin ro'yxat sahifasiga havola
+          <Button type="button" variant="soft" size="lg" fullWidth className="text-base font-bold" onClick={() => setExpanded(true)} data-guided-more>
+            {t("easy.guided.see_all", { count: r.total })} <ChevronDown className="size-5" aria-hidden />
           </Button>
         ) : r.total > loaded ? (
           <Button asChild variant="outline" size="lg" fullWidth className="text-base" data-guided-all>
@@ -476,24 +502,38 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
             </Link>
           </Button>
         ) : null}
-        {/* e'lonlar ostida kichik yozuv (ega, 2026-11-22: "mavjud e'lonlarni ko'rdi — tagida kichkina «+ E'lon joylash»"):
-            ish izlovchi — o'zi haqida (shu chatda, qidirilgan kasb bilan), ish beruvchi — vakansiya */}
+        {/* «E'lon berish» — e'lonlar ostida alohida ajralib (ega, 2026-12-12): ish izlovchi — o'zi haqida (shu chatda, kasb va
+            viloyat bilan), ish beruvchi — vakansiya yordamchisi */}
         {latest ? (
-          jobs ? (
-            <button
-              type="button"
-              disabled={chat.pending}
-              onClick={() => chat.beginPost(part.query, t("easy.finder.empty_post_worker"))}
-              className="press inline-flex min-h-11 items-center gap-1 self-start rounded-lg px-1 text-sm font-bold text-primary-ink hover:underline"
-              data-guided-post-link="worker"
-            >
-              <Plus className="size-4" aria-hidden /> {t("easy.guided.post_link")}
-            </button>
-          ) : (
-            <Link href={vacancyHref(part.query)} className="press inline-flex min-h-11 items-center gap-1 self-start rounded-lg px-1 text-sm font-bold text-primary-ink hover:underline" data-guided-post-link="vacancy">
-              <Plus className="size-4" aria-hidden /> {t("easy.guided.post_link")}
-            </Link>
-          )
+          <div className="space-y-2.5 pt-2" data-guided-post>
+            <p className="flex items-center gap-3 text-sm font-semibold text-muted-foreground" aria-hidden>
+              <span className="h-px flex-1 bg-border" />
+              {t("auth.or")}
+              <span className="h-px flex-1 bg-border" />
+            </p>
+            {jobs ? (
+              <NextOption
+                icon={<PenLine />}
+                title={t("easy.guided.next_post_worker")}
+                sub={t("easy.guided.next_post_worker_sub")}
+                disabled={chat.pending}
+                onClick={() =>
+                  part.draft.guided
+                    ? chat.chooseNext("post", part.draft, part.mode, t("easy.guided.next_post_worker"))
+                    : chat.beginPost(part.query, t("easy.finder.empty_post_worker"))
+                }
+                data-guided-post-link="worker"
+              />
+            ) : (
+              <NextOption
+                icon={<PenLine />}
+                title={t("easy.guided.next_post_vacancy")}
+                sub={t("easy.guided.next_post_vacancy_sub")}
+                href={vacancyHref(part.draft.profession.trim() || part.query)}
+                data-guided-post-link="vacancy"
+              />
+            )}
+          </div>
         ) : null}
       </Ai>
     );
@@ -528,12 +568,19 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
           <p className="text-base">{jobs ? t("easy.guided.none_post_worker") : t("easy.guided.none_post_employer")}</p>
           {jobs ? (
             // o'zi haqida e'lon — shu chatning o'zida, qidirilgan kasb bilan boshlanadi (3-bosqich)
-            <Button type="button" variant={alertHref ? "outline" : "default"} className="h-auto min-h-11 w-full whitespace-normal py-2 text-base" disabled={chat.pending} onClick={() => chat.beginPost(part.query, t("easy.finder.empty_post_worker"))} data-quick-post="worker">
+            <Button
+              type="button"
+              variant={alertHref ? "outline" : "default"}
+              className="h-auto min-h-11 w-full whitespace-normal py-2 text-base"
+              disabled={chat.pending}
+              onClick={() => chat.beginPost(part.query, t("easy.finder.empty_post_worker"))}
+              data-quick-post="worker"
+            >
               <Plus className="size-5" aria-hidden /> {t("easy.finder.empty_post_worker")}
             </Button>
           ) : (
             <Button asChild className="h-auto min-h-11 w-full whitespace-normal py-2 text-base" data-quick-post="vacancy">
-              <Link href={vacancyHref(part.query)}>
+              <Link href={vacancyHref(part.draft.profession.trim() || part.query)}>
                 <Plus className="size-5" aria-hidden /> {t("easy.finder.empty_post_vacancy")}
               </Link>
             </Button>

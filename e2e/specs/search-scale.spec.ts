@@ -193,9 +193,8 @@ async function search(page: Page, text: string) {
   await expect(last).toHaveAttribute("data-guided-ai", /^(results|none|ask-place)$/, { timeout: 20_000 });
   if ((await last.getAttribute("data-guided-ai")) === "ask-place") {
     await last.locator("[data-guided-place='all']").click();
-    // 2026-11-22: viloyatdan keyin tanlov — "Mavjud e'lonlarni ko'rish"
-    await box.blur();
-    await page.locator("[data-guided-ai='next'] [data-guided-next-to='see']").last().click();
+    // 2026-12-12: viloyatdan keyin darhol natija
+    void box;
     await expect(page.locator("[data-guided-ai]").last()).toHaveAttribute("data-guided-ai", /^(results|none)$/, { timeout: 20_000 });
   }
   return page.locator("[data-guided-ai]").last();
@@ -207,7 +206,7 @@ async function expectFound(answer: Locator, n: number, prof: string, place?: str
   await expect(answer).toHaveAttribute("data-guided-ai", "results");
   await expect(answer).toContainText(new RegExp(`Mana, ${n} ta (ish|ishchi) topdim:`));
   await expect(answer.locator("[data-guided-summary]")).toContainText(prof);
-  // avval 3 tasi, qolgani "Yana N tasini ko'rsatish" bilan
+  // avval 2 tasi, qolgani «Barchasini ko'rish · N ta» bilan
   const more = answer.locator("[data-guided-more]");
   if (await more.count()) await more.click();
   const cards = answer.locator("[data-guided-cards] article");
