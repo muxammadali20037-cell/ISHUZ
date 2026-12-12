@@ -220,3 +220,36 @@ test("suhbat boshqa hisobga ko'rinmaydi (bitta tabda chiqib, boshqasi bilan kiri
   await expect(page.locator("[data-guided-thread]")).toHaveCount(0);
   await expect(page.locator("[data-guided-start]").first()).toBeVisible();
 });
+
+test("bo'sh natija, mehmon: «Xabar olish» — kirish oynasi, kirgach shu qidiruv saqlanadi va «xabar beramiz» deyiladi", async ({ page, context }) => {
+  // 2026-12-12 (ega: "odamlarni olib qolishimiz kerak"): bo'sh qidiruvlarning ko'pi mehmonniki edi va hech narsa saqlanmasdi
+  await sql("delete from public.saved_searches where profile_id = $1", [USERS.workerB]);
+  await asGuest(context);
+  await asMode(context, "worker");
+  await page.goto("/");
+  await homeSearch(page, "buxgalter", "karakalpakstan");
+  await settled(page);
+  const none = page.locator("[data-guided-ai='none']").last();
+  const card = none.locator("[data-guided-alert='login']");
+  await expect(card).toContainText("bo'yicha ish chiqishi bilan sizga xabar beramiz");
+  const link = card.locator("[data-guided-alert-login]");
+  await expect(link).toHaveText("Xabar olish");
+  const href = (await link.getAttribute("href")) ?? "";
+  expect(href).toMatch(/^\/auth\?next=/);
+  const next = decodeURIComponent(href.split("next=")[1] ?? "");
+  expect(next).toMatch(/^\/chat\?q=Buxgalter&region=karakalpakstan$/);
+  // bitta asosiy tugma: "o'zingiz haqingizda e'lon" — ikkinchi darajali (oq)
+  await expect(none.locator("[data-quick-post='worker']")).not.toHaveClass(/bg-primary/);
+
+  // kirgach (kirish oynasi `next` ga qaytaradi) — shu manzil qidiruvni qayta bajaradi, endi saqlanadi
+  await loginAs(context, USERS.workerB);
+  await page.goto(next);
+  await settled(page);
+  await expect(page.locator("[data-guided-alert='saved']").last()).toContainText("So'rovingiz saqlandi");
+  await expect(page.locator("[data-guided-alert='login']")).toHaveCount(0);
+  const rows = await sql<{ q: string; region: string; notify: boolean }>(
+    "select s.q, r.slug as region, s.notify from public.saved_searches s left join public.regions r on r.id = s.region_id where s.profile_id = $1",
+    [USERS.workerB],
+  );
+  expect(rows).toEqual([{ q: "Buxgalter", region: "karakalpakstan", notify: true }]);
+});
