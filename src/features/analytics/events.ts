@@ -53,6 +53,8 @@ export const CLIENT_EVENTS = [
   // (ko'rsatildi / "Keyinroq"; "Kanalga o'tish" — channel_cta)
   "chat_step",
   "channel_prompt",
+  // ish beruvchi: nomzod kartasidagi tugmalar (to: contact | details) — 2026-12-12
+  "applicant_open",
 ] as const;
 
 export const SERVER_EVENTS = [

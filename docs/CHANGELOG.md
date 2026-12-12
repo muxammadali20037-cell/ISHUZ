@@ -1,5 +1,16 @@
 # O'zgarishlar jurnali
 
+## 2026-12-12 — Nomzodlar ro'yxati: kartada «Bog'lanish» tugmasi
+
+Ega (nomzodlar ro'yxati skrinshoti): «ustiga bossa ochilib bog'lanish ko'rinadi — ko'pchilik ochish kerakligini tushunmayapti,
+tugma qo'sh».
+
+- Har bir nomzod kartasining pastida ikki tugma: «📞 Bog'lanish» (asosiy rang) — nomzod sahifasini ochib, darhol «Nomzod
+  kontakti» bo'limiga olib boradi (`#contact`); «Batafsil ›» — nomzod sahifasi. Karta o'zi ham avvalgidek bosiladi.
+- Profili yopiq nomzodda faqat «Batafsil». Ommaviy tanlash rejimida tugmalar yo'q (karta tanlaydi).
+- Analitika: `applicant_open` (to: contact | details) — tugmalar ishlatilyaptimi, ko'rish uchun.
+- Matnlar 4 tilda (uz, oz, ru, en). Test: e2e `applications.spec.ts` (mobil: tugmalar, rang, `#contact` ga o'tish).
+
 ## 2026-12-12 — «Qanday ishchi kerak?» / «Kasbingiz qanday?»: ro'yxat ko'rinishi
 
 Ega (ish beruvchilar reklamasi ochadigan oyna — /chat?start=workers): «mana shu oyna umuman yoqmayapti». Rasmli kartalar

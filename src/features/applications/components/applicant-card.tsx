@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { MoreVertical, ListChecks, CalendarClock, XCircle, Briefcase, Clock, UserX } from "lucide-react";
+import { MoreVertical, ListChecks, CalendarClock, XCircle, Briefcase, Clock, UserX, Phone, ChevronRight } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { initials, shortName, formatRelative } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
@@ -100,6 +100,25 @@ export function ApplicantCard({
           {t("applications.pipeline.applied_at", { time: formatRelative(item.created_at, locale) })}
         </span>
       </div>
+
+      {/* Ega (2026-12-12): "ustiga bossa ochilib bog'lanish ko'rinadi — ko'pchilik ochish kerakligini tushunmayapti, tugma qo'sh".
+          Karta baribir bosiladi; tugmalar — ko'rinadigan yo'l: kontakt (telefon/Telegram) va to'liq tafsilot. */}
+      {selection ? null : (
+        <div className="relative z-10 mt-3 grid grid-cols-2 gap-2" data-applicant-actions>
+          {c ? (
+            <Button asChild size="sm">
+              <Link href={`${href}#contact`} data-track="applicant_open" data-track-to="contact">
+                <Phone className="size-4" /> {t("applications.pipeline.contact")}
+              </Link>
+            </Button>
+          ) : null}
+          <Button asChild size="sm" variant="outline" className={cn(!c && "col-span-2")}>
+            <Link href={href} data-track="applicant_open" data-track-to="details">
+              {t("applications.pipeline.open")} <ChevronRight className="size-4" />
+            </Link>
+          </Button>
+        </div>
+      )}
 
       {sheet === "interview" ? (
         <InterviewSheet applicationId={item.id} vacancyId={item.vacancy_id} open onOpenChange={(o) => !o && setSheet(null)} />
