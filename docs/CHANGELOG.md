@@ -1,6 +1,6 @@
 # O'zgarishlar jurnali
 
-## 2026-12-13 — Tezlik: chat birinchi qadami sahifa bilan birga (LCP 4,4 s → 1,1 s)
+## 2026-12-12 — Tezlik: chat birinchi qadami sahifa bilan birga (LCP 4,4 s → 1,1 s)
 
 Ega: «ISH TOPDIM — ULTRA PERFORMANCE» (butun platformani o'lchab, eng og'irini birinchi tuzatish).
 
