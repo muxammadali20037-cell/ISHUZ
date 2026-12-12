@@ -6,7 +6,7 @@ COMPLETED faqat dalil bilan (PR, test, prod tekshiruvi).
 | # | Vazifa | Ustuvorlik | Holat | Dalil / bloklovchi |
 |---|---|---|---|---|
 | 1 | Ish beruvchi jalb qilish: ro'yxat, xat matnlari, CRM jadvali, 100 ta aloqa | Kritik | NOT STARTED | Xabarni odam yuboradi (ega) |
-| 2 | Trafik manbalari (PR #179) | Yuqori | TESTING | Konflikt hal qilindi, CI kutilmoqda (2026-12-12) |
+| 2 | Trafik manbalari (PR #179) | Yuqori | COMPLETED | 2026-12-12 birlashtirildi (`240b731`), CI 5/5 yashil; prod'da `landing` hodisalari kuzatiladi |
 | 3 | Payme prod → pullik raqam ochish | Kritik | BLOCKED | Payme prod tasdig'i; ega yangi `PAYME_KEY` kiritadi |
 | 4 | Raqam ochish narxi (5 000 / 10 000) | Yuqori | BLOCKED | Ega qarori |
 | 5 | Vakansiya egasini qaytarish: talab ko'rsatkichi + bir bosishda uzaytirish; qoralama eslatmasi | Yuqori | NOT STARTED | — |

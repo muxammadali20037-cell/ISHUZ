@@ -33,7 +33,7 @@ yetadi (100 ÷ 50 kun).
 ish beruvchi keldi → ro'yxatdan o'tdi → ishchilar ro'yxatini ko'rdi → "raqamni ochish" bosdi → to'lov boshlandi → to'landi →
 qo'ng'iroq qildi (ishchidan "siz bilan bog'lanishdi" — `outcome_report`).
 
-Hozir yozilmaydigan bosqichlar: trafik manbasi (PR #179), "raqamni ochish" bosish va to'lov boshlanishi alohida hodisa sifatida
+Trafik manbasi 2026-12-12 dan yoziladi (PR #179). Hali yozilmaydigan bosqichlar: "raqamni ochish" bosish va to'lov boshlanishi alohida hodisa sifatida
 (to'lov yoqilganda tekshiriladi).
 
 ## Ishga tushirish tartibi

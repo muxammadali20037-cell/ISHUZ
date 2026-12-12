@@ -20,4 +20,4 @@
 | SEO | Sitemap, JobPosting, hudud/kasb sahifalari, IndexNow, Google Indexing API | Ishlaydi |
 | Mobil | PWA, Android TWA | Play: yopiq test, 12 tester, 14 kundan 1-kun |
 | Tarqatish | Telegram Mini App; ichida to'lov yashirin (Stars qoidasi) | Ishlaydi |
-| Analitika | `analytics_events`, admin statistika | Ishlaydi; **trafik manbasi yozilmaydi** — PR #179 |
+| Analitika | `analytics_events`, admin statistika | Ishlaydi; trafik manbasi — 2026-12-12 dan (PR #179, Admin → Statistika → «Trafik manbalari») |

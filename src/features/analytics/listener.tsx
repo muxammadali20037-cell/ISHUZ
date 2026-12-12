@@ -3,13 +3,18 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { track } from "./client";
+import { captureLanding } from "./landing";
 
 /**
  * Yengil voronka kuzatuvi: bosh sahifa ko'rildi; [data-track] bosildi (yo'nalish tanlash);
  * tel: yoki [data-contact] havolasi bosildi (aloqa — bu ishga olish EMAS). Admin panelda ishlamaydi.
+ * Birinchi ochilishda — trafik manbasi (landing.ts).
  */
 export function AnalyticsListener() {
   const pathname = usePathname();
+  useEffect(() => {
+    captureLanding();
+  }, []);
   useEffect(() => {
     // asosiy ekran: mehmonda "/", kirganda — chat ("/" o'zi /chat ga olib boradi, 2026-11-20) — voronka boshi ikkalasida
     if (pathname === "/" || pathname === "/chat") track("home_view");

@@ -9,6 +9,41 @@ Ega: «ISH TOPDIM — 60-day company build & revenue master mission». Birinchi 
 - Asosiy topilma: 7 kunda 204 yangi profil (86 ishchi, 1 ish beruvchi), faol vakansiya 6 ta — ustuvorlik ish beruvchilarga.
 - `STATUS.md` boshiga — joriy holat endi `docs/60-kun/` da.
 
+## 2026-12-12 — Trafik manbalari: odamlar qayerdan kelyapti
+
+Ega: «30 kunda 1 000 haqiqiy foydalanuvchi» rejasi. Audit: 30 kunda 330 ta tashrifchi, lekin hech birining manbasi
+yozilmagan — Telegram, Instagram yoki TikTok'dan qaysi biri ishlayotganini bilib bo'lmasdi.
+
+- **Manba aniqlash** (`analytics/source.ts`): `utm_source/medium/campaign` → `?source=pwa` → `?app=android` → Telegram
+  Mini App (`#tgWebAppData`, `tgWebAppStartParam` — kampaniya) → referrer (Google/Yandex — organic, Telegram/Instagram/
+  TikTok/Facebook… — social, boshqa sayt — referral) → `direct`. Qiymatlar tozalanadi (kichik lotin, `_ . -`, 32 belgi).
+- **`landing` hodisasi** (`analytics/landing.ts`, AnalyticsListener): sessiyada bir marta (yangi kampaniya havolasi bilan —
+  yana bir marta), props: `src`, `med`, `cmp`, `path`. Admin panelda yo'q.
+- **`ib_src` cookie** (90 kun, oxirgi tashqi manba; to'g'ridan-to'g'ri kirish o'chirmaydi). Server `post_publish`,
+  `application_submit`, `employer_register` ga manbani shu cookie'dan qo'shadi (faqat Server Action / Route Handler'dan
+  yoziladigan hodisalar — Server Component `after()` ichida cookie o'qib bo'lmaydi).
+- **Admin → Statistika → «Trafik manbalari»**: manba bo'yicha noyob tashrifchilar, kirishlar, e'lon, ariza, ish beruvchi.
+  Migratsiyasiz — `analytics_events` dan service role bilan (sahifa `analytics.view` ni tekshirgach), 50 ming qator chegarasi.
+- **Telegram kanal postlari**: sayt havolalariga `utm_source=telegram&utm_medium=kanal` (Mini App havolasi — o'zgarmagan).
+- Cookie siyosatiga `ib_src` qo'shildi (4 tilda), `updated` = 2026-12-05.
+- Tayyor belgili havolalar: `docs/MARKETING_LINKS.md`.
+- Testlar: `source.test.ts` (manba qoidalari, cookie qiymati), `admin/sources.test.ts` (jadval), `autopost.test.ts`.
+
+## 2026-12-12 — Har kuni 21:00 da admin botiga «Bugungi o'zgarishlar»
+
+Ega: «bugun nima qilganlarimizni hammasini tashla — kunlik admin botiga tashlab turish kerak, nima o'zgartirgan bo'lsak,
+kechki soat 9 da».
+
+- **Migratsiya 0107** (ega ruxsati bilan prod'da qo'llandi va tekshirildi, 2026-12-12 17:15; `APPLIED_UNTIL = 107`;
+  `dispatch_daily_changes_cron`, pg_cron `ishuz-daily-changes`, `0 16 * * *` GMT = 21:00 Toshkent):
+  `/api/cron/daily-changes` ni chaqiradi. Jadval o'zgarmaydi. Qaytarish: `supabase/rollbacks/0107_daily_changes_report.down.sql`.
+- Har bir faol admin'ga (super_admin yoki admin) bitta bildirishnoma — saytda va Telegram botda (haftalik hisobot kabi,
+  bildirishnoma navbati orqali). Matni — shu fayldagi bugungi sarlavhalar (sayt bilan birga chiqarilgan versiya,
+  `outputFileTracingIncludes`). 21:00 dan keyin qo'shilgan o'zgarishlar ertangi hisobotga qo'shiladi. O'zgarish bo'lmagan
+  kuni — «Bugun saytda o'zgarish bo'lmadi». Takrorlanmaydi (admin + kun kaliti); qo'lda sinash: `?force=1` (CRON_SECRET).
+- Testlar: `daily-changes.test.ts`, `render.test.ts`, route testi, SQL `daily_changes_report.test.sql`,
+  e2e `admin-daily-changes.spec.ts`.
+
 ## 2026-12-12 — Google Jobs: maosh tuzilmasi (Search Console ogohlantirishi)
 
 Search Console: «Вакансии: структурированные данные — Отсутствует поле "maxValue" (в baseSalary.value)» (kritik emas).

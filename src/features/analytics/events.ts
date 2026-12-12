@@ -9,6 +9,8 @@
  * SERVER_EVENTS — faqat server yozadi (soxtalashtirib bo'lmaydi): e'lon joylandi, ariza yuborildi, shikoyat, ro'yxatdan o'tish…
  */
 export const CLIENT_EVENTS = [
+  // trafik manbasi: sessiyada bir marta (src, med, cmp, path) — source.ts, landing.ts
+  "landing",
   // voronka
   "home_view",
   "direction_select",

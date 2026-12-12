@@ -23,7 +23,7 @@ Missiya (§17) mahsulotni 25 kun quradi, monetizatsiyani 26–35-kunlarda boshla
 
 ## Har kuni
 
-KPI surati (`KPI_DASHBOARD.md` dagi SQL bilan), kunlik hisobot (`DAILY_PROGRESS.md`), admin botiga kechki xabar (PR #196 chiqqach).
+KPI surati (`KPI_DASHBOARD.md` dagi SQL bilan), kunlik hisobot (`DAILY_PROGRESS.md`), admin botiga kechki 21:00 xabari (PR #196, 2026-12-12 dan).
 
 ## Ega qarorlari kerak bo'lgan joylar
 

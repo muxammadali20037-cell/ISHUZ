@@ -55,7 +55,7 @@ ochadi) bugungi oqim bilan oyiga ~24 ochish beradi: 10 000 so'mdan — **~240 00
 | T2 | Yopildi | Rasm yaratish 400 `invalid_value` | 7 kunda e'lon rasmlarining 15 % i xato; sabab — OpenAI eski modelni yopgan | 2026-12-10 tuzatilgan: o'shandan beri 36 e'lon + 31 kasb rasmi tayyor, xato yo'q |
 | T3 | Past | 5 ta RLS siyosatida `auth.uid()` har qatorda qayta hisoblanadi | Supabase performance advisor (`auth_rls_initplan`) | `(select auth.uid())` — bitta migratsiya |
 | T4 | Past | 29 FK indekssiz, 35 indeks ishlatilmagan | advisor (INFO) | Hozirgi hajmda ta'sirsiz; 10× o'sishdan oldin |
-| T5 | O'rta | Ochiq PR'lar: #179 (trafik manbalari, 7 kun qolib ketgan, konflikt), #196 (kunlik hisobot) | GitHub | #179 — bugun yangilandi; #196 — o'z sessiyasida |
+| T5 | O'rta | Ochiq PR'lar: #179 (trafik manbalari, 7 kun qolib ketgan, konflikt), #196 (kunlik hisobot) | GitHub | Ikkalasi 2026-12-12 da birlashtirildi |
 | T6 | Past | Eski PR'lar #5, #6, #18 (noyabr) va 50+ hujjat; `STATUS.md` 2026-11-12 dagi holatni ko'rsatadi | repo | Yopish ega qaroriga; holat endi `docs/60-kun/KPI_DASHBOARD.md` da |
 
 ## 4. Xavfsizlik (qisqa — batafsil `SECURITY_AUDIT.md`)

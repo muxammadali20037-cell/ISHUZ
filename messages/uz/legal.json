@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-05",
   "contact_title": "Aloqa",
   "contact_body": "Savol yoki so'rovlar bo'yicha yozing:",
   "contact_none": "Aloqa manzili hozircha e'lon qilinmagan. Hisobingizga kira olsangiz, «Sozlamalar» → «Hisobni o'chirish» orqali uni o'zingiz darhol o'chirishingiz mumkin.",
@@ -128,7 +128,7 @@
       ],
       [
         "Qulaylik cookie'lari (tanlovlaringiz)",
-        "- ishuz_locale — sayt tili (o'zbek lotin/kirill, rus, ingliz). 1 yil.\n- ib_place — eslab qolingan viloyat va tuman (qidiruv shu hududdan boshlanadi). 1 yil.\n- ib_name — kirish oynasida yozgan ismingiz (hali kirmagan bo'lsangiz ham qayta so'ralmasin). 1 yil.\n- ib_aid — tasodifiy anonim identifikator: kirmagan foydalanuvchining sayt bo'ylab harakatini (masalan, «qidiruv → e'lon → ariza») sanash uchun. Unda telefon, ism yoki IP yo'q. 1 yil."
+        "- ishuz_locale — sayt tili (o'zbek lotin/kirill, rus, ingliz). 1 yil.\n- ib_place — eslab qolingan viloyat va tuman (qidiruv shu hududdan boshlanadi). 1 yil.\n- ib_name — kirish oynasida yozgan ismingiz (hali kirmagan bo'lsangiz ham qayta so'ralmasin). 1 yil.\n- ib_aid — tasodifiy anonim identifikator: kirmagan foydalanuvchining sayt bo'ylab harakatini (masalan, «qidiruv → e'lon → ariza») sanash uchun. Unda telefon, ism yoki IP yo'q. 1 yil.\n- ib_src — saytga qayerdan kelganingiz (masalan, Telegram, Instagram yoki Google) va reklama kampaniyasi nomi: qaysi kanal foydali ekanini sanash uchun. Unda telefon, ism yoki IP yo'q. 90 kun."
       ],
       [
         "Brauzer xotirasi (localStorage va sessionStorage)",
