@@ -2,7 +2,7 @@
 
 import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Info, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound } from "lucide-react";
+import { ArrowRight, BellRing, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,8 @@ import type { AppMode } from "@/features/mode/mode";
 import { HOME_WIDTH, vacancyHref } from "../links";
 import { CardList, Latest } from "./card-list";
 import { useGuidedChat, type AiPart, type GuidedChat, type Msg, type Role } from "../guided";
+import { alertLoginHref } from "../guided-logic";
+import { track } from "@/features/analytics/client";
 import { ChoicePicker, NextOption, PlaceIcon, ProfessionChoices } from "./chat-pickers";
 import { chatProfessionsWithListings, type ChatProfessionCount } from "../actions";
 import { ChatIntro } from "./chat-intro";
@@ -487,21 +489,36 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
     );
   }
 
+  // mehmon (kirmagan): bo'sh qidiruv saqlanmaydi — "Xabar olish" kirish orqali shu qidiruvni saqlaydi (alertLoginHref).
+  // Bu karta bor bo'lsa — u asosiy tugma, "o'zingiz haqingizda e'lon" ikkinchi darajali (ikkita bir xil ko'k tugma emas)
+  const alertHref = latest && jobs && r.save === "login" ? alertLoginHref(part.draft, part.query) : null;
   return (
     <Ai kind="none">
       <Say>{jobs ? t("easy.guided.none_jobs") : t("easy.guided.none_workers")}</Say>
       {summary}
       {r.save === "saved" || r.save === "exists" ? (
-        <p className="flex gap-2 text-sm text-muted-foreground">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("easy.quick.saved")}
+        <p className="flex gap-2 rounded-2xl bg-primary-soft px-3 py-2.5 text-base text-primary-ink" role="status" data-guided-alert="saved">
+          <BellRing className="mt-0.5 size-5 shrink-0" aria-hidden /> {t("easy.quick.saved")}
         </p>
+      ) : null}
+      {alertHref ? (
+        <div className="space-y-2 rounded-2xl border border-primary/20 bg-primary-soft p-3" data-guided-alert="login">
+          <p className="flex gap-2 text-base text-foreground">
+            <BellRing className="mt-0.5 size-5 shrink-0 text-primary-ink" aria-hidden /> {t("easy.guided.alert_login_text", { what: r.summary.join(" · ") || part.query })}
+          </p>
+          <Button asChild className="h-auto min-h-11 w-full whitespace-normal py-2 text-base" data-guided-alert-login>
+            <Link href={alertHref} onClick={() => track("alert_login", { mode: part.mode })}>
+              <BellRing className="size-5" aria-hidden /> {t("easy.guided.alert_login_button")}
+            </Link>
+          </Button>
+        </div>
       ) : null}
       {latest ? (
         <div className={cn("space-y-2 rounded-2xl border border-border bg-card p-3")} data-guided-none>
           <p className="text-base">{jobs ? t("easy.guided.none_post_worker") : t("easy.guided.none_post_employer")}</p>
           {jobs ? (
             // o'zi haqida e'lon — shu chatning o'zida, qidirilgan kasb bilan boshlanadi (3-bosqich)
-            <Button type="button" className="h-auto min-h-11 w-full whitespace-normal py-2 text-base" disabled={chat.pending} onClick={() => chat.beginPost(part.query, t("easy.finder.empty_post_worker"))} data-quick-post="worker">
+            <Button type="button" variant={alertHref ? "outline" : "default"} className="h-auto min-h-11 w-full whitespace-normal py-2 text-base" disabled={chat.pending} onClick={() => chat.beginPost(part.query, t("easy.finder.empty_post_worker"))} data-quick-post="worker">
               <Plus className="size-5" aria-hidden /> {t("easy.finder.empty_post_worker")}
             </Button>
           ) : (

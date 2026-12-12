@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NO_FILTERS, type QuickForm } from "@/features/find/quick-types";
-import { answerPlace, draftFromForm, isAnyProfession, nextAsk, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, withPlace } from "./guided-logic";
+import { alertLoginHref, answerPlace, draftFromForm, isAnyProfession, nextAsk, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, withPlace } from "./guided-logic";
 
 const base = { nodeId: "n1", profession: "Haydovchi", placeKnown: true, askedProfession: false };
 
@@ -151,5 +151,29 @@ describe("unknownWord — «X degan kasbni tushunmadim» faqat qisqa so'rovda (2
   it("kasb tushunilgan yoki so'z yo'q — hech narsa", () => {
     expect(unknownWord({ nodeId: "n1", profession: "Oshpaz", text: "oshpaz" })).toBeUndefined();
     expect(unknownWord({ nodeId: null, profession: " ", text: "salom" })).toBeUndefined();
+  });
+});
+
+describe("bo'sh natija: mehmonga «Xabar olish» havolasi", () => {
+  const d = { profession: "Oshpaz", text: "oshpaz kerak", place: "tashkent_city", anyProfession: false };
+  const next = (href: string | null) => (href ? decodeURIComponent(href.split("next=")[1]!) : null);
+
+  it("kirish oynasi → kirgach shu qidiruv (kasb va hudud bilan) qayta bajariladi", () => {
+    const href = alertLoginHref(d, "oshpaz");
+    expect(href).toMatch(/^\/auth\?next=/);
+    expect(next(href)).toBe("/chat?q=Oshpaz&region=tashkent_city");
+  });
+  it("kasb tushunilmagan — yozilgan matn bilan", () => {
+    expect(next(alertLoginHref({ ...d, profession: "" }, "korzinka  kassir"))).toBe("/chat?q=korzinka+kassir&region=tashkent_city");
+  });
+  it("butun O'zbekiston — region=all saqlanadi", () => {
+    expect(next(alertLoginHref({ ...d, place: "all" }))).toBe("/chat?q=Oshpaz&region=all");
+  });
+  it("kasbsiz yoki bo'sh qidiruv — havola yo'q", () => {
+    expect(alertLoginHref({ ...d, anyProfession: true })).toBeNull();
+    expect(alertLoginHref({ ...d, profession: "", text: " " }, "")).toBeNull();
+  });
+  it("havola faqat ichki yo'l (tashqi manzil emas)", () => {
+    expect(next(alertLoginHref({ ...d, profession: "https://evil.example" }))).toMatch(/^\/chat\?q=https%3A%2F%2Fevil.example/);
   });
 });

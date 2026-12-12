@@ -16,3 +16,5 @@ COMPLETED faqat dalil bilan (PR, test, prod tekshiruvi).
 | 9 | 19 ekran vizual auditi | O'rta | NOT STARTED | — |
 | 10 | Shaxsiy ma'lumotlar bo'yicha huquqiy tekshiruv | O'rta | BLOCKED | Advokat |
 | 11 | Hujjatlar asosi (`docs/60-kun/`) | O'rta | TESTING | Shu PR |
+| 12 | Bo'sh qidiruvda mehmonga «Xabar olish» (qaytish) | Yuqori | VERIFIED IN PRODUCTION | PR #199 (`3390275`), CI 5/5 + yangi e2e; prod'da karta va havola tekshirildi |
+| 13 | Vakansiya savollari o'lchovi (`vacancy_step`) → savollarni qisqartirish qarori | Yuqori | IN PROGRESS | O'lchov prod'da; 2–3 kun ma'lumot, keyin ega qarori |

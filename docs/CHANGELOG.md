@@ -1,5 +1,21 @@
 # O'zgarishlar jurnali
 
+## 2026-12-12 — Bo'sh qidiruvda mehmonga «Xabar olish»; vakansiya savollari o'lchanadi
+
+Ega: «ilovani yanada soddalashtirish, odamlarni olib qolishimiz kerak». O'lchov (prod, 7 kun): ish qidiruvlarining 77 % i
+bo'sh (670 dan 518), bo'shlarning 453 tasi kirmagan mehmonniki — ular uchun hech narsa saqlanmasdi va qaytishga sabab
+qolmasdi; 4–10-dekabrda kelgan 182 kishidan keyingi kunlarda 21 tasi qaytgan.
+
+- **Bo'sh natija, mehmon** (`start-chat.tsx`, `alertLoginHref` — `guided-logic.ts`): ««Oshpaz · Toshkent shahri» bo'yicha
+  ish chiqishi bilan sizga xabar beramiz. Buning uchun bir marta kiring.» va **«Xabar olish»** tugmasi → kirish oynasi,
+  kirgach `/chat?q=…&region=…` qidiruvni qayta bajaradi va saqlaydi (kunlik xabar — `run_saved_search_alerts`, 0021).
+  Bu karta bor bo'lsa, «O'zingiz haqingizda e'lon» tugmasi ikkinchi darajali (bir xil ikkita ko'k tugma emas).
+- **Kirgan foydalanuvchi**: «So'rovingiz saqlandi…» kichik kulrang izoh o'rniga qo'ng'iroqcha bilan ko'zga tashlanadigan qator.
+- **Vakansiya yordamchisi**: har ko'rsatilgan savol bir marta `vacancy_step` (step, n, of) — 7 kunda 20 kishi boshlab, 2 tasi
+  joylagan; qaysi savolda to'xtashi endi ko'rinadi. Savollar soni o'zgarmadi (ega qarori — 2026-11-24).
+- Hodisalar: `alert_login`, `vacancy_step` (`analytics/events.ts`). Testlar: `guided-logic.test.ts` (havola), e2e
+  `guided-chat.spec.ts` (mehmon → kirish → qidiruv saqlandi).
+
 ## 2026-12-12 — 60 kunlik missiya: audit va asos hujjatlari
 
 Ega: «ISH TOPDIM — 60-day company build & revenue master mission». Birinchi qadam — haqiqiy holatni o'lchash.

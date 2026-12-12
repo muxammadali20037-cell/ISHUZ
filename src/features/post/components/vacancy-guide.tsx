@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { AiAvatar } from "@/components/shared/ai-avatar";
 import { cn } from "@/lib/utils";
+import { track } from "@/features/analytics/client";
 import type { ProfessionOption } from "../chat-actions";
 import { vacancyGuideTurn, type GuideParse } from "../guide-actions";
 import { SALARY_PRESETS, composeDescription, extraKeyOf, guideProgress, guideRelevant, nextGuideStep, type GuideStep } from "../guide-logic";
@@ -128,6 +129,15 @@ export function VacancyGuide({
 
   const step = started ? nextGuideStep(draft, asked, keys) : null;
   const progress = guideProgress(draft, asked, keys);
+  // voronka (2026-12-12, ega: "soddalashtirish kerak"): 7 kunda 20 kishi vakansiya boshlagan, 2 tasi joylagan — qaysi
+  // savolda to'xtashini bilish uchun har ko'rsatilgan savol bir marta yoziladi (step, nechanchi/jami). Shaxsiy ma'lumotsiz.
+  const seenSteps = useRef(new Set<string>());
+  useEffect(() => {
+    const key = step ?? (started ? "review" : null);
+    if (!key || seenSteps.current.has(key)) return;
+    seenSteps.current.add(key);
+    track("vacancy_step", { step: key, n: progress.done + 1, of: progress.total });
+  }, [step, started, progress.done, progress.total]);
   const professionName = draft.profession ? name(draft.profession.trail.at(-1)!) : (draft.custom?.text ?? "");
   const region = regions.find((r) => r.id === draft.place.regionId) ?? null;
   const daily = draft.salaryType === "daily";

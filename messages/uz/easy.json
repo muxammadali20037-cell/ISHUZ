@@ -2017,6 +2017,8 @@
     "none_post_worker": "O'zingiz haqingizda e'lon qoldiring — ish beruvchilar sizni o'zlari topadi.",
     "none_post_employer": "Vakansiya joylang — ishchilar sizga o'zlari qo'ng'iroq qiladi.",
     "other_place": "Boshqa viloyatda qidirish",
+    "alert_login_text": "«{what}» bo'yicha ish chiqishi bilan sizga xabar beramiz. Buning uchun bir marta kiring.",
+    "alert_login_button": "Xabar olish",
     "post_employer": "Yaxshi! Vakansiyani birga joylaymiz — bir nechta savolga javob berasiz.",
     "post_ask": "E'lon nima uchun: ishchi izlash uchunmi yoki ish izlash uchunmi?",
     "post_employer_btn": "Vakansiya joylash",

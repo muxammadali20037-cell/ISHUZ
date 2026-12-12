@@ -24,4 +24,11 @@ fon vazifalari sabab qidiruv timeout'i; rasm xatosi — 2026-12-10 da tuzatilgan
 **Biznesga ta'siri:** trafik manbasi ko'ringach, qaysi kanal haqiqiy ishchi va ish beruvchi olib kelishini bilamiz — reklama
 puli shunga qarab sarflanadi.
 
+**Kechki qism (ega: «soddalashtirish, odamlarni olib qolish»):**
+- O'lchov: 4–10-dekabr kogortasi 182 kishi → keyingi kunlarda 21 (11,5 %), ertasiga 13 (7 %) qaytgan; ish qidiruvlarining 77 % i
+  bo'sh, ularning 453 tasi mehmonniki (saqlanmagan); vakansiya: 20 boshlagan → 7 ko'rib chiqqan → 2 joylagan; yordamchida
+  bitta gapdan keyin ham 15 savol.
+- PR #199 birlashtirildi va prod'da tekshirildi: mehmonga «Xabar olish»; vakansiya savollariga `vacancy_step` o'lchovi.
+- Ega qaroriga: kanal oynasi birinchi tashrifda natija ustidan chiqadi; vakansiya savollari (jins, yosh, grafik, soat) ixtiyoriy bo'lsinmi.
+
 **Keyingi ustuvorliklar:** ish beruvchi jalb qilish materiallari va CRM; vakansiya egasini qaytarish; timeout.

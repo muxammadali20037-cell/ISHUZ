@@ -57,6 +57,10 @@ export const CLIENT_EVENTS = [
   "channel_prompt",
   // ish beruvchi: nomzod kartasidagi tugmalar (to: contact | details) — 2026-12-12
   "applicant_open",
+  // bo'sh natijada mehmon "Xabar olish"ni bosdi (kirishga ketdi; kirgach qidiruv saqlanadi) — 2026-12-12
+  "alert_login",
+  // vakansiya yordamchisida ko'rsatilgan savol (step, n, of) — qaysi savolda to'xtashini ko'rish uchun, 2026-12-12
+  "vacancy_step",
 ] as const;
 
 export const SERVER_EVENTS = [
