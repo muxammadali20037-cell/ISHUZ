@@ -2,11 +2,11 @@
 
 import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound } from "lucide-react";
+import { ArrowRight, BellRing, Briefcase, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UserRound, UsersRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { AiAvatar } from "@/components/shared/ai-avatar";
+import { BrandMark } from "@/components/shared/brand-mark";
 import { AiPromptBox } from "@/features/find/components/ai-prompt-box";
 import type { DraftImage } from "@/features/listing-image/components/listing-image-draft";
 import { WORKER_NOTE_PRESETS } from "@/features/post/notes";
@@ -179,7 +179,7 @@ export function StartChat({
             <RoleStart chat={chat} onPick={chat.start} />
           </div>
         ) : (
-          <div className="flex-1 py-6">
+          <div className="chat-soft-bg flex-1 py-6">
             {/* suhbat paytida sarlavha ko'rinmaydi (joy suhbatga), lekin sahifaning nomi sifatida qoladi */}
             <h1 className="sr-only">{t(home ? "easy.guided.home.title" : "easy.guided.hello")}</h1>
             <Thread chat={chat} />
@@ -222,11 +222,14 @@ function Thread({ chat }: { chat: GuidedChat }) {
         {chat.msgs.map((m) => (
           <li key={m.id} ref={m.id === last?.id ? lastRef : undefined} className="scroll-mt-16 scroll-mb-40">
             {m.you !== undefined ? (
-              <div className="ai-bubble-in flex justify-end">
-                <p data-ai-you className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-base text-primary-foreground [overflow-wrap:anywhere]">
+              <div className="ai-bubble-in flex items-end justify-end gap-2">
+                <p data-ai-you className="max-w-[80%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-base text-primary-foreground shadow-glow [overflow-wrap:anywhere]">
                   <span className="sr-only">{t("easy.finder.you")}: </span>
                   {m.you}
                 </p>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-primary-ink shadow-sm ring-1 ring-border/60" aria-hidden>
+                  <UserRound className="size-4.5" />
+                </span>
               </div>
             ) : m.ai ? (
               <Answer msg={m} part={m.ai} chat={chat} latest={m.id === last?.id} />
@@ -242,7 +245,14 @@ function Ai({ children, busy = false, kind }: { children: ReactNode; busy?: bool
   const { t } = useT();
   return (
     <div className="ai-bubble-in flex items-start gap-2.5" data-guided-ai={kind}>
-      <AiAvatar busy={busy} size="sm" className="mt-1 shrink-0" />
+      {/* ega (2026-12-12, namuna): yordamchi belgisi — sayt logotipi, oq yumaloq kvadratda, yumshoq soya bilan */}
+      <span
+        aria-hidden
+        data-busy={busy || undefined}
+        className={cn("mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-card shadow-md ring-1 ring-border/60", busy && "animate-pulse")}
+      >
+        <BrandMark className="size-6" sizes="24px" />
+      </span>
       <div className="min-w-0 flex-1 space-y-3">
         <span className="sr-only">{t("easy.finder.assistant_title")}: </span>
         {children}
@@ -252,7 +262,7 @@ function Ai({ children, busy = false, kind }: { children: ReactNode; busy?: bool
 }
 
 function Say({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl rounded-tl-md bg-secondary px-4 py-3 text-base leading-relaxed [overflow-wrap:anywhere]">{children}</p>;
+  return <p className="rounded-2xl rounded-tl-md bg-card px-4 py-3 text-base leading-relaxed shadow-md ring-1 ring-border/50 [overflow-wrap:anywhere]">{children}</p>;
 }
 
 function Answer({ msg, part, chat, latest }: { msg: Msg; part: AiPart; chat: GuidedChat; latest: boolean }) {
@@ -346,7 +356,7 @@ function Answer({ msg, part, chat, latest }: { msg: Msg; part: AiPart; chat: Gui
                 mode={mode}
                 onPick={chat.pickProfession}
                 list
-                lead={{ key: "any", label: t(mode === "jobs" ? "easy.guided.any_jobs" : "easy.guided.any_workers"), onClick: () => chat.pickAnyProfession(t(mode === "jobs" ? "easy.guided.any_jobs" : "easy.guided.any_workers")) }}
+                lead={{ key: "any", label: t(mode === "jobs" ? "easy.guided.any_jobs" : "easy.guided.any_workers"), icon: <Briefcase className="size-5" />, onClick: () => chat.pickAnyProfession(t(mode === "jobs" ? "easy.guided.any_jobs" : "easy.guided.any_workers")) }}
               />
             ) : null}
           </Ai>

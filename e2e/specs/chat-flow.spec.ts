@@ -34,13 +34,15 @@ test("ish izlovchi: «Ish qidiryapman» → kasb (3 ta, qidiruv) → viloyat (3 
   await expect(empty.locator("[data-guided-start]")).toHaveCount(3);
   await empty.locator("[data-guided-start='jobs']").click();
 
-  // kasb: savol, 3 ta tugma, "Hammasini ko'rish", qidiruv
+  // kasb: savol, 3 ta tugma, "Hammasini ko'rish"; yozib ham bo'ladi (pastdagi maydon)
   const prof = page.locator("[data-guided-ai='ask-profession']");
   await expect(prof).toContainText("Kasbingiz qanday? Pastdan tanlang yoki yozing.");
   await expect(prof.locator("[data-guided-prof]")).toHaveCount(3);
   await expect(prof.locator("[data-choice-all]")).toContainText("Hammasini ko'rish");
-  await prof.locator("[data-choice-search]").fill("buxg");
-  await prof.locator("[data-guided-prof]", { hasText: "Buxgalter" }).first().click();
+  // 2026-12-12 (ega): ro'yxat ustida alohida qidiruv yo'q — kasb pastdagi yozish maydoniga yoziladi
+  await expect(prof.locator("[data-choice-search]")).toHaveCount(0);
+  await page.locator("#start-chat-text").fill("buxgalter");
+  await page.locator("#start-chat-text").press("Enter");
 
   // viloyat: 3 tasi (Butun O'zbekiston birinchi), qolgani — qidiruv bilan
   const place = page.locator("[data-guided-ai='ask-place']");
@@ -70,8 +72,10 @@ test("ish izlovchi: «O'zim haqimda e'lon berish» — kasb va viloyat bilan, ke
   await page.goto("/chat");
   await page.locator("[data-guided-start='jobs']").click();
   const prof = page.locator("[data-guided-ai='ask-profession']");
-  await prof.locator("[data-choice-search]").fill("buxg");
-  await prof.locator("[data-guided-prof]", { hasText: "Buxgalter" }).first().click();
+  // 2026-12-12 (ega): ro'yxat ustida alohida qidiruv yo'q — kasb pastdagi yozish maydoniga yoziladi
+  await expect(prof.locator("[data-choice-search]")).toHaveCount(0);
+  await page.locator("#start-chat-text").fill("buxgalter");
+  await page.locator("#start-chat-text").press("Enter");
   const place = page.locator("[data-guided-ai='ask-place']");
   await place.locator("[data-choice-search]").fill("samar");
   await place.locator("[data-guided-place='samarkand']").click();
@@ -91,8 +95,10 @@ test("ish beruvchi: «Ishchi qidiryapman» → … → «Vakansiya joylash» —
   await page.locator("[data-guided-start='workers']").click();
   const prof = page.locator("[data-guided-ai='ask-profession']");
   await expect(prof).toContainText("Qanday ishchi kerak?");
-  await prof.locator("[data-choice-search]").fill("buxg");
-  await prof.locator("[data-guided-prof]", { hasText: "Buxgalter" }).first().click();
+  // 2026-12-12 (ega): ro'yxat ustida alohida qidiruv yo'q — kasb pastdagi yozish maydoniga yoziladi
+  await expect(prof.locator("[data-choice-search]")).toHaveCount(0);
+  await page.locator("#start-chat-text").fill("buxgalter");
+  await page.locator("#start-chat-text").press("Enter");
   await page.locator("[data-guided-ai='ask-place'] [data-guided-place='all']").click();
   const next = page.locator("[data-guided-ai='next']");
   await expect(next.locator("[data-guided-next-to='see']")).toContainText("Mavjud ishchilarni ko'rish");
@@ -277,7 +283,7 @@ test("bosh ekrandagi qidiruv qatori: kasb + tanlangan viloyat → savolsiz natij
   await expect(page.locator("[data-home-place]")).toHaveValue("samarkand");
 });
 
-test("«Qanday ishchi kerak?» / «Kasbingiz qanday?» — ro'yxat, bir ustun: har tanlov alohida qator, oxirida «Hammasini ko'rish», ostida qidiruv", async ({ page, context }) => {
+test("«Qanday ishchi kerak?» / «Kasbingiz qanday?» — ro'yxat, bir ustun: har tanlov alohida qator, oxirida «Hammasini ko'rish», alohida qidiruv yo'q", async ({ page, context }) => {
   await loginAs(context, USERS.employer);
   await asMode(context, "employer");
   await page.goto("/chat?start=workers");
@@ -297,10 +303,11 @@ test("«Qanday ishchi kerak?» / «Kasbingiz qanday?» — ro'yxat, bir ustun: h
   expect(new Set(boxes.map((b) => b.x)).size).toBe(1);
   expect(new Set(boxes.map((b) => b.w)).size).toBe(1);
   expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y);
-  // qidiruv — ro'yxat ostida (bitta)
-  await expect(prof.locator("[data-choice-search]")).toHaveCount(1);
-  const [listBox, searchBox] = [await list.boundingBox(), await prof.locator("[data-choice-search]").boundingBox()];
-  expect(searchBox!.y).toBeGreaterThan(listBox!.y + listBox!.height - 1);
+  // ega (2026-12-12): "2 ta qidiruv oynasi bor — tepadagini olib tashla": ro'yxat ostida qidiruv yo'q, faqat pastdagi yozish maydoni
+  await expect(prof.locator("[data-choice-search]")).toHaveCount(0);
+  await expect(page.locator("#start-chat-text")).toBeVisible();
+  // har qatorda belgi (kasb kategoriyasi; «Hamma ishchilar» — portfel)
+  await expect(rows.first().locator("svg").first()).toBeVisible();
   // «Hammasini ko'rish» — ochiladi, qator bosilsa tanlanadi
   await all.click();
   expect(await rows.count()).toBeGreaterThan(3);

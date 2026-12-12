@@ -18,6 +18,8 @@ export interface ChatProfession {
   selectable: boolean;
   /** ishchi e'lonida kasbga xos savollar (haydovchi, kuryer, usta) */
   extraKeys?: WorkerExtraKey[];
+  /** kategoriya belgisi (categories.icon, lucide nomi) — ro'yxat qatorida kichik rangli belgi (2026-12-12) */
+  icon?: string | null;
 }
 
 interface Node {
@@ -34,6 +36,12 @@ const POPULAR_MAX = 30;
  * Ommabop kasblar: ish qidirishda — faol vakansiyalari ko'p kasblar, ishchi qidirishda — e'loni ko'p kasblar; qolgani
  * daraxtdagi "ommabop" belgili kasblardan (ma'lumot hali kam bo'lsa ham ro'yxat bo'sh qolmaydi). Faqat ochiq (RLS bo'yicha hammaga ko'rinadigan) e'lonlar sanaladi; 10 daqiqa keshda.
  */
+/** profession_nodes → categories(icon) (PostgREST bitta obyekt yoki massiv qaytarishi mumkin) */
+function nodeIcon(n: Node): string | null {
+  const c = (n as { categories?: { icon: string | null } | { icon: string | null }[] | null }).categories;
+  return (Array.isArray(c) ? c[0]?.icon : c?.icon) ?? null;
+}
+
 const popular = unstable_cache(
   async (mode: "jobs" | "workers"): Promise<Node[]> => {
     const db = createPublicClient();
@@ -45,8 +53,8 @@ const popular = unstable_cache(
     for (const r of rows ?? []) if (r.profession_node_id) count.set(r.profession_node_id, (count.get(r.profession_node_id) ?? 0) + 1);
     const topIds = [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, POPULAR_MAX).map(([id]) => id);
     const [byId, common] = await Promise.all([
-      topIds.length ? db.from("profession_nodes").select("id, name_uz, name_ru, name_en, selectable").in("id", topIds) : Promise.resolve({ data: [] as Node[] }),
-      db.from("profession_nodes").select("id, name_uz, name_ru, name_en, selectable").eq("is_popular", true).eq("selectable", true).eq("is_active", true).limit(500),
+      topIds.length ? db.from("profession_nodes").select("id, name_uz, name_ru, name_en, selectable, categories(icon)").in("id", topIds) : Promise.resolve({ data: [] as Node[] }),
+      db.from("profession_nodes").select("id, name_uz, name_ru, name_en, selectable, categories(icon)").eq("is_popular", true).eq("selectable", true).eq("is_active", true).limit(500),
     ]);
     // daraxt tartibi (sort_order) — ota guruh ichidagi tartib, ommaboplik emas: eng ko'p uchraydigan ishlar birinchi
     common.data?.sort(byCommonness);
@@ -141,7 +149,7 @@ export async function chatProfessions(input: unknown): Promise<ChatProfession[]>
       const hits = await searchProfessions(q, null, 12);
       return withWorkerExtraKeys(hits.map((h) => ({ id: h.id, name: name(h), selectable: h.selectable })));
     }
-    return withWorkerExtraKeys((await popular(parsed.data.mode)).map((n) => ({ id: n.id, name: name(n), selectable: n.selectable })));
+    return withWorkerExtraKeys((await popular(parsed.data.mode)).map((n) => ({ id: n.id, name: name(n), selectable: n.selectable, icon: nodeIcon(n) })));
   } catch (e) {
     console.error("[chat] professions", e instanceof Error ? e.message : e);
     return [];
