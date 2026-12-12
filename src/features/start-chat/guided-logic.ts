@@ -215,3 +215,19 @@ export function chatStepName(ai: AiPart): string | null {
   }
 }
 
+
+/**
+ * Bo'sh natija, mehmon (kirmagan) — "Xabar olish" havolasi (2026-12-12, ega: "odamlarni olib qolishimiz kerak").
+ * 7 kunda ish qidiruvlarining 77 % i bo'sh chiqdi, ularning 87 % i kirmagan mehmonniki: kirgan ish izlovchining bo'sh
+ * qidiruvi o'zi saqlanadi va mos ish chiqsa ertalab xabar keladi (runQuick → saved_searches, 0021), mehmonniki esa
+ * yo'qolardi. Havola kirish oynasini ochadi, kirgach /chat?q=…&region=… shu qidiruvni qayta bajaradi — endi saqlanadi.
+ * Kasbsiz ("hamma ishlar") yoki bo'sh qidiruvda — null (saqlanadigan narsa yo'q).
+ */
+export function alertLoginHref(d: Pick<Draft, "profession" | "text" | "place" | "anyProfession">, query = ""): string | null {
+  if (d.anyProfession) return null;
+  const what = (d.profession || query || d.text).replace(/\s+/g, " ").trim().slice(0, 200);
+  if (!what) return null;
+  const q = new URLSearchParams({ q: what });
+  if (d.place) q.set("region", d.place);
+  return `/auth?next=${encodeURIComponent(`/chat?${q.toString()}`)}`;
+}

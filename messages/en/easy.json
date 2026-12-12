@@ -2017,6 +2017,8 @@
     "none_post_worker": "Post a listing about yourself — employers will find you.",
     "none_post_employer": "Post a vacancy — workers will call you.",
     "other_place": "Search in another region",
+    "alert_login_text": "We'll let you know as soon as a job for “{what}” appears. Just sign in once.",
+    "alert_login_button": "Get notified",
     "post_employer": "Great! Let's post the vacancy together — you'll answer a few questions.",
     "post_ask": "What is the ad for: finding a worker or finding a job?",
     "post_employer_btn": "Post a vacancy",
