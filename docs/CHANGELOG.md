@@ -1,5 +1,14 @@
 # O'zgarishlar jurnali
 
+## 2026-12-12 — 60 kunlik missiya: audit va asos hujjatlari
+
+Ega: «ISH TOPDIM — 60-day company build & revenue master mission». Birinchi qadam — haqiqiy holatni o'lchash.
+
+- `docs/60-kun/`: audit, mavjud funksiyalar, texnik qarz, xavfsizlik, yo'l xaritasi, 60 kunlik reja, biznes model, daromad
+  rejasi, xatarlar, KPI (1-kun asosi va o'lchash SQL'i), vazifalar taxtasi, kunlik hisobot. Raqamlar prod bazadan.
+- Asosiy topilma: 7 kunda 204 yangi profil (86 ishchi, 1 ish beruvchi), faol vakansiya 6 ta — ustuvorlik ish beruvchilarga.
+- `STATUS.md` boshiga — joriy holat endi `docs/60-kun/` da.
+
 ## 2026-12-12 — Google Jobs: maosh tuzilmasi (Search Console ogohlantirishi)
 
 Search Console: «Вакансии: структурированные данные — Отсутствует поле "maxValue" (в baseSalary.value)» (kritik emas).
