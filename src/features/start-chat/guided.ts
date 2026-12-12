@@ -7,16 +7,18 @@ import { MESSAGE_MAX_CHARS } from "@/features/assistant/types";
 import { quickPrepare, quickSearch } from "@/features/find/quick-actions";
 import { rememberPlace } from "@/features/find/place-actions";
 import { detectIntent, detectPostIntent, postTopic } from "@/features/find/intent";
-import { quickPostPrepare, quickPostPreview, quickPostPublish } from "@/features/find/quick-post-actions";
-import type { PostAnswers, PostChoice, PostExperience } from "@/features/find/quick-post-types";
+import { claimGuestPost, quickPostPrepare, quickPostPreview, quickPostPublish, stashGuestPost } from "@/features/find/quick-post-actions";
+import type { PostAnswers, PostChoice, PostExperience, PostPreview } from "@/features/find/quick-post-types";
 import { chooseMode } from "@/features/mode/actions";
 import type { AppMode } from "@/features/mode/mode";
 import { NO_FILTERS, type QuickOption } from "@/features/find/quick-types";
-import { answerPlace, draftFromForm, isAnyProfession, nextAsk, withPlace, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, type AiPart, type Ask, type Draft, type Msg, type Role } from "./guided-logic";
+import { answerPlace, chatStepName, draftFromForm, isAnyProfession, nextAsk, withPlace, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, type AiPart, type Ask, type Draft, type Msg, type Role } from "./guided-logic";
 import type { ChatProfession } from "./actions";
 import { isPostAsk, matchRegion, nextPostAsk, parseExperience, parseName, parsePhone, postAnswers, postDraftFromForm, postExtraKey, withProfession, type PostAsk, type PostDraft } from "./post-logic";
 import { WORKER_EXTRA_OPTIONS, parseWorkerAge, parseWorkerExtra, parseWorkerGender, type WorkerExtraKey, type WorkerGender } from "@/features/post/requirements";
 import { formatNotes } from "@/features/post/notes";
+import { CHANNEL_MOMENT_EVENT } from "./channel-moment";
+import { track } from "@/features/analytics/client";
 
 export type { AiPart, Ask, Draft, Msg, Role } from "./guided-logic";
 
@@ -30,8 +32,14 @@ export type { AiPart, Ask, Draft, Msg, Role } from "./guided-logic";
  */
 
 const STORE = "ib_guided_chat";
-/** mehmon "Joylash"ni bosib kirishga ketdi: javoblar shu qurilmada (30 daqiqa), kirgach /chat?post=1 da karta qaytadi */
+/**
+ * mehmon "Joylash"ni bosib kirishga ketdi: javoblar serverda (0106, 1 soat, kalit havolada — /chat?post=1&h=…) va shu
+ * qurilmada (30 daqiqa, zaxira). Kirgach e'lon O'ZI joylanadi — "Joylash" allaqachon bosilgan (ega, 2026-12-10: "odamlar
+ * e'lonini joylasin"; statistika: kirishga ketganlarning ko'pi qaytib "Joylash"ni qayta bosmagan, boshqa brauzerda esa
+ * javoblar umuman yo'qolardi).
+ */
 export const POST_HANDOFF = "ib_chat_post";
+
 const TTL = 30 * 60 * 1000;
 const KEEP = 40;
 
@@ -134,6 +142,23 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
 
   useEffect(() => () => void (runRef.current += 1), []);
 
+  /** har yangi qadam (savol, natija, karta, joylash holati) — statistika uchun bir marta; tiklangan suhbat qayta yozilmaydi */
+  const stepped = useRef<Set<number> | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    if (!stepped.current) {
+      stepped.current = new Set(msgs.map((m) => m.id));
+      return;
+    }
+    for (const m of msgs) {
+      if (!m.ai || stepped.current.has(m.id)) continue;
+      const step = chatStepName(m.ai);
+      if (!step) continue;
+      stepped.current.add(m.id);
+      track("chat_step", { step, role: role ?? "none" });
+    }
+  }, [ready, msgs, role]);
+
   const errorText = (code: string) => {
     for (const key of [`easy.finder.errors.${code}`, `common.errors.${code}`]) {
       const v = t(key);
@@ -194,7 +219,7 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
       kind: "ask",
       ask: a,
       mode: r,
-      word: a === "profession" && !d.nodeId && d.profession.trim() ? shownWord(d.profession, d.text) : undefined,
+      word: a === "profession" ? unknownWord(d) : undefined,
       profession: a === "role" ? d.profession.trim() || undefined : undefined,
       options: a === "place" && r ? placeChoices(d.places, r) : undefined,
     });
@@ -458,62 +483,109 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
     pickPost({ notes: [] }, label);
   };
 
-  /** "Joylash": mehmon — bir marta kirib qaytadi (javoblar shu qurilmada saqlanadi); kirgan — joylanadi va tekshiriladi */
-  const publishPost = (answers: PostAnswers, loggedIn: boolean) => {
-    if (pending) return;
-    if (!loggedIn) {
-      try {
-        localStorage.setItem(POST_HANDOFF, JSON.stringify({ at: Date.now(), answers }));
-      } catch {
-        // xotira yopiq — kirgandan keyin savollarga qaytadan javob beriladi
-      }
-      router.push(`/auth?${new URLSearchParams({ next: "/chat?post=1", phone: answers.phone }).toString()}`);
-      return;
+  /** mehmon kirishga ketyapti (javoblar saqlanmoqda) — ikkinchi bosish e'tiborga olinmaydi */
+  const leaving = useRef(false);
+
+  /** mehmon: javoblar serverda va shu qurilmada saqlanadi → kirish sahifasi → kirgach shu yerga qaytib, e'lon o'zi joylanadi */
+  const guestToLogin = (answers: PostAnswers) => {
+    if (leaving.current) return;
+    leaving.current = true;
+    try {
+      localStorage.setItem(POST_HANDOFF, JSON.stringify({ at: Date.now(), answers }));
+    } catch {
+      // xotira yopiq — server nusxasi yetarli
     }
-    markAnswered();
+    const go = (token: string | null) => {
+      const next = token ? `/chat?post=1&h=${token}` : "/chat?post=1";
+      router.push(`/auth?${new URLSearchParams({ next, phone: answers.phone }).toString()}`);
+      window.setTimeout(() => void (leaving.current = false), 3000);
+    };
+    stashGuestPost(answers).then(
+      (r) => go(r.ok ? r.data.token : null),
+      () => go(null),
+    );
+  };
+
+  /**
+   * Joylash (kirgan): "Joylanmoqda…" → haqiqiy natija. `card` — kirib qaytgan mehmon: xato bo'lsa karta yana ochiladi
+   * ("Joylash"ni o'zi bosadi). Joylangach — kanal oynasi uchun signal.
+   */
+  const runPublish = (answers: PostAnswers, card?: PostPreview) => {
     const mid = id();
     const publishing: AiPart = { kind: "thinking", text: t("easy.guided.post_publishing") };
     setMsgs((cur) => [...cur, { id: mid, ai: publishing }].slice(-KEEP));
     const run = ++runRef.current;
+    const fail = (message: string) => {
+      if (!card) return replace(mid, { kind: "error", message });
+      setMsgs((cur) => [...cur.map((m) => (m.id === mid ? { ...m, ai: { kind: "error", message } as AiPart } : m)), { id: id(), ai: { kind: "post-preview", preview: card } as AiPart }].slice(-KEEP));
+    };
     quickPostPublish(answers).then(
       (res) => {
         if (runRef.current !== run) return;
         if (!res.ok || !res.data) {
           // e'londagi raqam tekshiruvdan o'tmadi — raqam qayta so'raladi
           if (!res.ok && res.error === "phone_required" && post) return postRetry("post_phone", mid);
-          return replace(mid, { kind: "error", message: errorText(res.ok ? "generic" : res.error) });
+          return fail(errorText(res.ok ? "generic" : res.error));
         }
         setPost(null);
         replace(mid, { kind: "post-done", outcome: res.data });
         router.refresh();
+        if (res.data.info.state === "listed") window.setTimeout(() => window.dispatchEvent(new Event(CHANNEL_MOMENT_EVENT)), 2500);
       },
-      () => runRef.current === run && replace(mid, { kind: "error", message: errorText("network") }),
+      () => runRef.current === run && fail(errorText("network")),
     );
   };
 
-  /** Mehmon kirib qaytdi (/chat?post=1): o'sha javoblar bilan tayyor karta — endi "Joylash" darhol joylaydi */
-  const resumePost = () => {
-    let answers: PostAnswers | null = null;
-    try {
-      const raw = localStorage.getItem(POST_HANDOFF);
-      localStorage.removeItem(POST_HANDOFF);
-      const v = raw ? (JSON.parse(raw) as { at?: number; answers?: PostAnswers }) : null;
-      if (v?.answers && typeof v.at === "number" && Date.now() - v.at < TTL) answers = v.answers;
-    } catch {
-      answers = null;
-    }
-    if (!answers) return;
+  /** "Joylash": mehmon — bir marta kirib qaytadi (javoblar saqlanadi, kirgach o'zi joylanadi); kirgan — joylanadi va tekshiriladi */
+  const publishPost = (answers: PostAnswers, loggedIn: boolean) => {
+    if (pending) return;
+    if (!loggedIn) return guestToLogin(answers);
+    markAnswered();
+    runPublish(answers);
+  };
+
+  /**
+   * Mehmon kirib qaytdi (/chat?post=1&h=…): javoblar serverdan (boshqa brauzerda ochilgan bo'lsa ham), bo'lmasa shu
+   * qurilmadan. Karta ko'rsatiladi va e'lon darhol joylanadi — "Joylash"ni kirishdan oldin bosgan.
+   */
+  const resumePost = (token: string | null = null) => {
+    const local = (): PostAnswers | null => {
+      try {
+        const raw = localStorage.getItem(POST_HANDOFF);
+        localStorage.removeItem(POST_HANDOFF);
+        const v = raw ? (JSON.parse(raw) as { at?: number; answers?: PostAnswers }) : null;
+        return v?.answers && typeof v.at === "number" && Date.now() - v.at < TTL ? v.answers : null;
+      } catch {
+        return null;
+      }
+    };
     const mid = id();
     setMsgs((cur) => [...cur, { id: mid, ai: THINKING }].slice(-KEEP));
     const run = ++runRef.current;
-    quickPostPreview(answers).then(
-      (res) => {
-        if (runRef.current !== run) return;
-        if (!res.ok || !res.data) return replace(mid, { kind: "error", message: errorText(res.ok ? "generic" : res.error) });
-        replace(mid, { kind: "post-preview", preview: res.data });
-      },
-      () => runRef.current === run && replace(mid, { kind: "error", message: errorText("network") }),
-    );
+    const answersP: Promise<PostAnswers | null> = token
+      ? claimGuestPost(token).then(
+          (r) => {
+            const saved = local();
+            return r.ok ? r.data : saved;
+          },
+          () => local(),
+        )
+      : Promise.resolve(local());
+    void answersP.then((answers) => {
+      if (runRef.current !== run) return;
+      if (!answers) return setMsgs((cur) => cur.filter((m) => m.id !== mid));
+      quickPostPreview(answers).then(
+        (res) => {
+          if (runRef.current !== run) return;
+          if (!res.ok || !res.data) return replace(mid, { kind: "error", message: errorText(res.ok ? "generic" : res.error) });
+          const preview = res.data;
+          if (!preview.loggedIn) return replace(mid, { kind: "post-preview", preview });
+          setMsgs((cur) => cur.map((m) => (m.id === mid ? { ...m, ai: { kind: "post-preview", preview } as AiPart, answered: true } : m)));
+          runPublish(preview.answers, preview);
+        },
+        () => runRef.current === run && replace(mid, { kind: "error", message: errorText("network") }),
+      );
+    });
   };
 
   /** Yozish maydonidan */

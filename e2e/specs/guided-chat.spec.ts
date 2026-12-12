@@ -179,6 +179,32 @@ test("kasb aytilmasa — kasb so'raladi (yoziladi), keyin hudud; e'lon berish ni
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-venue");
 });
 
+test("o'zini tanishtirgan uzun gap (ism, sana, qayerda ishlagani, nima qilgani) — kasb tushuniladi, «tushunmadim» yo'q", async ({ page, context }) => {
+  // ega, 2026-12-09 (skrinshot): "…kafeda slayonniy somsa va tortlar pishirganman nima" — «пиширганман» degan kasbni
+  // tushunmadim, deb javob berilardi. Matn — o'xshash, to'qilgan; AI'siz (lokal stend) — faqat qoidalar bilan.
+  await loginAs(context, USERS.workerA);
+  await asMode(context, "worker");
+  await context.clearCookies({ name: "ib_place" });
+  await page.goto("/chat");
+  await search(page, "Каримова Дилноза 1985.12.03 Москвада 10 йилдан ошик ишладим Восточная кафеда Слаённый сомса ва тортлар пиширганман нима");
+  await expect(page.getByText("degan kasbni tushunmadim")).toHaveCount(0);
+  // hudud — qidiruv qatoridagi ("Butun O'zbekiston"): darhol qidiriladi; tushunilgan kasb natija ustida
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", /results|none/);
+  await expect(lastAi(page)).toContainText(/Somsa ustasi|Qandolatchi/);
+  // "Moskvada" — hudud emas (O'zbekistondagi qidiruv)
+  await expect(lastAi(page)).not.toContainText(/Moskva/i);
+});
+
+test("uzun gapda kasb umuman topilmasa — tasodifiy so'z emas, oddiy savol", async ({ page, context }) => {
+  await loginAs(context, USERS.workerA);
+  await asMode(context, "worker");
+  await page.goto("/chat");
+  await search(page, "Каримова Дилноза 1985.12.03 Москвада 10 йилдан ошик ишладим, энди нима қилсам бўлади");
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "ask-profession");
+  await expect(page.getByText("degan kasbni tushunmadim")).toHaveCount(0);
+  await expect(lastAi(page)).toContainText("Kasbingiz qanday? Pastdan tanlang yoki yozing.");
+});
+
 test("suhbat boshqa hisobga ko'rinmaydi (bitta tabda chiqib, boshqasi bilan kirilsa)", async ({ page, context }) => {
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");

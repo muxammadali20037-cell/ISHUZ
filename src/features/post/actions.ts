@@ -239,6 +239,31 @@ export async function requestAppeal(input: unknown): Promise<ActionResult<Listin
 }
 
 /**
+ * 0104 · «Hali ish qidiryapsizmi?» javobi («E'lonlarim»dagi karta). "looking" — e'lonlar turadi; "found" — barcha ochiq
+ * ishchi e'lonlari yopiladi (keyin qayta yoqish mumkin). Telegram tugmasi — webhook orqali shu baza funksiyasiga.
+ */
+export async function answerStillLooking(input: unknown): Promise<ActionResult<{ closed: number; open: number }>> {
+  const parsed = z.object({ answer: z.enum(["looking", "found"]) }).safeParse(input);
+  if (!parsed.success) return { ok: false, error: "validation" };
+  const session = await getSession();
+  if (!session) return { ok: false, error: "not_authenticated" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("answer_still_looking", { p_answer: parsed.data.answer });
+  if (error) return { ok: false, error: errorCode(error) };
+  const r = (data ?? {}) as { closed?: number; open?: number };
+  const closed = Number(r.closed ?? 0);
+  if (parsed.data.answer === "found" && closed > 0) {
+    after(async () => {
+      await trackServer("outcome_found_job", session.userId);
+      await trackServer("outcome_report", session.userId, { kind: "found_job", source: "still_looking" });
+    });
+    updateTag(PUBLIC_FEED_TAG);
+  }
+  revalidatePath("/cabinet/elonlar");
+  return { ok: true, data: { closed, open: Number(r.open ?? 0) } };
+}
+
+/**
  * "Ish topdim": e'lon qidiruvdan olinadi (keyin qayta joylash mumkin). workerId — bir nechta e'londan biri (0086);
  * berilmasa — asosiy e'lon. Faqat o'z e'loni (RLS: profile_id = auth.uid()).
  */

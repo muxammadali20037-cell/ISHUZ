@@ -673,7 +673,18 @@
       "started": "Done — new images are in the list",
       "replace": "Replace",
       "replaced": "Image replaced",
-      "empty": "No ready images yet."
+      "empty": "No ready images yet.",
+      "all": {
+        "title": "Images for all professions",
+        "progress": "{ready} of {total} professions have an image",
+        "off_desc": "When on, every 15 minutes the next professions get an image in the background — first those used in listings, then popular ones, then the rest. At most {daily} per day, each ≈ $0.04–0.06. Stops by itself when all are done.",
+        "on_desc": "On — running in the background (at most {daily} per day). You can stop it any time.",
+        "start": "Turn on",
+        "stop": "Stop",
+        "started": "Turned on — images are created in the background",
+        "stopped": "Stopped",
+        "done": "Every profession has an image."
+      }
     }
   },
   "mfa": {

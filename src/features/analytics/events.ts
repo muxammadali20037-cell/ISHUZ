@@ -51,6 +51,12 @@ export const CLIENT_EVENTS = [
   // "Ish Topdim" hikoyalari (bosh sahifa tepasi): ochildi va reklama tugmasi bosildi
   "story_view",
   "story_cta",
+  // 2026-12-10 (ega: "odamlar qayerda qolib ketyapti"): chatdagi har qadam (savol/natija/karta) va kanal oynasi
+  // (ko'rsatildi / "Keyinroq"; "Kanalga o'tish" — channel_cta)
+  "chat_step",
+  "channel_prompt",
+  // ish beruvchi: nomzod kartasidagi tugmalar (to: contact | details) — 2026-12-12
+  "applicant_open",
 ] as const;
 
 export const SERVER_EVENTS = [

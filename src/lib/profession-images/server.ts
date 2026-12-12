@@ -177,6 +177,53 @@ export async function ensureProfessionImages(nodeIds: Array<string | null | unde
   return stats;
 }
 
+/** To'ldirish rejimida chaqiruvni to'xtatadigan javoblar (keyingi cron'da yana urinadi) */
+const BACKFILL_STOP = new Set(["off", "disabled", "daily_limit", "provider_unavailable"]);
+
+export type BackfillStats = { generated: number; failed: number; skipped: number; stop: string | null };
+
+/**
+ * Barcha kasblarga rasm (ega, 2026-12-10, 0105): navbatdagi kasblarga birma-bir rasm — vaqt tugaguncha yoki `max` ta.
+ * Yoqish/o'chirish va sutkalik chegara bazada (profession_images_backfill, profession_images_backfill_daily).
+ * Provayder xatosi, chegara yoki o'chirilgan bo'lsa — to'xtaydi; qolgani keyingi chaqiruvda.
+ */
+export async function backfillProfessionImages(opts: { max?: number; budgetMs?: number } = {}): Promise<BackfillStats> {
+  const stats: BackfillStats = { generated: 0, failed: 0, skipped: 0, stop: null };
+  const provider = imageGenConfig();
+  if (!provider) return { ...stats, stop: "not_configured" };
+  const deadline = Date.now() + (opts.budgetMs ?? 200_000);
+  const admin = createAdminClient();
+  const { data: rows, error } = await admin.rpc("profession_images_backfill_candidates", { p_limit: opts.max ?? 15 });
+  if (error) return { ...stats, stop: "unavailable" };
+  for (const { node_id: nodeId } of rows ?? []) {
+    if (Date.now() > deadline) break;
+    const prompt = await nodePrompt(nodeId, provider);
+    if (!prompt) {
+      stats.skipped++;
+      continue;
+    }
+    const { data: claim } = await admin.rpc("claim_profession_image_backfill", { p_node_id: nodeId, p_prompt: prompt, p_model: provider.model });
+    if (claim !== "ok") {
+      if (claim && BACKFILL_STOP.has(claim)) {
+        stats.stop = claim;
+        break;
+      }
+      stats.skipped++;
+      continue;
+    }
+    const res = await produce(nodeId, prompt, provider);
+    if (res.ok) stats.generated++;
+    else {
+      stats.failed++;
+      if (BACKFILL_STOP.has(res.error)) {
+        stats.stop = res.error;
+        break;
+      }
+    }
+  }
+  return stats;
+}
+
 /** Fon uchun xavfsiz chaqiruv: hech qachon xato tashlamaydi */
 export async function ensureProfessionImagesSafe(nodeIds: Array<string | null | undefined>, max = 2): Promise<void> {
   try {

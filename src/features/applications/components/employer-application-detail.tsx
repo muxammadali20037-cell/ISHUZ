@@ -85,7 +85,8 @@ export async function EmployerApplicationDetail({ app, vacancy, canAct }: { app:
             </Button>
           </div>
           {c ? (
-            <div>
+            // #contact — nomzodlar ro'yxatidagi «Bog'lanish» tugmasi shu yerga olib keladi
+            <div id="contact" className="scroll-mt-24">
               <p className="mb-2 text-sm font-semibold">{t("applications.candidate.contact")}</p>
               <ContactCard profileId={c.profile_id} />
             </div>

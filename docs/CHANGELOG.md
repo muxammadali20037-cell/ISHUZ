@@ -1,6 +1,6 @@
 # O'zgarishlar jurnali
 
-## 2026-12-05 — Trafik manbalari: odamlar qayerdan kelyapti
+## 2026-12-12 — Trafik manbalari: odamlar qayerdan kelyapti
 
 Ega: «30 kunda 1 000 haqiqiy foydalanuvchi» rejasi. Audit: 30 kunda 330 ta tashrifchi, lekin hech birining manbasi
 yozilmagan — Telegram, Instagram yoki TikTok'dan qaysi biri ishlayotganini bilib bo'lmasdi.
@@ -19,6 +19,176 @@ yozilmagan — Telegram, Instagram yoki TikTok'dan qaysi biri ishlayotganini bil
 - Cookie siyosatiga `ib_src` qo'shildi (4 tilda), `updated` = 2026-12-05.
 - Tayyor belgili havolalar: `docs/MARKETING_LINKS.md`.
 - Testlar: `source.test.ts` (manba qoidalari, cookie qiymati), `admin/sources.test.ts` (jadval), `autopost.test.ts`.
+
+## 2026-12-12 — Google Jobs: maosh tuzilmasi (Search Console ogohlantirishi)
+
+Search Console: «Вакансии: структурированные данные — Отсутствует поле "maxValue" (в baseSalary.value)» (kritik emas).
+
+- Sabab: "X so'mdan" vakansiyalarda JobPosting `baseSalary.value` da faqat `minValue` bor edi (yarim oraliq).
+- Endi (`src/features/jobs/salary-jsonld.ts`): oraliq → `minValue` + `maxValue`; teng yoki faqat "…dan" → aniq `value`
+  (eng kam summa — ko'paytirib ko'rsatmaydi); faqat "…gacha" → `baseSalary` berilmaydi (quyi chegara noma'lum, `value`
+  qilsak haqiqiydan ko'p ko'rinishi mumkin). Prod'da hozir: 2 ta faol "…dan" vakansiya, "…gacha" yo'q.
+- Saytdagi maosh ko'rinishi o'zgarmadi — faqat Google uchun yashirin ma'lumot. Test: `salary-jsonld.test.ts`.
+## 2026-12-12 — Nomzodlar ro'yxati: kartada «Bog'lanish» tugmasi
+
+Ega (nomzodlar ro'yxati skrinshoti): «ustiga bossa ochilib bog'lanish ko'rinadi — ko'pchilik ochish kerakligini tushunmayapti,
+tugma qo'sh».
+
+- Har bir nomzod kartasining pastida ikki tugma: «📞 Bog'lanish» (asosiy rang) — nomzod sahifasini ochib, darhol «Nomzod
+  kontakti» bo'limiga olib boradi (`#contact`); «Batafsil ›» — nomzod sahifasi. Karta o'zi ham avvalgidek bosiladi.
+- Profili yopiq nomzodda faqat «Batafsil». Ommaviy tanlash rejimida tugmalar yo'q (karta tanlaydi).
+- Analitika: `applicant_open` (to: contact | details) — tugmalar ishlatilyaptimi, ko'rish uchun.
+- Matnlar 4 tilda (uz, oz, ru, en). Test: e2e `applications.spec.ts` (mobil: tugmalar, rang, `#contact` ga o'tish).
+## 2026-12-12 — Android ilova: logotip ekrani darhol yo'qoladi
+
+Ega (ilova ochilishidagi logotip ekrani skrinshoti): «boshida kirishda shu oyna turmasin, srazi 1 sekundda kirsin ilovaga».
+
+- Ilova logotip ekranini sahifa birinchi marta chizilguncha ushlab turadi. Ilovaning boshlang'ich manzili `/?app=android`
+  esa kirish tekshiruvi, rejim va bosh ekran ma'lumotlari tayyor bo'lguncha birinchi baytni bermasdi.
+- Endi aynan shu manzilga proxy hech narsa kutmasdan ~1 KB HTML qaytaradi: fon + sarlavha/kartalar skeleti darhol chiziladi
+  (logotip ekrani shu zahoti yo'qoladi), sahifa yuklanib bir kadr chizilgach o'zi `/` ga o'tadi (`location.replace` —
+  «orqaga» bilan qaytilmaydi; boshqa parametrlar, masalan utm, saqlanadi). Ilova belgisi (`ib_app`) shu javobda qo'yiladi.
+  Foydalanuvchi ma'lumoti yo'q, kesh yo'q (`no-store`), `noindex`.
+- Ilovani qayta yig'ish (AAB) shart emas. Logotip ekranining o'zini (rangi, davomiyligi) o'zgartirish — faqat yangi AAB bilan.
+- Testlar: `src/lib/app-launch.test.ts`, e2e `app-launch.spec.ts`.
+
+## 2026-12-12 — «Qanday ishchi kerak?» / «Kasbingiz qanday?»: ro'yxat ko'rinishi
+
+Ega (ish beruvchilar reklamasi ochadigan oyna — /chat?start=workers): «mana shu oyna umuman yoqmayapti». Rasmli kartalar
+sinab ko'rildi — ega: «yo'q, oldingisi tursin, tuzilishi o'zgarsin faqat» → «Ro'yxat, bir ustun».
+
+- Tanlovlar o'sha-o'sha («Hamma ishchilar»/«Hamma ishlar» + 2 ta kasb, «Hammasini ko'rish · N ta», qidiruv), lekin ro'yxat:
+  har biri alohida qator, o'ngda strelka, oralarida ingichka chiziq; «Hammasini ko'rish» — ro'yxatning oxirgi qatori;
+  qidiruv — ostida. Ish qidirishda ham xuddi shunday.
+- Xato tuzatildi: ishchi e'lonlarini kasb bo'yicha sanash ochiq mijoz bilan qilinardi — RLS sababli doim 0 edi ("topilmadi"
+  dagi takliflar bo'sh chiqardi). Endi server kaliti bilan, simple_search_workers shartlari bilan (tashqariga faqat kasb va son).
+
+## 2026-12-10 — /xodim-kerak: ish beruvchilar reklamasi uchun alohida sahifa
+
+Ega: «birinchi 30 ta ish beruvchini olib kelamiz (kafe, do'kon, qurilish, ishlab chiqarish, yetkazib berish, xizmat
+ko'rsatish) — reklamadagi tugma ish beruvchiga maksimal qulay oynaga olib o'tsin, chiqib ketmasin».
+
+- `src/app/xodim-kerak` + `src/features/hire`: to'liq ekran (panel, menyu, chalg'ituvchi havolalar yo'q), birinchi ekranda
+  yozuv bloki — 6 soha → 4 tadan tez lavozim (tayyor gap) yoki o'zi yozadi → «Davom etish»: rejim «ish beruvchi» bo'ladi va
+  `/post/vacancy?q=…` — yordamchi shu gap bilan darhol boshlaydi (gate oynasi o'tkazib yuboriladi). Kirish — e'lon tayyor bo'lganda.
+- Pastda: 3 qadam, e'lon nima beradi (tayyor nomzodlar, Telegram kanal, moslik bo'yicha saralash), savollar (narx —
+  `listings_paid()` dan), yakuniy tugma; telefonda yozuv bloki ekrandan chiqsa — pastki yopishqoq «Vakansiya joylash».
+- Har soha reklamasi — o'z havolasi: `?soha=kafe|dokon|qurilish|sex|yetkazib-berish|xizmat` — soha oldindan tanlangan
+  (lavozimlar darhol ko'rinadi), sarlavha sohaga mos («Kafe yoki restoraningizga xodim kerakmi?»).
+- Matnlar `welcome.hire.*` (uz, ru, en; oz — generator + `oz-overrides`: официант, курьер, цех, колл-марказ).
+- Sahifa qidiruvda indekslanmaydi (`/for-employers` bilan takrorlanmasin); bosishlar: `home_chip` (hire_<soha>),
+  `home_post_vacancy` (hire).
+## 2026-12-10 — Odamlarni saytda olib qolish: kanal oynasi, kirishdan keyin e'lon o'zi joylanadi, chat qadamlari
+
+Ega: «odamlar qayerda qolib ketyapti, qaysi tugmadan keyin chiqib ketyapti» → «odamlar qolsin, e'lonini joylasin».
+3–10 dekabr statistikasi (~2250 tashrif): 517 tashrif kanal oynasidagi «Kanalga o'tish» bilan tugagan (saytga qaytgani
+~6%); kirmasdan e'lon kartasigacha yetgan 34 kishidan taxminan uchdan ikkisi «Joylash»dagi kirishda to'xtagan; chatdagi
+qaysi savolda to'xtalayotgani yozilmasdi.
+
+- Kanal oynasi (ega o'sha kuni: "kanal so'rovi ekranda suzib chiqsin — 1-chi kirganlarga"): birinchi tashrifda — kirishi
+  bilan (2,5 s); qaytib kelganda — 20 s dan keyin; e'lon joylangach — darhol (sessiyada hali chiqmagan bo'lsa). Biror
+  maydonga yozayotgan bo'lsa — kutadi. Ko'rsatildi / «Keyinroq» ham yoziladi.
+- Oyna ekran tagidan suzib chiqadi (ega: "suzib chiqsin", "umuman qotmasin"; to'lqin sinab ko'rildi — ega: "to'lqinsiz").
+  Oyna kodi va server javobi oldindan tayyorlanadi, sahifa bo'shaganda chiqadi; animatsiya faqat transform/opacity.
+  Lokal o'lchov (mobil 390): 60 kadr/s, tushib qolgan kadr yo'q. Protsessor 4 marta sekin bo'lganda: oyna paydo
+  bo'lishidan oldin ~0,08 s chizish va oynadan 1,1 s keyin bitta ~0,07 s to'xtash — ikkinchisi oynasiz ham bor (bosh
+  sahifaning fondagi kod yuklashi, alohida ko'riladi).
+- Mehmon «Joylash» → kirish: javoblar serverda 1 soat (0106, `guest_post_handoffs`; kalit havolada, bazada xeshi, bir
+  martalik). Telegram botdagi «Ochish» endi kirish so'ralgan sahifani ochadi (`telegram_web_logins.next_path`) — boshqa
+  brauzerda ochilsa ham e'lon qaytadi va **o'zi joylanadi** («Joylash»ni qayta bosish shart emas). Yozuv yangilandi.
+- Chatdagi har qadam (`chat_step`: savol, natija, karta, joylash holati) — qaysi savoldan keyin to'xtashayotgani ko'rinadi.
+
+## 2026-12-10 — Play do'kon rasmlari yangi logotipda
+
+Ega: «logotip Google'da va Play Market'da eski, o'zgartirish kerak». Sayt belgilari 2026-12-04 dan yangi (#177), lekin
+Play do'koni rasmlari (2026-12-02) va Play'dagi `.aab` (2026-11-29) eski belgida qolgan edi.
+
+- `docs/play-store/icon-512.png` — yangi belgi oq fonda (512×512, 32-bit PNG).
+- `feature-graphic-{uz,ru}.png`, `screenshots-{uz,ru}/01–06.jpg` va `public/store/01–03.jpg`: sarlavhadagi eski belgi
+  o'rniga yangisi qo'yildi (qolgan ekran o'zgarmagan; 04 da belgi yo'q edi).
+- Google qidiruvi: Search Console'da bosh sahifa qayta indekslashga yuborildi (favicon fayllari allaqachon yangi).
+- Ilova belgisi (telefondagi ikona) uchun `.aab` PWABuilder'da qayta yig'iladi — `docs/PLAY_MARKET.md`, 2-bo'lim.
+
+## 2026-12-10 — Barcha kasblarga rasm (fonda, bosqichma-bosqich)
+
+Ega: «hamma kasblarga rasm yaratib saqlab qo'y». 1876 ta tanlanadigan kasbdan 53 tasida rasm bor edi: rasm faqat
+kasbga birinchi marta kerak bo'lganda (e'lon, soatlik cron — faqat faol e'lonlardagi kasblar) yaratilardi.
+
+- 0105: ixtiyoriy "to'ldirish" rejimi. Admin «Kasblar» sahifasida «Barcha kasblarga rasm» — yoqish/to'xtatish va
+  jarayon (N / 1876). Yoqilganda pg_cron har 15 daqiqada `/api/cron/profession-images?mode=backfill` ni chaqiradi:
+  navbat — avval e'lonlarda ishlatilgan kasblar, keyin ommabop, keyin qolgani; hammasi tayyor bo'lgach o'zi to'xtaydi.
+- Xarajat nazorati: standart O'CHIQ; o'z sutkalik chegarasi (`profession_images_backfill_daily`, 300), boshqa
+  limitlarga (foydalanuvchi, admin tugmasi, soatlik cron) tegmaydi; provayder xatosida (429/5xx) shu chaqiruv to'xtaydi.
+- Eski model yopilgani sababli qulflangan kasblar (400 invalid_value, 3 urinish) — shu rejimda bir marta qayta
+  urinadi; boshqa sabab bilan 3 marta yiqilgani — urinilmaydi. Har yoqish/o'chirish — audit jurnalida.
+
+## 2026-12-10 — E'lon rasmlari: yopilgan OpenAI modeli almashtirildi
+
+Ega: «Nimaga e'lonlar rasmsiz joylanyapti». OpenAI gpt-image-1.5 ni 2026-12-01 da yopdi — shundan beri har rasm so'rovi
+«400 invalid_value» (param: model) qaytardi. Kasb rasmi 3 urinishdan keyin qulflanib qoldi: 66 ta ochiq ishchi
+e'lonidan 28 tasi rasmsiz (vakansiyalar — hammasi rasmli).
+
+- `lib/ai/openai-image.ts`: standart model — `gpt-image-2.6-flare`; model yopilsa — `gpt-image-2.5-flare` bilan bir marta.
+  Xato kodida model xatosi ajratiladi (`…_invalid_value_model`), u urinish sanalmaydi (provayder xatosi) va jurnalga
+  ogohlantirish bo'lib tushadi. `LISTING_IMAGE_MODEL` — Vercel'da qo'lda almashtirish uchun (avvalgidek).
+- Ega tanlovi: faqat kod. 3 marta xato bilan qulflangan eski kasb rasmlari (25 ta) qayta navbatga qo'yilmadi — ular
+  admin paneldagi «Kasb rasmlari» yoki egasining roziligi bilan alohida qayta yaratiladi. Urinishi 3 dan kam bo'lganlari
+  soatlik cron bilan o'zi tiklanadi.
+
+## 2026-12-09 — Qidiruv: o'zini tanishtirgan uzun matndan ham kasb topiladi
+
+Ega skrinshoti: ishchi Qidiruvga o'zi haqida yozgan (ism, tug'ilgan sana, "Moskvada 10 yildan oshiq ishladim … somsa va
+tortlar pishirganman nima"). Javob: «пиширганман» degan kasbni tushunmadim.
+
+- Sabab: uzun gapda kasb nomzodlari 14 ta bilan cheklangan — ism, shahar va kafe nomi ro'yxatni to'ldirib, «somsa», «tort»
+  umuman qidirilmagan; tushunilmagan so'z sifatida eng uzun so'z (fe'l) ko'rsatilgan.
+- `find/noise-words.ts`: fe'l shakllari (-dim, -ganman, -yapman, -moqdaman…) kasb nomzodi emas; uzun gapda familiya
+  (-ova, -eva, -ovna…) ham. To'ldiruvchi so'zlar (nima, oshiq, keyin, endi…) — lotin va kirillda.
+- Uzun gapda nomzodlar 22 tagacha. Natija (lokal, AI'siz): «Somsa ustasi».
+- «X degan kasbni tushunmadim» — faqat qisqa so'rovda (≤ 6 so'z); uzun gapda oddiy savol «Kasbingiz qanday?».
+- AI tahlilchisiga: matn odamning o'zi haqidagi hikoyasi bo'lishi mumkin — ish qidiradi, kasb — qilgan ishiga mos;
+  ism, sana, telefon e'tiborga olinmaydi; xorijdagi sobiq ish joyi — qidiruv hududi emas.
+
+## 2026-12-09 — E'lon berishdan oldingi tanlov oynasi: reklama sahifasi ko'rinishi
+
+Ega: «shu oyna borku menga xunuk ko'rinyapti» (`/post/worker` — Instagram reklamasidan kelganlarning birinchi ekrani).
+
+- «Siz ish qidiryapsizmi?» / «Sizga xodim kerakmi?» oynasi (`ModeGate`, `variant="post"`): umumiy rasm o'rniga navy
+  sarlavha (bosh sahifa bilan bir uslub, `.hero-navy`) — kichik belgi («E'lon — 2 qadamda» / «E'lon — bir daqiqada»),
+  sarlavha va izoh.
+- E'lon nima berishini aytadigan 3 ta qisqa band (faqat haqiqatda bor narsa, «bepul» va'dasi yo'q): ish izlovchiga —
+  2 qadam, «Tajribam yo'q» varianti, qidiruv + Telegram kanal (telefon kanalda ko'rinmaydi); ish beruvchiga — yordamchi
+  to'ldiradi, arizalar va chat, Telegram kanal.
+- Asosiy amal bitta: «Ha, …» — katta tugma; ikkinchi tanlov — ikkinchi darajali tugma (nomi o'zgarmagan, E2E mos).
+  Pastda joy — suzuvchi chat tugmasi matnni yopmaydi. 4 tilda (uz, oz, ru, en).
+
+## 2026-12-08 — Kanal posti: «📝 E'lon berish» tugmasi, kanal va Instagram havolasi
+
+Ega: «kanalga boradigan xabar tagida e'lon berish ham tursin — alohida tugma; kanal havolasi, keyin Instagram yozuvi,
+ostida Instagram havolasi».
+
+- Har bir kanal posti (vakansiya, ishchi, usta) ostida ikkinchi tugma «📝 E'lon berish» — o'sha turdagi e'lon joylashga
+  (`/post/vacancy`, `/post/worker`, `/ustalar/elon`; asosiy Mini App yoqilgan bo'lsa — Telegram ichida). Asosiy tugma
+  («Ariza qoldirish» / «📞 Bog'lanish») joyida.
+- Matn oxirida: «📢 Kanalimiz: @ish_topdim_uz» va «📸 Instagram: @ishtopdim» — bosiladigan havola. Manzillar Vercel'dagi
+  `SOCIAL_TELEGRAM_URL` / `SOCIAL_INSTAGRAM_URL` dan; sozlanmagani ko'rsatilmaydi. Uzun tavsif qisqaradi — izoh 1024 belgidan
+  oshmaydi. Rasm keyin almashganda ham ikkinchi tugma qoladi.
+
+## 2026-12-08 — «Hali ish qidiryapsizmi?» (0104)
+
+Ega: «ishchilar o'zini e'lonini joyladimi — ish topmaguncha tursin e'lonlari» (tanlov: «Hali qidiryapsizmi?» eslatma).
+Ishchi e'loni 0094 dan beri muddatsiz — ishchi «Ishga joylashdim» demaguncha turadi. Ro'yxat eskirmasligi uchun endi egasidan
+14 kunda bir marta so'raladi; javob bo'lmasa e'lon o'chmaydi.
+
+- 0104: `worker_looking_checks` (oxirgi savol/javob, egasi faqat o'zinikini o'qiydi), `ask_still_looking()` — har kuni 10:15
+  (Toshkent; `ishuz-still-looking`), ochiq e'loni 14 kundan eski bo'lgan har bir odamga BITTA xabar (bir nechta e'lon bo'lsa ham);
+  `answer_still_looking(_for)` — «Ha» (e'lonlar turadi) yoki «Ishga joylashdim» (barcha ochiq ishchi e'lonlari yopiladi).
+  Usta e'lonlari va vakansiyalarga tegmaydi. Sozlama: `still_looking_days` (14).
+- Telegram: xabar ostida «✅ Ha, qidiryapman», «🎉 Ishga joylashdim», «E'lonlarim» — bosilganda bot o'sha xabarni javob bilan
+  almashtiradi (ilova ochilmaydi). Ilovada javob berilgan yoki e'lon yopilgan bo'lsa, Telegram'ga yuborilmaydi.
+- Ilovada: qo'ng'iroqchada xabar va «E'lonlarim» tepasida karta (bitta e'lon bo'lsa — birlik shaklida); «Ishga joylashdim» —
+  tasdiqlab. Testlar: SQL, webhook unit, e2e.
+
 ## 2026-12-05 — Google'da faqat sayt nomi bilan emas, oddiy so'rovlar bilan ham chiqish
 
 Ega: «Google'da ish qidirayotganlar nima deb yozsa ham biz chiqishimiz kerak, hozir faqat "ish topdim uz" desa chiqyapti»

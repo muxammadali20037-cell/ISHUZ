@@ -11,7 +11,9 @@ import { miniAppBaseUrl } from "@/lib/telegram/bot";
 import { ensureTelegramProfile, normalizeContactPhone } from "@/features/auth/telegram-session";
 import { WEB_LOGIN_CALLBACK, WEB_LOGIN_START_PREFIX, WEB_LOGIN_TOKEN, sha256hex } from "@/features/auth/telegram-web-login";
 import { createSiteHandoff } from "@/features/auth/telegram-web-handoff";
+import { safeInternalPath } from "@/lib/security/safe-path";
 import { botMenuKeyboard, continueAfterPhone, handleBotCallback, handleBotText, sendCvPdf, sendLanguagePicker, sendMatchingJobs, startCv, type BotCtx } from "@/features/bot/cv-bot";
+import { STILL_LOOKING_CALLBACK, handleStillLookingCallback } from "@/features/notifications/still-looking";
 import { logSecurityEvent } from "@/lib/security/events";
 import { reportError } from "@/lib/monitoring";
 import type { createAdminClient as CreateAdmin } from "@/lib/supabase/admin";
@@ -141,8 +143,10 @@ async function confirmWebLogin(admin: Admin, chatId: number, messageId: number |
   }
   const { data: status } = await admin.rpc("telegram_web_login_confirm", { p_id: id, p_telegram_user_id: from.id, p_profile_id: profileId });
   if (status === "ok") {
-    // "Ochish" — saytni ochadi va o'sha brauzerni ham kiritadi (bir martalik havola); bo'lmasa — avvalgidek Mini App
-    const site = await createSiteHandoff(admin, from.id, profileId).catch(() => null);
+    // "Ochish" — saytni ochadi va o'sha brauzerni ham kiritadi (bir martalik havola); bo'lmasa — avvalgidek Mini App.
+    // Kirish so'ralgan sahifa (0106, masalan mehmonning joylanmagan e'loni) — o'sha sahifa ochiladi, bosh chat emas
+    const { data: req } = await admin.from("telegram_web_logins").select("next_path").eq("id", id).maybeSingle();
+    const site = await createSiteHandoff(admin, from.id, profileId, safeInternalPath(req?.next_path ?? null, "/chat")).catch(() => null);
     const keyboard: InlineKeyboard = site ? { inline_keyboard: [[{ text: tt("open"), url: site }]] } : openAppKeyboard(tt("open"), "/");
     const edited = messageId ? await editBotMessage(chatId, messageId, tt("web_login_ok"), keyboard) : null;
     if (!edited) await sendTelegramMessage(chatId, tt("web_login_ok"), keyboard);
@@ -204,7 +208,7 @@ export async function POST(req: NextRequest) {
     if (callback.from.is_bot || !chat || chat.type !== "private" || !callback.data) return NextResponse.json({ ok: true, ignored: "callback" });
     try {
       const admin = createAdminClient();
-      const { data: account } = await admin.from("telegram_accounts").select("language_code, profiles(locale, is_blocked)").eq("telegram_user_id", callback.from.id).maybeSingle();
+      const { data: account } = await admin.from("telegram_accounts").select("profile_id, language_code, profiles(locale, is_blocked)").eq("telegram_user_id", callback.from.id).maybeSingle();
       const locale = resolveTelegramLocale([account?.profiles?.locale, account?.language_code, callback.from.language_code]);
       const t = makeT(locale);
       const tt: TT = (key, params) => escapeHtml(t(`notifications.telegram.${key}`, params));
@@ -236,6 +240,13 @@ export async function POST(req: NextRequest) {
       if (account?.profiles?.is_blocked) {
         await answerCallback(callback.id, t("common.errors.blocked"));
         return NextResponse.json({ ok: true, ignored: "blocked" });
+      }
+      // «Hali ish qidiryapsizmi?» (0104): «Ha, qidiryapman» / «Ishga joylashdim»
+      const stillLooking = STILL_LOOKING_CALLBACK.exec(callback.data);
+      if (stillLooking) {
+        await answerCallback(callback.id);
+        await handleStillLookingCallback({ admin, chatId: chat.id, messageId: callback.message?.message_id ?? null, profileId: account?.profile_id, choice: stillLooking[1] as "y" | "f", t });
+        return NextResponse.json({ ok: true, callback: "still_looking" });
       }
       const ctx: BotCtx = { admin, from: callback.from, chatId: chat.id, locale, t };
       await handleBotCallback(ctx, callback.id, callback.data, callback.message?.message_id ?? null);

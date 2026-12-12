@@ -14,6 +14,15 @@ describe("renderNotification", () => {
     expect(renderNotification("application_received", { vacancy_title: "Kassir", worker_name: "Ali V.", match_score: 60 }, ru, "ru").body).toBe("Ali V. отправил(а) отклик");
   });
 
+  it("still_looking (0104): bitta yoki bir nechta e'lon — «Hali ish qidiryapsizmi?»", () => {
+    const one = renderNotification("system", { kind: "still_looking", count: 1 }, uz, "uz");
+    expect(one.title).toBe("Hali ish qidiryapsizmi?");
+    expect(one.body).toContain("E'loningiz ishchilar ro'yxatida turibdi");
+    const many = renderNotification("system", { kind: "still_looking", count: 3 }, uz, "uz");
+    expect(many.body).toContain("3 ta e'loningiz");
+    expect(renderNotification("system", { kind: "still_looking", count: 2 }, ru, "ru").title).toBe("Вы всё ещё ищете работу?");
+  });
+
   it("application_received: familiyasi bo'sh — 'Botir .' emas, 'Botir'", () => {
     const r = renderNotification("application_received", { vacancy_title: "Buxgalter", worker_name: "Botir .", match_score: 97 }, uz, "uz");
     expect(r.body).toBe("Botir ariza yubordi");

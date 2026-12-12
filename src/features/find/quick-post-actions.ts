@@ -10,9 +10,11 @@ import { publishWorkerListing } from "@/features/post/actions";
 import { getAlertSubscriptions } from "@/features/alerts/queries";
 import { getRegions } from "@/lib/reference";
 import { buildPreview, preparePost } from "./quick-post-core";
-import type { PostOutcome, PostPreview, PostUnderstood } from "./quick-post-types";
+import type { PostAnswers, PostOutcome, PostPreview, PostUnderstood } from "./quick-post-types";
 import { isWorkerExtras, type WorkerExtras } from "@/features/post/requirements";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { newSecret, sha256hex } from "@/features/auth/telegram-web-login";
 
 /**
  * Yordamchi orqali ishchi e'loni: matnni tushunish → oyna → "Tasdiqlash" (ko'rinishi) → "Joylash".
@@ -143,4 +145,41 @@ export async function quickPostPublish(input: unknown): Promise<Out<PostOutcome>
       alert: alert === "active" || alert === "needs_bot" ? alert : "off",
     },
   };
+}
+
+/*
+ * Mehmon "Joylash"ni bosdi → kirish (0106; ega, 2026-12-10: "odamlar qolsin, e'lonini joylasin"). Javoblar serverda 1 soat
+ * turadi: Telegram'dagi "Ochish" saytni boshqa brauzerda ochsa ham e'lon yo'qolmaydi. Kalit — havolada (`id.sir`), bazada
+ * faqat xeshi; olish — faqat kirgandan keyin va bir marta (olingan zahoti o'chiriladi). Mehmonga IP bo'yicha soatiga 20 ta.
+ */
+const HANDOFF_TTL_MS = 60 * 60 * 1000;
+const HANDOFF_TOKEN = /^([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})$/;
+
+export async function stashGuestPost(input: unknown): Promise<Out<{ token: string }>> {
+  const parsed = answersSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "validation" };
+  const session = await getSession();
+  if (session) return { ok: false, error: "already_authenticated" };
+  if (!(await allowRate(`guest_post_stash:${subjectHash("ip", ipBucket(clientIp(await headers())))}`, 20, 3600))) return { ok: false, error: "rate_limited" };
+  const admin = createAdminClient();
+  const secret = newSecret();
+  // rasm qoralamasi mehmonda bo'lmaydi; qolgani — joylashdagi bilan bir xil
+  const answers = { ...parsed.data, imageDraft: null };
+  const { data, error } = await admin.from("guest_post_handoffs").insert({ secret_hash: sha256hex(secret), answers }).select("id").single();
+  if (error || !data) return { ok: false, error: "unavailable" };
+  // eskilar (1 kundan) — shu yerda tozalanadi
+  void admin.from("guest_post_handoffs").delete().lt("created_at", new Date(Date.now() - 24 * 3600 * 1000).toISOString()).then(() => undefined, () => undefined);
+  return { ok: true, data: { token: `${data.id}.${secret}` } };
+}
+
+/** Kirib qaytdi: javoblar (bir marta). Kirmagan, kalit noto'g'ri yoki eskirgan — xato (mijoz shu qurilmadagi nusxaga qaytadi) */
+export async function claimGuestPost(input: unknown): Promise<Out<PostAnswers>> {
+  const m = HANDOFF_TOKEN.exec(typeof input === "string" ? input : "");
+  if (!m) return { ok: false, error: "validation" };
+  const session = await getSession();
+  if (!session) return { ok: false, error: "not_authenticated" };
+  const { data } = await createAdminClient().from("guest_post_handoffs").delete().eq("id", m[1]!).eq("secret_hash", sha256hex(m[2]!)).select("answers, created_at").maybeSingle();
+  if (!data || Date.now() - Date.parse(data.created_at) > HANDOFF_TTL_MS) return { ok: false, error: "expired" };
+  const parsed = answersSchema.safeParse(data.answers);
+  return parsed.success ? { ok: true, data: parsed.data as PostAnswers } : { ok: false, error: "validation" };
 }

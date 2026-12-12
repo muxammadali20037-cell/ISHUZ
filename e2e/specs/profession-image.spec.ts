@@ -30,6 +30,8 @@ test.beforeEach(async () => {
 });
 test.afterEach(async () => {
   await sql("update public.app_settings set value = 'false'::jsonb where key = 'profession_images_enabled'");
+  await sql("update public.app_settings set value = 'false'::jsonb where key = 'profession_images_backfill'");
+  await sql("update public.app_settings set value = '300'::jsonb where key = 'profession_images_backfill_daily'");
   await sql("delete from public.admin_users where profile_id = $1", [USERS.workerB]);
   await cleanup();
   await sql("update public.profiles set first_name = 'Botir', last_name = 'Boboyev' where id = $1", [USERS.workerB]);
@@ -149,4 +151,43 @@ test("admin: ommabop kasblarga oldindan yaratish va yoqmaganini almashtirish —
   await expect.poll(async () => (await sql<{ image_url: string }>("select image_url from public.profession_images where node_id = $1", [first.node_id]))[0]!.image_url, { timeout: 60_000 }).not.toBe(first.image_url);
   const audit = await sql<{ action: string }>("select action from public.audit_logs where actor_id = $1 and action like 'profession_images.%' order by created_at", [USERS.workerB]);
   expect(audit.map((a) => a.action)).toEqual(["profession_images.generate", "profession_images.regenerate"]);
+});
+
+test("admin: barcha kasblarga rasm — yoqiladi, fonda navbat bilan yaratiladi, to'xtatiladi (audit bilan)", async ({ page, context, request }) => {
+  test.setTimeout(180_000);
+  await sql(
+    `insert into public.admin_users (profile_id, role, permissions, is_active) values ($1, 'super_admin', '{}', true)
+     on conflict (profile_id) do update set is_active = true, role = 'super_admin'`,
+    [USERS.workerB],
+  );
+  await sql("update public.app_settings set value = 'false'::jsonb where key = 'profession_images_backfill'");
+  const total = (await sql<{ total: string }>("select count(*)::text as total from public.profession_nodes where selectable and is_active"))[0]!.total;
+  await loginAs(context, USERS.workerB, "aal2");
+  await page.goto("/admin/professions");
+  const all = page.locator("[data-admin-profession-images-all]");
+  await expect(all).toHaveAttribute("data-admin-profession-images-all", "off");
+  await expect(all.locator("[data-admin-profession-images-progress]")).toHaveText(`0 / ${total} ta kasbda rasm bor`);
+  await expect(all).toContainText("Sutkada ko'pi bilan 300 ta");
+
+  // o'chiq — fon vazifasi hech narsa qilmaydi
+  const cron = () => request.post(`${stack.app}/api/cron/profession-images?mode=backfill`, { headers: { authorization: "Bearer e2e-cron" } });
+  expect(await (await cron()).json()).toMatchObject({ mode: "backfill", generated: 0, stop: "off" });
+
+  await all.locator("[data-admin-profession-images-toggle]").click();
+  await expect(all).toHaveAttribute("data-admin-profession-images-all", "on");
+  expect((await sql<{ value: boolean }>("select value from public.app_settings where key = 'profession_images_backfill'"))[0]!.value).toBe(true);
+
+  // yoqilgan — navbatdagi kasblarga rasm (sinovda sutkasiga 2 ta)
+  await sql("update public.app_settings set value = '2'::jsonb where key = 'profession_images_backfill_daily'");
+  expect(await (await cron()).json()).toMatchObject({ mode: "backfill", generated: 2, stop: "daily_limit" });
+  await page.reload();
+  await expect(all.locator("[data-admin-profession-images-progress]")).toHaveText(`2 / ${total} ta kasbda rasm bor`);
+  // foydalanuvchilarning va admin tugmasining chegaralariga tegmaydi
+  expect(await sql("select 1 from public.rate_limits where key in ('listing_images:day', 'profession_images:admin_day', 'profession_images:day')")).toHaveLength(0);
+
+  await all.locator("[data-admin-profession-images-toggle]").click();
+  await expect(all).toHaveAttribute("data-admin-profession-images-all", "off");
+  expect((await sql<{ value: boolean }>("select value from public.app_settings where key = 'profession_images_backfill'"))[0]!.value).toBe(false);
+  const audit = await sql<{ after_data: { on: boolean } }>("select after_data from public.audit_logs where actor_id = $1 and action = 'profession_images.backfill' order by created_at", [USERS.workerB]);
+  expect(audit.map((a) => a.after_data.on)).toEqual([true, false]);
 });

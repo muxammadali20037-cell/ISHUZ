@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 /**
@@ -12,6 +12,8 @@ const bot = vi.hoisted(() => ({
   sendTelegramMessage: vi.fn(async () => ({ message_id: 8 }) as unknown),
 }));
 const rpc = vi.hoisted(() => vi.fn());
+/** kirish so'ralgan sahifa (0106) — telegram_web_logins.next_path */
+const nextPath = vi.hoisted(() => ({ value: null as string | null }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/env", () => ({ getServerEnv: () => ({ TELEGRAM_WEBHOOK_SECRET: "s3cret", APP_URL: "https://ishuz.example" }) }));
@@ -31,7 +33,7 @@ vi.mock("@/lib/supabase/admin", () => {
   return {
     createAdminClient: () => ({
       rpc,
-      from: (table: string) => chain(table === "profiles" ? { is_blocked: false } : null),
+      from: (table: string) => chain(table === "profiles" ? { is_blocked: false } : table === "telegram_web_logins" ? { next_path: nextPath.value } : null),
     }),
   };
 });
@@ -61,8 +63,13 @@ const post = async (body: unknown) => {
 };
 
 describe("telegram webhook: kodsiz kirish tasdig'i", () => {
+  // route og'ir modul: to'liq to'plamda birinchi import 5 s dan oshib, birinchi test vaqti tugardi (2026-12-08) — oldindan yuklanadi
+  beforeAll(async () => {
+    await import("./route");
+  }, 60_000);
   beforeEach(() => {
     vi.clearAllMocks();
+    nextPath.value = null;
     rpc.mockImplementation(okRpc);
   });
 
@@ -83,6 +90,19 @@ describe("telegram webhook: kodsiz kirish tasdig'i", () => {
     expect(button.web_app).toBeUndefined();
     expect(button.url).toMatch(SITE);
     expect(bot.sendTelegramMessage).not.toHaveBeenCalled();
+  });
+
+  it("kirish e'lon joylashda so'ralgan bo'lsa (0106) — «Ochish» o'sha sahifani ochadi (bosh chat emas); begona manzil — yo'q", async () => {
+    nextPath.value = "/chat?post=1&h=abc";
+    await post(update(`wl:${ID}`));
+    let keyboard = (bot.editBotMessage.mock.calls[0] as unknown as [number, number, string, { inline_keyboard: { url?: string }[][] }])[3];
+    expect(new URL(keyboard.inline_keyboard[0]![0]!.url!).searchParams.get("to")).toBe("/chat?post=1&h=abc");
+    vi.clearAllMocks();
+    rpc.mockImplementation(okRpc);
+    nextPath.value = "//evil.example/x";
+    await post(update(`wl:${ID}`));
+    keyboard = (bot.editBotMessage.mock.calls[0] as unknown as [number, number, string, { inline_keyboard: { url?: string }[][] }])[3];
+    expect(new URL(keyboard.inline_keyboard[0]![0]!.url!).searchParams.get("to")).toBe("/chat");
   });
 
   it("xabarni o'zgartirib bo'lmasa — yangi xabar, o'sha tugma bilan", async () => {

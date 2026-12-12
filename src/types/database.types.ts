@@ -1682,6 +1682,12 @@ export type Database = {
           },
         ];
       };
+      guest_post_handoffs: {
+        Row: { answers: Json; created_at: string; id: string; secret_hash: string };
+        Insert: { answers: Json; created_at?: string; id?: string; secret_hash: string };
+        Update: { answers?: Json; created_at?: string; id?: string; secret_hash?: string };
+        Relationships: [];
+      };
       job_offers: {
         Row: {
           company_id: string | null;
@@ -3823,6 +3829,7 @@ export type Database = {
           created_at: string;
           expires_at: string;
           id: string;
+          next_path: string | null;
           profile_id: string | null;
           telegram_user_id: number | null;
           token_hash: string;
@@ -3835,6 +3842,7 @@ export type Database = {
           created_at?: string;
           expires_at?: string;
           id?: string;
+          next_path?: string | null;
           profile_id?: string | null;
           telegram_user_id?: number | null;
           token_hash: string;
@@ -3847,6 +3855,7 @@ export type Database = {
           created_at?: string;
           expires_at?: string;
           id?: string;
+          next_path?: string | null;
           profile_id?: string | null;
           telegram_user_id?: number | null;
           token_hash?: string;
@@ -4776,6 +4785,39 @@ export type Database = {
           },
         ];
       };
+      worker_looking_checks: {
+        Row: {
+          answer: string | null;
+          answered_at: string | null;
+          asked_at: string | null;
+          asked_count: number;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer?: string | null;
+          answered_at?: string | null;
+          asked_at?: string | null;
+          asked_count?: number;
+          profile_id: string;
+        };
+        Update: {
+          answer?: string | null;
+          answered_at?: string | null;
+          asked_at?: string | null;
+          asked_count?: number;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "worker_looking_checks_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       worker_portfolio: {
         Row: {
           created_at: string;
@@ -5280,6 +5322,11 @@ export type Database = {
         Args: { s: Database["public"]["Enums"]["application_status"] };
         Returns: number;
       };
+      answer_still_looking: { Args: { p_answer: string }; Returns: Json };
+      answer_still_looking_for: {
+        Args: { p_answer: string; p_profile_id: string };
+        Returns: Json;
+      };
       apply_payment_internal: {
         Args: { p_payment_id: string };
         Returns: undefined;
@@ -5288,6 +5335,7 @@ export type Database = {
         Args: { p_message?: string; p_vacancy_id: string };
         Returns: string;
       };
+      ask_still_looking: { Args: Record<PropertyKey, never>; Returns: number };
       billing_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
       billing_promo_active: {
         Args: Record<PropertyKey, never>;
@@ -5340,6 +5388,10 @@ export type Database = {
       claim_profession_image: {
         Args: { p_model: string; p_node_id: string; p_prompt: string };
         Returns: boolean;
+      };
+      claim_profession_image_backfill: {
+        Args: { p_model: string; p_node_id: string; p_prompt: string };
+        Returns: string;
       };
       claim_profession_image_by: {
         Args: { p_batch?: boolean; p_force?: boolean; p_model: string; p_node_id: string; p_owner: string; p_prompt: string };
@@ -5514,6 +5566,10 @@ export type Database = {
         }[];
       };
       dispatch_app_cron: { Args: { p_path: string }; Returns: number };
+      dispatch_profession_images_backfill_cron: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       dispatch_profession_images_cron: {
         Args: Record<PropertyKey, never>;
         Returns: number;
@@ -6076,6 +6132,10 @@ export type Database = {
           sort_order: number;
           workers: number;
         }[];
+      };
+      profession_images_backfill_candidates: {
+        Args: { p_limit?: number };
+        Returns: { node_id: string }[];
       };
       profession_node_trail: {
         Args: { p_node_id: string };
@@ -7103,7 +7163,7 @@ export type Database = {
           offers: number;
         }[];
       };
-      telegram_web_login_create: { Args: { p_token_hash: string; p_browser_hash: string; p_user_agent: string | null }; Returns: string };
+      telegram_web_login_create: { Args: { p_token_hash: string; p_browser_hash: string; p_user_agent: string | null; p_next_path?: string | null }; Returns: string };
       telegram_web_login_preview: { Args: { p_token_hash: string }; Returns: { id: string | null; status: string; user_agent: string | null }[] };
       telegram_web_login_confirm: { Args: { p_id: string; p_telegram_user_id: number; p_profile_id: string }; Returns: string };
       telegram_web_login_consume: { Args: { p_id: string; p_browser_hash: string }; Returns: { status: string; profile_id: string | null; telegram_user_id: number | null }[] };

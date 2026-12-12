@@ -99,6 +99,18 @@ export function shownWord(word: string, text: string): string {
   return i >= 0 ? text.slice(i, i + w.length) : w;
 }
 
+/**
+ * «X degan kasbni tushunmadim» — faqat qisqa so'rovda (kasbni o'zi yozgan: "kosmonavt kerak"). Uzun gapda (o'zini
+ * tanishtirish: ism, sana, qayerda ishlagani) tasodifiy so'z ko'rsatilmaydi — oddiy savol "Qanday ish qidiryapsiz?"
+ * (ega, 2026-12-09: "…tortlar пиширганман нима" — «пиширганман» degan kasbni tushunmadim, deb javob berilgan)
+ */
+export const UNKNOWN_WORD_MAX_WORDS = 6;
+export function unknownWord(d: Pick<Draft, "nodeId" | "profession" | "text">): string | undefined {
+  if (d.nodeId || !d.profession.trim()) return undefined;
+  if (normalizeText(d.text).split(" ").filter(Boolean).length > UNKNOWN_WORD_MAX_WORDS) return undefined;
+  return shownWord(d.profession, d.text);
+}
+
 export function draftFromForm(form: QuickForm): Draft {
   return {
     text: form.text,
@@ -174,5 +186,32 @@ export function regionSlugOf(place: string): string | null {
 
 export function roleOfMode(mode: AppMode | null): Role | null {
   return mode === "employer" ? "workers" : mode === "worker" ? "jobs" : null;
+}
+
+/**
+ * Chat qadamining nomi — statistika uchun (2026-12-10, ega: "odamlar qayerda qolib ketyapti"): har savol, natija va
+ * joylash holati alohida yoziladi, shunda qaysi savoldan keyin suhbat to'xtagani ko'rinadi. Matn yozilmaydi.
+ */
+export function chatStepName(ai: AiPart): string | null {
+  switch (ai.kind) {
+    case "ask":
+      return `ask_${ai.ask}`;
+    case "post-ask":
+      return ai.retry ? `${ai.ask}_retry` : ai.ask;
+    case "post-preview":
+      return "post_preview";
+    case "post-done":
+      return `post_done_${ai.outcome.info.state}`;
+    case "results":
+      return ai.result.total > 0 ? "results" : ai.result.similar ? "results_similar" : "results_none";
+    case "next":
+      return "next";
+    case "post":
+      return "post_choice";
+    case "error":
+      return "error";
+    default:
+      return null;
+  }
 }
 
