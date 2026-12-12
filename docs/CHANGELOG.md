@@ -5,7 +5,8 @@
 Ega: «bugun nima qilganlarimizni hammasini tashla — kunlik admin botiga tashlab turish kerak, nima o'zgartirgan bo'lsak,
 kechki soat 9 da».
 
-- **Migratsiya 0107** (`dispatch_daily_changes_cron`, pg_cron `ishuz-daily-changes`, `0 16 * * *` UTC = 21:00 Toshkent):
+- **Migratsiya 0107** (ega ruxsati bilan prod'da qo'llandi va tekshirildi, 2026-12-12 17:15; `APPLIED_UNTIL = 107`;
+  `dispatch_daily_changes_cron`, pg_cron `ishuz-daily-changes`, `0 16 * * *` GMT = 21:00 Toshkent):
   `/api/cron/daily-changes` ni chaqiradi. Jadval o'zgarmaydi. Qaytarish: `supabase/rollbacks/0107_daily_changes_report.down.sql`.
 - Har bir faol admin'ga (super_admin yoki admin) bitta bildirishnoma — saytda va Telegram botda (haftalik hisobot kabi,
   bildirishnoma navbati orqali). Matni — shu fayldagi bugungi sarlavhalar (sayt bilan birga chiqarilgan versiya,
