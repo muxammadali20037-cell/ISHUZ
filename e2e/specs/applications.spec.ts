@@ -205,6 +205,26 @@ test("desktop: ariza sahifasida amallar o'ng ustunda, sahifa boshida", async ({ 
   expect(write.y).toBeLessThan(450);
 });
 
+// Ega (2026-12-12): "ustiga bossa ochilib bog'lanish ko'rinadi — ko'pchilik ochish kerakligini tushunmayapti, tugma qo'sh".
+test("nomzodlar ro'yxati (mobil): kartada «Bog'lanish» va «Batafsil» tugmalari → kontakt bo'limiga olib boradi", async ({ page, context }) => {
+  const { vacancy, workerId } = await setup();
+  const [app] = await sql<{ id: string }>("insert into public.applications (vacancy_id, worker_id, cover_message, status) values ($1, $2, 'Assalomu alaykum!', 'interview') returning id", [vacancy.id, workerId]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loginAs(context, USERS.employer);
+  await page.goto(`/employer/vacancies/${vacancy.id}/applications`);
+  const card = page.locator("article").filter({ has: page.locator("[data-applicant-actions]") }).first();
+  const contact = card.getByRole("link", { name: "Bog'lanish" });
+  await expect(contact).toBeVisible();
+  await expect(contact).toHaveAttribute("href", `/employer/vacancies/${vacancy.id}/applications/${app!.id}#contact`);
+  await expect(card.getByRole("link", { name: "Batafsil" })).toHaveAttribute("href", `/employer/vacancies/${vacancy.id}/applications/${app!.id}`);
+  // tugma — asosiy rang (ko'zga tashlanadi)
+  expect(await isPrimary(page, contact)).toBe(true);
+  // tugmalar kartaning to'liq havolasi ustida — bosilganda aynan o'zi ishlaydi
+  await contact.click();
+  await expect(page).toHaveURL(new RegExp(`/applications/${app!.id}#contact$`));
+  await expect(page.locator("#contact").getByText("Nomzod kontakti")).toBeInViewport();
+});
+
 // Audit (2026-11): qidiruv kartasida o'z arizasi holati hamma vaqt yashil "✓" bilan chiqardi — "Rad etildi" ham.
 // Endi rang arizalar sahifasidagi bilan bir xil: rad etilgan — qizil, yashil faqat taklif va ishga olinganda.
 test("qidiruv kartasi: rad etilgan ariza yashil emas, qizil ko'rinadi", async ({ page, context }) => {

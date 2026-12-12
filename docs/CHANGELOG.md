@@ -1,5 +1,24 @@
 # O'zgarishlar jurnali
 
+## 2026-12-12 — Google Jobs: maosh tuzilmasi (Search Console ogohlantirishi)
+
+Search Console: «Вакансии: структурированные данные — Отсутствует поле "maxValue" (в baseSalary.value)» (kritik emas).
+
+- Sabab: "X so'mdan" vakansiyalarda JobPosting `baseSalary.value` da faqat `minValue` bor edi (yarim oraliq).
+- Endi (`src/features/jobs/salary-jsonld.ts`): oraliq → `minValue` + `maxValue`; teng yoki faqat "…dan" → aniq `value`
+  (eng kam summa — ko'paytirib ko'rsatmaydi); faqat "…gacha" → `baseSalary` berilmaydi (quyi chegara noma'lum, `value`
+  qilsak haqiqiydan ko'p ko'rinishi mumkin). Prod'da hozir: 2 ta faol "…dan" vakansiya, "…gacha" yo'q.
+- Saytdagi maosh ko'rinishi o'zgarmadi — faqat Google uchun yashirin ma'lumot. Test: `salary-jsonld.test.ts`.
+## 2026-12-12 — Nomzodlar ro'yxati: kartada «Bog'lanish» tugmasi
+
+Ega (nomzodlar ro'yxati skrinshoti): «ustiga bossa ochilib bog'lanish ko'rinadi — ko'pchilik ochish kerakligini tushunmayapti,
+tugma qo'sh».
+
+- Har bir nomzod kartasining pastida ikki tugma: «📞 Bog'lanish» (asosiy rang) — nomzod sahifasini ochib, darhol «Nomzod
+  kontakti» bo'limiga olib boradi (`#contact`); «Batafsil ›» — nomzod sahifasi. Karta o'zi ham avvalgidek bosiladi.
+- Profili yopiq nomzodda faqat «Batafsil». Ommaviy tanlash rejimida tugmalar yo'q (karta tanlaydi).
+- Analitika: `applicant_open` (to: contact | details) — tugmalar ishlatilyaptimi, ko'rish uchun.
+- Matnlar 4 tilda (uz, oz, ru, en). Test: e2e `applications.spec.ts` (mobil: tugmalar, rang, `#contact` ga o'tish).
 ## 2026-12-12 — Android ilova: logotip ekrani darhol yo'qoladi
 
 Ega (ilova ochilishidagi logotip ekrani skrinshoti): «boshida kirishda shu oyna turmasin, srazi 1 sekundda kirsin ilovaga».
