@@ -1,4 +1,4 @@
--- ISH TOPDIM · prod bazani yangilash: —…— migratsiyalari BITTA faylda (0 ta).
+-- ISH TOPDIM · prod bazani yangilash: 0107…0107 migratsiyalari BITTA faylda (1 ta).
 -- BU FAYL AVTOMATIK YARATILADI (scripts/gen-prod-pending.mjs) — qo'lda tahrirlamang.
 --
 -- Qanday qo'llanadi (ega):
@@ -11,6 +11,40 @@
 -- allaqachon bor narsalar qayta yaratilmaydi, ma'lumot o'chirilmaydi.
 
 begin;
+
+-- ═══════════════ 0107_daily_changes_report.sql ═══════════════
+-- 0107 · Kunlik «Bugungi o'zgarishlar» hisoboti adminlarga (ega, 2026-12-12: "har kuni kechki soat 9 da admin botiga
+-- nima o'zgartirgan bo'lsak tashlab turish kerak").
+-- pg_cron har kuni 16:00 UTC (= 21:00 Toshkent) /api/cron/daily-changes ni chaqiradi; u docs/CHANGELOG.md dagi bugungi
+-- sarlavhalarni har bir admin'ga bildirishnoma (sayt + Telegram bot) qilib yuboradi. Jadval o'zgarmaydi.
+
+create or replace function public.dispatch_daily_changes_cron()
+returns bigint language plpgsql security definer set search_path = public as $$
+declare
+  base text;
+  secret text;
+begin
+  if to_regnamespace('vault') is null or to_regnamespace('net') is null then return null; end if;
+  execute 'select decrypted_secret from vault.decrypted_secrets where name = $1 limit 1' into base using 'ishuz_app_url';
+  execute 'select decrypted_secret from vault.decrypted_secrets where name = $1 limit 1' into secret using 'ishuz_cron_secret';
+  if base is null or secret is null then return null; end if;
+  return net.http_post(
+    url := rtrim(base, '/') || '/api/cron/daily-changes',
+    body := '{}'::jsonb,
+    headers := jsonb_build_object('Authorization', 'Bearer ' || secret, 'Content-Type', 'application/json'),
+    timeout_milliseconds := 60000
+  );
+end $$;
+revoke execute on function public.dispatch_daily_changes_cron() from public, anon, authenticated;
+
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('ishuz-daily-changes', '0 16 * * *', $job$select public.dispatch_daily_changes_cron();$job$);
+  else
+    raise notice 'pg_cron yo''q (lokal muhit) — rejalashtirish o''tkazib yuborildi';
+  end if;
+end $$;
 
 commit;
 
@@ -51,6 +85,7 @@ from (values
   ('0104', '«Hali ish qidiryapsizmi?» (worker_looking_checks, ask_still_looking)', to_regclass('public.worker_looking_checks') is not null and to_regprocedure('public.ask_still_looking()') is not null),
   ('0105', 'barcha kasblarga rasm: to''ldirish rejimi (claim_profession_image_backfill)', to_regprocedure('public.claim_profession_image_backfill(uuid, text, text)') is not null),
   ('0106', 'mehmon e''loni kirish orqali yo''qolmaydi (guest_post_handoffs)', to_regclass('public.guest_post_handoffs') is not null),
+  ('0107', 'kunlik «Bugungi o''zgarishlar» hisoboti 21:00 da (dispatch_daily_changes_cron)', to_regprocedure('public.dispatch_daily_changes_cron()') is not null),
   ('0099', 'taklif va shikoyat (feedback jadvali)', to_regclass('public.feedback') is not null),
   ('0100', '«Fikr»: rasm va avtomatik ma''lumot (feedback.context, shot_path)', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'feedback' and column_name = 'shot_path')),
   ('0101', 'manzillar faqat lotincha, eski manzillar yo''naltiriladi (slug_history)', to_regclass('public.vacancy_slug_history') is not null)

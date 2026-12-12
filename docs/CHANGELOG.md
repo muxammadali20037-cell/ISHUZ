@@ -20,6 +20,20 @@ yozilmagan — Telegram, Instagram yoki TikTok'dan qaysi biri ishlayotganini bil
 - Tayyor belgili havolalar: `docs/MARKETING_LINKS.md`.
 - Testlar: `source.test.ts` (manba qoidalari, cookie qiymati), `admin/sources.test.ts` (jadval), `autopost.test.ts`.
 
+## 2026-12-12 — Har kuni 21:00 da admin botiga «Bugungi o'zgarishlar»
+
+Ega: «bugun nima qilganlarimizni hammasini tashla — kunlik admin botiga tashlab turish kerak, nima o'zgartirgan bo'lsak,
+kechki soat 9 da».
+
+- **Migratsiya 0107** (`dispatch_daily_changes_cron`, pg_cron `ishuz-daily-changes`, `0 16 * * *` UTC = 21:00 Toshkent):
+  `/api/cron/daily-changes` ni chaqiradi. Jadval o'zgarmaydi. Qaytarish: `supabase/rollbacks/0107_daily_changes_report.down.sql`.
+- Har bir faol admin'ga (super_admin yoki admin) bitta bildirishnoma — saytda va Telegram botda (haftalik hisobot kabi,
+  bildirishnoma navbati orqali). Matni — shu fayldagi bugungi sarlavhalar (sayt bilan birga chiqarilgan versiya,
+  `outputFileTracingIncludes`). 21:00 dan keyin qo'shilgan o'zgarishlar ertangi hisobotga qo'shiladi. O'zgarish bo'lmagan
+  kuni — «Bugun saytda o'zgarish bo'lmadi». Takrorlanmaydi (admin + kun kaliti); qo'lda sinash: `?force=1` (CRON_SECRET).
+- Testlar: `daily-changes.test.ts`, `render.test.ts`, route testi, SQL `daily_changes_report.test.sql`,
+  e2e `admin-daily-changes.spec.ts`.
+
 ## 2026-12-12 — Google Jobs: maosh tuzilmasi (Search Console ogohlantirishi)
 
 Search Console: «Вакансии: структурированные данные — Отсутствует поле "maxValue" (в baseSalary.value)» (kritik emas).

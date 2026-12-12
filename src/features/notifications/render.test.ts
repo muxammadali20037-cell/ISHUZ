@@ -157,6 +157,15 @@ describe("renderNotification", () => {
     expect(capped.body).not.toContain("неделей ранее");
   });
 
+  it("system/daily_changes: bugungi o'zgarishlar ro'yxati; bo'sh kun — qisqa matn; ko'p bo'lsa — «yana N ta»", () => {
+    const r = renderNotification("system", { kind: "daily_changes", day: "2026-12-12", items: ["Android ilova: tez ochilish", "Kartada «Bog'lanish» tugmasi"], more: 0 }, uz, "uz");
+    expect(r.title).toBe("Bugungi o'zgarishlar: 12-dekabr");
+    expect(r.body.split("\n")).toEqual(["• Android ilova: tez ochilish", "• Kartada «Bog'lanish» tugmasi"]);
+    expect(r.icon).toBe("system");
+    expect(renderNotification("system", { kind: "daily_changes", day: "2026-12-13", items: [] }, uz, "uz").body).toBe("Bugun saytda o'zgarish bo'lmadi.");
+    expect(renderNotification("system", { kind: "daily_changes", day: "2026-12-13", items: ["A"], more: 4 }, ru, "ru").body).toBe("• A\n… и ещё 4");
+  });
+
   it("system/ai_worker_alert: ish beruvchiga mos nomzod (telefonsiz), ru — ruscha nomlar", () => {
     const payload = {
       kind: "ai_worker_alert", name: "Ali V.", profession: "Oshpaz", profession_ru: "Повар",
