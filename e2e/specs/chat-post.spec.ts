@@ -384,8 +384,9 @@ test("ish izlovchi: e'lonlarni ko'rdi — ostida kichik «+ E'lon joylash» → 
     await settled(page);
     const res = lastAi(page);
     await expect(res).toHaveAttribute("data-guided-ai", "results");
+    // 2026-12-12: e'lonlar ostida alohida karta (oldin kichik "+ E'lon joylash")
     const link = res.locator("[data-guided-post-link='worker']");
-    await expect(link).toHaveText("E'lon joylash");
+    await expect(link).toContainText("O'zim haqimda e'lon berish");
     await page.locator("#start-chat-text").blur();
     await link.click();
     await settled(page);

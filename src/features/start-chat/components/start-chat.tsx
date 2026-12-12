@@ -30,6 +30,8 @@ import { postExtraKey } from "../post-logic";
 
 /** Chatda birinchi ko'rinadigan kartalar soni (qolgani "Yana N tasini ko'rsatish" bilan) */
 const FIRST = 3;
+/** natijada avval nechta e'lon (ega, 2026-12-12: "4 tami 2 tami mavjud e'lonni chiqarib, tagiga «Barchasini ko'rish»"): 2 ta — kartalar baland, «Barchasini ko'rish» va «E'lon berish» ham bir ekranda ko'rinsin */
+const PREVIEW = 2;
 
 /*
  * Faqat e'lon joylash oxirida kerak bo'ladigan qismlar — kerak paytda yuklanadi (2026-12-04, ega: "Qidiruv bo'limini
@@ -447,7 +449,7 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
   const r = part.result;
   const jobs = part.mode === "jobs";
   const loaded = r.jobs.length + r.workers.length;
-  const shown = expanded ? loaded : Math.min(loaded, FIRST);
+  const shown = expanded ? loaded : Math.min(loaded, PREVIEW);
 
   const summary = (
     <div className="flex flex-wrap items-center gap-1.5" data-guided-summary>
@@ -466,8 +468,9 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
         {summary}
         <CardList list={r} saved={r.saved} limit={shown} />
         {loaded > shown ? (
-          <Button type="button" variant="outline" size="lg" fullWidth className="text-base" onClick={() => setExpanded(true)} data-guided-more>
-            <ChevronDown className="size-5" aria-hidden /> {t("easy.guided.more", { count: loaded - shown })}
+          // «Barchasini ko'rish · N ta» — avval yuklanganlari shu yerda ochiladi; ko'p bo'lsa keyin ro'yxat sahifasiga havola
+          <Button type="button" variant="soft" size="lg" fullWidth className="text-base font-bold" onClick={() => setExpanded(true)} data-guided-more>
+            {t("easy.guided.see_all", { count: r.total })} <ChevronDown className="size-5" aria-hidden />
           </Button>
         ) : r.total > loaded ? (
           <Button asChild variant="outline" size="lg" fullWidth className="text-base" data-guided-all>
@@ -476,24 +479,38 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
             </Link>
           </Button>
         ) : null}
-        {/* e'lonlar ostida kichik yozuv (ega, 2026-11-22: "mavjud e'lonlarni ko'rdi — tagida kichkina «+ E'lon joylash»"):
-            ish izlovchi — o'zi haqida (shu chatda, qidirilgan kasb bilan), ish beruvchi — vakansiya */}
+        {/* «E'lon berish» — e'lonlar ostida alohida ajralib (ega, 2026-12-12): ish izlovchi — o'zi haqida (shu chatda, kasb va
+            viloyat bilan), ish beruvchi — vakansiya yordamchisi */}
         {latest ? (
-          jobs ? (
-            <button
-              type="button"
-              disabled={chat.pending}
-              onClick={() => chat.beginPost(part.query, t("easy.finder.empty_post_worker"))}
-              className="press inline-flex min-h-11 items-center gap-1 self-start rounded-lg px-1 text-sm font-bold text-primary-ink hover:underline"
-              data-guided-post-link="worker"
-            >
-              <Plus className="size-4" aria-hidden /> {t("easy.guided.post_link")}
-            </button>
-          ) : (
-            <Link href={vacancyHref(part.query)} className="press inline-flex min-h-11 items-center gap-1 self-start rounded-lg px-1 text-sm font-bold text-primary-ink hover:underline" data-guided-post-link="vacancy">
-              <Plus className="size-4" aria-hidden /> {t("easy.guided.post_link")}
-            </Link>
-          )
+          <div className="space-y-2.5 pt-2" data-guided-post>
+            <p className="flex items-center gap-3 text-sm font-semibold text-muted-foreground" aria-hidden>
+              <span className="h-px flex-1 bg-border" />
+              {t("auth.or")}
+              <span className="h-px flex-1 bg-border" />
+            </p>
+            {jobs ? (
+              <NextOption
+                icon={<PenLine />}
+                title={t("easy.guided.next_post_worker")}
+                sub={t("easy.guided.next_post_worker_sub")}
+                disabled={chat.pending}
+                onClick={() =>
+                  part.draft.guided
+                    ? chat.chooseNext("post", part.draft, part.mode, t("easy.guided.next_post_worker"))
+                    : chat.beginPost(part.query, t("easy.finder.empty_post_worker"))
+                }
+                data-guided-post-link="worker"
+              />
+            ) : (
+              <NextOption
+                icon={<PenLine />}
+                title={t("easy.guided.next_post_vacancy")}
+                sub={t("easy.guided.next_post_vacancy_sub")}
+                href={vacancyHref(part.draft.profession.trim() || part.query)}
+                data-guided-post-link="vacancy"
+              />
+            )}
+          </div>
         ) : null}
       </Ai>
     );
@@ -528,12 +545,19 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
           <p className="text-base">{jobs ? t("easy.guided.none_post_worker") : t("easy.guided.none_post_employer")}</p>
           {jobs ? (
             // o'zi haqida e'lon — shu chatning o'zida, qidirilgan kasb bilan boshlanadi (3-bosqich)
-            <Button type="button" variant={alertHref ? "outline" : "default"} className="h-auto min-h-11 w-full whitespace-normal py-2 text-base" disabled={chat.pending} onClick={() => chat.beginPost(part.query, t("easy.finder.empty_post_worker"))} data-quick-post="worker">
+            <Button
+              type="button"
+              variant={alertHref ? "outline" : "default"}
+              className="h-auto min-h-11 w-full whitespace-normal py-2 text-base"
+              disabled={chat.pending}
+              onClick={() => chat.beginPost(part.query, t("easy.finder.empty_post_worker"))}
+              data-quick-post="worker"
+            >
               <Plus className="size-5" aria-hidden /> {t("easy.finder.empty_post_worker")}
             </Button>
           ) : (
             <Button asChild className="h-auto min-h-11 w-full whitespace-normal py-2 text-base" data-quick-post="vacancy">
-              <Link href={vacancyHref(part.query)}>
+              <Link href={vacancyHref(part.draft.profession.trim() || part.query)}>
                 <Plus className="size-5" aria-hidden /> {t("easy.finder.empty_post_vacancy")}
               </Link>
             </Button>

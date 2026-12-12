@@ -2053,6 +2053,7 @@
     "pick_search_prof": "Search: e.g. sales assistant",
     "pick_search_place": "Type a region name",
     "pick_none": "Nothing found — try another word or type in the box below.",
+    "see_all": "See all · {count}",
     "next_ask": "What's next?",
     "next_see_jobs": "See available jobs",
     "next_see_jobs_sub": "Jobs posted by employers",

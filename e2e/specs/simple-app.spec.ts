@@ -149,11 +149,7 @@ test("ish izlovchi: kasb → hudud (tugma) → haqiqiy e'lonlar; topilmasa — �
   await box.fill("Kosmonavt");
   await box.press("Enter");
   await settled();
-  // savolga javob berildi — avval tanlov, keyin natija (topilmadi)
-  await expect(last()).toHaveAttribute("data-guided-ai", "next");
-  await box.blur();
-  await last().locator("[data-guided-next-to='see']").click();
-  await settled();
+  // savolga javob berildi — darhol natija (topilmadi); 2026-12-12: oraliq tanlov yo'q
   await expect(last()).toHaveAttribute("data-guided-ai", "none");
   // "O'zingiz haqingizda e'lon qoldiring" — shu chatda, qidirilgan so'z bilan boshlanadi (3-bosqich)
   const post = last().locator("[data-quick-post='worker']");

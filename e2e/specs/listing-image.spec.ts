@@ -96,12 +96,9 @@ test("chat natijasida — karta rasm bilan (belgisiz); rasmsiz e'lon — avvalgi
   await homeSearch(page, "Men farroshman, Toshkent shahrida ish kerak");
   const box = page.locator("form[data-hydrated] #start-chat-text");
   const last = page.locator("[data-guided-ai]").last();
-  await expect(last).toHaveAttribute("data-guided-ai", /^(results|next)$/, { timeout: 20_000 });
-  if ((await last.getAttribute("data-guided-ai")) === "next") {
-    await box.blur();
-    await last.locator("[data-guided-next-to='see']").click();
-    await expect(page.locator("[data-guided-ai]").last()).toHaveAttribute("data-guided-ai", "results", { timeout: 20_000 });
-  }
+  // 2026-12-12: oraliq tanlovsiz — darhol natija
+  await expect(last).toHaveAttribute("data-guided-ai", "results", { timeout: 20_000 });
+  void box;
   const card = page.locator("[data-ai-card='job']").filter({ hasText: TITLE });
   await expect(card.locator("[data-ai-card-image='ai'] img")).toHaveAttribute("src", IMG);
   await expect(card.locator("[data-ai-card-image='ai'] figcaption")).toHaveCount(0);

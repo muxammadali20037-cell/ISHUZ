@@ -69,7 +69,7 @@ test("mehmon: bosh sahifa — darhol chat: sarlavha, qidiruv qatori va uchta tug
   await expect(page.locator("[data-guided-thread]")).toHaveCount(0);
 });
 
-test("maqsad aniq emas — savolsiz ikki tugma; hudud — tugmalardan, «Endi nima qilamiz?», keyin natija", async ({ page, context }) => {
+test("maqsad aniq emas — savolsiz ikki tugma; hudud — tugmalardan, keyin darhol natija", async ({ page, context }) => {
   await seedWorkers(1);
   await asGuest(context);
   // qidiruv qatori ish qidirish tomoniga qaraydi; yozish maydonidan (yoki havoladan, ?q=) — maqsad aniq bo'lmasa so'raladi
@@ -87,17 +87,13 @@ test("maqsad aniq emas — savolsiz ikki tugma; hudud — tugmalardan, «Endi ni
   await expect(page.locator("[data-guided-place='remote']")).toHaveCount(0);
   await page.locator("[data-guided-place='tashkent_city']").click();
   await settled(page);
-  // savol-javob bilan kelindi — tanlov; "Mavjud ishchilarni ko'rish" → natija
-  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "next");
-  await box(page).blur();
-  await lastAi(page).locator("[data-guided-next-to='see']").click();
-  await settled(page);
+  // 2026-12-12 (ega): oraliq «Endi nima qilamiz?» yo'q — darhol e'lonlar, ostida alohida «Vakansiya joylash»
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "results");
   await expect(lastAi(page)).toContainText(/Mana, \d+ ta ishchi topdim/);
   await expect(page.locator("[data-guided-summary]").last()).toContainText("Toshkent shahri");
-  // e'lonlar ostida kichik "+ E'lon joylash" (ega, 2026-11-22) — ish beruvchiga vakansiya yordamchisi
+  // e'lonlar ostida alohida «Vakansiya joylash» (2026-12-12; oldin kichik "+ E'lon joylash") — vakansiya yordamchisi
   const postLink = lastAi(page).locator("[data-guided-post-link='vacancy']");
-  await expect(postLink).toHaveText("E'lon joylash");
+  await expect(postLink).toContainText("Vakansiya joylash");
   await expect(postLink).toHaveAttribute("href", /^\/post\/vacancy\?ai=1/);
   // javob berilgan savollarning tugmalari yo'qoladi
   await expect(page.locator("[data-guided-roles], [data-guided-places], [data-guided-next]")).toHaveCount(0);
@@ -109,7 +105,7 @@ test("maqsad aniq emas — savolsiz ikki tugma; hudud — tugmalardan, «Endi ni
   expect((await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("employer");
 });
 
-test("ish beruvchi bir xabarda hammasini yozsa — savolsiz natija: birinchi 3 tasi, «Yana N tasini ko'rsatish»", async ({ page, context }) => {
+test("ish beruvchi bir xabarda hammasini yozsa — savolsiz natija: birinchi 2 tasi, «Barchasini ko'rish · N ta»", async ({ page, context }) => {
   await seedWorkers(5);
   await loginAs(context, USERS.employer);
   await asMode(context, "employer");
@@ -121,12 +117,13 @@ test("ish beruvchi bir xabarda hammasini yozsa — savolsiz natija: birinchi 3 t
   await expect(res).toHaveAttribute("data-guided-ai", "results");
   const total = Number((await res.locator("p").first().textContent())!.match(/(\d+)/)![1]);
   expect(total).toBeGreaterThanOrEqual(5);
-  await expect(res.locator("[data-guided-cards] > li")).toHaveCount(3);
+  await expect(res.locator("[data-guided-cards] > li")).toHaveCount(2);
+  await expect(res.locator("[data-guided-more]")).toHaveText(`Barchasini ko'rish · ${total} ta`);
   // telefon emulyatsiyasi: avval klaviatura yopiladi (fokusdagi maydon bosilganda pastki menyu qaytib, tugma siljiydi)
   await box(page).blur();
   await res.locator("[data-guided-more]").click();
-  await expect(res.locator("[data-guided-cards] > li")).not.toHaveCount(3);
-  expect(await res.locator("[data-guided-cards] > li").count()).toBeGreaterThan(3);
+  await expect(res.locator("[data-guided-cards] > li")).not.toHaveCount(2);
+  expect(await res.locator("[data-guided-cards] > li").count()).toBeGreaterThan(2);
 });
 
 test("kasb aytilmasa — kasb so'raladi (yoziladi), keyin hudud; e'lon berish niyati — e'lon berishga", async ({ page, context }) => {
@@ -143,8 +140,8 @@ test("kasb aytilmasa — kasb so'raladi (yoziladi), keyin hudud; e'lon berish ni
   await expect(box(page)).toHaveAttribute("placeholder", "Kasbni yozing…");
   // hudud qidiruv qatorida tanlangan ("Butun O'zbekiston") — qayta so'ralmaydi
   await send(page, "sotuvchi");
-  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "next");
-  await expect(lastAi(page)).toContainText("Butun O'zbekiston");
+  // 2026-12-12: oraliq tanlovsiz — darhol natija
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", /^(results|none)$/);
   // "Ish qidiryapman" tugmasi bilan — hudud tugmalardan so'raladi
   await box(page).blur();
   await page.locator("[data-guided-new]").click();
@@ -160,9 +157,6 @@ test("kasb aytilmasa — kasb so'raladi (yoziladi), keyin hudud; e'lon berish ni
   await lastAi(page).locator("[data-choice-all]").click();
   await expect(page.locator("[data-guided-place='remote']")).toBeVisible();
   await page.locator("[data-guided-place='samarkand']").click();
-  await settled(page);
-  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "next");
-  await lastAi(page).locator("[data-guided-next-to='see']").click();
   await settled(page);
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", /results|none/);
 

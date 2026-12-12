@@ -3,8 +3,8 @@ import { USERS, asGuest, asMode, homeSearch, loginAs } from "../support";
 
 /**
  * Chat ketma-ketligi (ega, 2026-11-22): bo'sh ekranda ikki katta tugma — «Ish qidiryapman» / «Ishchi qidiryapman»; keyin kasb
- * (avval 3 tasi + «Hammasini ko'rish» + qidiruv) → viloyat (3 tasi + qolgani + qidiruv) → «Endi nima qilamiz?»:
- * ish izlovchiga — mavjud e'lonlar yoki o'zi haqida e'lon; ish beruvchiga — mavjud ishchilar yoki vakansiya joylash.
+ * (avval 3 tasi + «Hammasini ko'rish»; yozib ham bo'ladi) → viloyat (3 tasi + qolgani + qidiruv) → darhol mavjud e'lonlar
+ * (avval 4 tasi, «Barchasini ko'rish»), ostida alohida: ish izlovchiga — o'zi haqida e'lon; ish beruvchiga — vakansiya joylash.
  * Video-tushuntirish: birinchi marta ochiq, yopilsa — «Qanday ishlaydi?» qatori.
  */
 
@@ -22,7 +22,7 @@ function sameBg(el: Element, color: string): boolean {
   return getComputedStyle(el).backgroundColor === want;
 }
 
-test("ish izlovchi: «Ish qidiryapman» → kasb (3 ta, qidiruv) → viloyat (3 ta, qidiruv) → «Endi nima qilamiz?» → mavjud e'lonlar", async ({ page, context }) => {
+test("ish izlovchi: «Ish qidiryapman» → kasb (3 ta, yozib ham) → viloyat (3 ta, qidiruv) → darhol mavjud e'lonlar, ostida «E'lon berish»", async ({ page, context }) => {
   await asGuest(context);
   await context.clearCookies({ name: "ib_mode" });
   // 2026-12-03: "/" dagi tugmalar — bo'limga o'tish; kasb so'raydigan suhbat — «Qidiruv» (/chat) bo'sh holatidan
@@ -52,16 +52,13 @@ test("ish izlovchi: «Ish qidiryapman» → kasb (3 ta, qidiruv) → viloyat (3 
   await place.locator("[data-choice-search]").fill("samar");
   await place.locator("[data-guided-place='samarkand']").click();
 
-  // keyingi qadam: tanlov (darhol qidirilmaydi)
-  const next = page.locator("[data-guided-ai='next']");
-  await expect(next).toContainText("Endi nima qilamiz?");
-  await expect(next.locator("[data-guided-summary]")).toContainText("Buxgalter");
-  await expect(next.locator("[data-guided-summary]")).toContainText("Samarqand");
-  await expect(page.locator("[data-guided-ai='results'], [data-guided-ai='none']")).toHaveCount(0);
-  await expect(next.locator("[data-guided-next-to='post']")).toContainText("O'zim haqimda e'lon berish");
-  await blurComposer(page);
-  await next.locator("[data-guided-next-to='see']").click();
-  await expect(page.locator("[data-guided-ai='results'], [data-guided-ai='none']").last()).toBeVisible();
+  // 2026-12-12 (ega): oraliq «Endi nima qilamiz?» yo'q — darhol natija (e'lonlar yoki «topilmadi»), ostida alohida «E'lon berish»
+  const res = page.locator("[data-guided-ai='results'], [data-guided-ai='none']").last();
+  await expect(res).toBeVisible();
+  await expect(page.locator("[data-guided-ai='next']")).toHaveCount(0);
+  await expect(res.locator("[data-guided-summary]")).toContainText("Buxgalter");
+  await expect(res.locator("[data-guided-summary]")).toContainText("Samarqand");
+  await expect(res.locator("[data-guided-post-link='worker'], [data-quick-post='worker']")).toBeVisible();
   // rol tugma bilan tanlandi — rejim ham yozildi
   await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("worker");
 });
@@ -80,7 +77,7 @@ test("ish izlovchi: «O'zim haqimda e'lon berish» — kasb va viloyat bilan, ke
   await place.locator("[data-choice-search]").fill("samar");
   await place.locator("[data-guided-place='samarkand']").click();
   await blurComposer(page);
-  await page.locator("[data-guided-next-to='post']").click();
+  await page.locator("[data-guided-post-link='worker'], [data-quick-post='worker']").last().click();
   // buxgalter — kasbga xos savol: qaysi dasturlarni biladi (ega, 2026-11-24)
   const soft = page.locator("[data-guided-ai='post-fin_soft']");
   await expect(soft).toContainText("Qaysi dasturlarni bilasiz?");
@@ -100,9 +97,9 @@ test("ish beruvchi: «Ishchi qidiryapman» → … → «Vakansiya joylash» —
   await page.locator("#start-chat-text").fill("buxgalter");
   await page.locator("#start-chat-text").press("Enter");
   await page.locator("[data-guided-ai='ask-place'] [data-guided-place='all']").click();
-  const next = page.locator("[data-guided-ai='next']");
-  await expect(next.locator("[data-guided-next-to='see']")).toContainText("Mavjud ishchilarni ko'rish");
-  await expect(next.locator("[data-guided-next-to='vacancy']")).toHaveAttribute("href", /^\/post\/vacancy\?ai=1&q=Buxgalter$/);
+  const res = page.locator("[data-guided-ai='results'], [data-guided-ai='none']").last();
+  await expect(res).toBeVisible();
+  await expect(res.locator("[data-guided-post-link='vacancy'], [data-quick-post='vacancy'] a, a[data-quick-post='vacancy']").first()).toHaveAttribute("href", /^\/post\/vacancy\?ai=1&q=Buxgalter$/);
 });
 
 test("«aynan qanday o'qituvchisiz?» — avval 3 tasi, «Hammasini ko'rish» bilan hammasi, qidiruv bilan topiladi", async ({ page, context }) => {

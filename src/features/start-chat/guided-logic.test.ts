@@ -69,8 +69,8 @@ describe("tushunilmagan so'z — odam yozganidek", () => {
 });
 
 describe("tayyor bo'lganda: tanlov yoki darhol qidiruv (ega, 2026-11-22)", () => {
-  it("savol-javob bilan kelindi — «Endi nima qilamiz?»; «Mavjud e'lonlar» tanlangach — qidiruv", () => {
-    expect(readyStep({ guided: true })).toBe("next");
+  it("savol-javob bilan kelindi — oraliq savolsiz darhol qidiruv (ega, 2026-12-12: e'lonlar, ostida «Barchasini ko'rish» va «E'lon berish»)", () => {
+    expect(readyStep({ guided: true })).toBe("search");
     expect(readyStep({ guided: true, see: true })).toBe("search");
   });
   it("bitta to'liq gap («Toshkentda haydovchi ishi») — darhol qidiruv", () => {

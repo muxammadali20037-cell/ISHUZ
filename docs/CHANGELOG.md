@@ -1,5 +1,19 @@
 # O'zgarishlar jurnali
 
+## 2026-12-12 — Chat: «Endi nima qilamiz?» o'rniga darhol e'lonlar, «Barchasini ko'rish» va alohida «E'lon berish»
+
+Ega («Endi nima qilamiz?» skrinshoti): «4 tami 2 tami mavjud e'lonni chiqarib, tagiga «Barchasini ko'rish», keyin
+«E'lon berish» alohida ajralib tursin».
+
+- Kasb va viloyat tanlangach oraliq savol yo'q — darhol natija: avval 2 ta e'lon (kartalar baland — «Barchasini ko'rish»
+  va «E'lon berish» ham bir ekranga yaqin sig'sin), ostida **«Barchasini ko'rish · N ta»** (shu yerda ochiladi; ko'p bo'lsa —
+  ro'yxat sahifasiga havola), keyin «yoki» chizig'i bilan ajralgan katta karta: ish izlovchiga **«O'zim haqimda e'lon berish»**
+  (tanlangan kasb va viloyat bilan, oldingi «Endi nima qilamiz?» → e'lon kabi), ish beruvchiga **«Vakansiya joylash»**
+  (kasb nomi bilan). Oldin e'lonlar ostida faqat kichik «+ E'lon joylash» yozuvi bor edi.
+- Topilmagan holat o'zgarmadi; ish beruvchi havolasi endi kasb nomi bilan (yozilgan so'z emas).
+- Testlar: chat-flow, guided-chat, search-scale, search-quality, simple-app, qa-user-pass, layout-overlap, listing-image,
+  chat-post yangilandi (oraliq qadam yo'q); `readyStep` — har doim qidiruv.
+
 ## 2026-12-12 — Chat: bir bosishda yuboriladi, ortiqcha qidiruv yo'q, mayin uslub, pastki menyuda faqat ochiq bo'lim rangli
 
 Ega (skrinshot va namuna rasmi): «2 ta qidiruv oynasi bor — tepadagini olib tashla, pastdagini Claude'dagidek 1 marta bossa

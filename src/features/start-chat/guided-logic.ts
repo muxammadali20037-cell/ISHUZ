@@ -175,8 +175,14 @@ export function placeChoices(places: QuickOption[], mode: Role): QuickOption[] {
 }
 
 /** Hamma narsa tayyor: savol-javob bilan kelingan bo'lsa — avval tanlov, aks holda (bitta to'liq gap) — darhol qidiruv */
+/**
+ * Kasb va hudud tayyor — darhol qidiruv. Ega (2026-12-12): «Endi nima qilamiz?» oralig'i olib tashlandi — "mavjud e'lonlarni
+ * chiqarib, tagiga «Barchasini ko'rish», keyin «E'lon berish» alohida ajralib tursin" (natija ostida, start-chat Results).
+ * `d` — eski chaqiruvlar bilan moslik uchun (savol-javob yoki bitta gap — farqi yo'q).
+ */
 export function readyStep(d: Pick<Draft, "guided" | "see">): "next" | "search" {
-  return d.guided && !d.see ? "next" : "search";
+  void d;
+  return "search";
 }
 
 /** Tanlovdan keyingi e'lon uchun hudud: viloyat tanlangan bo'lsa — o'sha (slug), "Butun O'zbekiston"/masofaviy — yo'q */
