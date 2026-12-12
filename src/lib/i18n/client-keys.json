@@ -1,7 +1,7 @@
 {
  "note": "node scripts/gen-client-i18n-keys.mjs — qo'lda o'zgartirilmaydi",
  "clientFiles": 688,
- "keys": 4026,
+ "keys": 4038,
  "of": 6345,
  "literals": [
   "ai.analyze",
@@ -42,8 +42,7 @@
   "applications.bulk.shortlist",
   "applications.candidate.",
   "applications.detail.withdraw",
-  "applications.errors.invalid_interview_time",
-  "applications.errors.note_required",
+  "applications.errors.",
   "applications.interview.card_title",
   "applications.interview.date",
   "applications.interview.desc",
@@ -1351,6 +1350,7 @@
   "offers.detail.mark_hired",
   "offers.detail.withdraw",
   "offers.detail.worker_hidden",
+  "offers.errors.",
   "offers.list.expired_hint",
   "offers.meta.title",
   "offers.tabs.answered",

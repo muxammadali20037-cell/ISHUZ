@@ -73,14 +73,32 @@ describe("qisqartirilgan brauzer lug'ati", () => {
     for (const ns of SERVER_ONLY) expect(full).not.toHaveProperty(ns);
   });
 
-  it("yo'q kalit — onMiss chaqiriladi (to'liq lug'atni yuklash uchun), zaxira lug'atdan olinadi", () => {
+  it("yo'q kalit: qisqartirilgan bo'limda — onMiss (to'liq lug'at yuklanadi); to'liq bo'limda — yo'q kalit, onMiss yo'q", () => {
     const misses: string[] = [];
-    const t = createT({ a: { b: "B" } }, undefined, (k) => misses.push(k));
+    // a — qisqartirilgan (belgi bor), z — to'liq saqlangan
+    const dict = { a: { b: "B", "~": 1 }, z: { y: "Y" } };
+    const t = createT(dict, undefined, (k) => misses.push(k));
     expect(t("a.b")).toBe("B");
     expect(t("a.c")).toBe("a.c");
+    expect(t("z.x")).toBe("z.x"); // `t(key) !== key` tekshiruvi — to'liq lug'atni behuda yuklamaydi
     expect(misses).toEqual(["a.c"]);
-    const tf = createT({ a: { b: "B" } }, { a: { c: "C" } }, (k) => misses.push(k));
+    const tf = createT(dict, { a: { c: "C" } }, (k) => misses.push(k));
     expect(tf("a.c")).toBe("C");
     expect(misses).toEqual(["a.c"]);
+  });
+
+  it("haqiqiy lug'at: xato kodini tekshirish (yo'q kalit) to'liq lug'atni chaqirmaydi; qisqartirilgani chaqiradi", () => {
+    const misses: string[] = [];
+    const t = createT(clientMessages("uz"), undefined, (k) => misses.push(k));
+    t("easy.finder.errors.network"); // yo'q kod — keyingisi common.errors
+    expect(misses).toEqual([]);
+    // faqat serverda ishlatiladigan kalit (bo'lim qisqargan) — chaqiradi
+    const serverOnly = Object.keys(JSON.parse(JSON.stringify(clientMessages("uz", { full: true }).welcome)) as object).find(
+      (k) => !(k in (clientMessages("uz").welcome as object)),
+    );
+    if (serverOnly) {
+      t(`welcome.${serverOnly}`);
+      expect(misses).toEqual([`welcome.${serverOnly}`]);
+    }
   });
 });

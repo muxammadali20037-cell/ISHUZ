@@ -1,6 +1,6 @@
 import { messages, type MessageKey } from "./messages";
 import type { Locale } from "./config";
-import { createT, type Dict, type TranslateParams } from "./core";
+import { createT, PRUNED, type Dict, type TranslateParams } from "./core";
 import clientKeys from "./client-keys.json";
 
 export { makeTEnum, localizedName } from "./core";
@@ -29,14 +29,19 @@ function clientKey(key: string): boolean {
   for (let i = key.length; i > 0; i--) if (CLIENT_PREFIXES.has(key.slice(0, i))) return true;
   return false;
 }
+/** qisqartirilgan bo'lim belgisi: ichidan nimadir olib tashlangan (core.ts PRUNED) — u yerda yo'q kalit to'liq lug'atda bo'lishi mumkin */
 function prune(node: unknown, path: string): unknown {
   if (!node || typeof node !== "object") return clientKey(path) ? node : undefined;
   const out: Record<string, unknown> = {};
+  let dropped = false;
   for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
     const p = prune(v, `${path}.${k}`);
     if (p !== undefined) out[k] = p;
+    else dropped = true;
   }
-  return Object.keys(out).length ? out : undefined;
+  if (!Object.keys(out).length) return undefined;
+  if (dropped) out[PRUNED] = 1;
+  return out;
 }
 
 const clientCache = new Map<string, Dict>();

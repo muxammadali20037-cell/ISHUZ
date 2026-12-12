@@ -1,5 +1,14 @@
 # O'zgarishlar jurnali
 
+## 2026-12-12 — Tezlik: brauzer lug'ati 34% yengil (64 → 42 KB)
+
+Ega: «boshla» (til faylini bo'laklarga bo'lish).
+
+- Brauzerga faqat client kodida ishlatiladigan tarjima kalitlari yuboriladi (`client-keys.json`, koddan avtomatik yasaladi;
+  eskirsa test yiqiladi). Faqat serverda ishlatiladigan matnlar brauzerga ketmaydi.
+- Kamdan-kam holatda kerakli kalit yo'q bo'lsa — to'liq lug'at o'zi yuklanadi (sahifa buzilmaydi).
+- O'zbekcha lug'at: 278 → 172 KB, siqilganda 64 → 42 KB. Batafsil — `docs/PERFORMANCE_BASELINE.md` (E2).
+
 ## 2026-12-12 — Tezlik: chat birinchi qadami sahifa bilan birga (LCP 4,4 s → 1,1 s)
 
 Ega: «ISH TOPDIM — ULTRA PERFORMANCE» (butun platformani o'lchab, eng og'irini birinchi tuzatish).

@@ -190,3 +190,31 @@ o'lchanmadi (tashqi so'rov yopiq) — NOT_RUN.
 - Birinchi yuklanishdagi JS ~200–260 KB (siqilgan; react-dom ~71 KB, Next ~34 KB, qolgani ilova). Lighthouse «unused JS» — atigi
   ~22 KB; katta yutuq uchun chat komponentini (`start-chat.tsx`, ~900 qator: qidiruv + e'lon berish) qismlarga ajratish kerak.
 - Real foydalanuvchilarning field ko'rsatkichlari (p75 LCP/INP/CLS) — yo'q: Vercel Speed Insights ulanmagan (NOT_RUN).
+
+
+## E2 · Brauzer lug'ati qisqartirildi (2026-12-12)
+
+**Muammo:** `/api/i18n/<til>-<versiya>.json` — barcha bo'limlar (admin/huquqiy/bot/CV dan tashqari) bitta faylda: 278 KB xom,
+**64 KB brotli**. Har yangi qurilmada birinchi ochilishda yuklanadi va sahifa "jonlanishi" shuni kutadi (I18nRoot `use()`).
+Kalitlarning ~37 foizi faqat server komponentlarida ishlatiladi (SEO sahifalari, kabinet sarlavhalari, Telegram…) — brauzerga
+kerak emas.
+
+**Yechim:**
+- `scripts/gen-client-i18n-keys.mjs` — `"use client"` fayllari va ular import qilgan mahalliy fayllardagi kalit satrlarini
+  yig'adi (aniq kalit yoki prefiks: `` `easy.guided.ask_prof_${mode}` `` → `easy.guided.ask_prof_*`) →
+  `src/lib/i18n/client-keys.json`. Eskirsa — unit test yiqiladi (`--check`).
+- `clientMessages(locale)` — faqat shu kalitlar; ichidan nimadir olingan bo'limga `"~": 1` belgisi. `{ full: true }` — to'liq.
+- `/api/i18n/<til>-<versiya>-full.json` — to'liq lug'at (zaxira). I18nRoot: qisqartirilgan lug'atda yo'q kalit so'ralsa
+  **va** u belgili bo'limda bo'lsa — to'liq lug'at bir marta yuklanib, sahifa qayta chiziladi (konsolda `[i18n]` ogohlantirishi).
+  Belgisiz bo'limda yo'q kalit (`t(key) !== key` bilan tekshirish) — to'liq lug'atni chaqirmaydi.
+- Admin paneli — to'liq lug'at (`{ admin: true, full: true }`).
+
+**Natija (o'zbekcha):** 278 → **172 KB** xom, brotli **64 → 42 KB** (−22 KB, −34%); JSON o'qish hajmi ~38% kam. Ruscha,
+inglizcha, kirill — xuddi shunday (~62%).
+
+**Tekshiruv:**
+- e2e `i18n-client-dict.spec.ts`: build'dagi client fayllarida uchragan har bir kalit ro'yxatda; mehmon, ish izlovchi va ish
+  beruvchi uchun asosiy sahifalar va chat oqimida `[i18n]` ogohlantirishi va ekranda kalit nomi yo'q.
+- To'liq e2e to'plami vaqtinchalik kuzatuv bilan (har sahifada `[i18n]` yig'ildi): topilgan yagona haqiqiy holat —
+  `actionErrorText` bo'lim nomini o'zgaruvchidan yig'ardi (`${ns}.errors.${code}`) → kalitlar to'liq yozildi. Qolgan ikkitasi —
+  yo'q kalitni tekshirish (endi to'liq lug'atni chaqirmaydi).
