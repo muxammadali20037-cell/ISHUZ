@@ -266,6 +266,14 @@ export function renderNotification(type: NotificationType, payload: Json | Paylo
       if (str(p, "kind") === "weekly_report") {
         return { title: t("notifications.weekly.title", { from: dayText(str(p, "from"), locale), to: dayText(str(p, "to"), locale) }), body: weeklyBody(t, asRecord(p.cur as Json), asRecord(p.prev as Json)), icon: "system" };
       }
+      if (str(p, "kind") === "daily_changes") {
+        // adminga har kuni 21:00: docs/CHANGELOG.md dagi bugungi o'zgarishlar sarlavhalari (features/admin/daily-changes)
+        const items = Array.isArray(p.items) ? p.items.filter((x): x is string => typeof x === "string" && x.trim() !== "") : [];
+        const more = num(p, "more") ?? 0;
+        const lines = items.map((x) => `• ${x}`);
+        if (more > 0) lines.push(t("notifications.daily.more", { n: more }));
+        return { title: t("notifications.daily.title", { date: dayText(str(p, "day"), locale) }), body: lines.length ? lines.join("\n") : t("notifications.daily.none"), icon: "system" };
+      }
       if (str(p, "kind") === "feedback") {
         // adminga: saytdagi «Fikr» tugmasidan yangi taklif yoki shikoyat (0099)
         // 0100: matn bo'lmasa — qaysi xato yoki qaysi joy; rasm bo'lsa — "rasm bilan"

@@ -196,6 +196,11 @@
     "relinked_title": "Telegram changed",
     "relinked_body": "Your account was linked to a new Telegram. If this wasn't you, contact support."
   },
+  "daily": {
+    "title": "Today's changes: {date}",
+    "none": "No changes on the site today.",
+    "more": "… and {n} more"
+  },
   "weekly": {
     "title": "Weekly numbers: {from} – {to}",
     "employers": "New employers",

@@ -196,6 +196,11 @@
     "relinked_title": "Telegram almashtirildi",
     "relinked_body": "Hisobingiz yangi Telegram hisobiga ulandi. Bu siz bo'lmasangiz — qo'llab-quvvatlashga yozing."
   },
+  "daily": {
+    "title": "Bugungi o'zgarishlar: {date}",
+    "none": "Bugun saytda o'zgarish bo'lmadi.",
+    "more": "… va yana {n} ta"
+  },
   "weekly": {
     "title": "Haftalik raqamlar: {from} – {to}",
     "employers": "Yangi ish beruvchilar",
