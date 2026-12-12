@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-12-13 — Tezlik: chat birinchi qadami sahifa bilan birga (LCP 4,4 s → 1,1 s)
+
+Ega: «ISH TOPDIM — ULTRA PERFORMANCE» (butun platformani o'lchab, eng og'irini birinchi tuzatish).
+
+- O'lchov (lab, 4× sekin CPU, Slow 4G): 13 ta asosiy ekran. LCP 2,5 s dan oshgani faqat chat edi: `/chat?start=…` 4,4 s,
+  kirgan holda 4,9 s, `/chat?post=new` 4,5 s. Qolganlari 0,85–1,44 s, CLS hammasida < 0.1.
+- Sabab: sahifa avval faqat aylanuvchi belgi bilan kelardi, keyin skriptlar va ketma-ket ikkita server so'rovi kutilardi.
+- Endi birinchi qadam (savol va kasblar ro'yxati) server javobining o'zida; skriptlar yuklangach suhbat serverga so'rovsiz
+  davom etadi va ekranda hech narsa sakramaydi. Natija: **1,12–1,15 s**, CLS 0.
+- O'lchov vositalari: `e2e/perf/lab.mjs` (hozirgi ekranlar, `LAB_ONLY`, `LAB_OUT`), `e2e/perf/seed.mjs` (lokal sinov ma'lumoti).
+  Batafsil, qolgan ishlar bilan — `docs/PERFORMANCE_BASELINE.md` (E1).
+
 ## 2026-12-12 — Chat: mos ish topilmasa — «bo'sh ish o'rni yo'q ekan» va «E'lon joylash»
 
 Ega: «mos ish chiqmasa — «hozircha bo'sh ish o'rni yo'q ekan, o'zingiz haqingizda e'lon joylang, ish beruvchilar siz bilan

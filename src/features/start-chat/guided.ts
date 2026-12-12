@@ -8,10 +8,10 @@ import { quickPrepare, quickSearch } from "@/features/find/quick-actions";
 import { rememberPlace } from "@/features/find/place-actions";
 import { detectIntent, detectPostIntent, postTopic } from "@/features/find/intent";
 import { claimGuestPost, quickPostPrepare, quickPostPreview, quickPostPublish, stashGuestPost } from "@/features/find/quick-post-actions";
-import type { PostAnswers, PostChoice, PostExperience, PostPreview } from "@/features/find/quick-post-types";
+import type { PostAnswers, PostChoice, PostExperience, PostForm, PostPreview } from "@/features/find/quick-post-types";
 import { chooseMode } from "@/features/mode/actions";
 import type { AppMode } from "@/features/mode/mode";
-import { NO_FILTERS, type QuickOption } from "@/features/find/quick-types";
+import { NO_FILTERS, type QuickForm, type QuickOption } from "@/features/find/quick-types";
 import { answerPlace, chatStepName, draftFromForm, isAnyProfession, nextAsk, withPlace, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, type AiPart, type Ask, type Draft, type Msg, type Role } from "./guided-logic";
 import type { ChatProfession } from "./actions";
 import { isPostAsk, matchRegion, nextPostAsk, parseExperience, parseName, parsePhone, postAnswers, postDraftFromForm, postExtraKey, withProfession, type PostAsk, type PostDraft } from "./post-logic";
@@ -170,8 +170,10 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
   const id = () => ++seq.current;
   const THINKING: AiPart = { kind: "thinking" };
   /** foydalanuvchi bubble'i (bo'lsa) va yordamchining "o'ylayapman" javobi */
-  const push = (you: string | null, mid: number) =>
-    setMsgs((cur) => [...cur, ...(you !== null ? [{ id: id(), you, at: Date.now() }] : []), { id: mid, ai: THINKING, at: Date.now() }].slice(-KEEP));
+  const push = (you: string | null, mid: number, still = false) =>
+    setMsgs((cur) =>
+      [...cur, ...(you !== null ? [{ id: id(), you, at: Date.now(), ...(still ? { still } : {}) }] : []), { id: mid, ai: THINKING, at: Date.now(), ...(still ? { still } : {}) }].slice(-KEEP),
+    );
   const replace = (mid: number, ai: AiPart) => setMsgs((cur) => cur.map((m) => (m.id === mid ? { ...m, ai } : m)));
   const markAnswered = () =>
     setMsgs((cur) => cur.map((m) => ((m.ai?.kind === "ask" || m.ai?.kind === "post-ask" || m.ai?.kind === "post-preview" || m.ai?.kind === "post") && !m.answered ? { ...m, answered: true } : m)));
@@ -366,11 +368,17 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
   };
 
   /** Kim uchun noma'lum edi — "O'zim haqimda" tugmasi */
-  const beginPost = (topic: string, label: string) => {
+  /** `preset` — server sahifa bilan birga tayyorlagan bo'sh e'lon formasi (/chat?post=new): birinchi savol serverga borilmasdan */
+  const beginPost = (topic: string, label: string, preset?: PostForm) => {
     if (pending) return;
     markAnswered();
     const mid = id();
-    push(label, mid);
+    push(label, mid, !!preset && !topic);
+    if (preset && !topic) {
+      setDraft(null);
+      runRef.current += 1;
+      return postNext(postDraftFromForm(preset), mid, { intro: true });
+    }
     startPost(topic, mid);
   };
 
@@ -662,13 +670,19 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
    * Bo'sh ekrandagi ikki katta tugma — "Ish qidiryapman" / "Ishchi qidiryapman": ketma-ketlik boshlanadi (kasb → viloyat →
    * "Endi nima qilamiz?")
    */
-  const start = (r: Role, label: string, place?: QuickOption) => {
+  /**
+   * `preset` — server sahifa bilan birga tayyorlagan bo'sh forma (/chat?start=…): serverga qayta borilmaydi, birinchi savol
+   * darhol (va server oldindan chizgan ko'rinish animatsiyasiz almashadi). Tezlik, 2026-12-12: avval tugma bosilgach yoki sahifa
+   * ochilgach 2 ta ketma-ket so'rov (tushunish + kasblar) kutilardi.
+   */
+  const start = (r: Role, label: string, place?: QuickOption, preset?: QuickForm) => {
     if (pending) return;
     markAnswered();
     commitRole(r);
     setPost(null);
     const mid = id();
-    push(label, mid);
+    push(label, mid, !!preset);
+    if (preset) return proceed(withPlace({ ...draftFromForm(preset), guided: true }, r, place), r, mid);
     const run = ++runRef.current;
     prepare("", r).then(
       (res) => {
