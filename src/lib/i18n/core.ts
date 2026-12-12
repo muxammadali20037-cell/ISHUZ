@@ -28,10 +28,17 @@ function interpolate(template: string, params?: TranslateParams) {
   });
 }
 
-/** Lug'atdan tarjima funksiyasi. Kalit topilmasa: zaxira lug'at → kalitning o'zi */
-export function createT(dict: Dict, fallback?: Dict) {
+/**
+ * Lug'atdan tarjima funksiyasi. Kalit topilmasa: zaxira lug'at → kalitning o'zi. `onMiss` — ikkalasida ham yo'q bo'lsa
+ * (brauzer: qisqartirilgan lug'atda yo'q — to'liq lug'atni yuklash uchun, I18nRoot)
+ */
+export function createT(dict: Dict, fallback?: Dict, onMiss?: (key: string) => void) {
   return function t(key: string, params?: TranslateParams): string {
-    const value = lookup(dict, key) ?? lookup(fallback, key) ?? key;
+    let value = lookup(dict, key) ?? lookup(fallback, key);
+    if (value === undefined) {
+      onMiss?.(key);
+      value = key;
+    }
     return interpolate(value, params);
   };
 }

@@ -49,3 +49,38 @@ describe("clientMessages", () => {
     expect(bad).toEqual([]);
   });
 });
+
+/**
+ * Tezlik (2026-12-12): brauzerga faqat client kodidagi kalitlar (client-keys.json). Ro'yxat koddan yasaladi — eskirsa, client
+ * komponent yangi kalitni ishlatsa brauzer lug'atida bo'lmay qoladi (to'liq lug'at zaxira bo'lib yuklanadi, lekin sekinroq).
+ */
+describe("qisqartirilgan brauzer lug'ati", () => {
+  it("client-keys.json dolzarb (node scripts/gen-client-i18n-keys.mjs)", async () => {
+    const { execFileSync } = await import("node:child_process");
+    expect(() => execFileSync("node", [path.join(ROOT, "scripts/gen-client-i18n-keys.mjs"), "--check"], { stdio: "pipe" })).not.toThrow();
+  });
+
+  it("client kalitlari bor, faqat serverdagilari yo'q; to'liq lug'atda hammasi", () => {
+    const pruned = clientMessages("uz");
+    const full = clientMessages("uz", { full: true });
+    const t = createT(pruned);
+    const tf = createT(full);
+    // client komponentlarda ishlatiladi
+    expect(t("easy.guided.see_all", { count: 3 })).toBe("Barchasini ko'rish · 3 ta");
+    expect(t("common.site.tagline")).toBe(tf("common.site.tagline"));
+    // qisqargan, lekin to'liqda bor
+    expect(JSON.stringify(pruned).length).toBeLessThan(JSON.stringify(full).length * 0.8);
+    for (const ns of SERVER_ONLY) expect(full).not.toHaveProperty(ns);
+  });
+
+  it("yo'q kalit — onMiss chaqiriladi (to'liq lug'atni yuklash uchun), zaxira lug'atdan olinadi", () => {
+    const misses: string[] = [];
+    const t = createT({ a: { b: "B" } }, undefined, (k) => misses.push(k));
+    expect(t("a.b")).toBe("B");
+    expect(t("a.c")).toBe("a.c");
+    expect(misses).toEqual(["a.c"]);
+    const tf = createT({ a: { b: "B" } }, { a: { c: "C" } }, (k) => misses.push(k));
+    expect(tf("a.c")).toBe("C");
+    expect(misses).toEqual(["a.c"]);
+  });
+});

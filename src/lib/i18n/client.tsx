@@ -18,11 +18,24 @@ const I18nContext = createContext<I18nContextValue | null>(null);
  * Tarjimalar: serverdan faqat joriy til lug'ati keladi (barcha tillar client bundle'ga tushmaydi).
  * Admin panel o'z bo'limi bilan ichki provider qo'yadi.
  */
-export function I18nProvider({ locale, messages, children }: { locale: Locale; messages: Dict; children: ReactNode }) {
+export function I18nProvider({
+  locale,
+  messages,
+  fallback,
+  onMiss,
+  children,
+}: {
+  locale: Locale;
+  messages: Dict;
+  /** to'liq lug'at (kerak bo'lib yuklangach) — qisqartirilgan lug'atda yo'q kalitlar uchun */
+  fallback?: Dict;
+  onMiss?: (key: string) => void;
+  children: ReactNode;
+}) {
   const value = useMemo<I18nContextValue>(() => {
-    const t = createT(messages) as TFunction;
+    const t = createT(messages, fallback, onMiss) as TFunction;
     return { locale, t, tEnum: makeTEnum(t), name: (row) => localizedName(locale, row) };
-  }, [locale, messages]);
+  }, [locale, messages, fallback, onMiss]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

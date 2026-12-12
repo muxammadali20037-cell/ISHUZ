@@ -85,7 +85,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="font-sans">
         <Splash />
-        <Providers locale={locale} dictSrc={dictSrc}>
+        <Providers locale={locale} dictSrc={dictSrc} dictFullSrc={clientDictPath(locale, true)}>
           {children}
           <CelebrationListener />
         </Providers>
