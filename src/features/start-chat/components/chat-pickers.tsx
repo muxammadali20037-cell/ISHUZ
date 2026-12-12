@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronRight, ChevronUp, LayoutGrid, Loader2, MapPin, Search } from "lucide-react";
 import { CategoryIcon } from "@/components/shared/category-icon";
@@ -280,6 +280,12 @@ export const PlaceIcon = <MapPin className="size-4 shrink-0 text-muted-foregroun
 const popularCache = new Map<string, Promise<ChatProfession[]>>();
 
 /**
+ * Server sahifa bilan birga yuborgan ommabop kasblar (/chat?start=…): ro'yxat birinchi chizishdayoq tayyor — kutish belgisi va
+ * serverga alohida so'rov yo'q (tezlik, 2026-12-12)
+ */
+export const InitialProfessions = createContext<Partial<Record<"jobs" | "workers", ChatProfession[]>>>({});
+
+/**
  * Kasb tanlash (chatda): ommabop kasblar (avval 3 tasi) va qidiruv — butun kasblar daraxtidan. Yozish maydoniga yozish ham
  * ishlaydi (yozilgan so'z tushuniladi).
  */
@@ -302,8 +308,13 @@ export function ProfessionChoices({
   list?: boolean;
 }) {
   const { t } = useT();
-  const [list, setList] = useState<ChatProfession[] | null>(null);
+  const seed = useContext(InitialProfessions)[mode];
+  const [list, setList] = useState<ChatProfession[] | null>(seed ?? null);
   useEffect(() => {
+    if (seed) {
+      if (!popularCache.has(mode)) popularCache.set(mode, Promise.resolve(seed));
+      return;
+    }
     let alive = true;
     let p = popularCache.get(mode);
     if (!p) {
@@ -314,7 +325,7 @@ export function ProfessionChoices({
     return () => {
       alive = false;
     };
-  }, [mode]);
+  }, [mode, seed]);
   const toItem = (p: ChatProfession): PickItem => ({ key: p.id, label: p.name, onClick: () => onPick(p), icon: asList ? <CategoryIcon name={p.icon} className="size-5" /> : undefined });
   const remote = useMemo(
     () => ({ search: (q: string) => chatProfessions({ mode, q }).then((r) => r.map(toItem)) }),

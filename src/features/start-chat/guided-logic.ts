@@ -67,6 +67,11 @@ export interface Msg {
   answered?: boolean;
   /** yaratilgan vaqt (ms) — pufakchada soat:daqiqa (Telegram kabi, 2026-12-12) */
   at?: number;
+  /**
+   * paydo bo'lish animatsiyasisiz: server oldindan chizgan birinchi qadamning o'rnini bosuvchi xabarlar (tezlik, 2026-12-12) —
+   * ekranda allaqachon turgan narsa qayta "uchib kirmasin"
+   */
+  still?: boolean;
 }
 
 /**

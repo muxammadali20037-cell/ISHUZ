@@ -130,3 +130,63 @@ holda beradi — resource timing'da gidratsiyadan keyin yuklangan bo'laklar 3–
 "o'lchangan" edi, haqiqatda ~460 KB); endi lab'da service worker o'chiq. (2) "`load` gacha" JS alohida ko'rsatkich.
 (3) Yangi yo'llar: ish beruvchi bosh sahifasi va e'lon sahifasi. (4) `/post/worker` rejim bilan o'lchanadi (E1 dan keyin
 rejimsiz mehmonga avval savol ekrani chiqadi — forma o'lchanmay qolardi). D bosqichi jadvali (hisobot §4) eski metodika bilan.
+
+
+## E1 · Butun platforma o'lchovi va chat birinchi qadami (2026-12-12)
+
+Ega: «ISH TOPDIM — ULTRA PERFORMANCE» (to'liq audit, o'lchab tuzatish, natijani soxtalashtirmaslik). O'lchov: `node e2e/perf/lab.mjs 3`
+(lab, field EMAS) — 390×844 DPR3, 150 ms RTT, 1,6 Mbit/s, CPU 4×, lokal production build, service worker o'chiq. Ro'yxatlar
+bo'sh bo'lmasin: `node e2e/perf/seed.mjs up` (40 ta sintetik vakansiya va 40 ta ishchi — faqat lokal stend; `down` — olib tashlash).
+`LAB_ONLY=home,chat-jobs` — faqat shu sahifalar, `LAB_OUT=nom` — natija fayli.
+
+**Avval (d013f31), mediana 3 o'tish:**
+
+| Sahifa | LCP | CLS | JS (yuklanishgacha, siqilgan) |
+|---|---|---|---|
+| Bosh sahifa `/` | 1436 ms | 0.03 | 220 KB |
+| **Chat `/chat?start=jobs`** (bosh sahifa tugmalari, reklama) | **4404 ms** | 0 | 249 KB |
+| **Chat, kirgan** | **4948 ms** | 0 | 249 KB |
+| **E'lon berish `/chat?post=new`** | **4468 ms** | 0 | 249 KB |
+| Ishlar ro'yxati `/jobs` | 1260 ms | 0.003 | 244 KB |
+| Vakansiya sahifasi | 1188 ms | 0.025 | 254 KB |
+| Qidiruv natijasi | 1120 ms | 0.008 | 254 KB |
+| Kirish `/auth` | 848 ms | 0.001 | 257 KB |
+| Kabinet, E'lonlarim, bildirishnomalar | 1124–1164 ms | ≤0.002 | 197–315 KB |
+
+Xulosa: LCP 2,5 s dan oshgani — faqat **chat** (asosiy ekran). Qolgan sahifalar 0,85–1,44 s, CLS hammasida < 0.1.
+
+**Sabab (chat):** `/chat?start=…` server javobida faqat aylanuvchi belgi bor edi. Brauzer skriptlarni yuklab, suhbatni tiklagach
+ketma-ket **ikkita** server amali kutilardi: `prepare("")` (bo'sh forma) va `chatProfessions` (kasblar ro'yxati). Savol va ro'yxat
+shundan keyingina chiqardi. `?post=new` da ham xuddi shunday (`quickPostPrepare("")`).
+
+**Tuzatish:**
+- `src/app/chat/page.tsx` — `?start=` da bo'sh forma (`prepareQuick`) va ommabop kasblar, `?post=new` da bo'sh e'lon formasi
+  (`preparePost`) shu javobning o'zida tayyorlanadi.
+- `StartChat` — skriptlar yuklanguncha ham birinchi qadam (siz: «Ish qidiryapman», savol, kasblar ro'yxati) serverda chiziladi
+  (`preview`). Haqiqiy suhbat o'sha joyda va o'sha kalitlar bilan (`still-<i>`) almashadi — DOM qayta yaratilmaydi,
+  animatsiya qaytalanmaydi, LCP qayta yozilmaydi.
+- `useGuidedChat.start(…, preset)` / `beginPost(…, preset)` — server amalisiz; kasblar — `InitialProfessions` kontekstidan.
+- Soat (pufakchada) — `Asia/Tashkent` vaqt mintaqasida: server va brauzer bir xil chizadi.
+
+**Keyin:**
+
+| Sahifa | LCP avval → keyin | CLS |
+|---|---|---|
+| Chat `/chat?start=jobs` | 4404 → **1124 ms** | 0 |
+| Chat, kirgan | 4948 → **1132 ms** | 0 |
+| E'lon berish `/chat?post=new` | 4468 → **1152 ms** | 0 |
+
+Gidratsiya xatosi yo'q (konsol tekshirildi). Kasb bosilishi (lab, bitta bosish): 72–88 ms.
+
+**Lighthouse (lokal, mobil, simulyatsiya qilingan tarmoq) — ehtiyot bilan o'qing:** Performance 71–80, Accessibility 100,
+Best Practices 100, SEO 91–100 (`/chat`, `/auth` — 63: ataylab `noindex`). Lighthouse LCP 4,9–5,5 s ko'rsatadi, lab o'lchovi esa
+~1,1–1,4 s. Farqning asosiy sababi — lokal stend `/api/i18n/*.json` lug'atini **siqmaydi** (285 KB; prod'da Vercel `br` bilan
+siqadi, ~55–60 KB) va Lighthouse simulyatsiyasi uni LCP zanjiriga qo'shadi. Prod'dagi haqiqiy Lighthouse/PageSpeed bu sessiyadan
+o'lchanmadi (tashqi so'rov yopiq) — NOT_RUN.
+
+**Qolganlar (o'lchangan, hali tuzatilmagan):**
+- Brauzer lug'ati (`/api/i18n`) — barcha bo'limlar bitta faylda (285 KB xom / ~60 KB siqilgan), birinchi tashrifda yuklanadi
+  (keyin bir yil keshda). Bo'limlarga ajratish — alohida ish.
+- Birinchi yuklanishdagi JS ~200–260 KB (siqilgan; react-dom ~71 KB, Next ~34 KB, qolgani ilova). Lighthouse «unused JS» — atigi
+  ~22 KB; katta yutuq uchun chat komponentini (`start-chat.tsx`, ~900 qator: qidiruv + e'lon berish) qismlarga ajratish kerak.
+- Real foydalanuvchilarning field ko'rsatkichlari (p75 LCP/INP/CLS) — yo'q: Vercel Speed Insights ulanmagan (NOT_RUN).

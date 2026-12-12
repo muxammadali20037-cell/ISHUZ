@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, BellRing, Briefcase, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
@@ -18,8 +18,11 @@ import { CardList, Latest } from "./card-list";
 import { useGuidedChat, type AiPart, type GuidedChat, type Msg, type Role } from "../guided";
 import { alertLoginHref } from "../guided-logic";
 import { track } from "@/features/analytics/client";
-import { ChoicePicker, NextOption, PlaceIcon, ProfessionChoices } from "./chat-pickers";
-import { chatProfessionsWithListings, type ChatProfessionCount } from "../actions";
+import { ChoicePicker, InitialProfessions, NextOption, PlaceIcon, ProfessionChoices } from "./chat-pickers";
+import { chatProfessionsWithListings, type ChatProfession, type ChatProfessionCount } from "../actions";
+import type { QuickForm } from "@/features/find/quick-types";
+import type { PostForm } from "@/features/find/quick-post-types";
+import { nextPostAsk, postDraftFromForm } from "../post-logic";
 import { ChatIntro } from "./chat-intro";
 import { HomeStart, type HomeActions } from "./home-start";
 import type { HomeData } from "../home";
@@ -71,6 +74,8 @@ export function StartChat({
   initialStart = null,
   fromHome = false,
   handoff = null,
+  startPreset = null,
+  postPreset = null,
 }: {
   mode: AppMode | null;
   /** foydalanuvchi id yoki "guest" — suhbat shu odamniki */
@@ -96,10 +101,21 @@ export function StartChat({
   fromHome?: boolean;
   /** ?h=… (post=1 bilan) — mehmonning kirishdan oldingi e'loni serverda (0106): boshqa brauzerda ham qaytadi */
   handoff?: string | null;
+  /**
+   * ?start=… — server oldindan tayyorlagan birinchi qadam (bo'sh forma va ommabop kasblar): sahifa ochilishi bilan savol va
+   * ro'yxat ko'rinadi (skriptlar yuklanguncha ham), keyin serverga so'rovsiz davom etadi (tezlik, 2026-12-12)
+   */
+  startPreset?: { form: QuickForm; professions: ChatProfession[] } | null;
+  /** ?post=new — xuddi shunday: bo'sh e'lon formasi va kasblar (birinchi savol — sahifa bilan birga) */
+  postPreset?: { form: PostForm; professions: ChatProfession[] } | null;
 }) {
   const { t } = useT();
   const chat = useGuidedChat(mode, owner);
   const sent = useRef(false);
+  const professionsSeed = useMemo(
+    () => ({ ...(postPreset ? { jobs: postPreset.professions } : {}), ...(startPreset && initialStart ? { [initialStart]: startPreset.professions } : {}) }),
+    [startPreset, postPreset, initialStart],
+  );
   useEffect(() => {
     if (!chat.ready || sent.current || (!initialQuery && !initialStart && post !== "offer")) return;
     sent.current = true;
@@ -109,18 +125,18 @@ export function StartChat({
     if (fromHome) chat.clear();
     const place = initialRegion ? home?.places.find((p) => p.value === initialRegion) : undefined;
     if (post === "offer") chat.offerPost(t("easy.guided.home.post"));
-    else if (initialStart) chat.start(initialStart, t(initialStart === "jobs" ? "easy.guided.start_jobs" : "easy.guided.start_workers"), place);
+    else if (initialStart) chat.start(initialStart, t(initialStart === "jobs" ? "easy.guided.start_jobs" : "easy.guided.start_workers"), place, startPreset?.form);
     else if (place) chat.find(initialQuery, place);
     else chat.ask(initialQuery);
-  }, [chat, initialQuery, initialRegion, initialStart, fromHome, post, home, t]);
+  }, [chat, initialQuery, initialRegion, initialStart, fromHome, post, home, t, startPreset]);
   const posted = useRef(false);
   useEffect(() => {
     if (!chat.ready || posted.current || (post !== "resume" && post !== "new")) return;
     posted.current = true;
     window.history.replaceState(null, "", window.location.pathname);
     if (post === "resume") chat.resumePost(handoff);
-    else chat.beginPost("", t("easy.guided.post_new_you"));
-  }, [chat, post, handoff, t]);
+    else chat.beginPost("", t("easy.guided.post_new_you"), postPreset?.form);
+  }, [chat, post, handoff, t, postPreset]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const who = mode === "employer" ? "employer" : mode === "worker" ? "worker" : "guest";
   // ko'rsatma — har savolga mos (ega, 2026-11-22: "telefon so'raganda «Masalan: men oshpazman» nima bu — har so'rovda o'zgarsin")
@@ -130,6 +146,29 @@ export function StartChat({
   const empty = !chat.msgs.length;
   // manzil bilan kelgan amal (bosh sahifadan qidiruv/tugma, ?q=, ?post=) bajarilguncha — bosh ekran bir lahza ham ko'rinmasin
   const booting = empty && !!(initialQuery || initialStart || post);
+  // ?start=… — skriptlar yuklanguncha ham birinchi qadam (siz: «Ish qidiryapman», savol va kasblar ro'yxati) serverda chiziladi;
+  // tayyor bo'lgach xuddi shu ko'rinishdagi haqiqiy suhbat animatsiyasiz o'rnini egallaydi (LCP: 4.4 s → sahifa bilan birga)
+  // oldindan chizilgan xabarlar vaqti: soat ham chiqsin — haqiqiy xabar bilan o'lchami bir xil (aks holda LCP keyin qayta yoziladi)
+  const [bootAt] = useState(() => Date.now());
+  const preview: Msg[] | null = (() => {
+    if (!booting || initialQuery) return null;
+    if (initialStart && startPreset && !post)
+      return [
+        { id: -2, you: t(initialStart === "jobs" ? "easy.guided.start_jobs" : "easy.guided.start_workers"), still: true, at: bootAt },
+        { id: -1, ai: { kind: "ask", ask: "profession", mode: initialStart }, still: true, at: bootAt },
+      ];
+    // ?post=new — e'lonning birinchi savoli (odatda «Kasbingiz qanday?» va kasblar)
+    if (post === "new" && postPreset) {
+      const d = postDraftFromForm(postPreset.form);
+      const a = nextPostAsk(d);
+      if (!a) return null;
+      return [
+        { id: -2, you: t("easy.guided.post_new_you"), still: true, at: bootAt },
+        { id: -1, ai: { kind: "post-ask", ask: a, intro: true, ...(a === "post_region" ? { options: d.regions } : {}) }, still: true, at: bootAt },
+      ];
+    }
+    return null;
+  })();
   const act: HomeActions = {
     pending: chat.pending,
     find: (q, place) => chat.find(q, place),
@@ -140,22 +179,31 @@ export function StartChat({
 
   return (
     <ImageEnabled.Provider value={imageEnabled}>
+      <InitialProfessions.Provider value={professionsSeed}>
       {/* bosh ekran kompyuterda kengroq (ega, 2026-11-23: "sahifa juda tor"); suhbat — o'qish uchun tor ustunda */}
       <div
         className={cn(
           "flex min-h-[calc(100dvh-var(--tabbar-height)-4rem)] flex-col",
           // .container-narrow (utilities qatlami) lg:max-w-* ni bosib ketadi — bosh ekranda kenglik shu yerda to'liq beriladi
-          empty && home ? HOME_WIDTH : "container-narrow",
+          empty && home && !preview ? HOME_WIDTH : "container-narrow",
         )}
         data-start-chat
         data-chat-mode={mode ?? "guest"}
       >
-        {booting ? (
+        {preview || (!booting && !empty) ? (
+          // suhbat; ?start=… / ?post=new da skriptlar yuklanguncha — server oldindan chizgan birinchi qadam (preview). Ikkalasi
+          // bitta joyda va bir xil kalitlar bilan: tayyor bo'lgach DOM qayta yaratilmaydi (ekranda hech narsa sakramaydi)
+          <div className="chat-soft-bg flex-1 py-6" data-chat-preview={preview ? "" : undefined}>
+            {/* suhbat paytida sarlavha ko'rinmaydi (joy suhbatga), lekin sahifaning nomi sifatida qoladi */}
+            <h1 className="sr-only">{t(home ? "easy.guided.home.title" : "easy.guided.hello")}</h1>
+            <Thread chat={preview ? { ...chat, msgs: preview, pending: false } : chat} />
+          </div>
+        ) : booting ? (
           <div className="flex flex-1 items-center justify-center py-16" role="status" aria-live="polite" data-chat-booting>
             <Loader2 className="size-7 animate-spin text-muted-foreground" aria-hidden />
             <span className="sr-only">{t("common.labels.loading")}</span>
           </div>
-        ) : empty && home ? (
+        ) : home ? (
           <HomeStart
             act={act}
             mode={home.mode}
@@ -171,7 +219,7 @@ export function StartChat({
               </Suspense>
             }
           />
-        ) : empty ? (
+        ) : (
           // bo'sh holat: video-tushuntirish, sarlavha va ikki katta tugma (ketma-ketlik shu yerdan boshlanadi)
           <div className="flex flex-1 flex-col gap-4 py-4" data-guided-empty>
             {/* zaxira holat (bosh ekran ma'lumoti o'qilmadi): bosh ekrandagidek — birinchi marta ham kichik tugma (2026-11-30) */}
@@ -179,20 +227,15 @@ export function StartChat({
             <h1 className="mx-auto mt-1 max-w-xs text-center text-2xl font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere] sm:max-w-md sm:text-3xl">{t("easy.guided.hello")}</h1>
             <RoleStart chat={chat} onPick={chat.start} />
           </div>
-        ) : (
-          <div className="chat-soft-bg flex-1 py-6">
-            {/* suhbat paytida sarlavha ko'rinmaydi (joy suhbatga), lekin sahifaning nomi sifatida qoladi */}
-            <h1 className="sr-only">{t(home ? "easy.guided.home.title" : "easy.guided.hello")}</h1>
-            <Thread chat={chat} />
-          </div>
         )}
 
         {/* yozish maydoni pastda yopishgan; klaviatura ochilganda pastki menyu yashiriladi (globals.css: .chat-composer) */}
         {/* bosh ekranda yozish o'rnini qidiruv qatori egallaydi (ikkita matn maydoni bo'lmasin); suhbat boshlangach — shu */}
-        <div className={cn("chat-composer sticky z-10 -mx-1 bg-background px-1 pb-2 pt-2", empty && home && "hidden")} data-tour="composer">
+        <div className={cn("chat-composer sticky z-10 -mx-1 bg-background px-1 pb-2 pt-2", empty && home && !preview && "hidden")} data-tour="composer">
           <AiPromptBox chat={chat} id="start-chat-text" inputRef={inputRef} note={false} placeholder={placeholder} action={action} inputMode={chat.awaiting === "post_phone" ? "tel" : chat.awaiting === "post_age" ? "numeric" : undefined} />
         </div>
       </div>
+      </InitialProfessions.Provider>
     </ImageEnabled.Provider>
   );
 }
@@ -220,10 +263,11 @@ function Thread({ chat }: { chat: GuidedChat }) {
         </button>
       </div>
       <ol className="space-y-4" aria-live="polite" aria-busy={chat.pending}>
-        {chat.msgs.map((m) => (
-          <li key={m.id} ref={m.id === last?.id ? lastRef : undefined} className="scroll-mt-16 scroll-mb-40">
+        {chat.msgs.map((m, i) => (
+          // oldindan chizilgan (still) xabarlar — tartib raqami bilan: haqiqiysi o'sha DOM'ni oladi, qayta chizilmaydi
+          <li key={m.still ? `still-${i}` : m.id} ref={m.id === last?.id ? lastRef : undefined} className="scroll-mt-16 scroll-mb-40">
             {m.you !== undefined ? (
-              <div className="ai-bubble-in flex justify-end">
+              <div className={cn("flex justify-end", !m.still && "ai-bubble-in")}>
                 {/* Telegram kabi: o'ngda, pastki o'ng burchakda dumcha (globals.css .bubble-out), ichida vaqt */}
                 <div className="bubble-out max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2 text-base text-primary-foreground shadow-sm [overflow-wrap:anywhere]">
                   {/* vaqt matndan tashqarida (data-ai-you — faqat yozilgani) */}
@@ -236,7 +280,9 @@ function Thread({ chat }: { chat: GuidedChat }) {
               </div>
             ) : m.ai ? (
               <MsgTime.Provider value={m.at}>
-                <Answer msg={m} part={m.ai} chat={chat} latest={m.id === last?.id} />
+                <MsgStill.Provider value={!!m.still}>
+                  <Answer msg={m} part={m.ai} chat={chat} latest={m.id === last?.id} />
+                </MsgStill.Provider>
               </MsgTime.Provider>
             ) : null}
           </li>
@@ -248,11 +294,14 @@ function Thread({ chat }: { chat: GuidedChat }) {
 
 /** Pufakchadagi vaqt (Telegram kabi): xabar qachon yaratilgani — Thread har xabar uchun beradi */
 const MsgTime = createContext<number | undefined>(undefined);
+/** xabar animatsiyasiz (Msg.still) */
+const MsgStill = createContext(false);
 
 function Clock({ at, onPrimary = false }: { at: number | undefined; onPrimary?: boolean }) {
   const { locale } = useT();
   if (!at) return null;
-  const text = new Date(at).toLocaleTimeString(locale === "en" ? "en-GB" : locale === "ru" ? "ru-RU" : "uz-UZ", { hour: "2-digit", minute: "2-digit", hour12: false });
+  // Toshkent vaqti: server oldindan chizgani va brauzerdagisi bir xil chiqadi
+  const text = new Date(at).toLocaleTimeString(locale === "en" ? "en-GB" : locale === "ru" ? "ru-RU" : "uz-UZ", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Tashkent" });
   return (
     <span
       suppressHydrationWarning
@@ -271,8 +320,9 @@ function Clock({ at, onPrimary = false }: { at: number | undefined; onPrimary?: 
  */
 function Ai({ children, busy = false, kind }: { children: ReactNode; busy?: boolean; kind: string }) {
   const { t } = useT();
+  const still = useContext(MsgStill);
   return (
-    <div className="ai-bubble-in space-y-3" data-guided-ai={kind} data-busy={busy || undefined}>
+    <div className={cn("space-y-3", !still && "ai-bubble-in")} data-guided-ai={kind} data-busy={busy || undefined}>
       <span className="sr-only">{t("easy.finder.assistant_title")}: </span>
       {children}
     </div>

@@ -20,22 +20,31 @@ const host = new URL(app).hostname;
 const db = new pg.Client({ connectionString: stack.db });
 await db.connect();
 const { rows } = await db.query("select id from public.profession_nodes where name_uz = 'Buxgalter' and selectable limit 1");
-// e'lon sahifasi (R-F): eng yangi faol vakansiya; bazada bo'lmasa — o'lchanmaydi
+// e'lon sahifasi (R-F): eng yangi faol vakansiya; bazada bo'lmasa — o'lchanmaydi (to'ldirish: node e2e/perf/seed.mjs up)
 const { rows: vac } = await db.query("select slug from public.vacancies where status = 'active' order by published_at desc nulls last limit 1");
+const { rows: wrk } = await db.query("select id from public.worker_profiles where is_public and onboarding_completed_at is not null order by created_at desc limit 1");
 await db.end();
 
-const ROUTES = [
-  { name: "home", url: "/", tap: "main a[href^='/search']:visible" },
-  { name: "search-start", url: "/search", tap: "main a[href*='mode=']:visible" },
-  { name: "search-results", url: `/search?mode=jobs&p=${rows[0].id}&region=all`, tap: null },
-  // E1 dan keyin rejimsiz mehmonga avval "ish izlayapsizmi?" savoli chiqadi — formaning o'zi o'lchanishi uchun rejim beriladi
-  { name: "post-worker", url: "/post/worker", mode: "worker", tap: "main input:visible" },
-  { name: "auth", url: "/auth", tap: null },
-  { name: "cabinet", url: "/cabinet", user: "7e2e0000-0000-4000-8000-000000000001", tap: null },
-  // R-F: ish beruvchi bosh sahifasi (mehmon) va e'lon sahifasi
-  { name: "home-employer", url: "/", mode: "employer", tap: null },
+const WORKER = "7e2e0000-0000-4000-8000-000000000001";
+// 2026-12-12: hozirgi asosiy ekranlar (bosh sahifa → chat → ro'yxatlar → e'lon → kabinet); tap — sahifa tayyor bo'lgach bitta bosish
+const ALL = [
+  { name: "home", url: "/", tap: "[data-guided-start='jobs']:visible" },
+  { name: "chat-jobs", url: "/chat?start=jobs&from=home", mode: "worker", tap: "[data-guided-prof]:visible" },
+  { name: "jobs-list", url: "/jobs", tap: null },
   ...(vac[0] ? [{ name: "vacancy", url: `/jobs/${vac[0].slug}`, tap: null }] : []),
+  { name: "workers-list", url: "/workers", mode: "employer", tap: null },
+  ...(wrk[0] ? [{ name: "worker", url: `/workers/${wrk[0].id}`, mode: "employer", tap: null }] : []),
+  { name: "search-results", url: `/search?mode=jobs&p=${rows[0].id}&region=all`, tap: null },
+  { name: "post-worker-chat", url: "/chat?post=new", mode: "worker", tap: null },
+  { name: "auth", url: "/auth", tap: null },
+  { name: "cabinet", url: "/cabinet", user: WORKER, tap: null },
+  { name: "my-listings", url: "/cabinet/elonlar", user: WORKER, mode: "worker", tap: null },
+  { name: "notifications", url: "/notifications", user: WORKER, tap: null },
+  { name: "chat-logged", url: "/chat?start=jobs&from=home", user: WORKER, mode: "worker", tap: "[data-guided-prof]:visible" },
 ];
+// LAB_ONLY=home,chat-jobs — faqat shular
+const only = process.env.LAB_ONLY?.split(",").filter(Boolean);
+const ROUTES = only ? ALL.filter((r) => only.includes(r.name)) : ALL;
 
 const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -110,4 +119,4 @@ for (const r of ROUTES) {
   console.log(JSON.stringify(row));
 }
 await browser.close();
-fs.writeFileSync(path.join(dir, "../.stack/perf.json"), JSON.stringify({ at: new Date().toISOString(), app, conditions: "390×844 DPR3, 150ms RTT, 1.6 Mbit/s, CPU 4×, local production build, service worker blocked", rows: out }, null, 2));
+fs.writeFileSync(path.join(dir, `../.stack/${process.env.LAB_OUT ?? "perf"}.json`), JSON.stringify({ at: new Date().toISOString(), app, conditions: "390×844 DPR3, 150ms RTT, 1.6 Mbit/s, CPU 4×, local production build, service worker blocked", rows: out }, null, 2));
