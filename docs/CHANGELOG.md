@@ -10,6 +10,18 @@ tugma qo'sh».
 - Profili yopiq nomzodda faqat «Batafsil». Ommaviy tanlash rejimida tugmalar yo'q (karta tanlaydi).
 - Analitika: `applicant_open` (to: contact | details) — tugmalar ishlatilyaptimi, ko'rish uchun.
 - Matnlar 4 tilda (uz, oz, ru, en). Test: e2e `applications.spec.ts` (mobil: tugmalar, rang, `#contact` ga o'tish).
+## 2026-12-12 — Android ilova: logotip ekrani darhol yo'qoladi
+
+Ega (ilova ochilishidagi logotip ekrani skrinshoti): «boshida kirishda shu oyna turmasin, srazi 1 sekundda kirsin ilovaga».
+
+- Ilova logotip ekranini sahifa birinchi marta chizilguncha ushlab turadi. Ilovaning boshlang'ich manzili `/?app=android`
+  esa kirish tekshiruvi, rejim va bosh ekran ma'lumotlari tayyor bo'lguncha birinchi baytni bermasdi.
+- Endi aynan shu manzilga proxy hech narsa kutmasdan ~1 KB HTML qaytaradi: fon + sarlavha/kartalar skeleti darhol chiziladi
+  (logotip ekrani shu zahoti yo'qoladi), sahifa yuklanib bir kadr chizilgach o'zi `/` ga o'tadi (`location.replace` —
+  «orqaga» bilan qaytilmaydi; boshqa parametrlar, masalan utm, saqlanadi). Ilova belgisi (`ib_app`) shu javobda qo'yiladi.
+  Foydalanuvchi ma'lumoti yo'q, kesh yo'q (`no-store`), `noindex`.
+- Ilovani qayta yig'ish (AAB) shart emas. Logotip ekranining o'zini (rangi, davomiyligi) o'zgartirish — faqat yangi AAB bilan.
+- Testlar: `src/lib/app-launch.test.ts`, e2e `app-launch.spec.ts`.
 
 ## 2026-12-12 — «Qanday ishchi kerak?» / «Kasbingiz qanday?»: ro'yxat ko'rinishi
 
