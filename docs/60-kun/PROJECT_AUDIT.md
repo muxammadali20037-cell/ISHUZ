@@ -17,7 +17,7 @@ Darajalar: **Kritik** — daromad yoki foydalanuvchini hozir to'xtatadi · **Yuq
 | Kirish | Telegram (bot kodi, Mini App initData), telefon; admin — email + parol + autentifikator | |
 | To'lov | Payme Merchant API (sandbox va Payme sinovi o'tdi), Click SHOP API (kod bor, merchant yo'q) | `billing_enabled = false` |
 | Tarqatish | Sayt (PWA), Telegram Mini App, Android TWA (Play — yopiq test) | |
-| CI | Lint, typecheck, 1 480 unit test, SQL+RLS testlari, Playwright E2E, sir skaneri, shifrlangan kunlik zaxira | `main` — yashil |
+| CI | Lint, typecheck, ~1 500 unit test, SQL+RLS testlari, Playwright E2E, sir skaneri, shifrlangan kunlik zaxira | `main` — yashil |
 
 Xulosa: stek to'g'ri tanlangan, qayta yozish kerak emas. Muammo texnikada emas — bozorning bir tomoni bo'sh.
 
@@ -60,8 +60,8 @@ ochadi) bugungi oqim bilan oyiga ~24 ochish beradi: 10 000 so'mdan — **~240 00
 
 ## 4. Xavfsizlik (qisqa — batafsil `SECURITY_AUDIT.md`)
 
-Kritik topilma yo'q. Advisor: 0 ERROR. 25 ta `admin_*` funksiyani tekshirdim — kirgan foydalanuvchi chaqira oladiganlarining
-hammasi ichida admin huquqini so'raydi, anonim chaqira olmaydi.
+Kritik topilma yo'q. Advisor: 0 ERROR. 26 ta `admin_*` funksiyani tekshirdim: 25 tasini kirgan foydalanuvchi chaqira oladi va
+hammasi ichida admin huquqini so'raydi; anonim birortasini chaqira olmaydi.
 
 ## 5. UX/dizayn
 

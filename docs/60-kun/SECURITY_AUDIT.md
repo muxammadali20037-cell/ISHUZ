@@ -8,7 +8,7 @@ Avvalgi to'liq hisobotlar: `docs/SECURITY_AUDIT.md`, `docs/THREAT_MODEL.md`, `do
 | Daraja | Topilma | Tafsilot | Qaror |
 |---|---|---|---|
 | — | Advisor ERROR | 0 ta | — |
-| O'rta | `SECURITY DEFINER` funksiyalar anonim (58) va kirgan foydalanuvchi (172) uchun ochiq | 25 ta `admin_*` funksiya tekshirildi: kirgan foydalanuvchi chaqira oladiganlarining hammasi ichida `is_admin`/`has_admin_permission` ni tekshiradi; anonimga yopiq. Qolganlari — ommaviy qidiruv va o'z ma'lumotiga ishlaydigan funksiyalar | Har yangi funksiya uchun CI'dagi SQL/RLS testlari davom etadi; 30-kungacha qolgan funksiyalarni ham shu skript bilan ko'rib chiqish |
+| O'rta | `SECURITY DEFINER` funksiyalar anonim (58) va kirgan foydalanuvchi (172) uchun ochiq | 26 ta `admin_*` funksiya tekshirildi: 25 tasini kirgan foydalanuvchi chaqira oladi, hammasi ichida `is_admin`/`has_admin_permission` ni tekshiradi; anonimga hammasi yopiq. Qolganlari — ommaviy qidiruv va o'z ma'lumotiga ishlaydigan funksiyalar | Har yangi funksiya uchun CI'dagi SQL/RLS testlari davom etadi; 30-kungacha qolgan funksiyalarni ham shu skript bilan ko'rib chiqish |
 | Past | 2 funksiyada `search_path` belgilanmagan | `normalize_search_text`, `profession_relation` (oddiy, `SECURITY DEFINER` emas) | Keyingi migratsiyada `set search_path = public` |
 | Past | 15 jadvalda RLS yoqilgan, siyosat yo'q | `login_codes`, `rate_limits`, `telegram_updates`, `contact_reveals`… — bu "hammaga yopiq" degani, faqat service role yozadi | Ataylab shunday, o'zgarmaydi |
 | Past | Leaked password protection o'chiq | Faqat admin email kirishiga taalluqli (foydalanuvchilarda parol yo'q) | Supabase → Auth → yoqish (ega, 1 daqiqa) |
