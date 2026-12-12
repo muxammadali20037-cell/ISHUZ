@@ -5,6 +5,8 @@ import { getT } from "@/lib/i18n/server";
 import { getAdminContext } from "@/features/admin/context";
 import { resolvePeriod } from "@/features/admin/period";
 import { SERIES_METRICS, getStatsSeries, getStatsV2 } from "@/features/admin/queries/panel";
+import { getSourceStats } from "@/features/admin/sources.server";
+import { UNKNOWN_SOURCE } from "@/features/admin/sources";
 import { param, type SearchParams } from "@/features/admin/queries/shared";
 import { DailyBarChart } from "@/features/admin/components/charts";
 import { LinkTabs } from "@/features/admin/components/link-tabs";
@@ -43,7 +45,8 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
   if (!ctx.can("analytics.view")) return <Forbidden perm="analytics.view" />;
   const sp = await searchParams;
   const period = resolvePeriod(param(sp, "period"), param(sp, "from"), param(sp, "to"));
-  const [{ stats, error }, series] = await Promise.all([getStatsV2(period.from, period.to), getStatsSeries(period.from, period.to)]);
+  const [{ stats, error }, series, sources] = await Promise.all([getStatsV2(period.from, period.to), getStatsSeries(period.from, period.to), getSourceStats(period.from, period.to)]);
+  const sourceLabel = (src: string) => (src === "direct" ? t("admin.analytics.sources.direct") : src === UNKNOWN_SOURCE ? t("admin.analytics.sources.unknown") : src);
   const q = (k: string) => (k === "custom" ? `${BASE}?period=custom&from=${period.fromDay}&to=${period.toDay}` : k === "30" ? BASE : `${BASE}?period=${k}`);
   const exportHref = (kind: "series" | "summary") => `${BASE}/export?kind=${kind}&period=custom&from=${period.fromDay}&to=${period.toDay}`;
   const name = (r: { name_uz: string; name_ru: string }) => (locale === "ru" ? r.name_ru : r.name_uz);
@@ -86,7 +89,43 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
           </Button>
         </form>
       </div>
-      <QueryError message={error ?? series.error} />
+      <QueryError message={error ?? series.error ?? sources.error} />
+
+      <section>
+        <h2 className="mb-1 text-base font-semibold">{t("admin.analytics.sources.title")}</h2>
+        <p className="mb-3 text-sm text-muted-foreground [overflow-wrap:anywhere]">{t("admin.analytics.sources.note")}</p>
+        {sources.rows.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-sm">
+              <thead className="text-left text-xs text-muted-foreground">
+                <tr>
+                  <th className="py-1">{t("admin.analytics.sources.col_source")}</th>
+                  <th className="py-1 text-right">{t("admin.analytics.sources.col_visitors")}</th>
+                  <th className="py-1 text-right">{t("admin.analytics.sources.col_sessions")}</th>
+                  <th className="py-1 text-right">{t("admin.analytics.sources.col_posts")}</th>
+                  <th className="py-1 text-right">{t("admin.analytics.sources.col_applications")}</th>
+                  <th className="py-1 text-right">{t("admin.analytics.sources.col_employers")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sources.rows.map((r) => (
+                  <tr key={r.src} className="border-t border-border">
+                    <td className="py-1.5 [overflow-wrap:anywhere]">{sourceLabel(r.src)}</td>
+                    <td className="py-1.5 text-right tabular font-semibold">{num(r.visitors)}</td>
+                    <td className="py-1.5 text-right tabular">{num(r.sessions)}</td>
+                    <td className="py-1.5 text-right tabular">{num(r.posts)}</td>
+                    <td className="py-1.5 text-right tabular">{num(r.applications)}</td>
+                    <td className="py-1.5 text-right tabular">{num(r.employers)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">{t("admin.analytics.sources.empty")}</p>
+        )}
+        {sources.capped ? <p className="mt-2 text-xs text-muted-foreground">{t("admin.analytics.sources.capped")}</p> : null}
+      </section>
 
       {stats ? (
         <>

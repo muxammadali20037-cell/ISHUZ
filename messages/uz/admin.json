@@ -214,7 +214,21 @@
       "tg_sent": "Telegram yetkazildi",
       "outcomes": "Ish/ishchi topildi"
     },
-    "honesty": "Barcha raqamlar bazadagi haqiqiy hodisalardan. Qidiruv so'zlari tahlili:"
+    "honesty": "Barcha raqamlar bazadagi haqiqiy hodisalardan. Qidiruv so'zlari tahlili:",
+    "sources": {
+      "title": "Trafik manbalari",
+      "note": "Odamlar qayerdan keldi. Telegram va Instagram havolalariga ?utm_source=telegram&utm_campaign=kanal kabi belgi qo'shing — aks holda ular ko'pincha «To'g'ridan-to'g'ri» bo'lib ko'rinadi. Konversiyalar oxirgi tashqi manbaga yoziladi (90 kun).",
+      "col_source": "Manba",
+      "col_visitors": "Tashrifchilar",
+      "col_sessions": "Kirishlar",
+      "col_posts": "E'lon joyladi",
+      "col_applications": "Ariza",
+      "col_employers": "Ish beruvchi",
+      "direct": "To'g'ridan-to'g'ri",
+      "unknown": "Belgilanmagan (o'lchovdan oldin)",
+      "empty": "Hali ma'lumot yo'q — manbalar o'lchovi shu yangilanishdan boshlanadi.",
+      "capped": "Hodisalar ko'p — raqamlar kamida shuncha."
+    }
   },
   "users": {
     "title": "Foydalanuvchilar",
