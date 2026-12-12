@@ -1,5 +1,26 @@
 # O'zgarishlar jurnali
 
+## 2026-12-12 — Chat: bir bosishda yuboriladi, ortiqcha qidiruv yo'q, mayin uslub, pastki menyuda faqat ochiq bo'lim rangli
+
+Ega (skrinshot va namuna rasmi): «2 ta qidiruv oynasi bor — tepadagini olib tashla, pastdagini Claude'dagidek 1 marta bossa
+ketadigan qil, 2 marta bosyapman», «rang, dizayn, uslub xuddi shunaqa mayin bo'lsin», «pastdagi tugmalar — qaysi oynaga
+o'tilsa, rangi o'zgarsin».
+
+- **Bir bosishda yuborish.** Sabab: telefonda yuborish tugmasi bosilishi bilan yozish maydoni fokusni yo'qotardi →
+  klaviatura yopilib, pastki menyu qaytib chiqardi → yozish qutisi sakrardi va bosish yo'qolardi. Endi tugma bosilganda
+  fokus maydonda qoladi (`pointerdown`/`mousedown` → `preventDefault`), yuborilgach telefonda klaviatura o'zi yopiladi.
+- **Kasb savolidagi ikkinchi qidiruv maydoni olib tashlandi** (ro'yxat ostidagi «Qidirish: masalan, sotuvchi»): kasb
+  pastdagi yozish maydoniga yoziladi. E'lon berishdagi tanlovlarda qidiruv qoldi.
+- **Mayin uslub:** ro'yxat — oq karta, yumshoq soya, har qator alohida yumaloq, boshida kategoriya belgisi (rangli fon);
+  «Hammasini ko'rish» — och ko'k qator; yordamchi belgisi — sayt logotipi; savol pufakchasi oq, soyali; foydalanuvchi
+  pufakchasi yonida belgi; suhbat orqasida yuqorida och ko'k dog'lar; yozish qutisi yumaloq, yuborish — qog'oz samolyot.
+  Sarlavhada telefonda ham nom va qisqa shior (footer'dagi «Ish va ishchi topish oson.»), xabarlar va qo'ng'iroqcha —
+  yumaloq tugmalar.
+- **Pastki menyu:** faqat ochiq bo'lim rangli (ko'k plita, ko'k nom, ostida chiziq); oldin «Qidiruv» doim ko'k turardi.
+  Menyu tepasi yumaloq, yumshoq soya.
+- Testlar: e2e `chat-composer-touch.spec.ts` (sensorli ekran: bir bosish, fokus yuborilgandan keyin yo'qoladi),
+  `chat-flow.spec.ts` yangilandi; tegishli 190 ta e2e va barcha unit testlar yashil.
+
 ## 2026-12-12 — Bo'sh qidiruvda mehmonga «Xabar olish»; vakansiya savollari o'lchanadi
 
 Ega: «ilovani yanada soddalashtirish, odamlarni olib qolishimiz kerak». O'lchov (prod, 7 kun): ish qidiruvlarining 77 % i

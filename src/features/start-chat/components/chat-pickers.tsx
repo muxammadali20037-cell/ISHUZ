@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, ChevronUp, Loader2, MapPin, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, LayoutGrid, Loader2, MapPin, Search } from "lucide-react";
+import { CategoryIcon } from "@/components/shared/category-icon";
 import { useT } from "@/lib/i18n/client";
 import { latinToCyrillic } from "@/lib/i18n/translit";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,8 @@ export interface PickItem {
   onClick: () => void;
   /** guruh sarlavhasi ("Chet tillari") — "Hammasi" ochilganda shu bo'yicha guruhlanadi */
   group?: string | null;
+  /** qator boshidagi belgi (ro'yxat ko'rinishi) — kasb kategoriyasi */
+  icon?: ReactNode;
 }
 
 const FIRST = 3;
@@ -64,25 +67,42 @@ function Row({ items, icon, attr }: { items: PickItem[]; icon?: ReactNode; attr:
  * Ro'yxat ko'rinishi (ega, 2026-12-12: "oldingisi tursin, tuzilishi o'zgarsin" → "Ro'yxat, bir ustun"): har tanlov alohida
  * qator, o'ngda strelka, oralarida ingichka chiziq; oxirgi qator — "Hammasini ko'rish" (bo'lsa).
  */
+/** ro'yxatdagi belgilar foni — mayin, navbat bilan (ega, 2026-12-12 namunasi: har qatorda o'z rangli belgisi) */
+const ROW_TONES = [
+  "bg-primary-soft text-primary-ink",
+  "bg-success-soft text-success",
+  "bg-highlight-soft text-highlight-soft-foreground",
+  "bg-info-soft text-info",
+  "bg-warning-soft text-warning-foreground",
+];
+
 function ListRows({ items, attr, icon, tail }: { items: PickItem[]; attr: string; icon?: ReactNode; tail?: ReactNode }) {
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border-strong bg-card shadow-sm" data-choice-list {...{ [`data-${attr}s`]: "" }}>
-      {items.map((it) => (
-        <li key={it.key}>
-          <button
-            type="button"
-            onClick={it.onClick}
-            className="press flex min-h-13 w-full items-center gap-2.5 px-4 py-3 text-left text-base font-semibold text-foreground hover:bg-primary-soft/40"
-            {...{ [`data-${attr}`]: it.key }}
-          >
-            {icon}
-            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{it.label}</span>
-            <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-          </button>
-        </li>
-      ))}
-      {tail ? <li>{tail}</li> : null}
-    </ul>
+    // ega (2026-12-12, namuna rasmi): "mayin" — oq karta, yumshoq soya; har tanlov alohida yumaloq qator, boshida rangli belgi
+    // telefonda karta yordamchi belgisi ostidan boshlanadi (namunadagidek keng) — «Hammasini ko'rish · 30 ta» bir qatorga sig'adi
+    <div className="-ml-11 rounded-2xl bg-card p-2.5 shadow-md ring-1 ring-border/60 sm:ml-0" data-choice-card>
+      <ul className="space-y-2" data-choice-list {...{ [`data-${attr}s`]: "" }}>
+        {items.map((it, i) => (
+          <li key={it.key}>
+            <button
+              type="button"
+              onClick={it.onClick}
+              className="press flex min-h-14 w-full items-center gap-3 rounded-xl border border-border/80 bg-card px-3 py-2.5 text-left text-base font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary-soft/40"
+              {...{ [`data-${attr}`]: it.key }}
+            >
+              {it.icon ?? icon ? (
+                <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", ROW_TONES[i % ROW_TONES.length])} aria-hidden>
+                  {it.icon ?? icon}
+                </span>
+              ) : null}
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{it.label}</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+            </button>
+          </li>
+        ))}
+        {tail ? <li>{tail}</li> : null}
+      </ul>
+    </div>
   );
 }
 
@@ -100,6 +120,7 @@ export function ChoicePicker({
   remote,
   featured,
   list = false,
+  search = true,
 }: {
   items: PickItem[];
   attr: string;
@@ -112,6 +133,11 @@ export function ChoicePicker({
   featured?: PickItem[];
   /** ro'yxat ko'rinishi: bir ustun, har biri alohida qator (2026-12-12) */
   list?: boolean;
+  /**
+   * ro'yxat ostidagi qidiruv maydoni. Ega (2026-12-12): "2 ta qidiruv oynasi bor — tepadagini olib tashla": pastdagi yozish
+   * maydoni ("Kasbni yozing…") o'zi kasbni tushunadi, ikkinchi maydon chalg'itadi — qidiruv chatidagi kasb savolida yo'q.
+   */
+  search?: boolean;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -161,12 +187,17 @@ export function ChoicePicker({
       onClick={() => setOpen((v) => !v)}
       aria-expanded={open}
       className={cn(
-        "press flex w-full items-center justify-between gap-2 text-primary-ink hover:bg-primary-soft/40",
-        inList ? "min-h-13 px-4 py-3 text-base font-bold" : "min-h-11 rounded-lg border border-border bg-card px-3.5 text-sm font-bold",
+        "press flex w-full items-center justify-between gap-2 text-primary-ink",
+        inList ? "min-h-14 gap-3 rounded-xl bg-primary-soft px-3 py-2.5 text-base font-bold hover:bg-primary-soft/70" : "min-h-11 rounded-lg border border-border bg-card px-3.5 text-sm font-bold hover:bg-primary-soft/40",
       )}
       data-choice-all
     >
-      <span>{moreText}</span>
+      {inList ? (
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-card text-primary-ink" aria-hidden>
+          <LayoutGrid className="size-5" />
+        </span>
+      ) : null}
+      <span className={inList ? "min-w-0 flex-1 text-left" : undefined}>{moreText}</span>
       {open ? <ChevronUp className={inList ? "size-5" : "size-4"} aria-hidden /> : <ChevronDown className={inList ? "size-5" : "size-4"} aria-hidden />}
     </button>
   );
@@ -184,7 +215,7 @@ export function ChoicePicker({
         ) : (
           <ListRows items={shown} attr={attr} icon={icon} tail={!query && hidden > 0 ? moreBtn(true) : undefined} />
         )}
-      {items.length > FIRST || remote ? (
+      {search && (items.length > FIRST || remote) ? (
           <label className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/20">
             {busy ? <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden /> : <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
             <span className="sr-only">{searchPlaceholder}</span>
@@ -285,7 +316,7 @@ export function ProfessionChoices({
       alive = false;
     };
   }, [mode]);
-  const toItem = (p: ChatProfession): PickItem => ({ key: p.id, label: p.name, onClick: () => onPick(p) });
+  const toItem = (p: ChatProfession): PickItem => ({ key: p.id, label: p.name, onClick: () => onPick(p), icon: asList ? <CategoryIcon name={p.icon} className="size-5" /> : undefined });
   const remote = useMemo(
     () => ({ search: (q: string) => chatProfessions({ mode, q }).then((r) => r.map(toItem)) }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- onPick har renderda yangi; qidiruv faqat rejimga bog'liq
@@ -305,8 +336,9 @@ export function ProfessionChoices({
       attr={attr}
       moreLabel={(n) => t("easy.guided.pick_all", { count: lead ? n - 1 : n })}
       searchPlaceholder={t("easy.guided.pick_search_prof")}
-      remote={remote}
+      remote={asList ? undefined : remote}
       list={asList}
+      search={!asList}
     />
   );
 }

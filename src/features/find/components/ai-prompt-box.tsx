@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type RefObject } from "react";
-import { ArrowUp, Square } from "lucide-react";
+import { SendHorizontal, Square } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { MESSAGE_MAX_CHARS } from "@/features/assistant/types";
@@ -63,9 +63,20 @@ export function AiPromptBox({
   }, [text, ref]);
 
   const send = (value = text) => {
-    if (chat.ask(value)) setText("");
-    else if (!value.trim()) ref.current?.focus();
+    if (chat.ask(value)) {
+      setText("");
+      // telefonda yuborilgach klaviatura yopiladi — javob va tanlov tugmalari to'liq ko'rinadi (keyingi bosish ham bir marta)
+      if (typeof window !== "undefined" && window.matchMedia?.("(hover: none) and (pointer: coarse)").matches) ref.current?.blur();
+    } else if (!value.trim()) ref.current?.focus();
   };
+
+  /**
+   * Ega (2026-12-12): "yuborish tugmasini 2 marta bosyapman — Claude'dagidek 1 marta bossa ketsin". Sabab: telefonda tugma
+   * bosilishi bilan yozish maydoni fokusni yo'qotardi → klaviatura yopilib, pastki menyu qaytib chiqardi → yozish qutisi
+   * (tugma bilan) yuqoriga sakrardi va barmoq qo'yilgan joyda tugma qolmasdi — bosish yo'qolardi. Fokus bosish paytida
+   * maydonda qoladi (sakrash yo'q), yuborilgach o'zimiz yopamiz.
+   */
+  const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -90,7 +101,8 @@ export function AiPromptBox({
       data-state={chat.pending ? "processing" : "idle"}
       data-hydrated={hydrated ? "" : undefined}
     >
-      <div className="flex items-end gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-sm transition-colors focus-within:border-ring">
+      {/* ega (2026-12-12, namuna): mayin — oq yumaloq qobiq, yumshoq soya; yuborish — ko'k doira, qog'oz samolyot */}
+      <div className="flex items-end gap-1.5 rounded-2xl bg-card p-1.5 shadow-md ring-1 ring-border/70 transition-shadow focus-within:ring-2 focus-within:ring-ring/40">
         <label htmlFor={id} className="sr-only">
           {t("easy.finder.label")}
         </label>
@@ -112,13 +124,13 @@ export function AiPromptBox({
         />
         {/* har holatning o'z tugmasi (key): "To'xtatish" bosilganda o'sha tugma "Yuborish"ga aylanib qolmasin */}
         {chat.pending ? (
-          <button key="stop" type="button" onClick={chat.stop} aria-label={t("easy.finder.stop_answer")} className={cn(round, "border border-border bg-card text-foreground hover:bg-secondary")}>
+          <button key="stop" type="button" onPointerDown={keepFocus} onMouseDown={keepFocus} onClick={chat.stop} aria-label={t("easy.finder.stop_answer")} className={cn(round, "border border-border bg-card text-foreground hover:bg-secondary")}>
             <Square className="size-4 fill-current" aria-hidden />
           </button>
         ) : (
-          <button key="send" type="submit" aria-label={t("easy.finder.submit")} className={cn(round, empty ? "bg-secondary text-muted-foreground" : "bg-primary text-primary-foreground hover:bg-primary-hover")}>
-            {/* ega (2026-11-22): "jo'natish belgisi tepaga ildirib tursin, qimirlab" — o'q yengil yuqoriga turtiladi */}
-            <ArrowUp className="send-nudge size-5" aria-hidden />
+          <button key="send" type="submit" onPointerDown={keepFocus} onMouseDown={keepFocus} aria-label={t("easy.finder.submit")} className={cn(round, empty ? "bg-primary-soft text-primary-ink" : "bg-primary text-primary-foreground shadow-glow hover:bg-primary-hover")}>
+            {/* ega (2026-11-22): "jo'natish belgisi … qimirlab" — belgi yengil turtiladi; 2026-12-12 — qog'oz samolyot */}
+            <SendHorizontal className="send-nudge size-5" aria-hidden />
           </button>
         )}
       </div>

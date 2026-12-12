@@ -75,7 +75,8 @@ function BottomNavView({ counts, find: urlFind }: { counts?: Counts; find: strin
   const { path, find } = useNavPlace(urlFind);
   return (
     <nav
-      className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card md:hidden"
+      // ega (2026-12-12, namuna): mayin — tepasi yumaloq, yumshoq soya (globals.css .nav-soft)
+      className="bottom-nav nav-soft fixed inset-x-0 bottom-0 z-40 rounded-t-2xl border-t border-border/60 bg-card md:hidden"
       style={{ paddingBottom: "var(--safe-bottom)" }}
       aria-label={t("common.nav.main_label")}
       data-app-tabs
@@ -84,47 +85,34 @@ function BottomNavView({ counts, find: urlFind }: { counts?: Counts; find: strin
         {appTabs().map((item) => {
           const active = item.match(path, find);
           const badge = item.badgeKey ? counts?.[item.badgeKey] : undefined;
-          if (item === APP_CHAT) {
-            // chat: ko'k pilyula (asosiy amal), menyu ichida — yozuvni to'smaydi
-            return (
-              // min-w-0 + truncate: ruscha va katta shriftda (150%) ham nomlar ekranga sig'adi — menyu yonga surilmaydi
-              <li key={item.key} className="flex min-w-0 flex-1 justify-center">
-                <Link
-                  href={item.href}
-                  prefetch={TAB_PREFETCH}
-                  aria-current={active ? "page" : undefined}
-                  data-track="nav_chat"
-                  data-tour="chat"
-                  data-tab={item.key}
-                  // pilyula doim ko'k (asosiy amal); nomi faqat shu bo'lim ochiq bo'lsa ko'k — qaysi bo'lim faolligi chalkashmasin
-                  className={cn("press flex h-full w-full min-w-0 flex-col items-center justify-center gap-0.5 text-2xs font-semibold", active ? "text-primary-ink" : "text-muted-foreground")}
-                >
-                  <span className={cn("flex h-8 w-12 items-center justify-center rounded-md text-primary-foreground", active ? "bg-primary-hover" : "bg-primary")} aria-hidden>
-                    <item.icon className="size-5" strokeWidth={2.25} />
-                  </span>
-                  <span className="max-w-full truncate tracking-tight">{t(item.labelKey)}</span>
-                </Link>
-              </li>
-            );
-          }
+          const chat = item === APP_CHAT;
           return (
+            // min-w-0 + truncate: ruscha va katta shriftda (150%) ham nomlar ekranga sig'adi — menyu yonga surilmaydi
             <li key={item.key} className="min-w-0 flex-1">
               <Link
                 href={item.href}
                 prefetch={TAB_PREFETCH}
-                data-tour={item.key}
-                data-tab={item.key}
-                className={cn("press relative flex h-full min-w-0 flex-col items-center justify-center gap-0.5 text-2xs font-medium", active ? "text-primary-ink" : "text-muted-foreground hover:text-foreground")}
                 aria-current={active ? "page" : undefined}
+                data-tour={chat ? "chat" : item.key}
+                data-tab={item.key}
+                {...(chat ? { "data-track": "nav_chat" } : {})}
+                // ega (2026-12-12): "qaysi oynaga o'tilsa — o'sha tugmaning rangi o'zgarsin": faqat ochiq bo'lim ko'k
+                // (belgi ko'k plitada, nomi ko'k va ostida chiziq); qolganlari — bir xil kulrang. Oldin «Qidiruv» doim ko'k edi.
+                className={cn(
+                  "press relative flex h-full min-w-0 flex-col items-center justify-center gap-0.5 text-2xs transition-colors",
+                  active ? "font-semibold text-primary-ink" : "font-medium text-muted-foreground hover:text-foreground",
+                )}
               >
-                <span className="flex h-8 items-center" aria-hidden>
+                <span
+                  className={cn("flex h-8 w-12 items-center justify-center rounded-xl transition-colors", active ? "bg-primary text-primary-foreground shadow-sm" : undefined)}
+                  aria-hidden
+                >
                   <item.icon className="size-5" strokeWidth={active ? 2.25 : 1.75} />
                 </span>
                 <span className="max-w-full truncate tracking-tight">{t(item.labelKey)}</span>
-                {/* faol bo'lim ostida ko'k chiziq */}
-                {active ? <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-primary" aria-hidden /> : null}
+                {active ? <span className="absolute inset-x-4 bottom-0.5 h-0.5 rounded-full bg-primary" aria-hidden /> : null}
                 {badge ? (
-                  <span className="absolute left-1/2 top-2 ml-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-2xs font-bold text-destructive-foreground">
+                  <span className="absolute left-1/2 top-1.5 ml-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-2xs font-bold text-destructive-foreground">
                     {badge > 99 ? "99+" : badge}
                   </span>
                 ) : null}

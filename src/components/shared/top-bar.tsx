@@ -83,13 +83,19 @@ export function TopBar({ role, counts, mode = null, user, site = null, menu = nu
             data-bar-name
             className={cn(
               "min-w-0 truncate",
-              session ? "hidden text-lg min-[400px]:inline @max-[22rem]:hidden" : "whitespace-nowrap text-base sm:text-lg @max-[22rem]:hidden",
+              // ega (2026-12-12, namuna): telefonda ham nom ko'rinsin (oldin kirganda faqat 400 px dan) — 360 px dan sig'adi
+              session ? "hidden text-lg min-[360px]:inline @max-[22rem]:hidden" : "whitespace-nowrap text-base sm:text-lg @max-[22rem]:hidden",
               // sayt menyusi (lg–xl): nom o'rniga faqat belgi — to'rt bo'lim va o'ngdagi tugmalar sig'sin
               site && "lg:max-xl:hidden",
             )}
           >
-            <BrandWordmark />
-            {/* shior sarlavhada yo'q (2026-10-31): to'rt bo'limli menyu va "Ish joylashtirish" sig'sin — shior footer'da */}
+            <span className="block truncate leading-tight">
+              <BrandWordmark />
+            </span>
+            {/* shior: telefonda nom ostida kichik (ega, 2026-12-12 namunasi); kompyuterda yo'q (2026-10-31: menyu sig'sin) — footer'dagi bilan bir xil */}
+            <span className="block truncate text-2xs font-medium leading-tight tracking-normal text-muted-foreground md:hidden" data-bar-tagline>
+              {t("common.site.tagline")}
+            </span>
           </span>
         </Link>
         <div className="ml-4 min-w-0 flex-1 max-md:hidden">
@@ -121,7 +127,7 @@ export function TopBar({ role, counts, mode = null, user, site = null, menu = nu
           {session ? (
             <>
               {/* xabarlar — hamma uchun shu yerda (2026-11-20: pastki menyuda "Xabarlar" yo'q — 5 ta asosiy bo'lim) */}
-              <Button asChild variant="ghost" size="icon" className="relative @max-[22rem]:hidden" aria-label={t("common.nav.messages")}>
+              <Button asChild variant="ghost" size="icon" className="relative rounded-full bg-card shadow-sm ring-1 ring-border/60 @max-[22rem]:hidden" aria-label={t("common.nav.messages")}>
                 <Link href="/messages" data-tour="messages">
                   <MessageCircle className="size-5" />
                   {counts?.messages ? (
@@ -138,7 +144,7 @@ export function TopBar({ role, counts, mode = null, user, site = null, menu = nu
                   </Link>
                 </Button>
               ) : null}
-              <Button asChild variant="ghost" size="icon" className="relative" aria-label={t("common.nav.notifications")}>
+              <Button asChild variant="ghost" size="icon" className="relative rounded-full bg-card shadow-sm ring-1 ring-border/60" aria-label={t("common.nav.notifications")}>
                 <Link href="/notifications" data-tour="bell">
                   <Bell className="size-5" />
                   {counts?.notifications ? <span className="absolute right-1 top-1 size-2 rounded-full bg-destructive" /> : null}
