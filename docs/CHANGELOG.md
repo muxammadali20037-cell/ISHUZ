@@ -1,5 +1,14 @@
 # O'zgarishlar jurnali
 
+## 2026-12-12 — Google Jobs: maosh tuzilmasi (Search Console ogohlantirishi)
+
+Search Console: «Вакансии: структурированные данные — Отсутствует поле "maxValue" (в baseSalary.value)» (kritik emas).
+
+- Sabab: "X so'mdan" vakansiyalarda JobPosting `baseSalary.value` da faqat `minValue` bor edi (yarim oraliq).
+- Endi (`src/features/jobs/salary-jsonld.ts`): oraliq → `minValue` + `maxValue`; teng yoki faqat "…dan" → aniq `value`
+  (eng kam summa — ko'paytirib ko'rsatmaydi); faqat "…gacha" → `baseSalary` berilmaydi (quyi chegara noma'lum, `value`
+  qilsak haqiqiydan ko'p ko'rinishi mumkin). Prod'da hozir: 2 ta faol "…dan" vakansiya, "…gacha" yo'q.
+- Saytdagi maosh ko'rinishi o'zgarmadi — faqat Google uchun yashirin ma'lumot. Test: `salary-jsonld.test.ts`.
 ## 2026-12-12 — Nomzodlar ro'yxati: kartada «Bog'lanish» tugmasi
 
 Ega (nomzodlar ro'yxati skrinshoti): «ustiga bossa ochilib bog'lanish ko'rinadi — ko'pchilik ochish kerakligini tushunmayapti,
