@@ -573,10 +573,12 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
               variant={alertHref ? "outline" : "default"}
               className="h-auto min-h-11 w-full whitespace-normal py-2 text-base"
               disabled={chat.pending}
-              onClick={() => chat.beginPost(part.query, t("easy.finder.empty_post_worker"))}
+              // ega (2026-12-12): "mos ish chiqmasa — «…bo'sh ish o'rni yo'q ekan, o'zingiz haqingizda e'lon joylang, ish
+              // beruvchilar siz bilan bog'lanadi» deb «E'lon joylash» tugmasini chiqar"
+              onClick={() => chat.beginPost(part.query, t("easy.guided.post_link"))}
               data-quick-post="worker"
             >
-              <Plus className="size-5" aria-hidden /> {t("easy.finder.empty_post_worker")}
+              <Plus className="size-5" aria-hidden /> {t("easy.guided.post_link")}
             </Button>
           ) : (
             <Button asChild className="h-auto min-h-11 w-full whitespace-normal py-2 text-base" data-quick-post="vacancy">

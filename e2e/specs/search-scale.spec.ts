@@ -273,7 +273,7 @@ test.describe("ish izlovchi: bosh sahifa chatidan oddiy so'zlar bilan", () => {
     const d = await search(page, "Yunusobodda kassir");
     await expect(d.locator("[data-guided-summary]")).toContainText("Kassir");
     await expect(d).toHaveAttribute("data-guided-ai", "none");
-    await expect(d).toContainText("Afsuski, hozircha bunday ish topilmadi.");
+    await expect(d).toContainText("Hozircha bunday bo'sh ish o'rni yo'q ekan.");
     const similar = d.locator("[data-guided-similar]");
     await expect(similar).toContainText("Shunga yaqin ishlar");
     expect(await similar.locator("article").count()).toBeGreaterThan(0);

@@ -122,7 +122,7 @@ test("mehmon uchun «/» — darhol chat (yo'naltirishsiz); /chat ham o'sha", as
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ishingiz shu yerdan boshlanadi!");
 });
 
-test("ish izlovchi: kasb → hudud (tugma) → haqiqiy e'lonlar; topilmasa — «+ O'zingiz haqingizda e'lon qoldiring»", async ({ page, context }) => {
+test("ish izlovchi: kasb → hudud (tugma) → haqiqiy e'lonlar; topilmasa — «bunday bo'sh ish o'rni yo'q ekan» va «+ E'lon joylash»", async ({ page, context }) => {
   await vacancy("Buxgalter", "Buxgalter");
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
@@ -151,9 +151,12 @@ test("ish izlovchi: kasb → hudud (tugma) → haqiqiy e'lonlar; topilmasa — �
   await settled();
   // savolga javob berildi — darhol natija (topilmadi); 2026-12-12: oraliq tanlov yo'q
   await expect(last()).toHaveAttribute("data-guided-ai", "none");
-  // "O'zingiz haqingizda e'lon qoldiring" — shu chatda, qidirilgan so'z bilan boshlanadi (3-bosqich)
+  // ega (2026-12-12): «…bo'sh ish o'rni yo'q ekan» + «O'zingiz haqingizda e'lon joylang — ish beruvchilar siz bilan
+  // bog'lanadi» + «E'lon joylash» — shu chatda, qidirilgan so'z bilan boshlanadi (3-bosqich)
+  await expect(last()).toContainText("Hozircha bunday bo'sh ish o'rni yo'q ekan.");
+  await expect(last()).toContainText("O'zingiz haqingizda e'lon joylang — ish beruvchilar siz bilan bog'lanadi.");
   const post = last().locator("[data-quick-post='worker']");
-  await expect(post).toContainText("O'zingiz haqingizda e'lon qoldiring");
+  await expect(post).toHaveText("E'lon joylash");
   // telefon emulyatsiyasi: yozish maydoni fokusda (klaviatura "ochiq", pastki menyu yashirin) — sichqoncha bosganda fokus
   // ketib, menyu qaytadi va tugma joyidan siljiydi; haqiqiy telefonda bosish tegilgan joyga tushadi. Avval klaviatura yopiladi
   await page.locator("#start-chat-text").blur();

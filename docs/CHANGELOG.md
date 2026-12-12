@@ -1,5 +1,14 @@
 # O'zgarishlar jurnali
 
+## 2026-12-12 — Chat: mos ish topilmasa — «bo'sh ish o'rni yo'q ekan» va «E'lon joylash»
+
+Ega: «mos ish chiqmasa — «hozircha bo'sh ish o'rni yo'q ekan, o'zingiz haqingizda e'lon joylang, ish beruvchilar siz bilan
+bog'lanadi» deb «E'lon joylash» tugmasini chiqar; e'lon bo'lsa — 2 tasi, qolgani «Hammasini ko'rish» orqali, pastda
+«E'lon berish» ham tursin» (ikkinchi qismi #201 da chiqqan).
+
+- Matnlar (uz/oz/ru/en): «Hozircha bunday bo'sh ish o'rni yo'q ekan.» va «O'zingiz haqingizda e'lon joylang — ish
+  beruvchilar siz bilan bog'lanadi.»; tugma — «E'lon joylash» (oldin «O'zingiz haqingizda e'lon qoldiring»).
+
 ## 2026-12-12 — Chat: «Endi nima qilamiz?» o'rniga darhol e'lonlar, «Barchasini ko'rish» va alohida «E'lon berish»
 
 Ega («Endi nima qilamiz?» skrinshoti): «4 tami 2 tami mavjud e'lonni chiqarib, tagiga «Barchasini ko'rish», keyin
