@@ -3,6 +3,7 @@ import type { Enums } from "@/types/database.types";
 import { descriptionToHtml } from "../description";
 import type { VacancyDetail } from "../types";
 import { BRAND } from "@/config/brand";
+import { jobPostingSalary } from "../salary-jsonld";
 
 const EMPLOYMENT: Record<Enums<"employment_type">, string> = {
   full_time: "FULL_TIME",
@@ -63,19 +64,7 @@ export function JobPostingJsonLd({ vacancy: v, privateEmployerLabel }: { vacancy
     },
     jobLocationType: v.is_remote ? "TELECOMMUTE" : undefined,
     applicantLocationRequirements: v.is_remote ? { "@type": "Country", name: "Uzbekistan" } : undefined,
-    baseSalary: hasSalary
-      ? {
-          "@type": "MonetaryAmount",
-          currency: "UZS",
-          value: {
-            "@type": "QuantitativeValue",
-            minValue: v.salary_from ?? undefined,
-            maxValue: v.salary_to ?? undefined,
-            value: v.salary_from && v.salary_to && v.salary_from === v.salary_to ? v.salary_from : undefined,
-            unitText: UNIT[v.salary_type],
-          },
-        }
-      : undefined,
+    baseSalary: hasSalary ? jobPostingSalary(v.salary_from, v.salary_to, UNIT[v.salary_type]) : undefined,
     experienceRequirements:
       v.experience_min_months > 0 ? { "@type": "OccupationalExperienceRequirements", monthsOfExperience: v.experience_min_months } : undefined,
     educationRequirements: v.education_min ? { "@type": "EducationalOccupationalCredential", credentialCategory: EDUCATION[v.education_min] } : undefined,
