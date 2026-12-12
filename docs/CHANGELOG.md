@@ -11,6 +11,10 @@ Ega («Endi nima qilamiz?» skrinshoti): «4 tami 2 tami mavjud e'lonni chiqarib
   (tanlangan kasb va viloyat bilan, oldingi «Endi nima qilamiz?» → e'lon kabi), ish beruvchiga **«Vakansiya joylash»**
   (kasb nomi bilan). Oldin e'lonlar ostida faqat kichik «+ E'lon joylash» yozuvi bor edi.
 - Topilmagan holat o'zgarmadi; ish beruvchi havolasi endi kasb nomi bilan (yozilgan so'z emas).
+- **Telegram kabi ikki tomonlama yozishma** (ega: «ilova ekrani o'rtasida qil, yozishmalar ikki tomonlama bo'lsin, xuddi
+  Telegram kabi»): yordamchi pufakchalari chapda (oq), foydalanuvchiniki o'ngda (ko'k), pastki burchakda dumcha va ichida
+  vaqt (soat:daqiqa); belgilar (avatar) olib tashlandi — kartalar, ro'yxat va tugmalar ekran o'rtasida, to'liq kenglikda
+  (oldin chapdagi belgi ustuni sabab o'ngga surilib turardi). Xabarlarga yaratilgan vaqt (`at`) yoziladi.
 - Testlar: chat-flow, guided-chat, search-scale, search-quality, simple-app, qa-user-pass, layout-overlap, listing-image,
   chat-post yangilandi (oraliq qadam yo'q); `readyStep` — har doim qidiruv.
 

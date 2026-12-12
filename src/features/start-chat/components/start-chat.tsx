@@ -2,11 +2,10 @@
 
 import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, Briefcase, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UserRound, UsersRound } from "lucide-react";
+import { ArrowRight, BellRing, Briefcase, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { BrandMark } from "@/components/shared/brand-mark";
 import { AiPromptBox } from "@/features/find/components/ai-prompt-box";
 import type { DraftImage } from "@/features/listing-image/components/listing-image-draft";
 import { WORKER_NOTE_PRESETS } from "@/features/post/notes";
@@ -224,17 +223,21 @@ function Thread({ chat }: { chat: GuidedChat }) {
         {chat.msgs.map((m) => (
           <li key={m.id} ref={m.id === last?.id ? lastRef : undefined} className="scroll-mt-16 scroll-mb-40">
             {m.you !== undefined ? (
-              <div className="ai-bubble-in flex items-end justify-end gap-2">
-                <p data-ai-you className="max-w-[80%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-base text-primary-foreground shadow-glow [overflow-wrap:anywhere]">
-                  <span className="sr-only">{t("easy.finder.you")}: </span>
-                  {m.you}
-                </p>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-primary-ink shadow-sm ring-1 ring-border/60" aria-hidden>
-                  <UserRound className="size-4.5" />
-                </span>
+              <div className="ai-bubble-in flex justify-end">
+                {/* Telegram kabi: o'ngda, pastki o'ng burchakda dumcha (globals.css .bubble-out), ichida vaqt */}
+                <div className="bubble-out max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2 text-base text-primary-foreground shadow-sm [overflow-wrap:anywhere]">
+                  {/* vaqt matndan tashqarida (data-ai-you — faqat yozilgani) */}
+                  <span data-ai-you>
+                    <span className="sr-only">{t("easy.finder.you")}: </span>
+                    {m.you}
+                  </span>
+                  <Clock at={m.at} onPrimary />
+                </div>
               </div>
             ) : m.ai ? (
-              <Answer msg={m} part={m.ai} chat={chat} latest={m.id === last?.id} />
+              <MsgTime.Provider value={m.at}>
+                <Answer msg={m} part={m.ai} chat={chat} latest={m.id === last?.id} />
+              </MsgTime.Provider>
             ) : null}
           </li>
         ))}
@@ -243,28 +246,48 @@ function Thread({ chat }: { chat: GuidedChat }) {
   );
 }
 
+/** Pufakchadagi vaqt (Telegram kabi): xabar qachon yaratilgani — Thread har xabar uchun beradi */
+const MsgTime = createContext<number | undefined>(undefined);
+
+function Clock({ at, onPrimary = false }: { at: number | undefined; onPrimary?: boolean }) {
+  const { locale } = useT();
+  if (!at) return null;
+  const text = new Date(at).toLocaleTimeString(locale === "en" ? "en-GB" : locale === "ru" ? "ru-RU" : "uz-UZ", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return (
+    <span
+      suppressHydrationWarning
+      className={cn("float-right ml-2 mt-1.5 translate-y-1 text-2xs leading-none tabular-nums", onPrimary ? "text-primary-foreground/75" : "text-muted-foreground")}
+      data-msg-time
+    >
+      {text}
+    </span>
+  );
+}
+
+/**
+ * Yordamchi javobi. Ega (2026-12-12): "ilova ekrani o'rtasida qil, yozishmalar ikki tomonlama bo'lsin — xuddi Telegram
+ * kabi": yordamchi pufakchalari chapda, foydalanuvchiniki o'ngda (belgilarsiz); kartalar, ro'yxat va tugmalar — ekran
+ * o'rtasida, to'liq kenglikda (oldin chapdagi belgi ustuni sabab o'ngga surilib turardi).
+ */
 function Ai({ children, busy = false, kind }: { children: ReactNode; busy?: boolean; kind: string }) {
   const { t } = useT();
   return (
-    <div className="ai-bubble-in flex items-start gap-2.5" data-guided-ai={kind}>
-      {/* ega (2026-12-12, namuna): yordamchi belgisi — sayt logotipi, oq yumaloq kvadratda, yumshoq soya bilan */}
-      <span
-        aria-hidden
-        data-busy={busy || undefined}
-        className={cn("mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-card shadow-md ring-1 ring-border/60", busy && "animate-pulse")}
-      >
-        <BrandMark className="size-6" sizes="24px" />
-      </span>
-      <div className="min-w-0 flex-1 space-y-3">
-        <span className="sr-only">{t("easy.finder.assistant_title")}: </span>
-        {children}
-      </div>
+    <div className="ai-bubble-in space-y-3" data-guided-ai={kind} data-busy={busy || undefined}>
+      <span className="sr-only">{t("easy.finder.assistant_title")}: </span>
+      {children}
     </div>
   );
 }
 
 function Say({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl rounded-tl-md bg-card px-4 py-3 text-base leading-relaxed shadow-md ring-1 ring-border/50 [overflow-wrap:anywhere]">{children}</p>;
+  const at = useContext(MsgTime);
+  return (
+    // Telegram kabi: chapda, pastki chap burchakda dumcha (globals.css .bubble-in), ichida vaqt
+    <p className="bubble-in w-fit max-w-[85%] rounded-2xl rounded-bl-sm bg-card px-3.5 py-2 text-base leading-relaxed shadow-sm [overflow-wrap:anywhere]">
+      {children}
+      <Clock at={at} />
+    </p>
+  );
 }
 
 function Answer({ msg, part, chat, latest }: { msg: Msg; part: AiPart; chat: GuidedChat; latest: boolean }) {

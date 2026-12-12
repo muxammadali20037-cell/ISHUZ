@@ -79,8 +79,7 @@ const ROW_TONES = [
 function ListRows({ items, attr, icon, tail }: { items: PickItem[]; attr: string; icon?: ReactNode; tail?: ReactNode }) {
   return (
     // ega (2026-12-12, namuna rasmi): "mayin" — oq karta, yumshoq soya; har tanlov alohida yumaloq qator, boshida rangli belgi
-    // telefonda karta yordamchi belgisi ostidan boshlanadi (namunadagidek keng) — «Hammasini ko'rish · 30 ta» bir qatorga sig'adi
-    <div className="-ml-11 rounded-2xl bg-card p-2.5 shadow-md ring-1 ring-border/60 sm:ml-0" data-choice-card>
+    <div className="rounded-2xl bg-card p-2.5 shadow-md ring-1 ring-border/60" data-choice-card>
       <ul className="space-y-2" data-choice-list {...{ [`data-${attr}s`]: "" }}>
         {items.map((it, i) => (
           <li key={it.key}>

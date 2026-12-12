@@ -65,6 +65,8 @@ export interface Msg {
   ai?: AiPart;
   /** savolga javob berildi — tugmalari endi ko'rinmaydi */
   answered?: boolean;
+  /** yaratilgan vaqt (ms) — pufakchada soat:daqiqa (Telegram kabi, 2026-12-12) */
+  at?: number;
 }
 
 /**

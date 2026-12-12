@@ -640,6 +640,30 @@ body:has([data-global-back]) [data-header-back] { display: none; }
 }
 .dark .chat-soft-bg::before { opacity: 0.2; }
 .nav-soft { box-shadow: 0 -10px 28px -14px oklch(0.25 0.06 260 / 22%); }
+/* Telegram kabi pufakcha dumchalari (ega, 2026-12-12): yordamchi — chapda (oq), foydalanuvchi — o'ngda (ko'k). Dumcha
+   pufakcha rangida, pastki burchakdan tashqariga egilgan; shakli — doira bilan kesilgan kvadrat */
+.bubble-in, .bubble-out { position: relative; }
+.bubble-in::before, .bubble-out::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 10px;
+  height: 12px;
+  pointer-events: none;
+}
+.bubble-in::before {
+  left: -7px;
+  background: var(--card);
+  -webkit-mask: radial-gradient(circle at 0 0, transparent 9.5px, black 10px);
+  mask: radial-gradient(circle at 0 0, transparent 9.5px, black 10px);
+}
+.bubble-out::before {
+  right: -7px;
+  background: var(--primary);
+  -webkit-mask: radial-gradient(circle at 100% 0, transparent 9.5px, black 10px);
+  mask: radial-gradient(circle at 100% 0, transparent 9.5px, black 10px);
+}
+
 .chat-composer { bottom: calc(var(--tabbar-height) + var(--safe-bottom)); }
 /* «Fikr» tugmasi (48 px + 12 px oraliq) sahifada bo'lsa — sahifa oxirida shuncha joy (page-with-tabbar) */
 body:has([data-feedback-fab]) { --fab-space: 56px; }
