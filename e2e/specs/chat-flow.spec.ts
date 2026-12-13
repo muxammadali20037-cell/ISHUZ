@@ -48,13 +48,15 @@ test("ish izlovchi: «Ish qidiryapman» → kasb (3 ta, yozib ham) → viloyat (
   await page.locator("#start-chat-text").fill("buxgalter");
   await page.locator("#start-chat-text").press("Enter");
 
-  // viloyat: 3 tasi (Butun O'zbekiston birinchi), qolgani — qidiruv bilan
+  // viloyat: 3 tasi (Butun O'zbekiston birinchi); ro'yxatda yo'g'i — pastdagi yozish maydoniga yoziladi (2026-12-13, ega:
+  // "2 ta qidiruv — tepadagini olib tashla, hamma joydan": ro'yxat ostida alohida qidiruv maydoni yo'q)
   const place = page.locator("[data-guided-ai='ask-place']");
   await expect(place.locator("[data-guided-place]")).toHaveCount(3);
   await expect(place.locator("[data-guided-place]").first()).toHaveAttribute("data-guided-place", "all");
   await expect(place.locator("[data-guided-place='samarkand']")).toHaveCount(0);
-  await place.locator("[data-choice-search]").fill("samar");
-  await place.locator("[data-guided-place='samarkand']").click();
+  await expect(page.locator("[data-start-chat] input[type='search']")).toHaveCount(0);
+  await page.locator("#start-chat-text").fill("Samarqand");
+  await page.locator("#start-chat-text").press("Enter");
 
   // 2026-12-12 (ega): oraliq «Endi nima qilamiz?» yo'q — darhol natija (e'lonlar yoki «topilmadi»), ostida alohida «E'lon berish»
   const res = page.locator("[data-guided-ai='results'], [data-guided-ai='none']").last();
@@ -78,7 +80,9 @@ test("ish izlovchi: «O'zim haqimda e'lon berish» — kasb va viloyat bilan, ke
   await page.locator("#start-chat-text").fill("buxgalter");
   await page.locator("#start-chat-text").press("Enter");
   const place = page.locator("[data-guided-ai='ask-place']");
-  await place.locator("[data-choice-search]").fill("samar");
+  // «Hammasini ko'rish» — barcha viloyatlar
+  await blurComposer(page);
+  await place.locator("[data-choice-all]").click();
   await place.locator("[data-guided-place='samarkand']").click();
   await blurComposer(page);
   await page.locator("[data-guided-post-link='worker'], [data-quick-post='worker']").last().click();
@@ -106,12 +110,15 @@ test("ish beruvchi: «Ishchi qidiryapman» → … → «Vakansiya joylash» —
   await expect(res.locator("[data-guided-post-link='vacancy'], [data-quick-post='vacancy'] a, a[data-quick-post='vacancy']").first()).toHaveAttribute("href", /^\/post\/vacancy\?ai=1&q=Buxgalter$/);
 });
 
-test("«aynan qanday o'qituvchisiz?» — avval 3 tasi, «Hammasini ko'rish» bilan hammasi, qidiruv bilan topiladi", async ({ page, context }) => {
+test("«aynan qanday o'qituvchisiz?» — avval 3 tasi, «Hammasini ko'rish» bilan hammasi; alohida qidiruv yo'q — yozib javob beriladi", async ({ page, context }) => {
   await asGuest(context);
   await asMode(context, "worker");
   await page.goto("/chat?post=new");
   const ask = page.locator("[data-guided-ai='post-profession']");
   await expect(ask).toBeVisible();
+  // ega (2026-12-13, skrinshot): «Qanday ish qilasiz?» ostida ikkinchi qidiruv maydoni yo'q — faqat pastdagi yozish maydoni
+  await expect(page.locator("form[data-hydrated] #start-chat-text")).toBeVisible();
+  await expect(page.locator("[data-start-chat] input[type='search']")).toHaveCount(0);
   await page.locator("#start-chat-text").fill("o'qituvchiman");
   await page.locator("#start-chat-text").press("Enter");
   const which = page.locator("[data-guided-ai='post-which']");
@@ -122,8 +129,11 @@ test("«aynan qanday o'qituvchisiz?» — avval 3 tasi, «Hammasini ko'rish» bi
   await which.locator("[data-choice-all]").click();
   await expect(which.locator("[data-post-choice]")).toHaveCount(total);
   await which.locator("[data-choice-all]").click();
-  await which.locator("[data-choice-search]").fill("ingliz");
-  await expect(which.locator("[data-post-choice]").first()).toContainText(/ingliz/i);
+  await expect(page.locator("[data-start-chat] input[type='search']")).toHaveCount(0);
+  // ro'yxatda ko'rinmagani — yozib: keyingi savolga o'tiladi
+  await page.locator("#start-chat-text").fill("Ingliz tili o'qituvchisi");
+  await page.locator("#start-chat-text").press("Enter");
+  await expect(page.locator("[data-guided-ai]").last()).not.toHaveAttribute("data-guided-ai", /^(post-which|post-profession|thinking)$/, { timeout: 20_000 });
 });
 
 test("e'lon niyati, rol shu suhbatda tanlanmagan — ikkala variant (rejimdan taxmin qilinmaydi)", async ({ page, context }) => {

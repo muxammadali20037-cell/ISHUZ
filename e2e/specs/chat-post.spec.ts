@@ -56,7 +56,7 @@ test("kirgan ish izlovchi: «o'zim haqimda e'lon» → kasb → viloyat → tajr
   await settled(page);
   // viloyat — tugmalar (yozilmaydi)
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-region");
-  await expect(lastAi(page)).toContainText("Qaysi viloyatda ishlamoqchisiz? Pastdan tanlang.");
+  await expect(lastAi(page)).toContainText("Qaysi viloyatda ishlamoqchisiz? Pastdan tanlang yoki yozing.");
   await page.locator("[data-post-region]", { hasText: "Toshkent shahri" }).click();
   await settled(page);
   // ism hisobda bor (Botir) — so'ralmaydi; jinsi (tugma) va yoshi (yoziladi) — e'londa birinchi band (ega, 2026-11-24 auditi)

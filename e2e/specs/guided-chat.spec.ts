@@ -86,7 +86,7 @@ test("maqsad aniq emas — savolsiz ikki tugma; hudud — tugmalardan, keyin dar
   await expect(page.locator("[data-ai-you]").last()).toHaveText(/Ishchi qidiryapman/);
   // hudud — yozilmaydi, tanlanadi
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "ask-place");
-  await expect(lastAi(page)).toContainText("Ishchi qaysi viloyatdan bo'lsin? Pastdan tanlang.");
+  await expect(lastAi(page)).toContainText("Ishchi qaysi viloyatdan bo'lsin? Pastdan tanlang yoki yozing.");
   await expect(page.locator("[data-guided-place='remote']")).toHaveCount(0);
   await page.locator("[data-guided-place='tashkent_city']").click();
   await settled(page);

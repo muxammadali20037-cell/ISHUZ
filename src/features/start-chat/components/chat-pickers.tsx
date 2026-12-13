@@ -1,11 +1,10 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, ChevronUp, LayoutGrid, Loader2, MapPin, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, LayoutGrid, Loader2, MapPin } from "lucide-react";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { useT } from "@/lib/i18n/client";
-import { latinToCyrillic } from "@/lib/i18n/translit";
 import { cn } from "@/lib/utils";
 import { chatProfessions, type ChatProfession } from "../actions";
 
@@ -21,21 +20,6 @@ export interface PickItem {
 }
 
 const FIRST = 3;
-
-/** qidiruv uchun: kichik harf, apostrof turlari bir xil, lotin/kirill farqi yo'q */
-function fold(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFKC")
-    .replace(/[ʻʼ’‘`´']/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-function matches(label: string, q: string): boolean {
-  const l = fold(label);
-  const f = fold(q);
-  return l.includes(f) || fold(latinToCyrillic(label)).includes(f);
-}
 
 export function PickButton({ item, icon, attr }: { item: PickItem; icon?: ReactNode; attr: string }) {
   return (
@@ -106,64 +90,30 @@ function ListRows({ items, attr, icon, tail }: { items: PickItem[]; attr: string
 }
 
 /**
- * Tanlov (ega, 2026-11-22: "boshida 3 tasi ko'rinsin, «Tanlash» bosilsa hammasi chiqsin, yoki qidiruvga yozsin — qidirsa
- * chiqadi, tanlaydi"): avval birinchi 3 tasi, "Hammasini ko'rish · N ta" — hammasi (guruh bo'lsa — guruhlab), pastda
- * qidiruv maydoni — yozilgani bo'yicha darhol saralanadi. `remote` — ro'yxatda yo'qlarini serverdan ham qidiradi (kasblar).
+ * Tanlov: avval 3 tasi, "Hammasini ko'rish · N ta" — hammasi (guruh bo'lsa — guruhlab). Ega (2026-12-13, skrinshot): "2 ta
+ * qidiruv tugmasi — tepadagini olib tashla, hamma joydan": ro'yxat ostidagi alohida qidiruv maydoni yo'q. Ro'yxatda yo'g'ini
+ * pastdagi yozish maydoniga yozadi — chat o'zi tushunadi (kasb, viloyat, «aynan qaysi biri»).
  */
 export function ChoicePicker({
   items,
   attr,
   icon,
   moreLabel,
-  searchPlaceholder,
-  remote,
   featured,
   list = false,
-  search = true,
 }: {
   items: PickItem[];
   attr: string;
   icon?: ReactNode;
   /** "Hammasini ko'rish · {count} ta" */
   moreLabel?: (count: number) => string;
-  searchPlaceholder: string;
-  remote?: { search: (q: string) => Promise<PickItem[]> };
   /** yopiq holatda ko'rinadigan 3 tasi (bo'lmasa — ro'yxat boshidagi 3 tasi); masalan, har yo'nalishdan bittadan */
   featured?: PickItem[];
   /** ro'yxat ko'rinishi: bir ustun, har biri alohida qator (2026-12-12) */
   list?: boolean;
-  /**
-   * ro'yxat ostidagi qidiruv maydoni. Ega (2026-12-12): "2 ta qidiruv oynasi bor — tepadagini olib tashla": pastdagi yozish
-   * maydoni ("Kasbni yozing…") o'zi kasbni tushunadi, ikkinchi maydon chalg'itadi — qidiruv chatidagi kasb savolida yo'q.
-   */
-  search?: boolean;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
-  const [q, setQ] = useState("");
-  /** serverdan topilgani — qaysi so'rov uchunligi bilan (eski javob yangi so'rovga aralashmaydi) */
-  const [remoteRes, setRemoteRes] = useState<{ q: string; items: PickItem[] } | null>(null);
-  const seq = useRef(0);
-
-  const query = q.trim();
-  const local = useMemo(() => (query ? items.filter((i) => matches(i.label, query)) : []), [items, query]);
-  const wantRemote = !!remote && query.length >= 2;
-  const found = wantRemote && remoteRes?.q === query ? remoteRes.items : null;
-  const busy = wantRemote && remoteRes?.q !== query;
-
-  useEffect(() => {
-    if (!remote || query.length < 2) return;
-    const n = ++seq.current;
-    const timer = setTimeout(() => {
-      remote.search(query).then(
-        (r) => n === seq.current && setRemoteRes({ q: query, items: r }),
-        () => n === seq.current && setRemoteRes({ q: query, items: [] }),
-      );
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [remote, query]);
-
-  const results = query ? [...local, ...(found ?? []).filter((f) => !local.some((l) => l.label.toLowerCase() === f.label.toLowerCase()))] : [];
   const groups = useMemo(() => {
     if (!items.some((i) => i.group)) return null;
     const out: { title: string | null; items: PickItem[] }[] = [];
@@ -202,48 +152,16 @@ export function ChoicePicker({
   );
 
   if (list) {
-    const shown = query ? results : open ? items : collapsed;
     return (
       <div className="space-y-2.5" data-choice-picker={attr}>
-        {query && !results.length ? (
-          busy ? null : (
-            <p className="px-1 text-sm text-muted-foreground" data-choice-none>
-              {t("easy.guided.pick_none")}
-            </p>
-          )
-        ) : (
-          <ListRows items={shown} attr={attr} icon={icon} tail={!query && hidden > 0 ? moreBtn(true) : undefined} />
-        )}
-      {search && (items.length > FIRST || remote) ? (
-          <label className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/20">
-            {busy ? <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden /> : <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
-            <span className="sr-only">{searchPlaceholder}</span>
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={searchPlaceholder}
-              enterKeyHint="search"
-              className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground"
-              data-choice-search
-            />
-          </label>
-        ) : null}
+        <ListRows items={open ? items : collapsed} attr={attr} icon={icon} tail={hidden > 0 ? moreBtn(true) : undefined} />
       </div>
     );
   }
 
   return (
     <div className="space-y-2.5" data-choice-picker={attr}>
-      {query ? (
-        results.length ? (
-          <Row items={results} icon={icon} attr={attr} />
-        ) : busy ? null : (
-          <p className="px-1 text-sm text-muted-foreground" data-choice-none>
-            {t("easy.guided.pick_none")}
-          </p>
-        )
-      ) : open && groups ? (
+      {open && groups ? (
         groups.map((g, i) => (
           <div key={g.title ?? i} className="space-y-2">
             {g.title ? <p className="px-1 text-sm font-semibold text-muted-foreground">{g.title}</p> : null}
@@ -253,24 +171,7 @@ export function ChoicePicker({
       ) : (
         <Row items={open ? items : collapsed} icon={icon} attr={attr} />
       )}
-
-      {!query && hidden > 0 ? moreBtn(false) : null}
-
-      {items.length > FIRST || remote ? (
-        <label className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/20">
-          {busy ? <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden /> : <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
-          <span className="sr-only">{searchPlaceholder}</span>
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={searchPlaceholder}
-            enterKeyHint="search"
-            className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground"
-            data-choice-search
-          />
-        </label>
-      ) : null}
+      {hidden > 0 ? moreBtn(false) : null}
     </div>
   );
 }
@@ -286,8 +187,8 @@ const popularCache = new Map<string, Promise<ChatProfession[]>>();
 export const InitialProfessions = createContext<Partial<Record<"jobs" | "workers", ChatProfession[]>>>({});
 
 /**
- * Kasb tanlash (chatda): ommabop kasblar (avval 3 tasi) va qidiruv — butun kasblar daraxtidan. Yozish maydoniga yozish ham
- * ishlaydi (yozilgan so'z tushuniladi).
+ * Kasb tanlash (chatda): ommabop kasblar (avval 3 tasi). Ro'yxatda yo'g'i — pastdagi yozish maydoniga yoziladi (yozilgan
+ * so'z butun kasblar daraxtidan tushuniladi).
  */
 /**
  * `lead` — ro'yxat boshidagi qo'shimcha tanlov ("Hamma ishlar" / "Hamma ishchilar": kasbsiz qidiruv — ega, 2026-11-22:
@@ -327,11 +228,6 @@ export function ProfessionChoices({
     };
   }, [mode, seed]);
   const toItem = (p: ChatProfession): PickItem => ({ key: p.id, label: p.name, onClick: () => onPick(p), icon: asList ? <CategoryIcon name={p.icon} className="size-5" /> : undefined });
-  const remote = useMemo(
-    () => ({ search: (q: string) => chatProfessions({ mode, q }).then((r) => r.map(toItem)) }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- onPick har renderda yangi; qidiruv faqat rejimga bog'liq
-    [mode],
-  );
   if (!list) {
     return (
       <p className="inline-flex items-center gap-2 px-1 text-sm text-muted-foreground" role="status">
@@ -345,10 +241,7 @@ export function ProfessionChoices({
       items={lead ? [lead, ...items] : items}
       attr={attr}
       moreLabel={(n) => t("easy.guided.pick_all", { count: lead ? n - 1 : n })}
-      searchPlaceholder={t("easy.guided.pick_search_prof")}
-      remote={asList ? undefined : remote}
       list={asList}
-      search={!asList}
     />
   );
 }

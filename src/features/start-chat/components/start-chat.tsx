@@ -423,7 +423,6 @@ function Answer({ msg, part, chat, latest }: { msg: Msg; part: AiPart; chat: Gui
               icon={PlaceIcon}
               items={part.options.map((o) => ({ key: o.value, label: o.label, onClick: () => chat.pickPlace(o) }))}
               moreLabel={(n) => t("easy.guided.pick_all_places", { count: n })}
-              searchPlaceholder={t("easy.guided.pick_search_place")}
             />
           ) : null}
         </Ai>
@@ -781,13 +780,12 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
           {intro}
           <Say>{part.question ?? t("easy.guided.ask_post_prof")}</Say>
           {open ? (
-            // ega, 2026-11-22: "boshida 3 tasi ko'rinsin, «Tanlash» bosilsa hammasi chiqsin yoki qidiruvga yozsin"
+            // ega, 2026-11-22: "boshida 3 tasi ko'rinsin, «Tanlash» bosilsa hammasi chiqsin"; yo'g'i — pastdagi maydonga yoziladi
             <ChoicePicker
               attr="post-choice"
               items={(part.groups ?? []).flatMap((g) => g.items.map((c) => ({ key: c.id, label: c.name, group: g.title, onClick: () => chat.pickPostChoice(c) })))}
               // yopiq holatda — har yo'nalishdan bittadan (shifokor: terapevt, kardiolog, pediatr — uchala terapevt emas)
               featured={(part.groups ?? []).flatMap((g) => (g.items[0] ? [{ key: g.items[0].id, label: g.items[0].name, onClick: () => chat.pickPostChoice(g.items[0]!) }] : []))}
-              searchPlaceholder={t("easy.guided.pick_search_prof")}
             />
           ) : null}
         </Ai>
@@ -803,7 +801,6 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
               icon={PlaceIcon}
               items={part.options.map((o) => ({ key: o.value, label: o.label, onClick: () => chat.pickPostRegion(o) }))}
               moreLabel={(n) => t("easy.guided.pick_all_places", { count: n })}
-              searchPlaceholder={t("easy.guided.pick_search_place")}
             />
           ) : null}
         </Ai>
