@@ -600,7 +600,12 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
   const ask = (text: string) => {
     const q = text.replace(/\s+/g, " ").trim().slice(0, MESSAGE_MAX_CHARS);
     if (!q || pending) return false;
+    // «Qaysi viloyatda?» — viloyat nomi yozildi ("Samarqand", "samar"): tugmadagidek tanlanadi. Ro'yxat ostidagi alohida
+    // qidiruv maydoni olib tashlandi (ega, 2026-12-13: "2 ta qidiruv — tepadagini olib tashla"). Tanilmasa — yangi so'rov
+    // ("Toshkentda oshpaz" kabi to'liq gap ham shunday tushuniladi)
+    const placeHit = awaiting === "place" && draft && role ? matchRegion(q, draft.places) : null;
     if (awaiting === "profession" && draft) answerProfession(q, draft);
+    else if (placeHit) pickPlace(placeHit);
     else if (isPostAsk(awaiting) && post) answerPost(q, awaiting, post);
     else newQuery(q);
     return true;

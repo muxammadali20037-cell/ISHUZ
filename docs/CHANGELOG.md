@@ -1,5 +1,15 @@
 # O'zgarishlar jurnali
 
+## 2026-12-13 — Chat: ro'yxat ostidagi ikkinchi qidiruv maydoni hamma joydan olib tashlandi
+
+Ega (skrinshot, «Qanday ish qilasiz?»): «2 ta qidiruv tugmasi — tepadagini olib tashla, hamma joydan».
+
+- Chatdagi barcha tanlovlarda (kasb, «aynan qaysi biri», viloyat — qidiruvda ham, e'lon berishda ham) ro'yxat ostidagi alohida
+  qidiruv maydoni yo'q. Ekranda bitta yozish joyi qoldi — pastdagisi. Ro'yxatda yo'g'i o'sha yerga yoziladi.
+- «Qaysi viloyatda?» savoliga viloyat nomini yozish ishlamasdi (yozilgani yangi qidiruv bo'lib ketardi) — endi tanlangandek
+  qabul qilinadi. Savol matni: «Pastdan tanlang yoki yozing».
+- Ishlatilmay qolgan kod va matnlar olib tashlandi (tanlov komponenti ~110 qator yengillashdi).
+
 ## 2026-12-13 — «Qidiruv» — ChatGPT kabi suhbat oynasi
 
 Ega (skrinshot): «Qidiruv oynasiga kelganda ChatGPT qidiruv suhbat oynasi bilan bir xil bo'lsin».
