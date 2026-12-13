@@ -1,0 +1,132 @@
+import { expect, test, type Page } from "@playwright/test";
+import { USERS, asMode, loginAs } from "../support";
+
+/*
+ * Ega (2026-12-13, YouTube videosi): "pastdagi menyularga o'tish ham xuddi shunaqa silliq bo'lsin". Pastki menyu bo'limlari
+ * orasida kontent yonga suriladi (View Transitions), barmoq bilan surish qo'shni bo'limga o'tkazadi.
+ */
+test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+/** document.startViewTransition chaqiruvlari soni (sahifa ochilishidan oldin o'rnatiladi) */
+async function countTransitions(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __vt: number; __vtAborted: string[] };
+    w.__vt = 0;
+    w.__vtAborted = [];
+    const orig = document.startViewTransition?.bind(document);
+    if (!orig) return;
+    document.startViewTransition = ((arg: Parameters<typeof orig>[0]) => {
+      w.__vt++;
+      const t = orig(arg);
+      // animatsiya bekor bo'lsa (masalan, "Viewport size changed") — sahifa almashadi, lekin surilish ko'rinmaydi
+      t.ready.catch((e: unknown) => w.__vtAborted.push(String(e)));
+      return t;
+    }) as typeof document.startViewTransition;
+  });
+}
+const vt = (page: Page) => page.evaluate(() => (window as unknown as { __vt: number }).__vt);
+const aborted = (page: Page) => page.evaluate(() => (window as unknown as { __vtAborted: string[] }).__vtAborted);
+
+/** Haqiqiy barmoq surishi (CDP touch): x1 → x2, y o'zgarmaydi */
+async function swipe(page: Page, x1: number, x2: number, y = 420) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x1, y }] });
+  const steps = 8;
+  for (let i = 1; i <= steps; i++) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x1 + ((x2 - x1) * i) / steps, y }] });
+    await page.waitForTimeout(12);
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.detach();
+}
+
+test.beforeEach(async ({ context }) => {
+  await loginAs(context, USERS.workerA);
+  await asMode(context, "worker");
+});
+
+test("pastki menyu: bo'limga o'tish surilish animatsiyasi bilan; bo'limdan tashqari havola — animatsiyasiz", async ({ page }) => {
+  await countTransitions(page);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const nav = page.locator("nav.bottom-nav");
+  await expect(nav).toHaveCSS("view-transition-name", "app-tabs");
+  await expect(page.locator("header").first()).toHaveCSS("view-transition-name", "app-top");
+
+  await nav.locator("[data-tab='chat']").click();
+  await expect(page).toHaveURL(/\/chat$/);
+  await expect(nav.locator("[data-tab='chat']")).toHaveAttribute("aria-current", "page");
+  expect(await vt(page)).toBe(1);
+  // faol bo'lim belgisi — bitta (eski bo'limdan surilib kelgan)
+  await expect(nav.locator("[style*='tab-pill']")).toHaveCount(1);
+
+  await nav.locator("[data-tab='home']").click();
+  await expect(page).toHaveURL(/\/$/);
+  expect(await vt(page)).toBe(2);
+  // o'sha bo'limning o'zi qayta bosilsa — animatsiya yo'q
+  await nav.locator("[data-tab='home']").click();
+  await page.waitForTimeout(300);
+  expect(await vt(page)).toBe(2);
+  expect(await aborted(page)).toEqual([]);
+});
+
+test("barmoq bilan surish: chapga — keyingi bo'lim, o'ngga — oldingisi; chetda va yozish maydonida — o'tmaydi", async ({ page }) => {
+  await countTransitions(page);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  // birinchi bo'limda o'ngga surish — joyida qoladi ("rezina")
+  await swipe(page, 120, 330);
+  await page.waitForTimeout(400);
+  await expect(page).toHaveURL(/\/$/);
+
+  await swipe(page, 330, 60);
+  await expect(page).toHaveURL(/\/chat$/);
+  await expect(page.locator("form[data-hydrated] #start-chat-text")).toBeVisible();
+
+  // yozish maydoni ustida surish — matn bilan ishlash, bo'lim almashmaydi
+  const box = await page.locator("#start-chat-text").boundingBox();
+  await swipe(page, box!.x + box!.width - 30, box!.x + 30, box!.y + box!.height / 2);
+  await page.waitForTimeout(400);
+  await expect(page).toHaveURL(/\/chat$/);
+
+  await swipe(page, 60, 330);
+  await expect(page).toHaveURL(/\/$/);
+  // kontent surilgan holatda qolib ketmaydi
+  await expect(page.locator("main")).toHaveCSS("transform", "none");
+  // ikkala surish ham animatsiya bilan (o'ngga surishda kontent ekrandan chiqib, animatsiyani bekor qilmagan)
+  expect(await vt(page)).toBe(2);
+  expect(await aborted(page)).toEqual([]);
+});
+
+test("qisqa harakat — bo'lim almashmaydi, sahifa joyiga qaytadi", async ({ page }) => {
+  await page.goto("/chat");
+  await page.waitForLoadState("networkidle");
+  // (ekran chetidan surish — brauzer/Android'ning o'z "orqaga" imosi: kod uni ushlamaydi, bu yerda sinalmaydi)
+  await swipe(page, 200, 170);
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/chat$/);
+  await expect(page.locator("main")).toHaveCSS("transform", "none");
+});
+
+test("kamroq harakat tanlanganda: bo'lim almashadi, surilish — oniy", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const w = window as unknown as { __vtLongest: number };
+    w.__vtLongest = -1;
+    const orig = document.startViewTransition?.bind(document);
+    if (!orig) return;
+    document.startViewTransition = ((arg: Parameters<typeof orig>[0]) => {
+      const t = orig(arg);
+      void t.ready.then(() => {
+        const vt = document.getAnimations().filter((a) => String((a.effect as KeyframeEffect | null)?.pseudoElement ?? "").includes("view-transition"));
+        w.__vtLongest = Math.max(0, ...vt.map((a) => Number(a.effect?.getComputedTiming().duration) || 0));
+      });
+      return t;
+    }) as typeof document.startViewTransition;
+  });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.locator("nav.bottom-nav [data-tab='chat']").click();
+  await expect(page).toHaveURL(/\/chat$/);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __vtLongest: number }).__vtLongest)).toBe(0);
+});

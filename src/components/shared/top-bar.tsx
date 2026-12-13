@@ -64,7 +64,8 @@ export function TopBar({ role, counts, mode = null, user, site = null, menu = nu
     <header
       // 5.0: yopishqoq, 64 px (telefonda 56 — birinchi ekranda 3 ta karta sig'sin), yarim shaffof oq + xiralashtirish, ostida nozik chiziq
       className={cn("@container glass-bar sticky top-0 z-40 border-b border-border/70", side && "lg:hidden")}
-      style={{ paddingTop: "var(--safe-top)" }}
+      // bo'limlar orasida o'tishda panel joyida qoladi — faqat kontent suriladi (globals.css: app-top)
+      style={{ paddingTop: "var(--safe-top)", viewTransitionName: "app-top" }}
     >
       {/* yon menyu bo'lsa (kompyuter): panel to'liq kenglikda, logotip menyu ustida */}
       <div className="container-wide flex h-14 items-center gap-2 sm:h-16 sm:gap-3">

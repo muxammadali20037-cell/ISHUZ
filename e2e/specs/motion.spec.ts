@@ -76,9 +76,14 @@ test("o'tishda kontent yumshoq paydo bo'ladi (faqat shaffoflik, transform yo'q);
   await page.waitForLoadState("networkidle");
   expect(errors.filter((e) => /hydrat|#418|#423|#425/i.test(e))).toEqual([]);
   await expect(page.locator("main")).not.toHaveClass(/page-(enter|swap)|route-in/);
-  // Profil (pastki menyu) — kontent bevosita, skeletsiz
+  // Profil (pastki menyu) — kontent bevosita, skeletsiz; bo'lim almashishi — yonga surilish (tab-motion.spec.ts), so'nish yo'q
   await page.getByRole("navigation", { name: "Asosiy bo'limlar" }).last().getByRole("link", { name: "Profil" }).click();
   await expect(page).toHaveURL(/\/cabinet$/);
+  await expect(page.locator("main")).not.toHaveClass(/page-(enter|swap)|route-in/);
+  // pastki menyudan tashqari havola (logotip → bosh sahifa) — kontent yumshoq paydo bo'ladi
+  await page.waitForLoadState("networkidle");
+  await page.locator("header a[data-bar-logo]").first().click();
+  await expect(page).toHaveURL(/\/$/);
   const main = page.locator("main");
   await expect(main).not.toHaveClass(/page-(enter|swap)/);
   await expect(main).toHaveClass(/route-in/);

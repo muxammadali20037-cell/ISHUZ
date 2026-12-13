@@ -1,5 +1,24 @@
 # O'zgarishlar jurnali
 
+## 2026-12-13 — Pastki menyu: bo'limlar orasida yonga surilish va barmoq bilan surish (YouTube kabi)
+
+Ega (YouTube videosi bilan): «pastdagi menyularga o'tish ham xuddi shunaqa silliq bo'lsin».
+
+- Telefonda pastki menyudan bo'lim bosilsa (Bosh sahifa · Qidiruv · E'lonlarim · Profil), sahifa yonga suriladi: o'ngdagi
+  bo'limga — eski sahifa chapga chiqadi, yangisi o'ngdan kiradi; chapdagisiga — teskarisi. 0.32 s, Android sahifa
+  almashishi egri chizig'i. Yuqori panel va pastki menyu joyida turadi, ko'k belgi yangi bo'limga suriladi
+  (View Transitions: `AppFrame` dagi `<ViewTransition>`, `tab-motion.ts`).
+- Barmoq bilan surish: chapga — keyingi bo'lim, o'ngga — oldingisi. Sahifa barmoqqa ergashadi; ekran kengligining 1/4 qismi
+  yoki tez silkitish — bo'lim almashadi, aks holda joyiga qaytadi. Yozish maydoni, xarita, yonga aylanadigan ro'yxat,
+  ochiq oyna ustida va ekran chetida (tizimning «orqaga» imosi) — ishlamaydi. Birinchi/oxirgi bo'limda — «rezina».
+- Oldindan yuklangan bo'lim bosilganda skelet qatlami chiqmaydi (u surilishni buzardi); javob 0.25 s dan kechiksa — avvalgidek
+  skelet va bo'lim belgisi.
+- Telefonda kontent gorizontal kesiladi (`overflow-x: clip`): o'ngga surishda sahifa ekrandan chiqib, brauzer ko'rinish
+  o'lchamini o'zgartirib animatsiyani bekor qilardi.
+- «Kamroq harakat» yoqilgan telefonda — surilish oniy. Kompyuterda o'zgarish yo'q.
+- Cheklov: surilish davomida (0.32 s) bosish qabul qilinmaydi — brauzer animatsiya paytida bosishni sahifaga yetkazmaydi.
+  `responsiveness.spec.ts`: oddiy havolada chegara 150 ms (o'zgarmadi), pastki menyu surilishida — 0.7 s (4× sekin CPU).
+
 ## 2026-12-13 — AI zaxirasi: Claude ishlamasa — OpenAI (e'lon tekshiruvi to'xtab qolmaydi)
 
 Ega: «tekshiruvni OpenAI API'ga bog'lab qo'y». Sabab: 2026-12-12 21:15 dan Claude kaliti «invalid x-api-key» qaytarmoqda —

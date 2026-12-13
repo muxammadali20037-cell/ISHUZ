@@ -66,7 +66,7 @@ test("sahifa bo'lmagan havola (API, fayl) va havola ichidagi tugma — qatlam ch
  * Ega (2026-12-04): "avtodrom12 dagidek silliq va tez". Pastki menyu bo'limi oldindan to'liq yuklangan — bosilganda server
  * kutilmaydi; yangi sahifa kontenti yumshoq paydo bo'ladi (.route-in, faqat shaffoflik). Birinchi ochilishda animatsiya yo'q.
  */
-test("menyu bo'limi oldindan yuklangan: bosilganda server kutilmaydi, kontent yumshoq paydo bo'ladi", async ({ page, context }) => {
+test("menyu bo'limi oldindan yuklangan: bosilganda server kutilmaydi; bo'limdagi havola — kontent yumshoq paydo bo'ladi", async ({ page, context }) => {
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await page.goto("/cabinet");
@@ -85,8 +85,16 @@ test("menyu bo'limi oldindan yuklangan: bosilganda server kutilmaydi, kontent yu
   });
   await page.locator("nav.bottom-nav").getByRole("link", { name: "E'lonlarim" }).click();
   await page.waitForURL(/\/cabinet\/elonlar$/);
-  await expect(page.locator("main.route-in")).toHaveCount(1);
   expect(navRequests, "bo'lim keshdan ochiladi").toEqual([]);
+  // pastki menyu bo'limi — yonga surilish (tab-motion.spec.ts), ustiga "so'nib paydo bo'lish" qo'shilmaydi
+  await expect(page.locator("main.route-in")).toHaveCount(0);
+  // bo'lim ichidagi oddiy havola (Profil → Saqlanganlar) — yangi kontent yumshoq paydo bo'ladi
+  await page.locator("nav.bottom-nav").getByRole("link", { name: "Profil" }).click();
+  await page.waitForURL(/\/cabinet$/);
+  await page.waitForLoadState("networkidle");
+  await page.locator("main a[href='/saved']").first().click();
+  await page.waitForURL(/\/saved$/);
+  await expect(page.locator("main.route-in")).toHaveCount(1);
   // animatsiya faqat shaffoflik: transform yo'q (ichidagi fixed panellar siljimaydi), oxirida to'liq ko'rinadi
   const anim = await page.locator("main.route-in").evaluate((el) => {
     const a = el.getAnimations()[0];
@@ -105,8 +113,8 @@ test("kamroq harakat tanlanganda: o'tishda animatsiya yo'q", async ({ page, cont
   await page.goto("/cabinet");
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   await page.waitForLoadState("networkidle");
-  await page.locator("nav.bottom-nav").getByRole("link", { name: "E'lonlarim" }).click();
-  await page.waitForURL(/\/cabinet\/elonlar$/);
+  await page.locator("main a[href='/saved']").first().click();
+  await page.waitForURL(/\/saved$/);
   await expect(page.locator("main.route-in")).toHaveCSS("animation-name", "none");
 });
 
