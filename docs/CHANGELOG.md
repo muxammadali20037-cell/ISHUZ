@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-12-13 — «Qidiruv» — ChatGPT kabi suhbat oynasi
+
+Ega (skrinshot): «Qidiruv oynasiga kelganda ChatGPT qidiruv suhbat oynasi bilan bir xil bo'lsin».
+
+- Pastki menyudagi «Qidiruv» endi bosh sahifaning nusxasi emas (katta sarlavha, qidiruv formasi, tugmalar, eng yangi
+  e'lonlar). Bo'sh suhbat: chapda yordamchining salomi («Assalomu alaykum! Nima qidiryapsiz? Tanlang yoki pastda yozing.»,
+  vaqti bilan), ostida uchta tanlov — «Ish qidiryapman», «Ishchi qidiryapman», «E'lon berish» — va pastda doim yozish maydoni.
+  Ish beruvchida «Ishchi qidiryapman» birinchi va ko'k. Bosh sahifa («/») o'zgarmagan.
+- «Qidiruv» ochilganda «eng yangi e'lonlar» bazadan so'ralmaydi (ko'rsatilmaydi) — sahifa yengilroq.
+- Tuzatildi: bosh sahifadan qidirib, keyin «Yangi suhbat» bosilsa ekran aylanib qolardi (yuklanish belgisi). Pufakchada
+  oxirgi qator to'la bo'lsa vaqt pufakchadan chiqib qolardi — endi ichida.
+
 ## 2026-12-12 — Tezlik: brauzer lug'ati 34% yengil (64 → 42 KB)
 
 Ega: «boshla» (til faylini bo'laklarga bo'lish).

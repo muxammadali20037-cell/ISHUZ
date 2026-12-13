@@ -20,9 +20,12 @@ async function send(page: Page, text: string) {
   await box(page).press("Enter");
   await settled(page);
 }
-/** bosh ekrandagi qidiruv qatoridan (suhbatning birinchi xabari; 2026-11-23 — C varianti) */
+/** bosh sahifadagi ("/") qidiruv qatoridan — suhbat /chat da davom etadi (2026-12-13: «Qidiruv»ning o'zida qator yo'q, salom va tanlovlar) */
 async function search(page: Page, text: string) {
   await homeSearch(page, text);
+  // "/" dan /chat ga o'tiladi — javob shu yerda kutiladi (o'tishdan oldin "o'ylayapman" hali yo'q: settled darhol o'tib ketardi)
+  await page.waitForURL((u) => new URL(u).pathname === "/chat");
+  await expect(page.locator("[data-guided-ai]").first()).toBeVisible();
   await settled(page);
 }
 async function settled(page: Page) {
@@ -109,7 +112,7 @@ test("ish beruvchi bir xabarda hammasini yozsa — savolsiz natija: birinchi 2 t
   await seedWorkers(5);
   await loginAs(context, USERS.employer);
   await asMode(context, "employer");
-  await page.goto("/chat");
+  await page.goto("/");
   await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", "O'zingizga mos ish va ishchini toping");
   await search(page, "Menga Toshkentdan haydovchi kerak");
   await expect(page.locator("[data-guided-ai^='ask']")).toHaveCount(0);
@@ -130,7 +133,7 @@ test("kasb aytilmasa — kasb so'raladi (yoziladi), keyin hudud; e'lon berish ni
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await context.clearCookies({ name: "ib_place" });
-  await page.goto("/chat");
+  await page.goto("/");
   await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", "O'zingizga mos ish va ishchini toping");
   await search(page, "Ish kerak");
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "ask-profession");
@@ -179,7 +182,7 @@ test("o'zini tanishtirgan uzun gap (ism, sana, qayerda ishlagani, nima qilgani) 
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await context.clearCookies({ name: "ib_place" });
-  await page.goto("/chat");
+  await page.goto("/");
   await search(page, "Каримова Дилноза 1985.12.03 Москвада 10 йилдан ошик ишладим Восточная кафеда Слаённый сомса ва тортлар пиширганман нима");
   await expect(page.getByText("degan kasbni tushunmadim")).toHaveCount(0);
   // hudud — qidiruv qatoridagi ("Butun O'zbekiston"): darhol qidiriladi; tushunilgan kasb natija ustida
@@ -192,7 +195,7 @@ test("o'zini tanishtirgan uzun gap (ism, sana, qayerda ishlagani, nima qilgani) 
 test("uzun gapda kasb umuman topilmasa — tasodifiy so'z emas, oddiy savol", async ({ page, context }) => {
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
-  await page.goto("/chat");
+  await page.goto("/");
   await search(page, "Каримова Дилноза 1985.12.03 Москвада 10 йилдан ошик ишладим, энди нима қилсам бўлади");
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "ask-profession");
   await expect(page.getByText("degan kasbni tushunmadim")).toHaveCount(0);
@@ -202,7 +205,7 @@ test("uzun gapda kasb umuman topilmasa — tasodifiy so'z emas, oddiy savol", as
 test("suhbat boshqa hisobga ko'rinmaydi (bitta tabda chiqib, boshqasi bilan kirilsa)", async ({ page, context }) => {
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
-  await page.goto("/chat");
+  await page.goto("/");
   await search(page, "Men haydovchiman, ish kerak");
   await expect(page.locator("[data-guided-thread]")).toBeVisible();
   // boshqa ochilishda (shu tab) — suhbat joyida

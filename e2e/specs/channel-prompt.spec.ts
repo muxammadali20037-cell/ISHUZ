@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
-import { USERS, asGuest, asMode, homeBox, loginAs } from "../support";
+import { USERS, asGuest, asMode, loginAs } from "../support";
 
 /**
  * Ega (2026-11-18): "Telegram kanalga ulanish tugmasi chiqsin, bossa kanalga olib borsin"; 2026-12-10: "kanal so'rovi
@@ -97,8 +97,8 @@ test("kanal taklifi: yozayotgan odamning ustiga chiqmaydi; kirish sahifasida —
 
   const fresh = await context.newPage();
   await fresh.goto("/chat");
-  // bosh ekrandagi qidiruv qatori (birinchi xabar shu yerdan yoziladi)
-  await homeBox(fresh).click();
+  // «Qidiruv»: pastdagi yozish maydoni (2026-12-13 — bo'sh suhbatda ham shu; bosh ekran qatori "/" da)
+  await fresh.locator("form[data-hydrated] #start-chat-text").click();
   await fresh.waitForTimeout(RETURNING);
   await expect(fresh.locator("[data-channel-prompt]")).toHaveCount(0);
   // yozishni bitirdi (maydondan chiqdi) — keyingi tekshiruvda chiqadi

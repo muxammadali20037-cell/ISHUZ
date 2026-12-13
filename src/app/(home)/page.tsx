@@ -51,7 +51,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <StartHome mode={mode} home={home} introSeen={introSeen} />
       ) : (
         // bosh ekran ma'lumoti o'qilmadi (texnik xato) — avvalgi chat ekrani, sahifa yiqilmaydi
-        <StartChatLazy mode={mode} owner={session?.userId ?? "guest"} introSeen={introSeen} imageEnabled={listingImageEnabled()} home={null} />
+        <StartChatLazy mode={mode} owner={session?.userId ?? "guest"} imageEnabled={listingImageEnabled()} home={null} />
       )}
     </Shell>
   );

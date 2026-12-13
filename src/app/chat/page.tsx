@@ -6,7 +6,6 @@ import { getMode } from "@/features/mode/server";
 import { Shell } from "@/components/shared/shell";
 import { cookies } from "next/headers";
 import { StartChat } from "@/features/start-chat/components/start-chat";
-import { INTRO_COOKIE } from "@/features/start-chat/intro";
 import { listingImageEnabled } from "@/features/listing-image/server";
 import { chatQuery } from "@/features/start-chat/query";
 import { homeData } from "@/features/start-chat/home";
@@ -50,11 +49,10 @@ export default async function ChatPage({
         owner={session?.userId ?? "guest"}
         initialQuery={chatQuery(params.q)}
         post={params.post === "1" ? "resume" : params.post === "new" ? "new" : params.post === "offer" ? "offer" : null}
-        introSeen={jar.get(INTRO_COOKIE)?.value === "1"}
         imageEnabled={listingImageEnabled()}
-        // bosh sahifadagi qidiruv yoki tugma bilan kelindi (?q=, ?start=, ?post=) — darhol suhbat, bosh ekrandagi "eng yangi
-        // e'lonlar" ko'rinmaydi: ular bazadan so'ralmaydi (2026-12-01, ega: "har bosishda sekin")
-        home={await homeData(mode, session, (name) => jar.get(name)?.value, { latest: !(params.q || params.start || params.post) })}
+        // chatda bosh ekran yo'q (2026-12-13: bo'sh suhbat — salom va tanlovlar): "eng yangi e'lonlar" bazadan so'ralmaydi;
+        // hududlar ro'yxati — ?region= ni tanish uchun
+        home={await homeData(mode, session, (name) => jar.get(name)?.value, { latest: false })}
         initialRegion={typeof params.region === "string" ? params.region : null}
         initialStart={start}
         startPreset={startForm && startProfessions.length ? { form: startForm, professions: startProfessions } : null}

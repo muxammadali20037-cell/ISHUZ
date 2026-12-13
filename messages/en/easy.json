@@ -1992,6 +1992,8 @@
   },
   "guided": {
     "hello": "Find a job or a worker, easily",
+    "welcome": "Hello! What are you looking for? Pick an option or type below.",
+    "post_sub": "About yourself or a vacancy",
     "placeholder_guest": "For example: I need a driver",
     "placeholder_worker": "For example: I'm a cook",
     "placeholder_employer": "E.g.: I need a sales clerk",
