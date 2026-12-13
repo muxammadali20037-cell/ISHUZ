@@ -16,6 +16,7 @@ import { LanguageSelect } from "./language-switcher";
 import { UserMenu } from "./user-menu";
 import type { TopBarUser } from "./top-bar";
 import { APP_CHAT, MORE_ITEMS, appSideItems, appTabs, type BadgeKey, type MenuItem } from "./nav-items";
+import { markTabNav, tabIndexOf, tabTransition } from "./tab-motion";
 import { usePendingPath } from "./nav-pending";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
 
@@ -73,17 +74,21 @@ export function BottomNav({ counts }: { role: NavRole; mode?: NavMode; counts?: 
 function BottomNavView({ counts, find: urlFind }: { counts?: Counts; find: string | null }) {
   const { t } = useT();
   const { path, find } = useNavPlace(urlFind);
+  const current = tabIndexOf(path, find);
   return (
     <nav
       // ega (2026-12-12, namuna): mayin — tepasi yumaloq, yumshoq soya (globals.css .nav-soft)
       className="bottom-nav nav-soft fixed inset-x-0 bottom-0 z-40 rounded-t-2xl border-t border-border/60 bg-card md:hidden"
-      style={{ paddingBottom: "var(--safe-bottom)" }}
+      // bo'limlar orasida o'tishda menyu joyida qoladi, ko'k belgi esa yangi bo'limga suriladi (globals.css: app-tabs, tab-pill)
+      style={{ paddingBottom: "var(--safe-bottom)", viewTransitionName: "app-tabs" }}
       aria-label={t("common.nav.main_label")}
       data-app-tabs
     >
       <ul className="flex h-[var(--tabbar-height)] items-stretch">
-        {appTabs().map((item) => {
+        {appTabs().map((item, index) => {
           const active = item.match(path, find);
+          // ega (2026-12-13, YouTube videosi): o'ngdagi bo'limga — sahifa chapga suriladi, chapdagisiga — o'ngga
+          const slide = tabTransition(current, index);
           const badge = item.badgeKey ? counts?.[item.badgeKey] : undefined;
           const chat = item === APP_CHAT;
           return (
@@ -92,6 +97,9 @@ function BottomNavView({ counts, find: urlFind }: { counts?: Counts; find: strin
               <Link
                 href={item.href}
                 prefetch={TAB_PREFETCH}
+                transitionTypes={slide}
+                onClick={slide ? markTabNav : undefined}
+                data-tab-slide={slide ? "" : undefined}
                 aria-current={active ? "page" : undefined}
                 data-tour={chat ? "chat" : item.key}
                 data-tab={item.key}
@@ -105,6 +113,7 @@ function BottomNavView({ counts, find: urlFind }: { counts?: Counts; find: strin
               >
                 <span
                   className={cn("flex h-8 w-12 items-center justify-center rounded-xl transition-colors", active ? "bg-primary text-primary-foreground shadow-sm" : undefined)}
+                  style={active ? { viewTransitionName: "tab-pill" } : undefined}
                   aria-hidden
                 >
                   <item.icon className="size-5" strokeWidth={active ? 2.25 : 1.75} />

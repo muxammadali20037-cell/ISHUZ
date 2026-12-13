@@ -25,7 +25,8 @@ async function throttle(page: Page, rate = 4) {
   return cdp;
 }
 
-/** View Transition'lar: boshlanish va tugash vaqti (shu oraliqda sahifa bosishni qabul qilmaydi) */
+/** View Transition'lar: boshlanish va tugash vaqti (shu oraliqda sahifa bosishni qabul qilmaydi — brauzer animatsiya paytida
+ * sahifa elementlariga bosishni yetkazmaydi) */
 async function watchTransitions(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as { __vt: number[] };
@@ -66,8 +67,13 @@ test("navigatsiya: sahifa almashganda bosish bloklangan vaqt (View Transition)",
   }
   const vt = await page.evaluate(() => (window as unknown as { __vt: number[] }).__vt);
   record("navigation", { viewTransitionsMs: vt, blockedAfterUrlChangeMs: lost });
-  // maqsad: sahifa almashganda bosish 150 ms dan ortiq bloklanmasin (4× sekin CPU)
-  expect(Math.max(0, ...vt)).toBeLessThanOrEqual(150);
+  // oddiy havola (logotip): sahifa almashganda bosish 150 ms dan ortiq bloklanmasin (4× sekin CPU)
+  expect(lost[1]).toBeLessThanOrEqual(150);
+  // pastki menyu bo'limi — ataylab yonga surilish (ega, 2026-12-13: "YouTube'dagidek silliq"): 0.32 s animatsiya, shu vaqt
+  // bosish qabul qilinmaydi. 4× sekin CPU'da ham 0.7 s dan oshmasin; o'tish animatsiyasi faqat shu bitta bo'lim almashishida
+  expect(vt.length).toBe(1);
+  expect(vt[0]).toBeLessThanOrEqual(700);
+  expect(lost[0]).toBeLessThanOrEqual(700);
 });
 
 test("natijalar ro'yxati: oxirgi karta qancha vaqtda to'liq ko'rinadi", async ({ page, context }) => {

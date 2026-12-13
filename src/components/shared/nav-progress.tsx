@@ -134,12 +134,22 @@ function NavProgressBar() {
         // protsessor band bo'lsa taymer kechikib, barmoq qo'yilgandan keyin ~0.3 s hech narsa o'zgarmay turardi. Qatlam yumshoq
         // xiralashib chiqadi (CSS), sahifa tez kelsa — yangi kontent ustidan ochiladi (AppFrame .route-in), miltillash yo'q.
         // O'sha sahifa (filtr) — kontent qoladi, ingichka chiziq faqat kechiksa
-        setShown(!same);
+        // pastki menyu bo'limi (data-tab-slide, tab-motion.ts): sahifa yonga suriladi, ko'k belgi yangi bo'limga ko'chadi —
+        // oldindan yuklangan bo'lim bir zumda keladi, skelet qatlami va oldindan belgilash o'sha harakatni buzardi (avval xiralashib
+        // skelet, keyin eski sahifa qayta paydo bo'lib surilardi). Javob 250 ms dan kechiksa — avvalgidek qatlam va belgi
+        const slide = a.hasAttribute("data-tab-slide");
+        setShown(!same && !slide);
         // so'rov qismi bilan: /search?mode=workers — "Ishchilar", /search?mode=jobs — "Ishlar" (pastki menyu darhol belgilaydi)
-        if (!same) setPendingPath(to.pathname + to.search);
+        if (!same && !slide) setPendingPath(to.pathname + to.search);
         window.clearTimeout(showTimer);
         window.clearTimeout(hideTimer);
         if (same) showTimer = window.setTimeout(() => setShown(true), 220);
+        else if (slide)
+          showTimer = window.setTimeout(() => {
+            if (window.location.pathname === to.pathname) return; // allaqachon yetib keldi
+            setShown(true);
+            setPendingPath(to.pathname + to.search);
+          }, 250);
         hideTimer = window.setTimeout(clear, 10000);
       };
       window.addEventListener("click", apply);

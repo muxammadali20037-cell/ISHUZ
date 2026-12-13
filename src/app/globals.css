@@ -906,6 +906,38 @@ body:has([data-feedback-fab]) { --fab-space: 56px; }
  * transform emas: sahifa ichidagi `fixed` panellar (vakansiyadagi "Ariza", usta tugmalari) animatsiya paytida ham joyida */
 .route-in { animation: swap-in 220ms ease-out backwards; }
 
+/* ---------- Pastki menyu bo'limlari orasida o'tish (ega, 2026-12-13, YouTube videosi: "xuddi shunaqa silliq") ----------
+ * Kontent (<main>, AppFrame'dagi <ViewTransition>) yonga to'liq suriladi: o'ngdagi bo'limga — eski sahifa chapga chiqib,
+ * yangisi o'ngdan kiradi (tab-forward), chapdagisiga — teskarisi (tab-back). Yuqori panel va pastki menyu joyida turadi
+ * (app-top, app-tabs); ko'k belgi (tab-pill) eski bo'limdan yangisiga suriladi. 320 ms, Android sahifa almashishi egri
+ * chizig'i (fast-out-slow-in): harakat boshidan oxirigacha ko'rinadi — iOS egri chizig'ida (.32,.72,0,1) 0.1 s da yo'lning
+ * 90% bosilib, sahifa "sakrab" almashgandek ko'rinardi. */
+/* telefonda gorizontal surish — bo'lim almashtirish (tab-motion.ts): brauzerning o'zining "yonga surib orqaga qaytish"i
+ * (Chrome overscroll navigatsiyasi) u bilan to'qnashmasin. Android/iOS tizim imosi (ekran chetidan) — o'zgarmaydi. */
+@media (max-width: 767px) {
+  html { overscroll-behavior-x: none; }
+}
+::view-transition-old(.tab-forward) { animation: 320ms cubic-bezier(.4, 0, .2, 1) both tab-out-left; }
+::view-transition-new(.tab-forward) { animation: 320ms cubic-bezier(.4, 0, .2, 1) both tab-in-right; }
+::view-transition-old(.tab-back) { animation: 320ms cubic-bezier(.4, 0, .2, 1) both tab-out-right; }
+::view-transition-new(.tab-back) { animation: 320ms cubic-bezier(.4, 0, .2, 1) both tab-in-left; }
+@keyframes tab-out-left { to { translate: -100% 0; } }
+@keyframes tab-in-right { from { translate: 100% 0; } }
+@keyframes tab-out-right { to { translate: 100% 0; } }
+@keyframes tab-in-left { from { translate: -100% 0; } }
+::view-transition-group(app-top),
+::view-transition-group(app-tabs) { animation: none; z-index: 100; }
+::view-transition-old(app-top),
+::view-transition-old(app-tabs) { display: none; }
+::view-transition-new(app-top),
+::view-transition-new(app-tabs) { animation: none; }
+::view-transition-group(tab-pill) { z-index: 101; animation-duration: 320ms; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
+
 /* ---------- Ro'yxat elementlari: qisqa paydo bo'lish (150 ms, ketma-ket kechikishsiz — natija darhol o'qiladi) ---------- */
 @keyframes list-in {
   from { opacity: 0; }
