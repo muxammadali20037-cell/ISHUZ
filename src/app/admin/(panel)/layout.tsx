@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const [ctx, locale] = await Promise.all([getAdminContext(), getLocale()]);
   // admin tarjimalari faqat panelda (ommaviy sahifalar bundle'iga tushmaydi)
   return (
-    <I18nProvider locale={locale} messages={clientMessages(locale, { admin: true })}>
+    <I18nProvider locale={locale} messages={clientMessages(locale, { admin: true, full: true })}>
       <AdminShell ctx={ctx}>{children}</AdminShell>
     </I18nProvider>
   );

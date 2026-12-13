@@ -31,7 +31,7 @@ export default async function AdminMfaPage({ searchParams }: { searchParams: Pro
   if (status.aal_ok) redirect(next);
   const locale = await getLocale();
   return (
-    <I18nProvider locale={locale} messages={clientMessages(locale, { admin: true })}>
+    <I18nProvider locale={locale} messages={clientMessages(locale, { admin: true, full: true })}>
       <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
         <MfaForm next={next} />
       </main>

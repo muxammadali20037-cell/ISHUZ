@@ -1,6 +1,6 @@
 "use client";
 
-import { use, type ReactNode } from "react";
+import { use, useCallback, useRef, useState, type ReactNode } from "react";
 import type { Locale } from "./config";
 import type { Dict } from "./core";
 import { I18nProvider } from "./client";
@@ -39,10 +39,28 @@ function loadDict(locale: Locale, src: string): Promise<Dict> {
   return p;
 }
 
-export function I18nRoot({ locale, src, children }: { locale: Locale; src: string; children: ReactNode }) {
+/**
+ * `src` — qisqartirilgan lug'at (faqat client kodidagi kalitlar, client-keys.json; tezlik, 2026-12-12). Unda yo'q kalit so'ralsa
+ * (masalan, serverdan kelgan kalit nomi) — `fullSrc` (to'liq lug'at) bir marta yuklanadi va sahifa shu bilan qayta chiziladi:
+ * matn bir lahza kalit nomi bo'lib turishi mumkin, lekin buzilib qolmaydi. Konsolda ogohlantirish — testlar shuni ushlaydi.
+ */
+export function I18nRoot({ locale, src, fullSrc, children }: { locale: Locale; src: string; fullSrc?: string; children: ReactNode }) {
   const messages = use(loadDict(locale, src));
+  const [full, setFull] = useState<Dict | undefined>(undefined);
+  const asked = useRef(false);
+  const onMiss = useCallback(
+    (key: string) => {
+      if (asked.current || !fullSrc || typeof window === "undefined") return;
+      asked.current = true;
+      console.warn(`[i18n] brauzer lug'atida yo'q: ${key} — to'liq lug'at yuklanadi`);
+      loadDict(locale, fullSrc).then(setFull, () => {
+        asked.current = false;
+      });
+    },
+    [locale, fullSrc],
+  );
   return (
-    <I18nProvider locale={locale} messages={messages}>
+    <I18nProvider locale={locale} messages={messages} fallback={full} onMiss={full ? undefined : onMiss}>
       {children}
     </I18nProvider>
   );

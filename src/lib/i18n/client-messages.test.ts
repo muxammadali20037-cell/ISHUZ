@@ -49,3 +49,56 @@ describe("clientMessages", () => {
     expect(bad).toEqual([]);
   });
 });
+
+/**
+ * Tezlik (2026-12-12): brauzerga faqat client kodidagi kalitlar (client-keys.json). Ro'yxat koddan yasaladi — eskirsa, client
+ * komponent yangi kalitni ishlatsa brauzer lug'atida bo'lmay qoladi (to'liq lug'at zaxira bo'lib yuklanadi, lekin sekinroq).
+ */
+describe("qisqartirilgan brauzer lug'ati", () => {
+  it("client-keys.json dolzarb (node scripts/gen-client-i18n-keys.mjs)", async () => {
+    const { execFileSync } = await import("node:child_process");
+    expect(() => execFileSync("node", [path.join(ROOT, "scripts/gen-client-i18n-keys.mjs"), "--check"], { stdio: "pipe" })).not.toThrow();
+  });
+
+  it("client kalitlari bor, faqat serverdagilari yo'q; to'liq lug'atda hammasi", () => {
+    const pruned = clientMessages("uz");
+    const full = clientMessages("uz", { full: true });
+    const t = createT(pruned);
+    const tf = createT(full);
+    // client komponentlarda ishlatiladi
+    expect(t("easy.guided.see_all", { count: 3 })).toBe("Barchasini ko'rish · 3 ta");
+    expect(t("common.site.tagline")).toBe(tf("common.site.tagline"));
+    // qisqargan, lekin to'liqda bor
+    expect(JSON.stringify(pruned).length).toBeLessThan(JSON.stringify(full).length * 0.8);
+    for (const ns of SERVER_ONLY) expect(full).not.toHaveProperty(ns);
+  });
+
+  it("yo'q kalit: qisqartirilgan bo'limda — onMiss (to'liq lug'at yuklanadi); to'liq bo'limda — yo'q kalit, onMiss yo'q", () => {
+    const misses: string[] = [];
+    // a — qisqartirilgan (belgi bor), z — to'liq saqlangan
+    const dict = { a: { b: "B", "~": 1 }, z: { y: "Y" } };
+    const t = createT(dict, undefined, (k) => misses.push(k));
+    expect(t("a.b")).toBe("B");
+    expect(t("a.c")).toBe("a.c");
+    expect(t("z.x")).toBe("z.x"); // `t(key) !== key` tekshiruvi — to'liq lug'atni behuda yuklamaydi
+    expect(misses).toEqual(["a.c"]);
+    const tf = createT(dict, { a: { c: "C" } }, (k) => misses.push(k));
+    expect(tf("a.c")).toBe("C");
+    expect(misses).toEqual(["a.c"]);
+  });
+
+  it("haqiqiy lug'at: xato kodini tekshirish (yo'q kalit) to'liq lug'atni chaqirmaydi; qisqartirilgani chaqiradi", () => {
+    const misses: string[] = [];
+    const t = createT(clientMessages("uz"), undefined, (k) => misses.push(k));
+    t("easy.finder.errors.network"); // yo'q kod — keyingisi common.errors
+    expect(misses).toEqual([]);
+    // faqat serverda ishlatiladigan kalit (bo'lim qisqargan) — chaqiradi
+    const serverOnly = Object.keys(JSON.parse(JSON.stringify(clientMessages("uz", { full: true }).welcome)) as object).find(
+      (k) => !(k in (clientMessages("uz").welcome as object)),
+    );
+    if (serverOnly) {
+      t(`welcome.${serverOnly}`);
+      expect(misses).toEqual([`welcome.${serverOnly}`]);
+    }
+  });
+});

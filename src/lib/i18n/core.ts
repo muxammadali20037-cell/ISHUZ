@@ -28,10 +28,35 @@ function interpolate(template: string, params?: TranslateParams) {
   });
 }
 
-/** Lug'atdan tarjima funksiyasi. Kalit topilmasa: zaxira lug'at → kalitning o'zi */
-export function createT(dict: Dict, fallback?: Dict) {
+/** Qisqartirilgan lug'atdagi belgi: shu bo'limdan ba'zi kalitlar olib tashlangan (translate.ts clientMessages) */
+export const PRUNED = "~";
+
+/**
+ * Kalit qisqartirish sabab yo'qmi: yo'l bo'ylab mavjud eng chuqur bo'limda PRUNED belgisi bo'lsa — ha (to'liq lug'atda bo'lishi
+ * mumkin). Belgisiz bo'limda yo'q bo'lsa — kalit umuman yo'q (masalan, `t(key) !== key` bilan tekshirish), to'liq lug'at kerak emas.
+ */
+function mayBePruned(dict: Dict, key: string): boolean {
+  let node: unknown = dict;
+  for (const p of key.split(".")) {
+    if (!node || typeof node !== "object") return false;
+    const rec = node as Record<string, unknown>;
+    if (!(p in rec)) return PRUNED in rec;
+    node = rec[p];
+  }
+  return false;
+}
+
+/**
+ * Lug'atdan tarjima funksiyasi. Kalit topilmasa: zaxira lug'at → kalitning o'zi. `onMiss` — ikkalasida ham yo'q va kalit
+ * qisqartirish sabab yo'qolgan bo'lishi mumkin bo'lsa (brauzer: to'liq lug'atni yuklash uchun, I18nRoot)
+ */
+export function createT(dict: Dict, fallback?: Dict, onMiss?: (key: string) => void) {
   return function t(key: string, params?: TranslateParams): string {
-    const value = lookup(dict, key) ?? lookup(fallback, key) ?? key;
+    let value = lookup(dict, key) ?? lookup(fallback, key);
+    if (value === undefined) {
+      if (onMiss && mayBePruned(dict, key)) onMiss(key);
+      value = key;
+    }
     return interpolate(value, params);
   };
 }
