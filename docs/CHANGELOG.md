@@ -1,5 +1,18 @@
 # O'zgarishlar jurnali
 
+## 2026-12-13 — AI zaxirasi: Claude ishlamasa — OpenAI (e'lon tekshiruvi to'xtab qolmaydi)
+
+Ega: «tekshiruvni OpenAI API'ga bog'lab qo'y». Sabab: 2026-12-12 21:15 dan Claude kaliti «invalid x-api-key» qaytarmoqda —
+e'lonlarni avtomatik tekshirish to'xtab, e'lonlar qo'lda tekshiruvga tushib qolgan, rasm yaratilsa ham saqlanmagan.
+
+- `aiJson` (moderatsiya — matn va rasm, yaratilgan rasm tekshiruvi, qidiruvni tushunish, hujjat tekshiruvi va b.): Gemini →
+  Claude → **OpenAI**. Claude kaliti/hisobi ishlamasa (401/403/404, pul tugagan) — 10 daqiqa Claude chaqirilmaydi, to'g'ri
+  OpenAI. Tarmoq/vaqt xatosida — shu so'rov OpenAI'da, keyingisi yana Claude'dan.
+- OpenAI Responses API, qat'iy JSON sxema; javob zod bilan tekshiriladi — mos kelmasa natija qabul qilinmaydi (avvalgidek).
+  Modellar: `gpt-6.2-sol` (asosiy), `gpt-6-luna` (tezkor); Vercel'da `OPENAI_TEXT_MODEL` / `OPENAI_FAST_MODEL`.
+  Kalit — rasm yaratishdagi o'sha `OPENAI_API_KEY`; `OPENAI_TEXT_ENABLED=0` — o'chirish (E2E stendida o'chiq).
+- Har chaqiruv `ai_usage_log`da `provider = openai` bilan.
+
 ## 2026-12-13 — Chat: ro'yxat ostidagi ikkinchi qidiruv maydoni hamma joydan olib tashlandi
 
 Ega (skrinshot, «Qanday ish qilasiz?»): «2 ta qidiruv tugmasi — tepadagini olib tashla, hamma joydan».
