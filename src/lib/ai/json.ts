@@ -7,6 +7,7 @@ import { getServerEnv } from "@/lib/env";
 import { AI_FAST_MODEL, AI_MODEL, getAiClient } from "./client";
 import { AiBusyError, geminiJson, type AiCallOptions } from "./gemini";
 import { logAiUsage } from "./usage";
+import { OpenAiError, openAiJson, openAiTextConfigured } from "./openai-json";
 import { hitRate } from "@/lib/rate-limit";
 import { logSecurityEvent } from "@/lib/security/events";
 
@@ -17,7 +18,24 @@ export class AiInvalidOutputError extends Error {}
 
 export function aiProviderConfigured(): boolean {
   const env = getServerEnv();
-  return !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY);
+  return !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY) || openAiTextConfigured();
+}
+
+/**
+ * Claude kaliti/hisobi ishlamayapti (401 kalit noto'g'ri, 403 ruxsat yo'q, 404 model yo'q, hisobda pul tugagan): shu vaqtgacha
+ * Claude chaqirilmaydi — to'g'ri OpenAI'ga (har so'rovda behuda xato va jurnal yozuvi bo'lmasin). Bitta server nusxasi xotirasida.
+ */
+let claudeDownUntil = 0;
+const CLAUDE_DOWN_MS = 10 * 60_000;
+
+function isClaudeAccountError(e: unknown): boolean {
+  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError || e instanceof Anthropic.NotFoundError) return true;
+  return e instanceof Anthropic.BadRequestError && /credit balance/i.test(e.message);
+}
+
+/** testlar uchun */
+export function resetClaudeCircuit(): void {
+  claudeDownUntil = 0;
 }
 
 /**
@@ -54,29 +72,48 @@ export function aiBudgetAllows(feature: string): Promise<boolean> {
 }
 
 export function isAiBusy(error: unknown): boolean {
+  if (error instanceof OpenAiError) return error.status === 0 || error.status === 429 || error.status >= 500;
   return error instanceof Anthropic.RateLimitError || error instanceof AiBusyError;
 }
 
 /**
- * Qat'iy sxemali AI chaqiruvi (Gemini bo'lsa u; u ishlamasa yoki kaliti yo'q bo'lsa — Claude). Natija zod bilan tekshiriladi;
- * mos kelmasa AiInvalidOutputError — chaqiruvchi natijani "ruxsat" deb QABUL QILMAYDI.
- * Rasm (vision) qo'llab-quvvatlanadi. Har chaqiruv ai_usage_log ga yoziladi.
+ * Qat'iy sxemali AI chaqiruvi: Gemini (kaliti bo'lsa) → Claude → OpenAI. Oldingisi ishlamasa (kalit, tarmoq, band, vaqt) —
+ * keyingisi; OpenAI — zaxira (ega, 2026-12-13: Claude kaliti o'chib, e'lonlar tekshiruvda tiqilib qolgan edi). Natija zod bilan
+ * tekshiriladi; mos kelmasa AiInvalidOutputError — chaqiruvchi natijani "ruxsat" deb QABUL QILMAYDI (boshqa modelda qayta
+ * so'ralmaydi). Rasm (vision) qo'llab-quvvatlanadi. Har chaqiruv ai_usage_log ga yoziladi.
  */
 export async function aiJson<T extends z.ZodType>(schema: T, system: string, user: string, opts: AiCallOptions = {}): Promise<z.infer<T>> {
   const env = getServerEnv();
   if (!(await withinDailyBudget(opts.feature ?? "other"))) throw new AiUnavailableError("ai_budget_exhausted");
+  const openai = openAiTextConfigured();
+  const deadline = Date.now() + (opts.timeoutMs ?? 90_000);
   if (env.GEMINI_API_KEY) {
     try {
       const out = await geminiJson(schema, system, user, opts);
       if (out == null) throw new AiInvalidOutputError("invalid_output");
       return out;
     } catch (e) {
-      // Gemini band yoki ishlamadi — Claude kaliti bo'lsa, unga o'tiladi (noto'g'ri javob esa qabul qilinmaydi)
-      if (e instanceof AiInvalidOutputError || !getAiClient()) throw e;
+      // Gemini band yoki ishlamadi — Claude yoki OpenAI kaliti bo'lsa, unga o'tiladi (noto'g'ri javob esa qabul qilinmaydi)
+      if (e instanceof AiInvalidOutputError || !(getAiClient() || openai)) throw e;
     }
   }
-  const client = getAiClient();
-  if (!client) throw new AiUnavailableError("ai_disabled");
+  const client = Date.now() < claudeDownUntil ? null : getAiClient();
+  if (client) {
+    try {
+      return await claudeJson(client, schema, system, user, opts);
+    } catch (e) {
+      if (e instanceof AiInvalidOutputError || !openai) throw e;
+      if (isClaudeAccountError(e)) claudeDownUntil = Date.now() + CLAUDE_DOWN_MS;
+    }
+  }
+  if (!openai) throw new AiUnavailableError("ai_disabled");
+  // Claude'dan qolgan vaqt (kamida 3 s): qidiruvni tushunish kabi tezkor ishlarda foydalanuvchi ikki baravar kutmasin
+  const out = await openAiJson(schema, system, user, { ...opts, timeoutMs: Math.max(3_000, deadline - Date.now()) });
+  if (out == null) throw new AiInvalidOutputError("invalid_output");
+  return out;
+}
+
+async function claudeJson<T extends z.ZodType>(client: Anthropic, schema: T, system: string, user: string, opts: AiCallOptions): Promise<z.infer<T>> {
   const started = Date.now();
   const images = opts.images ?? [];
   const feature = opts.feature ?? "other";

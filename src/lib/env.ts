@@ -84,6 +84,14 @@ const serverSchema = z.object({
   LISTING_IMAGE_QUALITY: z.enum(["low", "medium", "high"]).optional(),
   /** Faqat sinov uchun: OpenAI API o'rniga boshqa manzil (lokal soxta server) */
   OPENAI_BASE_URL: z.string().url().optional(),
+  /**
+   * OpenAI matn modellari — Claude ishlamasa zaxira (moderatsiya, qidiruvni tushunish va h.k., lib/ai/openai-json.ts).
+   * Standart: gpt-6.2-sol va tezkor gpt-6-luna.
+   */
+  OPENAI_TEXT_MODEL: z.string().optional(),
+  OPENAI_FAST_MODEL: z.string().optional(),
+  /** "0" — OpenAI matn zaxirasi o'chiq (kalit faqat rasm uchun ishlatiladi; E2E stendida — AI'siz qoidalar sinaladi) */
+  OPENAI_TEXT_ENABLED: z.string().optional(),
   /** Payme (Paycom) merchant: kassa ID va kalit; PAYME_TEST=1 — test kassa */
   PAYME_MERCHANT_ID: z.string().optional(),
   PAYME_KEY: z.string().optional(),
@@ -152,6 +160,9 @@ export function getServerEnv() {
     LISTING_IMAGE_MODEL: process.env.LISTING_IMAGE_MODEL || undefined,
     LISTING_IMAGE_QUALITY: (["low", "medium", "high"] as const).find((q) => q === process.env.LISTING_IMAGE_QUALITY),
     OPENAI_BASE_URL: testOnlyOverride(process.env.OPENAI_BASE_URL),
+    OPENAI_TEXT_MODEL: process.env.OPENAI_TEXT_MODEL || undefined,
+    OPENAI_FAST_MODEL: process.env.OPENAI_FAST_MODEL || undefined,
+    OPENAI_TEXT_ENABLED: process.env.OPENAI_TEXT_ENABLED || undefined,
     PAYME_MERCHANT_ID: process.env.PAYME_MERCHANT_ID || undefined,
     PAYME_KEY: process.env.PAYME_KEY || undefined,
     PAYME_TEST: process.env.PAYME_TEST || undefined,
