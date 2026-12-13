@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { USERS, asGuest, asMode, homeSearch, loginAs, sql } from "../support";
+import { USERS, asGuest, asMode, chatSend, homeSearch, loginAs, sql } from "../support";
 
 /**
  * Pastki menyu (ega, 2026-11-21, master prompt): Qidiruv · E'lonlarim · Profil, ikkala rejimda bir xil; 2026-11-23 (ega) —
@@ -113,13 +113,16 @@ test("kirgan foydalanuvchi: «/» — Bosh sahifa (qidiruv qatori, rolga qarab t
   await expect(page.locator("#start-chat-text")).toHaveAttribute("placeholder", "Masalan: menga sotuvchi kerak");
 });
 
-test("mehmon uchun «/» — darhol chat (yo'naltirishsiz); /chat ham o'sha", async ({ page, context }) => {
+test("mehmon uchun «/» — darhol bosh ekran (yo'naltirishsiz); /chat — suhbat: salom, tanlovlar, yozish maydoni", async ({ page, context }) => {
   await asGuest(context);
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ishingiz shu yerdan boshlanadi!");
+  // ega (2026-12-13): «Qidiruv» — ChatGPT kabi suhbat oynasi, bosh sahifaning nusxasi emas
   await page.goto("/chat");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ishingiz shu yerdan boshlanadi!");
+  await expect(page.locator("[data-guided-welcome] [data-guided-ai='welcome']")).toContainText("Nima qidiryapsiz?");
+  await expect(page.locator("form[data-hydrated] #start-chat-text")).toBeVisible();
+  await expect(page.locator("form[data-home-search]")).toHaveCount(0);
 });
 
 test("ish izlovchi: kasb → hudud (tugma) → haqiqiy e'lonlar; topilmasa — «bunday bo'sh ish o'rni yo'q ekan» va «+ E'lon joylash»", async ({ page, context }) => {
@@ -127,7 +130,8 @@ test("ish izlovchi: kasb → hudud (tugma) → haqiqiy e'lonlar; topilmasa — �
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await context.clearCookies({ name: "ib_place" });
-  await page.goto("/chat");
+  // bosh sahifadagi qidiruv qatori (kasb + viloyat) — suhbat /chat da davom etadi
+  await page.goto("/");
   await expect(page.locator("form[data-home-search][data-hydrated]")).toBeVisible();
   const box = page.locator("#start-chat-text");
   const settled = () => expect(page.locator("[data-guided-ai='thinking'], [data-guided-ai='searching']")).toHaveCount(0, { timeout: 20_000 });
@@ -136,6 +140,8 @@ test("ish izlovchi: kasb → hudud (tugma) → haqiqiy e'lonlar; topilmasa — �
   await expect(page.locator("[data-chat-choice='find_masters']")).toHaveCount(0);
   // 2026-11-23: bosh ekrandagi qidiruv qatori — kasb va viloyat bir joyda, savolsiz natija
   await homeSearch(page, "Buxgalter", "tashkent_city");
+  await page.waitForURL((u) => new URL(u).pathname === "/chat");
+  await expect(last()).toBeVisible();
   await settled();
   await expect(last()).toHaveAttribute("data-guided-ai", "results");
   await expect(last()).toContainText("Mana, 1 ta ish topdim:");
@@ -191,7 +197,7 @@ test("E'lon berish (ish izlovchi): «O'zim haqimda e'lon bermoqchiman» → shu 
   await loginAs(context, USERS.workerB);
   await asMode(context, "worker");
   await page.goto("/chat");
-  await homeSearch(page, "O'zim haqimda e'lon bermoqchiman");
+  await chatSend(page, "O'zim haqimda e'lon bermoqchiman");
   // alohida ekranga o'tmaydi — shu chatda "Qanday ish qilasiz?"
   await expect(page.locator("[data-guided-ai]").last()).toHaveAttribute("data-guided-ai", "post-profession");
   await expect(page.locator("[data-guided-ai]").last()).toContainText("Qanday ish qilasiz?");
@@ -202,7 +208,7 @@ test("E'lon berish (ish beruvchi): «Vakansiya joylamoqchiman» → yordamchi bi
   await loginAs(context, USERS.employer);
   await asMode(context, "employer");
   await page.goto("/chat");
-  await homeSearch(page, "Vakansiya joylamoqchiman");
+  await chatSend(page, "Vakansiya joylamoqchiman");
   await expect(page.locator("[data-guided-post-to='worker']")).toHaveCount(0);
   await page.locator("[data-guided-post-to='employer']").click();
   await expect(page).toHaveURL(/\/post\/vacancy\?ai=1/);

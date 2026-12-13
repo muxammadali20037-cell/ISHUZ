@@ -1992,6 +1992,8 @@
   },
   "guided": {
     "hello": "Ish yoki ishchini oson toping",
+    "welcome": "Assalomu alaykum! Nima qidiryapsiz? Tanlang yoki pastda yozing.",
+    "post_sub": "O'zingiz haqingizda yoki vakansiya",
     "placeholder_guest": "Masalan: menga haydovchi kerak",
     "placeholder_worker": "Masalan: men oshpazman",
     "placeholder_employer": "Masalan: menga sotuvchi kerak",

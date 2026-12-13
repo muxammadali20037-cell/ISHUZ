@@ -13,8 +13,8 @@ import { VacancyDescription } from "@/features/jobs/components/vacancy-descripti
 import { POST_EXPERIENCES } from "@/features/find/quick-post-types";
 import { formatPhone } from "@/lib/format/core";
 import type { AppMode } from "@/features/mode/mode";
-import { HOME_WIDTH, vacancyHref } from "../links";
-import { CardList, Latest } from "./card-list";
+import { vacancyHref } from "../links";
+import { CardList } from "./card-list";
 import { useGuidedChat, type AiPart, type GuidedChat, type Msg, type Role } from "../guided";
 import { alertLoginHref } from "../guided-logic";
 import { track } from "@/features/analytics/client";
@@ -23,8 +23,7 @@ import { chatProfessionsWithListings, type ChatProfession, type ChatProfessionCo
 import type { QuickForm } from "@/features/find/quick-types";
 import type { PostForm } from "@/features/find/quick-post-types";
 import { nextPostAsk, postDraftFromForm } from "../post-logic";
-import { ChatIntro } from "./chat-intro";
-import { HomeStart, type HomeActions } from "./home-start";
+import type { HomeActions } from "./home-start";
 import type { HomeData } from "../home";
 import { WORKER_EXTRA_OPTIONS } from "@/features/post/requirements";
 import { postExtraKey } from "../post-logic";
@@ -67,7 +66,6 @@ export function StartChat({
   owner,
   initialQuery = "",
   post = null,
-  introSeen = false,
   imageEnabled = false,
   home = null,
   initialRegion = null,
@@ -87,8 +85,6 @@ export function StartChat({
    * ?post=new — "E'lonlarim"dagi "+ E'lon joylash": e'lon savollari darhol boshlanadi
    */
   post?: "resume" | "new" | "offer" | null;
-  /** video-tushuntirish ko'rilgan/yopilgan (cookie) — yig'ilgan holda ("Qanday ishlaydi?") */
-  introSeen?: boolean;
   /** AI e'lon rasmi sozlangan (OpenAI kaliti) — e'lon kartasida joylashdan oldin "Rasm yaratish" */
   imageEnabled?: boolean;
   /** bosh ekran (qidiruv qatori, hududlar, eng yangi e'lonlar) — bo'lmasa avvalgi ikki tugmali ekran */
@@ -112,6 +108,9 @@ export function StartChat({
   const { t } = useT();
   const chat = useGuidedChat(mode, owner);
   const sent = useRef(false);
+  // manzildagi amal (?q=, ?start=, ?post=) ishga tushdi — shundan keyin bo'sh suhbat salom bilan ko'rinadi, yuklanish belgisi
+  // emas: aks holda «Yangi suhbat» bosilsa (yoki qaytarilgan e'lon topilmasa) ekran aylanib qolardi (2026-12-13)
+  const [launched, setLaunched] = useState(false);
   const professionsSeed = useMemo(
     () => ({ ...(postPreset ? { jobs: postPreset.professions } : {}), ...(startPreset && initialStart ? { [initialStart]: startPreset.professions } : {}) }),
     [startPreset, postPreset, initialStart],
@@ -119,6 +118,7 @@ export function StartChat({
   useEffect(() => {
     if (!chat.ready || sent.current || (!initialQuery && !initialStart && post !== "offer")) return;
     sent.current = true;
+    setLaunched(true);
     // manzildan q olib tashlanadi — sahifa yangilansa savol qayta yuborilmaydi
     window.history.replaceState(null, "", window.location.pathname);
     // bosh sahifadan — yangi suhbat (avvalgi suhbat o'rniga)
@@ -133,6 +133,7 @@ export function StartChat({
   useEffect(() => {
     if (!chat.ready || posted.current || (post !== "resume" && post !== "new")) return;
     posted.current = true;
+    setLaunched(true);
     window.history.replaceState(null, "", window.location.pathname);
     if (post === "resume") chat.resumePost(handoff);
     else chat.beginPost("", t("easy.guided.post_new_you"), postPreset?.form);
@@ -145,7 +146,7 @@ export function StartChat({
   const action = "/chat";
   const empty = !chat.msgs.length;
   // manzil bilan kelgan amal (bosh sahifadan qidiruv/tugma, ?q=, ?post=) bajarilguncha — bosh ekran bir lahza ham ko'rinmasin
-  const booting = empty && !!(initialQuery || initialStart || post);
+  const booting = !launched && empty && !!(initialQuery || initialStart || post);
   // ?start=… — skriptlar yuklanguncha ham birinchi qadam (siz: «Ish qidiryapman», savol va kasblar ro'yxati) serverda chiziladi;
   // tayyor bo'lgach xuddi shu ko'rinishdagi haqiqiy suhbat animatsiyasiz o'rnini egallaydi (LCP: 4.4 s → sahifa bilan birga)
   // oldindan chizilgan xabarlar vaqti: soat ham chiqsin — haqiqiy xabar bilan o'lchami bir xil (aks holda LCP keyin qayta yoziladi)
@@ -180,13 +181,9 @@ export function StartChat({
   return (
     <ImageEnabled.Provider value={imageEnabled}>
       <InitialProfessions.Provider value={professionsSeed}>
-      {/* bosh ekran kompyuterda kengroq (ega, 2026-11-23: "sahifa juda tor"); suhbat — o'qish uchun tor ustunda */}
+      {/* suhbat — o'qish uchun tor ustunda (bo'sh holatda ham: salom va tanlovlar, pastda yozish maydoni) */}
       <div
-        className={cn(
-          "flex min-h-[calc(100dvh-var(--tabbar-height)-4rem)] flex-col",
-          // .container-narrow (utilities qatlami) lg:max-w-* ni bosib ketadi — bosh ekranda kenglik shu yerda to'liq beriladi
-          empty && home && !preview ? HOME_WIDTH : "container-narrow",
-        )}
+        className="container-narrow flex min-h-[calc(100dvh-var(--tabbar-height)-4rem)] flex-col"
         data-start-chat
         data-chat-mode={mode ?? "guest"}
       >
@@ -203,35 +200,13 @@ export function StartChat({
             <Loader2 className="size-7 animate-spin text-muted-foreground" aria-hidden />
             <span className="sr-only">{t("common.labels.loading")}</span>
           </div>
-        ) : home ? (
-          <HomeStart
-            act={act}
-            mode={home.mode}
-            role={mode}
-            places={home.places}
-            place={home.place}
-            action={action}
-            introSeen={introSeen}
-            counts={home.counts}
-            latest={
-              <Suspense fallback={null}>
-                <Latest promise={home.latest} />
-              </Suspense>
-            }
-          />
         ) : (
-          // bo'sh holat: video-tushuntirish, sarlavha va ikki katta tugma (ketma-ketlik shu yerdan boshlanadi)
-          <div className="flex flex-1 flex-col gap-4 py-4" data-guided-empty>
-            {/* zaxira holat (bosh ekran ma'lumoti o'qilmadi): bosh ekrandagidek — birinchi marta ham kichik tugma (2026-11-30) */}
-            <ChatIntro seen={introSeen} collapsed />
-            <h1 className="mx-auto mt-1 max-w-xs text-center text-2xl font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere] sm:max-w-md sm:text-3xl">{t("easy.guided.hello")}</h1>
-            <RoleStart chat={chat} onPick={chat.start} />
-          </div>
+          <Welcome act={act} mode={mode} />
         )}
 
         {/* yozish maydoni pastda yopishgan; klaviatura ochilganda pastki menyu yashiriladi (globals.css: .chat-composer) */}
-        {/* bosh ekranda yozish o'rnini qidiruv qatori egallaydi (ikkita matn maydoni bo'lmasin); suhbat boshlangach — shu */}
-        <div className={cn("chat-composer sticky z-10 -mx-1 bg-background px-1 pb-2 pt-2", empty && home && !preview && "hidden")} data-tour="composer">
+        {/* bo'sh suhbatda ham (ega, 2026-12-13: ChatGPT kabi — salom tepada, yozish joyi doim pastda) */}
+        <div className="chat-composer sticky z-10 -mx-1 bg-background px-1 pb-2 pt-2" data-tour="composer">
           <AiPromptBox chat={chat} id="start-chat-text" inputRef={inputRef} note={false} placeholder={placeholder} action={action} ready={!booting} inputMode={chat.awaiting === "post_phone" ? "tel" : chat.awaiting === "post_age" ? "numeric" : undefined} />
         </div>
       </div>
@@ -269,7 +244,7 @@ function Thread({ chat }: { chat: GuidedChat }) {
             {m.you !== undefined ? (
               <div className={cn("flex justify-end", !m.still && "ai-bubble-in")}>
                 {/* Telegram kabi: o'ngda, pastki o'ng burchakda dumcha (globals.css .bubble-out), ichida vaqt */}
-                <div className="bubble-out max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2 text-base text-primary-foreground shadow-sm [overflow-wrap:anywhere]">
+                <div className="bubble-out flow-root max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2 text-base text-primary-foreground shadow-sm [overflow-wrap:anywhere]">
                   {/* vaqt matndan tashqarida (data-ai-you — faqat yozilgani) */}
                   <span data-ai-you>
                     <span className="sr-only">{t("easy.finder.you")}: </span>
@@ -333,7 +308,8 @@ function Say({ children }: { children: ReactNode }) {
   const at = useContext(MsgTime);
   return (
     // Telegram kabi: chapda, pastki chap burchakda dumcha (globals.css .bubble-in), ichida vaqt
-    <p className="bubble-in w-fit max-w-[85%] rounded-2xl rounded-bl-sm bg-card px-3.5 py-2 text-base leading-relaxed shadow-sm [overflow-wrap:anywhere]">
+    // flow-root: oxirgi qator to'la bo'lsa vaqt keyingi qatorga tushadi — pufakcha uni ichida saqlaydi (aks holda chetidan chiqib qolardi)
+    <p className="bubble-in flow-root w-fit max-w-[85%] rounded-2xl rounded-bl-sm bg-card px-3.5 py-2 text-base leading-relaxed shadow-sm [overflow-wrap:anywhere]">
       {children}
       <Clock at={at} />
     </p>
@@ -497,6 +473,42 @@ function Answer({ msg, part, chat, latest }: { msg: Msg; part: AiPart; chat: Gui
     case "results":
       return <Results part={part} chat={chat} latest={latest} />;
   }
+}
+
+/**
+ * Bo'sh suhbat — pastki menyudagi «Qidiruv». Ega (2026-12-13): "Qidiruv oynasiga kelganda ChatGPT qidiruv suhbat oynasi bilan
+ * bir xil bo'lsin": bosh sahifaning nusxasi (katta sarlavha, qidiruv formasi, tugmalar, eng yangi e'lonlar) o'rniga — suhbat
+ * ko'rinishi: chapda yordamchining salomi (pufakcha, vaqti bilan) va uchta tanlov, pastda yozish maydoni. Tanlov yoki yozilgan
+ * matn shu suhbatni davom ettiradi. Bosh sahifa ("/") o'zgarmagan. Ish beruvchida «Ishchi qidiryapman» birinchi va ko'k.
+ */
+function Welcome({ act, mode }: { act: HomeActions; mode: AppMode | null }) {
+  const { t } = useT();
+  // salom vaqti — sahifa ochilgan payt (server chizgani bilan bir daqiqa farq qilsa ham sakramaydi: Clock'da suppressHydrationWarning)
+  const [at] = useState(() => Date.now());
+  const employer = mode === "employer";
+  const jobs = (
+    <NextOption key="jobs" primary={!employer} icon={<BriefcaseBusiness />} title={t("easy.guided.start_jobs")} sub={t("easy.guided.start_jobs_sub")} disabled={act.pending} onClick={() => act.start("jobs")} data-guided-start="jobs" data-tour="start-jobs" />
+  );
+  const workers = (
+    <NextOption key="workers" primary={employer} icon={<UsersRound />} title={t("easy.guided.start_workers")} sub={t("easy.guided.start_workers_sub")} disabled={act.pending} onClick={() => act.start("workers")} data-guided-start="workers" data-tour="start-workers" />
+  );
+  return (
+    <div className="chat-soft-bg flex-1 py-6" data-guided-empty data-guided-welcome>
+      <h1 className="sr-only">{t("easy.guided.hello")}</h1>
+      {/* animatsiyasiz (still): sahifa bilan birga darhol ko'rinadi */}
+      <MsgTime.Provider value={at}>
+        <MsgStill.Provider value>
+          <Ai kind="welcome">
+            <Say>{t("easy.guided.welcome")}</Say>
+            <div className="grid gap-2.5" data-guided-starts data-guided-starts-role={mode ?? undefined}>
+              {employer ? [workers, jobs] : [jobs, workers]}
+              <NextOption icon={<Plus />} title={t("easy.guided.home.post")} sub={t("easy.guided.post_sub")} disabled={act.pending} onClick={act.post} data-guided-start="post" data-tour="post" />
+            </div>
+          </Ai>
+        </MsgStill.Provider>
+      </MsgTime.Provider>
+    </div>
+  );
 }
 
 /**

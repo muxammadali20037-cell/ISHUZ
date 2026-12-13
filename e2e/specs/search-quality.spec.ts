@@ -27,6 +27,9 @@ async function send(page: Page, text: string) {
 /** bosh ekrandagi qidiruv qatoridan — hudud: "Butun O'zbekiston" (2026-11-23, C varianti) */
 async function search(page: Page, text: string) {
   await homeSearch(page, text);
+  // qator "/" da (2026-12-13: «Qidiruv»da salom va tanlovlar) — /chat ga o'tib, javob shu yerda kutiladi
+  await page.waitForURL((u) => new URL(u).pathname === "/chat");
+  await expect(lastAi(page)).toBeVisible();
   await settled(page);
 }
 /** savol-javobdan keyin (hudud qatorda tanlangan) — darhol natija (2026-12-12: «Endi nima qilamiz?» yo'q) */
@@ -89,7 +92,7 @@ test("«работа» — savolga «любая» deb yozsa ham hamma ishlar", a
 test("«voditel» (ruscha, lotinda) — Haydovchi", async ({ page, context }) => {
   await asGuest(context);
   await asMode(context, "worker");
-  await page.goto("/chat");
+  await page.goto("/");
   // kasb va hudud (qatorda) ma'lum — savolsiz natija
   await search(page, "voditel");
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "results");
@@ -101,7 +104,7 @@ test("«voditel» (ruscha, lotinda) — Haydovchi", async ({ page, context }) =>
 test("«kuryer» — butun soha: posilka va oziq-ovqat kuryerlari ikkalasi ham (alohida kasblar)", async ({ page, context }) => {
   await asGuest(context);
   await asMode(context, "worker");
-  await page.goto("/chat");
+  await page.goto("/");
   await search(page, "kuryer");
   const res = lastAi(page);
   await expect(res).toHaveAttribute("data-guided-ai", "results");
@@ -114,7 +117,7 @@ test("«kuryer» — butun soha: posilka va oziq-ovqat kuryerlari ikkalasi ham (
 test("hech narsa yo'q — haqiqiy e'loni bor kasblar taklif qilinadi (soni bilan) va bitta bosishda qidiriladi", async ({ page, context }) => {
   await asGuest(context);
   await asMode(context, "worker");
-  await page.goto("/chat");
+  await page.goto("/");
   await search(page, "Toshkentda kosmonavt ishi kerak");
   // tushunilmagan kasb — bir marta aniqlashtiriladi; o'sha so'z bilan qidiriladi
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "ask-profession");
