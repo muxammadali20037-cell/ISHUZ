@@ -33,6 +33,7 @@ export function AiPromptBox({
   placeholder,
   action,
   inputMode,
+  ready = true,
 }: {
   chat: PromptTarget;
   id?: string;
@@ -46,6 +47,12 @@ export function AiPromptBox({
   action?: string;
   /** telefon raqami so'ralganda — raqamli klaviatura */
   inputMode?: "text" | "tel" | "numeric";
+  /**
+   * suhbat boshlanib bo'ldimi. Yo'q bo'lsa (sahifa server chizgan birinchi qadam bilan ochilgan, skriptlar endi ulanmoqda) —
+   * yuborilgan matn kutib turadi va suhbat boshlangach o'zi ketadi: aks holda u qidiruv bo'lib ketib, e'lon/qidiruv oqimi
+   * boshlanmay qolardi (CI'da sekin mashinada ushlangan poyga, 2026-12-13)
+   */
+  ready?: boolean;
 }) {
   const { t } = useT();
   const [text, setText] = useState("");
@@ -62,13 +69,26 @@ export function AiPromptBox({
     el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
   }, [text, ref]);
 
+  const queued = useRef<string | null>(null);
   const send = (value = text) => {
+    if (!ready) {
+      if (value.trim()) queued.current = value;
+      return;
+    }
     if (chat.ask(value)) {
       setText("");
       // telefonda yuborilgach klaviatura yopiladi — javob va tanlov tugmalari to'liq ko'rinadi (keyingi bosish ham bir marta)
       if (typeof window !== "undefined" && window.matchMedia?.("(hover: none) and (pointer: coarse)").matches) ref.current?.blur();
     } else if (!value.trim()) ref.current?.focus();
   };
+
+  // suhbat boshlandi — kutib turgan matn o'zi yuboriladi (foydalanuvchi qayta bosmaydi)
+  useEffect(() => {
+    if (!ready || queued.current === null) return;
+    const v = queued.current;
+    queued.current = null;
+    if (chat.ask(v)) setText("");
+  }, [ready, chat]);
 
   /**
    * Ega (2026-12-12): "yuborish tugmasini 2 marta bosyapman — Claude'dagidek 1 marta bossa ketsin". Sabab: telefonda tugma
@@ -99,7 +119,7 @@ export function AiPromptBox({
       }}
       className="space-y-1.5"
       data-state={chat.pending ? "processing" : "idle"}
-      data-hydrated={hydrated ? "" : undefined}
+      data-hydrated={hydrated && ready ? "" : undefined}
     >
       {/* ega (2026-12-12, namuna): mayin — oq yumaloq qobiq, yumshoq soya; yuborish — ko'k doira, qog'oz samolyot */}
       <div className="flex items-end gap-1.5 rounded-2xl bg-card p-1.5 shadow-md ring-1 ring-border/70 transition-shadow focus-within:ring-2 focus-within:ring-ring/40">
