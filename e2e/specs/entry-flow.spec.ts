@@ -73,7 +73,8 @@ test.describe("kirish oqimi", () => {
     await worker.click();
     // kasb va hudud so'rovnomasi yo'q — rol tanlangach darhol asosiy ekran (chat)
     await page.waitForURL((u) => new URL(u).pathname === "/chat");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ishingiz shu yerdan boshlanadi!");
+    // «Qidiruv» (2026-12-13): suhbat — yordamchining salomi va tanlovlar
+    await expect(page.locator("[data-guided-welcome] [data-guided-ai='welcome']")).toContainText("Nima qidiryapsiz?");
     expect(await cookie(context, "ib_mode")).toBe("worker");
     expect(await cookie(context, "ib_intro")).toBe("1");
     // oqim tugadi: bosh sahifa endi oqimsiz ochiladi

@@ -100,12 +100,14 @@ test("chat: uzun gapdan kasb to'g'ri olinadi (tuman nomi kasb bo'lmaydi); tushun
   await page.setViewportSize({ width: 390, height: 844 });
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
-  await page.goto("/chat");
+  // birinchi xabar — bosh sahifadagi qidiruv qatoridan; suhbat /chat da davom etadi
+  await page.goto("/");
   const box = page.locator("form[data-hydrated] #start-chat-text");
   const settled = () => expect(page.locator("[data-guided-ai='thinking'], [data-guided-ai='searching']")).toHaveCount(0, { timeout: 20_000 });
   const last = () => page.locator("[data-guided-ai]").last();
-  // birinchi xabar — bosh ekrandagi qidiruv qatoridan (2026-11-23)
   await homeSearch(page, "asdkjhqwe");
+  await page.waitForURL((u) => new URL(u).pathname === "/chat");
+  await expect(last()).toBeVisible();
   await settled();
   // 2026-11-21: forma oynasi o'rniga chatda bitta aniq savol
   await expect(last()).toHaveAttribute("data-guided-ai", "ask-profession");
