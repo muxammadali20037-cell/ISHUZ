@@ -130,3 +130,35 @@ test("kamroq harakat tanlanganda: bo'lim almashadi, surilish — oniy", async ({
   await expect(page).toHaveURL(/\/chat$/);
   await expect.poll(() => page.evaluate(() => (window as unknown as { __vtLongest: number }).__vtLongest)).toBe(0);
 });
+
+/**
+ * Ega (2026-12-13): "sayt yumshoq va tezroq ishlashi kerak". Bo'limlar keshi 60 s; bir sahifada uzoq o'tirib keyin bo'lim
+ * bosilsa server kutilardi. Foydalanuvchi faol bo'lsa — eskirgan bo'limlar qayta yuklanadi (tab-motion.ts useKeepTabsWarm);
+ * yangi bo'lsa — ortiqcha so'rov yo'q.
+ */
+test("bo'limlar keshi yangi saqlanadi: 70 s o'tib, sahifa aylantirilgach bosilgan bo'lim serverni kutmaydi", async ({ page }) => {
+  await page.clock.install();
+  const rsc: { url: string; prefetch: boolean }[] = [];
+  page.on("request", (r) => {
+    const h = r.headers();
+    if (h["rsc"]) rsc.push({ url: new URL(r.url()).pathname, prefetch: !!(h["next-router-prefetch"] || h["next-router-segment-prefetch"]) });
+  });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(1500);
+  // kesh yangi — faollik ortiqcha so'rov yubormaydi
+  rsc.length = 0;
+  await page.mouse.wheel(0, 300);
+  await page.waitForTimeout(1200);
+  expect(rsc.filter((r) => ["/chat", "/cabinet", "/cabinet/elonlar"].includes(r.url))).toEqual([]);
+  // 70 s o'qib o'tirdi — kesh eskirdi; aylantirish → bo'limlar qayta yuklanadi
+  await page.clock.fastForward("01:10");
+  await page.mouse.wheel(0, -300);
+  await expect.poll(() => rsc.filter((r) => r.prefetch && r.url === "/cabinet").length).toBeGreaterThan(0);
+  await page.waitForLoadState("networkidle");
+  rsc.length = 0;
+  await page.locator("nav.bottom-nav [data-tab='profile']").click();
+  await expect(page).toHaveURL(/\/cabinet$/);
+  expect(rsc.filter((r) => !r.prefetch && r.url === "/cabinet"), "bo'lim keshdan ochiladi").toEqual([]);
+});
+

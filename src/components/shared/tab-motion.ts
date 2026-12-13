@@ -2,7 +2,9 @@
 
 import { useEffect, type RefObject } from "react";
 import { useRouter } from "next/navigation";
+import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { appTabs } from "./nav-items";
+import { setPendingPath } from "./nav-pending";
 
 /*
  * Pastki menyu bo'limlari orasida silliq o'tish (ega, 2026-12-13, YouTube videosi: "pastdagi menyularga o'tish ham xuddi
@@ -30,6 +32,8 @@ export function tabTransition(from: number, to: number): TabTransition[] | undef
  * uni surilish animatsiyasi almashtiradi (ikkalasi birga — ortiqcha).
  */
 let tabNav = false;
+/** barmoq bilan surishda pastki menyu belgisi darhol yangi bo'limga o'tadi (bosishda buni NavProgress qiladi) */
+let swipePending = false;
 export function markTabNav(): void {
   tabNav = true;
 }
@@ -38,6 +42,44 @@ export function isTabNav(): boolean {
 }
 export function clearTabNav(): void {
   tabNav = false;
+  if (swipePending) {
+    swipePending = false;
+    setPendingPath(null);
+  }
+}
+
+/*
+ * Bo'limlar keshini yangi saqlash (ega, 2026-12-13: "sayt yumshoq va tezroq ishlashi kerak"). Pastki menyu bo'limlari
+ * oldindan yuklanadi (Link prefetch, menyu har sahifada qayta chiziladi), lekin kesh 60 s (next.config staleTimes.static —
+ * E'lonlarim/Profil raqamlari eskirmasin). Bir sahifada uzoq o'qib, keyin bo'lim bosilsa — server kutilardi: sekin telefon +
+ * mobil internetda ~0.5 s hech narsa surilmay turardi (2026-12-13 o'lchov). Endi foydalanuvchi faol bo'lsa (bosish, aylantirish,
+ * yozish, ilovaga qaytish) — 20 s da ko'pi bilan bir marta bo'limlar keshi tekshiriladi: yangisi bo'lsa — so'rov yo'q (Next
+ * o'zi o'tkazib yuboradi), eskirgani qayta yuklanadi (har biri 1–5 KB). Trafikni tejash rejimi va 2G da — yo'q.
+ */
+const WARM_EVERY = 20_000;
+let warmedAt = 0;
+export function useKeepTabsWarm(current: number): void {
+  const router = useRouter();
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "")) return;
+    const warm = () => {
+      if (document.visibilityState !== "visible" || Date.now() - warmedAt < WARM_EVERY) return;
+      warmedAt = Date.now();
+      appTabs().forEach((tab, i) => {
+        if (i !== current) router.prefetch(tab.href, { kind: "full" as PrefetchKind });
+      });
+    };
+    const opts = { capture: true, passive: true } as const;
+    // pointerdown — telefonda har qanday teginish (qisqa sahifada aylantirish "scroll" bermaydi); wheel — sichqoncha
+    const events = ["pointerdown", "scroll", "wheel", "keydown"] as const;
+    events.forEach((e) => window.addEventListener(e, warm, opts));
+    document.addEventListener("visibilitychange", warm);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, warm, opts));
+      document.removeEventListener("visibilitychange", warm);
+    };
+  }, [current, router]);
 }
 
 /** Surish ishlamaydigan joylar: yozish maydonlari, yonga suriladigan qatorlar, xarita, ochiq oyna (dialog) */
@@ -129,6 +171,8 @@ export function useTabSwipe(ref: RefObject<HTMLElement | null>, enabled: boolean
       const to = dx < 0 ? from + 1 : from - 1;
       if (!far || to < 0 || to >= tabs.length) return reset(true);
       markTabNav();
+      swipePending = true;
+      setPendingPath(tabs[to]!.href);
       // sahifa barmoq qoldirgan joyidan surilib chiqadi (eski sahifa surati shu holatda olinadi); yangi sahifa — joyida
       router.push(tabs[to]!.href, { transitionTypes: tabTransition(from, to) });
       // o'tish bekor bo'lsa ham sahifa qiyshiq qolmasin

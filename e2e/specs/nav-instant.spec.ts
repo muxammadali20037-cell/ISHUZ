@@ -28,9 +28,10 @@ test("sekin serverda ham: bosilgan zahoti yangi ekran skeleti va faol bo'lim; ja
   const t0 = Date.now();
   clicked = true;
   await nav.getByRole("link", { name: "E'lonlarim" }).click();
-  // eski sahifa ustida kutmaydi: 0.4 s ichida skelet va faol bo'lim (manzil hali o'zgarmagan)
+  // bosilgan bo'lim darhol belgilanadi (server kutilmaydi; 2026-12-13: surilish qo'shilgach bir muddat 0.25 s kechikkan edi)
+  await expect(nav.getByRole("link", { name: "E'lonlarim" })).toHaveAttribute("aria-current", "page", { timeout: 150 });
+  // eski sahifa ustida kutmaydi: 0.4 s ichida skelet (manzil hali o'zgarmagan)
   await expect(page.locator("[data-nav-instant]")).toBeVisible({ timeout: 400 });
-  await expect(nav.getByRole("link", { name: "E'lonlarim" })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "Qidiruv" })).not.toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "Profil" })).not.toHaveAttribute("aria-current", "page");
   expect(Date.now() - t0).toBeLessThan(1200);

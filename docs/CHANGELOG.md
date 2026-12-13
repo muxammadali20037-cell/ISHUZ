@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-12-13 (kechqurun) — Pastki menyu: bosilgan zahoti javob, tezroq surilish, bo'limlar keshi yangi
+
+Ega: «sayt yumshoq va tezroq ishlashi kerak». O'lchov — sekin telefon va mobil internet (CPU 4×, 150 ms kechikish, 1.6 Mbit/s).
+
+- Bosilgan bo'lim belgisi (ko'k plita) bosilgan zahoti yangi bo'limga o'tadi va yumshoq kengayib chiqadi: ~50 ms (avval —
+  sahifa surila boshlaganda, sekin javobda ~0.3 s). Barmoq bilan surishda ham.
+- Surilish 0.32 → 0.26 s.
+- Bo'limlar keshi (60 s) yangi saqlanadi: foydalanuvchi faol bo'lsa (teginish, aylantirish, yozish, ilovaga qaytish), 20 s da
+  ko'pi bilan bir marta eskirgan bo'limlar qayta yuklanadi (har biri 1–5 KB; yangisi bo'lsa — so'rov yo'q; trafik tejash
+  rejimi va 2G da — yo'q). Sahifada 1 daqiqadan ko'p o'qib, keyin bo'lim bosilsa: surilish ~0.4 s kutib turish o'rniga
+  ~0.1 s da boshlanadi, server kutilmaydi.
+
 ## 2026-12-13 — Pastki menyu: bo'limlar orasida yonga surilish va barmoq bilan surish (YouTube kabi)
 
 Ega (YouTube videosi bilan): «pastdagi menyularga o'tish ham xuddi shunaqa silliq bo'lsin».
