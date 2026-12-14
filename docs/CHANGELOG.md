@@ -1,5 +1,16 @@
 # O'zgarishlar jurnali
 
+## 2026-12-14 (kechqurun) — Pastki menyu: bo'limlar orasida yumshoq o'tish
+
+Ega: «pastdagi tugmalar bir-biriga o'tish juda qattiq o'tyapti, to'g'irla». Egaga uch variant video bilan ko'rsatildi
+(hozirgi / A — shu / B — faqat so'nish).
+
+- Sahifa endi butun ekran eni bo'ylab surilmaydi (telefonda ~400 px, 0.26 s — keskin edi). Eski sahifa ozgina (48 px) siljib
+  so'nadi, yangisi shu tomondan ozgina kirib paydo bo'ladi — 0.32 s, sekinlashib to'xtaydi. Qaysi tomonga o'tilgani sezilib
+  turadi. Barmoq bilan surishda ham xuddi shunday.
+- Ko'k belgi (faol bo'lim) shu tezlikda o'tadi; «kamroq harakat» yoqilgan telefonda — animatsiyasiz, avvalgidek.
+- Test: o'tish ozgina siljish va so'nishdan iborat, 0.4 s dan oshmaydi (tab-motion.spec).
+
 ## 2026-12-14 — Kanal postidagi «E'lon berish» → bosh sahifa → tugmalar bilan tanishuv → kanal taklifi
 
 Ega: «e'lon berish bosilsa bosh menyuga olib borsin, keyin odam kirishi bilan tugmalar bilan tanishtirsin, keyin kanalga

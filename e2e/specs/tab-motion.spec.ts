@@ -108,6 +108,59 @@ test("qisqa harakat — bo'lim almashmaydi, sahifa joyiga qaytadi", async ({ pag
   await expect(page.locator("main")).toHaveCSS("transform", "none");
 });
 
+/**
+ * Ega (2026-12-14): "pastdagi tugmalar bir-biriga o'tish juda qattiq o'tyapti". Sahifa endi butun ekran bo'ylab surilmaydi:
+ * ozgina (48 px) siljib so'nadi, yangisi shu tomondan paydo bo'ladi (globals.css, "shared axis").
+ */
+test("o'tish yumshoq: sahifa ozgina siljiydi va so'nib almashadi, butun ekran bo'ylab surilmaydi", async ({ page }) => {
+  type Anim = { pseudo: string; name: string; duration: number; delay: number; translate: number[]; opacity: number[] };
+  await page.addInitScript(() => {
+    const w = window as unknown as { __anims: Anim[] | null };
+    w.__anims = null;
+    const orig = document.startViewTransition?.bind(document);
+    if (!orig) return;
+    document.startViewTransition = ((arg: Parameters<typeof orig>[0]) => {
+      const t = orig(arg);
+      void t.ready.then(() => {
+        w.__anims = document
+          .getAnimations()
+          .filter((a) => String((a.effect as KeyframeEffect | null)?.pseudoElement ?? "").includes("view-transition"))
+          .map((a) => {
+            const eff = a.effect as KeyframeEffect;
+            const kf = eff.getKeyframes();
+            const timing = eff.getComputedTiming();
+            return {
+              pseudo: String(eff.pseudoElement),
+              name: (a as CSSAnimation).animationName ?? "",
+              duration: Number(timing.duration) || 0,
+              delay: Number(timing.delay) || 0,
+              translate: kf.map((k) => (typeof k.translate === "string" ? Math.abs(parseFloat(k.translate)) || 0 : 0)),
+              opacity: kf.map((k) => (k.opacity == null ? 1 : Number(k.opacity))),
+            };
+          });
+      });
+      return t;
+    }) as typeof document.startViewTransition;
+  });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.locator("nav.bottom-nav [data-tab='chat']").click();
+  await expect(page).toHaveURL(/\/chat$/);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __anims: unknown }).__anims !== null)).toBe(true);
+  const anims = await page.evaluate(() => (window as unknown as { __anims: Anim[] }).__anims);
+  const byName = (n: string) => anims.filter((a) => a.name === n);
+  // eski sahifa chapga ozgina siljiydi va so'nadi, yangisi o'ngdan ozgina kirib paydo bo'ladi
+  expect(byName("tab-out-left").length).toBeGreaterThan(0);
+  expect(byName("tab-in-right").length).toBeGreaterThan(0);
+  expect(byName("tab-fade-out").length).toBeGreaterThan(0);
+  expect(byName("tab-fade-in").length).toBeGreaterThan(0);
+  for (const a of [...byName("tab-out-left"), ...byName("tab-in-right")]) expect(Math.max(...a.translate)).toBeLessThanOrEqual(64);
+  for (const a of byName("tab-fade-out")) expect(a.pseudo).toContain("view-transition-old");
+  for (const a of byName("tab-fade-in")) expect(a.pseudo).toContain("view-transition-new");
+  // jami ~0.3 s: sezilarli, lekin sust emas
+  expect(Math.max(...anims.map((a) => a.duration + a.delay))).toBeLessThanOrEqual(400);
+});
+
 test("kamroq harakat tanlanganda: bo'lim almashadi, surilish — oniy", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
