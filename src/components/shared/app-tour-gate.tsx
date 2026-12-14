@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, lazy, useState, useSyncExternalStore } from "react";
+import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { TOUR_COOKIE, tourSeen, type TourPanel } from "@/features/tour/steps";
 
@@ -40,6 +40,11 @@ export function AppTourGate() {
     need = (pathname === "/" && (forced || !tourSeen(cookie, panel))) || (pathname === "/chat" && forced);
   }
   if (need && !loaded) setLoaded(true);
+  // tanishuv chiqishi kutilmoqda (kodi hali yuklanmoqda) — kanal taklifi uning oldidan chiqib qolmasin (channel-prompt.tsx);
+  // AppTour boshlamasa yoki sahifadan chiqilsa — o'zi olib tashlaydi
+  useEffect(() => {
+    if (need && !document.documentElement.dataset.tour) document.documentElement.dataset.tour = "pending";
+  }, [need]);
   if (!loaded && !need) return null;
   return (
     <Suspense fallback={null}>

@@ -152,9 +152,9 @@ describe("kanalga avtomatik e'lon", () => {
     expect(send.mock.calls[0]![0]).toMatchObject({ chatId: "@main", button: { text: "Ariza qoldirish", url: "https://ishuz.vercel.app/jobs/v-a?utm_source=telegram&utm_medium=kanal" } });
     expect(send.mock.calls[0]![0]).toMatchObject({ photo: "https://ishuz.vercel.app/api/promo/vacancy/v-a?f=post", caption: expect.stringContaining("<b>") });
     expect(send.mock.calls[1]![0]).toMatchObject({ photo: "https://ishuz.vercel.app/api/promo/worker/w" });
-    // ega (2026-12-08): «📝 E'lon berish» — alohida tugma (o'sha turdagi e'lon joylashga)
-    expect(send.mock.calls[0]![0]).toMatchObject({ extraButton: { text: "📝 E'lon berish", url: "https://ishuz.vercel.app/post/vacancy?utm_source=telegram&utm_medium=kanal" } });
-    expect(send.mock.calls[1]![0]).toMatchObject({ extraButton: { text: "📝 E'lon berish", url: "https://ishuz.vercel.app/post/worker?utm_source=telegram&utm_medium=kanal" } });
+    // ega (2026-12-08): «📝 E'lon berish» — alohida tugma; 2026-12-14 — bosh sahifaga (tanishuv, keyin kanal taklifi)
+    expect(send.mock.calls[0]![0]).toMatchObject({ extraButton: { text: "📝 E'lon berish", url: "https://ishuz.vercel.app/?utm_source=telegram&utm_medium=kanal" } });
+    expect(send.mock.calls[1]![0]).toMatchObject({ extraButton: { text: "📝 E'lon berish", url: "https://ishuz.vercel.app/?utm_source=telegram&utm_medium=kanal" } });
     expect(tables.channel_posts!.map((r) => r.status)).toEqual(["posted", "posted"]);
     expect(await runChannelAutopost()).toMatchObject({ posted: 0 });
     expect(send).toHaveBeenCalledTimes(2);

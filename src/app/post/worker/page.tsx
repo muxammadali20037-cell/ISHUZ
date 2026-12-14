@@ -1,3 +1,4 @@
+import { channelEntryRedirect } from "@/features/telegram-channel/entry";
 import type { Metadata } from "next";
 import { listingImageEnabled } from "@/features/listing-image/server";
 import { Suspense } from "react";
@@ -26,6 +27,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  */
 export default async function PostWorkerPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
+  // kanal postidagi «E'lon berish» (eski postlar) — bosh sahifaga: tanishuv, keyin kanal taklifi
+  const fromChannel = channelEntryRedirect(params);
+  if (fromChannel) redirect(fromChannel);
   const listingParam = typeof params.listing === "string" ? params.listing : null;
   if (listingParam !== null && !UUID.test(listingParam)) notFound();
   const newListing = !listingParam && params.new === "1";

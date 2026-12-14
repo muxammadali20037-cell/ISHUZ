@@ -1,3 +1,4 @@
+import { CHANNEL_UTM } from "./entry";
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -18,7 +19,7 @@ import { socialLinks } from "@/lib/social";
  * Sayt havolasida manba belgisi (`utm_source=telegram&utm_medium=kanal`): Telegram ichidagi brauzer referrer bermaydi —
  * belgisiz kanal tashriflari statistikada "to'g'ridan-to'g'ri" bo'lib ko'rinardi (analytics/source.ts).
  */
-export const CHANNEL_UTM = "utm_source=telegram&utm_medium=kanal";
+export { CHANNEL_UTM } from "./entry";
 
 /** post ostidagi rasmiy sahifalar (ega, 2026-12-08: kanal va Instagram havolasi) — Vercel SOCIAL_*_URL dan */
 function channelSocial(): ChannelSocial[] {

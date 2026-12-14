@@ -261,12 +261,13 @@ describe("kanal posti: «📝 E'lon berish» tugmasi va kanal/Instagram havolala
     expect(vacancyPost(vac, t, BASE).html).not.toContain("<a href");
   });
 
-  it("«📝 E'lon berish» — alohida tugma, o'sha turdagi e'lon joylashga (Mini App yoqilgan bo'lsa — Telegram ichida)", () => {
-    expect(vacancyPost(vac, t, BASE).postButton).toEqual({ text: "📝 E'lon berish", url: `${BASE}/post/vacancy` });
-    expect(workerPost(worker, t, BASE).postButton).toEqual({ text: "📝 E'lon berish", url: `${BASE}/post/worker` });
+  it("«📝 E'lon berish» — alohida tugma: ish va ishchi postida bosh sahifaga (2026-12-14), ustalarda — ustalar e'loni", () => {
+    // ega: "e'lon berish bosilsa bosh menyuga olib borsin, keyin tugmalar bilan tanishtirsin, keyin kanal so'rovi"
+    expect(vacancyPost(vac, t, BASE).postButton).toEqual({ text: "📝 E'lon berish", url: `${BASE}/` });
+    expect(workerPost(worker, t, BASE).postButton).toEqual({ text: "📝 E'lon berish", url: `${BASE}/` });
     expect(masterPost(master, t, BASE).postButton).toEqual({ text: "📝 E'lon berish", url: `${BASE}/ustalar/elon` });
     const mini = (path: string) => `https://t.me/ishberuvchi_bot?startapp=${encodeURIComponent(path)}`;
-    expect(workerPost(worker, t, BASE, mini).postButton!.url).toBe(mini("/post/worker"));
+    expect(workerPost(worker, t, BASE, mini).postButton!.url).toBe(mini("/"));
   });
 
   it("uzun tavsif — havolalar ham sig'adi, izoh 1024 belgidan oshmaydi", () => {

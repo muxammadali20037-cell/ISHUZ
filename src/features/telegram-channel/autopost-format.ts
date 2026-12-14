@@ -168,7 +168,14 @@ export function socialFooter(social: ChannelSocial[], t: T): string[] {
   return lines.length ? ["", ...lines] : [];
 }
 
-/** «📝 E'lon berish» — o'sha turdagi e'lon joylash sahifasiga (ko'rgan odam o'zinikini ham joylasin) */
+/**
+ * «📝 E'lon berish». 2026-12-14 (ega: "e'lon berish bosilsa bosh menyuga olib borsin, keyin kirishi bilan tugmalar bilan
+ * tanishtirsin, keyin kanalga qo'shilish so'rovi chiqsin"): ish va ishchi postlarida — bosh sahifa (birinchi kirganga
+ * tugmalar bilan tanishuv, keyin kanal taklifi). Avval o'sha turdagi e'lon shaklining o'zi ochilardi. Eski postlardagi
+ * havolalar (/post/vacancy, /post/worker + kanal belgisi) ham bosh sahifaga qaytariladi — channelEntryRedirect.
+ * Ustalar postida — ustalar e'loni (alohida bo'lim, o'zgarmadi).
+ */
+export const CHANNEL_POST_HOME = "/";
 function postButton(t: T, link: LinkFn, path: string): { text: string; url: string } {
   return { text: t("bot.channel.post_ad"), url: link(path) };
 }
@@ -207,7 +214,7 @@ export function vacancyPost(d: VacancyPostData, t: T, base: string, link: LinkFn
   return {
     html,
     button: { text: t("bot.channel.apply"), url: link(`/jobs/${encodeURIComponent(d.slug)}`) },
-    postButton: postButton(t, link, "/post/vacancy"),
+    postButton: postButton(t, link, CHANNEL_POST_HOME),
     photo: `${base}/api/promo/vacancy/${encodeURIComponent(d.slug)}?f=post`,
     caption: html.length <= CAPTION_MAX ? html : [`<b>${escapeHtml(title)}</b>`, ...socialFooter(social, t)].join("\n"),
   };
@@ -240,7 +247,7 @@ export function workerPost(d: WorkerPostData, t: T, base: string, link: LinkFn =
   return {
     html,
     button: { text: t("bot.channel.contact"), url: url.startsWith(base) ? `${url}#contact` : url },
-    postButton: postButton(t, link, "/post/worker"),
+    postButton: postButton(t, link, CHANNEL_POST_HOME),
     // rasm — vakansiyadagidek (ega, 2026-11-17: "e'lon joylandimi — shunaqa rasm bo'lib kelsin"): kasbi, tajriba, joyi, maosh
     photo: `${base}/api/promo/worker/${d.id}`,
     caption: html.length <= CAPTION_MAX ? html : [`<b>${escapeHtml(sanitizeLine(d.profession, 80))}</b>`, ...socialFooter(social, t)].join("\n"),
