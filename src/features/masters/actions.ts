@@ -291,10 +291,8 @@ export async function deleteMasterListing(
   const session = await getSession();
   if (!session) return { ok: false, error: "not_authenticated" };
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("master_listings")
-    .delete()
-    .eq("id", parsed.data.id);
+  // 0108 (ega, 2026-12-14): o'chirish — yashirish (saytdan va ro'yxatdan yo'qoladi, bazada qoladi)
+  const { error } = await supabase.rpc("delete_my_listing", { p_kind: "master", p_id: parsed.data.id });
   if (error) return { ok: false, error: errorCode(error) };
   revalidateMasters();
   return { ok: true };

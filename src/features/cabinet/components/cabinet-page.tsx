@@ -81,7 +81,7 @@ export async function CabinetPage({ session, mode }: { session: SessionContext |
   const roleTarget = mode === "employer" ? "worker" : "employer";
   // 4-bosqich (ega, 2026-11-22): raqami yo'q ishchi e'loni qidiruvga chiqmaydi — egasiga Profilda ham eslatma.
   // Faqat ish izlovchi rejimida: ish beruvchi rejimida ishchi e'loni haqidagi eslatma chalg'itadi (ega, 2026-12-02)
-  const noPhone = employer ? undefined : workers.find((w) => w.phoneHidden);
+  const noPhone = employer ? undefined : workers.find((w) => w.completed && w.phoneHidden);
 
   return (
     // Profil — 4.0 (ega, 2026-11-21, master prompt: "profil juda sodda bo'lsin: ism, telefon, til, e'lonlarim, chiqish;

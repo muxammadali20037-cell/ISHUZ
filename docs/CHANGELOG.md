@@ -1,5 +1,27 @@
 # O'zgarishlar jurnali
 
+## 2026-12-14 (tun) — E'lonlarim: to'rt holat, «⋮» menyu, xavfsiz o'chirish; «Fikr» tugmasi suriladi
+
+Ega («Final UX redesign», 1-bosqich): «E'lonlarim bo'limini qayta ishlab chiq… barcha amallar real backend bilan
+bog'lansin… mavjud e'lonlarni yo'qotma». Qarorlar (ega tanlovi): o'chirish — yashirish; «Fikr» tugmasi — «suzib yursin,
+qayerga surib qo'ysa o'sha joyda tursin».
+
+- Yorliqlar: **Faol · To'xtatilgan · Yakunlangan · Qoralama** (avval Faol · Yopilgan · Tugagan). Eski havolalar
+  (?holat=yopilgan|tugagan, Telegram xabarlarida) «Yakunlangan»ni ochadi.
+- Karta: nomi, joylashuvi, holati, ko'rishlar va murojaatlar soni (raqamni ochganlar + arizalar/takliflar), «⋮» menyu:
+  Ko'rish · Tahrirlash · To'xtatish · Qayta faollashtirish (arxivda — Qayta joylash) · Ishchi topdim/Ishga joylashdim ·
+  O'chirish. Amaldan keyin e'lon qaysi yorliqqa o'tgan bo'lsa — o'sha ochiladi. Kartadagi kichik tugmalar menyuga ko'chdi;
+  «Yana e'lon joylash» va pastdagi «E'lon joylash» o'rniga — sarlavha yonida bitta tugma.
+- O'chirish — tasdiqlash oynasi bilan; e'lon ro'yxatdan va saytdan yo'qoladi (vakansiya sahifasi ham), lekin bazada qoladi
+  (arizalar tarixi saqlanadi). Ish beruvchi kabinetidagi va usta kabinetidagi «O'chirish» ham shunday.
+- Ishchi e'loni endi to'xtatilishi va qayta faollashtirilishi mumkin («Ishga joylashdim» — arxivga).
+- Qoralama: hali joylanmagan vakansiyalar, oxirigacha to'ldirilmagan e'lonlar — «Davom ettirish» bilan.
+- «Fikr» tugmasini barmoq bilan surib istalgan joyga qo'yish mumkin — o'sha joyda turadi (telefonda eslab qolinadi).
+- Baza (0108): deleted_at (vakansiya, ishchi, usta e'lonlari), worker_profiles.paused_at, delete_my_listing(),
+  my_listing_contacts(); yopilgan vakansiya sahifasi o'chirilganlarga ochilmaydi. Mavjud ma'lumot o'zgarmaydi.
+- Testlar: listing-manage (to'xtatish → qayta faollashtirish → o'chirish, ikki rol, qoralama, «Fikr» surish),
+  listing_manage.test.sql (begona e'lonni o'chirib bo'lmaydi, murojaatlar faqat egasiga).
+
 ## 2026-12-14 (kechqurun) — Pastki menyu: bo'limlar orasida yumshoq o'tish
 
 Ega: «pastdagi tugmalar bir-biriga o'tish juda qattiq o'tyapti, to'g'irla». Egaga uch variant video bilan ko'rsatildi

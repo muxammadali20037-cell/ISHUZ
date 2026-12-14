@@ -63,7 +63,7 @@ const MY_VACANCY_COLUMNS = "id, title, status, applications_count, views_count, 
 
 export async function getMyVacancies(userId: string, companyId: string | null, limit = 5): Promise<MyVacancyRow[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("vacancies").select(MY_VACANCY_COLUMNS).or(mineFilter(userId, companyId)).order("updated_at", { ascending: false }).limit(limit);
+  const { data, error } = await supabase.from("vacancies").select(MY_VACANCY_COLUMNS).or(mineFilter(userId, companyId)).is("deleted_at", null).order("updated_at", { ascending: false }).limit(limit);
   if (error) {
     console.error("[employer] getMyVacancies", error.message);
     return [];

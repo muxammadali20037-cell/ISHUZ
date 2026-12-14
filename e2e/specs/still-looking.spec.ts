@@ -72,7 +72,7 @@ test("savol: qo'ng'iroqchada xabar, «E'lonlarim»da karta; «Ha, qidiryapman» 
   await expect(page.locator('[data-my-listing="worker"]')).toHaveCount(2);
 });
 
-test("«Ishga joylashdim» — tasdiqlab, ikkala e'lon yopiladi va «Yopilgan»ga o'tadi", async ({ page, context }) => {
+test("«Ishga joylashdim» — tasdiqlab, ikkala e'lon yopiladi va «Yakunlangan»ga o'tadi", async ({ page, context }) => {
   test.setTimeout(90_000);
   await seed();
   await loginAs(context, W);
@@ -95,7 +95,11 @@ test("«Ishga joylashdim» — tasdiqlab, ikkala e'lon yopiladi va «Yopilgan»g
     { is_public: false, status: "not_looking" },
   ]);
   await expect(page.locator('[data-my-listing="worker"]')).toHaveCount(0);
+  // eski havola (?holat=yopilgan, Telegram xabarlarida) ham arxivni ochadi
   await page.goto("/cabinet/elonlar?holat=yopilgan");
+  await streamed(page);
+  await expect(page.locator("[data-bucket-tab='finished']")).toHaveAttribute("aria-current", "page");
+  await page.goto("/cabinet/elonlar?holat=yakunlangan");
   await streamed(page);
   await expect(page.locator('[data-my-listing="worker"]')).toHaveCount(2);
 });

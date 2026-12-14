@@ -204,6 +204,7 @@ export async function getMyMasterListings(
     .from("master_listings")
     .select("*")
     .eq("owner_profile_id", userId)
+    .is("deleted_at", null)
     .order("updated_at", { ascending: false });
   if (error) {
     console.error("[masters] mine", error.message);

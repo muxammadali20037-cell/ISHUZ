@@ -10,7 +10,7 @@ import { getMyListings, getStillLookingAsked } from "@/features/cabinet/queries"
 import { getMyMasterListings } from "@/features/masters/queries";
 import { MyListingsSection } from "@/features/cabinet/components/my-listings";
 import { StillLookingCard } from "@/features/cabinet/components/still-looking-card";
-import { LISTING_BUCKETS, bucketSlug, masterBucket, parseBucket, vacancyBucket, workerBucket } from "@/features/cabinet/listing-buckets";
+import { LISTING_BUCKETS, bucketHref, masterBucket, parseBucket, vacancyBucket, workerBucket } from "@/features/cabinet/listing-buckets";
 import { RoleSwitchRow } from "@/features/landing/role-switch-row";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,9 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * /cabinet/elonlar — "E'lonlarim" (pastki menyuning 2-bo'limi). Ega, 2026-11-21 (master prompt): tepada 3 ta yorliq —
- * Faol · Yopilgan · Muddati tugagan (?holat=faol|yopilgan|tugagan, JS'siz oddiy havolalar), har birida soni. Pastda
- * menyudan bu yerga ko'chgan "Sizga mos" (ish izlovchida).
+ * /cabinet/elonlar — "E'lonlarim" (pastki menyuning 3-bo'limi). Ega (2026-12-14, «Final UX redesign»): to'rtta holat —
+ * Faol · To'xtatilgan · Yakunlangan · Qoralama (?holat=…, JS'siz oddiy havolalar), har birida soni. Har e'lon kartasida —
+ * nomi, joylashuvi, holati, ko'rishlar, murojaatlar va «⋮» menyu. Yangi e'lon — sarlavha yonidagi bitta tugma.
  */
 export default async function MyListingsPage({ searchParams }: { searchParams: Promise<{ holat?: string | string[] }> }) {
   const session = await requireSession("/cabinet/elonlar");
@@ -39,7 +39,7 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
   const askStillLooking = asked && listedWorkers > 0;
 
   const inBucket = {
-    workers: (b: string) => workers.filter((w) => workerBucket({ status: w.status, listedUntil: w.listedUntil, moderationState: w.moderation.state }) === b),
+    workers: (b: string) => workers.filter((w) => workerBucket({ status: w.status, listedUntil: w.listedUntil, moderationState: w.moderation.state, paused: w.paused, completed: w.completed }) === b),
     vacancies: (b: string) => vacancies.filter((v) => vacancyBucket(v.status) === b),
     masters: (b: string) => masters.filter((m) => masterBucket(m.status) === b),
   };
@@ -49,34 +49,50 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
   const shownEmpty = !shown.workers.length && !shown.vacancies.length && !shown.masters.length;
   // boshqa roldagi e'lonlar ko'rsatilmaydi — faqat soni va bir bosishda o'sha rolga o'tish (e'lon "yo'qolib qoldi" deb o'ylamasin)
   const otherCount = employer ? mine.workers.length + allMasters.length : worker ? mine.vacancies.length : 0;
-  // ishchi e'loni — chatning o'zida (3-bosqich); vakansiya — yordamchi bilan alohida ekran
-  const postHref = employer ? "/post/vacancy?ai=1" : "/chat?post=new";
+  // yagona "E'lon berish": vakansiya — yordamchi bilan alohida ekran; birinchi ishchi e'loni — chatning o'zida (3-bosqich),
+  // keyingilari — yangi e'lon shakli (0086)
+  const hasWorkerListing = workers.some((w) => w.completed);
+  const postHref = employer ? "/post/vacancy?ai=1" : hasWorkerListing ? "/post/worker?new=1" : "/chat?post=new";
 
   return (
     <Shell>
       <div className="container-narrow space-y-4 py-6 text-lg sm:py-8" data-my-listings-page data-bucket={bucket}>
-        <h1 className="text-page font-extrabold tracking-tight sm:text-page-lg">{t("easy.home2.my_listings")}</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-page font-extrabold tracking-tight sm:text-page-lg">{t("easy.home2.my_listings")}</h1>
+          <Link
+            href={postHref}
+            prefetch={false}
+            data-track="post_start"
+            data-track-to="my_listings"
+            data-my-listings-post
+            {...(!employer && hasWorkerListing ? { "data-add-worker-listing": "" } : {})}
+            className="press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground hover:bg-primary/90"
+          >
+            <Plus className="size-5" strokeWidth={2.6} aria-hidden />
+            {employer ? t("easy.matches.employer_cta") : t("easy.home2.post_cta")}
+          </Link>
+        </div>
 
-        {/* yorliqlar: Faol · Yopilgan · Muddati tugagan */}
-        <nav aria-label={t("easy.cabinet.buckets_label")} className="flex gap-1 rounded-xl bg-secondary p-1" data-listing-buckets>
+        {/* yorliqlar: Faol · To'xtatilgan · Yakunlangan · Qoralama */}
+        <nav aria-label={t("easy.cabinet.buckets_label")} className="-mx-2 grid grid-cols-4 gap-0.5 rounded-xl bg-secondary p-0.5 sm:mx-0 sm:gap-1 sm:p-1" data-listing-buckets>
           {LISTING_BUCKETS.map((b) => {
             const active = b === bucket;
             const n = count(b);
             return (
               <Link
                 key={b}
-                href={b === "active" ? "/cabinet/elonlar" : `/cabinet/elonlar?holat=${bucketSlug(b)}`}
+                href={bucketHref(b)}
                 scroll={false}
                 aria-current={active ? "page" : undefined}
                 data-bucket-tab={b}
                 className={cn(
-                  // tor ekranda (320 px) soni nom ostiga tushadi — nom kesilmaydi
-                  "press flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold max-[359px]:flex-col max-[359px]:gap-0 max-[359px]:px-1 max-[359px]:py-1",
+                  // to'rt yorliq bir qatorda: nom ustida, soni ostida; harf o'lchami ekran eniga qarab (320 px da 11 px) — nom kesilmaydi
+                  "press flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[clamp(11px,3.4vw,13px)] font-semibold leading-tight",
                   active ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <span className="truncate">{t(`easy.cabinet.bucket_${b}`)}</span>
-                <span className={cn("shrink-0 rounded-md px-1.5 text-xs font-bold", active ? "bg-primary-soft text-primary-ink" : "bg-card/70")}>{n}</span>
+                <span className="max-w-full truncate">{t(`easy.cabinet.bucket_${b}`)}</span>
+                <span className={cn("rounded-md px-1.5 text-xs font-bold", active ? "bg-primary-soft text-primary-ink" : "bg-card/70")}>{n}</span>
               </Link>
             );
           })}
@@ -93,22 +109,8 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
             {t(`easy.cabinet.empty_${bucket}`)}
           </p>
         ) : (
-          <MyListingsSection workers={shown.workers} vacancies={shown.vacancies} paid={mine.paid} workerPaid={mine.workerPaid} masters={shown.masters} addMore={bucket === "active"} />
+          <MyListingsSection bucket={bucket} workers={shown.workers} vacancies={shown.vacancies} paid={mine.paid} workerPaid={mine.workerPaid} masters={shown.masters} />
         )}
-
-        {none || (bucket === "active" && !shown.workers.length) ? (
-          <Link
-            href={postHref}
-            prefetch={false}
-            data-track="post_start"
-            data-track-to="my_listings"
-            data-my-listings-post
-            className="press flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary-soft px-4 text-base font-bold text-primary-ink hover:bg-primary/15"
-          >
-            <Plus className="size-5" strokeWidth={2.6} aria-hidden />
-            {employer ? t("easy.matches.employer_cta") : t("easy.home2.post_cta")}
-          </Link>
-        ) : null}
 
         {/* "Sizga mos" bo'limi yo'q (ega, 2026-11-22: "moslik umuman kerak emas"). Arizalar yo'q — bog'lanish faqat telefon orqali */}
         {otherCount ? (

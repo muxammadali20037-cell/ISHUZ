@@ -165,27 +165,34 @@ test("«E'lonlarim» (pastki menyudan): o'zi joylagan e'lonlar va holati; bo'lma
   await page.goto("/cabinet/elonlar");
   await expect(page.getByRole("heading", { level: 1, name: "E'lonlarim" })).toBeVisible();
   const active = page.locator("article").filter({ hasText: `${TAG} faol` });
-  await expect(active).toContainText(/Faol/);
-  // to'xtatilgan vakansiya — "Yopilgan" yorlig'ida (2026-11-21: Faol · Yopilgan · Muddati tugagan)
+  // faol e'lon — «Faol» yorlig'ida, holati qisqa: «… gacha qidiruvda» (2026-12-14)
+  await expect(active).toContainText(/qidiruvda/);
+  await expect(page.locator("[data-bucket-tab='active']")).toHaveAttribute("aria-current", "page");
+  // to'xtatilgan vakansiya — "To'xtatilgan" yorlig'ida (2026-12-14: Faol · To'xtatilgan · Yakunlangan · Qoralama)
   const paused = page.locator("article").filter({ hasText: `${TAG} to'xtatilgan` });
   await expect(paused).toHaveCount(0);
-  await expect(page.locator("[data-bucket-tab='closed']")).toContainText("1");
+  await expect(page.locator("[data-bucket-tab='paused']")).toContainText("1");
   await expect(page.locator("[data-my-listings-empty]")).toHaveCount(0);
-  // ixcham (ega, 2026-11-17: "juda katta, tushunarsiz — soddalashtir"): kichik karta, tugmalar kichik va bir qatorda;
+  // ixcham karta (ega, 2026-11-17: "soddalashtir"; 2026-12-14: nomi, joyi, holati, ko'rishlar, murojaatlar va «⋮» menyu);
   // xabarnoma obunasi va "mos ishchilar" bu yerda yo'q
   const list = page.locator("[data-my-listings]");
   await expect(list).not.toContainText("xabar bering");
   await expect(list).not.toContainText("Mos ishchilar");
-  await expect(active.getByRole("link", { name: "O'zgartirish" })).toBeVisible();
-  // kartaning bosh qismi (nomi, "›") — e'lonning o'zini ochadi
+  // kartaning bosh qismi (nomi) — e'lonning o'zini ochadi
   await expect(active.locator("[data-my-listing-open]")).toHaveAttribute("href", /^\/employer\/vacancies\/[0-9a-f-]{36}$/);
-  await expect(active.getByRole("button", { name: "Ishchi topdim" })).toBeVisible();
-  const chips = await active.locator("a:not([data-my-listing-open]), button").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ h: r.height, top: Math.round(r.top) })));
-  for (const c of chips) expect(c.h).toBeLessThanOrEqual(44);
-  expect(new Set(chips.map((c) => c.top)).size).toBe(1);
-  expect((await active.boundingBox())!.height).toBeLessThan(240);
-  await page.locator("[data-bucket-tab='closed']").click();
-  await page.waitForURL(/holat=yopilgan$/);
+  await expect(active.locator("[data-listing-views]")).toContainText("ko'rish");
+  await expect(active.locator("[data-listing-contacts]")).toContainText("murojaat");
+  // amallar — «⋮» menyuda: Tahrirlash · To'xtatish · Ishchi topdim · O'chirish
+  await active.locator("[data-listing-menu]").click();
+  const menu = page.locator("[data-listing-menu-content]");
+  await expect(menu.getByRole("menuitem", { name: "Tahrirlash" })).toHaveAttribute("href", /^\/post\/vacancy\?edit=/);
+  await expect(menu.getByRole("menuitem", { name: "To'xtatish" })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Ishchi topdim" })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "O'chirish" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  expect((await active.boundingBox())!.height).toBeLessThan(220);
+  await page.locator("[data-bucket-tab='paused']").click();
+  await page.waitForURL(/holat=toxtatilgan$/);
   await expect(paused).toBeVisible();
   await expect(paused.locator("p").filter({ hasText: /To'xtatilgan|to'xtatilgan/ }).first()).toBeVisible();
   await expect(active).toHaveCount(0);

@@ -18,6 +18,30 @@ const FeedbackSheet = dynamic(loadSheet, { ssr: false });
 /** pastga yopishgan panel (pastki menyu, "Bog'lanish", yozish maydoni) ustidan oraliq */
 const GAP = 12;
 const SIZE = 48;
+/** ega surib qo'ygan joy (ekran o'lchamiga nisbatan, 0..1) — keyingi kirishda ham o'sha joyda */
+const POS_KEY = "ib_fab_pos";
+const MARGIN = 8;
+/** shuncha px dan ko'p siljisa — surish (bosish emas) */
+const DRAG_SLOP = 6;
+type Pos = { fx: number; fy: number };
+function readPos(): Pos | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(POS_KEY) ?? "null") as Pos | null;
+    return v && Number.isFinite(v.fx) && Number.isFinite(v.fy) ? { fx: Math.min(1, Math.max(0, v.fx)), fy: Math.min(1, Math.max(0, v.fy)) } : null;
+  } catch {
+    return null;
+  }
+}
+function toPx(p: Pos): { left: number; top: number } {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  return { left: MARGIN + p.fx * Math.max(0, vw - SIZE - 2 * MARGIN), top: MARGIN + p.fy * Math.max(0, vh - SIZE - 2 * MARGIN) };
+}
+function toFrac(left: number, top: number): Pos {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const fx = (left - MARGIN) / Math.max(1, vw - SIZE - 2 * MARGIN);
+  const fy = (top - MARGIN) / Math.max(1, vh - SIZE - 2 * MARGIN);
+  return { fx: Math.min(1, Math.max(0, fx)), fy: Math.min(1, Math.max(0, fy)) };
+}
 
 /**
  * Suhbat ekranlari (xabarlar, "Qidiruv" suhbati, Yordamchi) — o'z yozish maydoni va "Yuborish" tugmasi bor; dumaloq tugma
@@ -31,7 +55,9 @@ const NO_FAB = [/^\/messages\/.+/, /^\/chat(\/|$)/, /^\/ai(\/|$)/];
  *  - pastga yopishgan panellar ustida turadi (sahifa o'zgarganda, o'lcham o'zgarganda, varaqlash to'xtaganda o'lchanadi);
  *  - pastga varaqlaganda yumshoq yashirinadi, tepaga qaytganda yana chiqadi; sahifa oxirida (pastki havolalar) — yashirin;
  *  - yozayotganda (klaviatura ochiq) ko'rinmaydi (globals.css);
- *  - bosilsa — pastdan oyna (feedback-sheet): taklif yoki shikoyat, «Joyini ko'rsatish».
+ *  - bosilsa — pastdan oyna (feedback-sheet): taklif yoki shikoyat, «Joyini ko'rsatish»;
+ *  - barmoq bilan surib istalgan joyga qo'yiladi va o'sha joyda turadi (ega, 2026-12-14: «suzib yursin, qayerga surib
+ *    qo'ysa o'sha joyda tursin») — joyi telefonda eslab qolinadi (localStorage, ekran o'lchamiga nisbatan).
  * 0100: xato xabaridagi «Xabar berish» shu oynani xato matni bilan ochadi; sahifadagi skript xatolari eslab qolinadi.
  */
 export function FeedbackFab() {
@@ -45,6 +71,24 @@ export function FeedbackFab() {
   const [hidden, setHidden] = useState(false);
   const [shown, setShown] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  // surib qo'yilgan joy (null — odatiy: pastki o'ng burchak, panellar ustida); px — ekrandagi o'rni
+  const posRef = useRef<Pos | null>(null);
+  const [px, setPx] = useState<{ left: number; top: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef<{ id: number; x: number; y: number; left: number; top: number; moved: boolean; cur: { left: number; top: number } } | null>(null);
+  const suppressClick = useRef(false);
+  useEffect(() => {
+    const place = () => {
+      posRef.current ??= readPos();
+      setPx(posRef.current ? toPx(posRef.current) : null);
+    };
+    const raf = requestAnimationFrame(place);
+    window.addEventListener("resize", place);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", place);
+    };
+  }, []);
 
   // birinchi chiqishi — yumshoq (sakramasdan)
   useEffect(() => {
@@ -201,15 +245,63 @@ export function FeedbackFab() {
         aria-expanded={open}
         title={t("common.feedback.title")}
         onPointerEnter={() => void loadSheet().catch(() => {})}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top, moved: false, cur: { left: r.left, top: r.top } };
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d || d.id !== e.pointerId) return;
+          const dx = e.clientX - d.x, dy = e.clientY - d.y;
+          if (!d.moved) {
+            if (Math.hypot(dx, dy) < DRAG_SLOP) return;
+            d.moved = true;
+            setDragging(true);
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }
+          const vw = window.innerWidth, vh = window.innerHeight;
+          const left = Math.min(vw - SIZE - MARGIN, Math.max(MARGIN, d.left + dx));
+          const top = Math.min(vh - SIZE - MARGIN, Math.max(MARGIN, d.top + dy));
+          d.cur = { left, top };
+          setPx(d.cur);
+        }}
+        onPointerUp={() => {
+          const d = drag.current;
+          drag.current = null;
+          if (!d || !d.moved) return;
+          setDragging(false);
+          suppressClick.current = true;
+          // surish paytida tugma kattalashgan (scale) — joy o'lchami emas, qo'yilgan joyning o'zi saqlanadi
+          const next = toFrac(d.cur.left, d.cur.top);
+          posRef.current = next;
+          setPx(toPx(next));
+          try {
+            localStorage.setItem(POS_KEY, JSON.stringify(next));
+          } catch {
+            /* xususiy rejim — joy faqat shu safar */
+          }
+        }}
+        onPointerCancel={() => {
+          drag.current = null;
+          setDragging(false);
+          setPx(posRef.current ? toPx(posRef.current) : null);
+        }}
         onClick={() => {
+          if (suppressClick.current) {
+            suppressClick.current = false;
+            return;
+          }
           setMounted(true);
           setOpen(true);
         }}
-        style={lift > 0 ? { bottom: `${lift + GAP}px` } : undefined}
+        style={px ? { left: `${px.left}px`, top: `${px.top}px`, right: "auto", bottom: "auto" } : lift > 0 ? { bottom: `${lift + GAP}px` } : undefined}
         className={cn(
           "fixed right-4 z-30 flex size-12 items-center justify-center rounded-full border border-border bg-card text-primary-ink shadow-lg print:hidden md:right-6",
-          "transition-[translate,opacity,bottom,scale,background-color] duration-200 ease-out hover:bg-secondary active:scale-95 motion-reduce:transition-none",
-          lift > 0 ? null : "bottom-[calc(16px+var(--safe-bottom))] md:bottom-6",
+          // surilayotganda — barmoqqa kechikishsiz ergashadi; sahifa varaqlanmaydi (touch-none)
+          dragging ? "scale-110 cursor-grabbing transition-none" : "transition-[translate,opacity,bottom,scale,background-color] duration-200 ease-out hover:bg-secondary active:scale-95 motion-reduce:transition-none",
+          "touch-none select-none",
+          px || lift > 0 ? null : "bottom-[calc(16px+var(--safe-bottom))] md:bottom-6",
           visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
         )}
       >

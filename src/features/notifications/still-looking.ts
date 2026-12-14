@@ -49,7 +49,7 @@ export async function handleStillLookingCallback(opts: {
 }): Promise<StillLookingResult | null> {
   const { admin, chatId, messageId, profileId, choice, t } = opts;
   const k = (key: string, params?: Record<string, string | number>) => escapeHtml(t(`notifications.still_looking.${key}`, params));
-  const listings = (closed = false) => `${miniAppBaseUrl()}/cabinet/elonlar${closed ? "?holat=yopilgan" : ""}`;
+  const listings = (closed = false) => `${miniAppBaseUrl()}/cabinet/elonlar${closed ? "?holat=yakunlangan" : ""}`;
   const openButton = (closed = false): InlineKeyboard => ({ inline_keyboard: [[{ text: t("notifications.still_looking.btn_open"), web_app: { url: listings(closed) } }]] });
   // savol matni qoladi, ostiga javob yoziladi; tugmalar olib tashlanadi (yoki «E'lonlarim» qoladi)
   const reply = async (body: string, keyboard: InlineKeyboard = { inline_keyboard: [] }) => {

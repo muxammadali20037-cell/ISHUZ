@@ -421,10 +421,11 @@ export async function deleteVacancy(input: unknown): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, error: "validation" };
   const c = await employerCtx();
   if (!c.ok) return c;
-  const { data, error } = await c.ctx.supabase.from("vacancies").delete().eq("id", parsed.data.vacancyId).select("id");
-  if (error) return { ok: false, error: errorCode(error) };
-  if (!data.length) return { ok: false, error: "cannot_delete" };
+  // 0108 (ega, 2026-12-14): o'chirish — yashirish. Ro'yxat va saytdan yo'qoladi, qator va arizalar tarixi saqlanadi
+  const { error } = await c.ctx.supabase.rpc("delete_my_listing", { p_kind: "vacancy", p_id: parsed.data.vacancyId });
+  if (error) return { ok: false, error: error.code === "P0002" || error.code === "42501" ? "cannot_delete" : errorCode(error) };
   revalidateVacancy(parsed.data.vacancyId);
+  revalidatePath("/cabinet/elonlar");
   return { ok: true };
 }
 

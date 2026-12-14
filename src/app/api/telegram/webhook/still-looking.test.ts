@@ -91,7 +91,7 @@ describe("telegram webhook: «Hali ish qidiryapsizmi?»", () => {
     expect(rpc).toHaveBeenCalledWith("answer_still_looking_for", { p_profile_id: PROFILE, p_answer: "found" });
     const [, , html, kb] = edited();
     expect(html).toContain("Tabriklaymiz! E'lonlaringiz yopildi");
-    expect(kb.inline_keyboard[0]![0]).toEqual({ text: "E'lonlarim", web_app: { url: "https://ishuz.example/cabinet/elonlar?holat=yopilgan" } });
+    expect(kb.inline_keyboard[0]![0]).toEqual({ text: "E'lonlarim", web_app: { url: "https://ishuz.example/cabinet/elonlar?holat=yakunlangan" } });
     expect(track).toHaveBeenCalledWith("outcome_found_job", PROFILE);
     expect(track).toHaveBeenCalledWith("outcome_report", PROFILE, { kind: "found_job", source: "telegram" });
     expect(revalidate).toHaveBeenCalledWith("public-feed", "max");

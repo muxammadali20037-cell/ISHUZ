@@ -42,8 +42,11 @@ test("kabinet: faol e'lon muddati 'gacha' bilan; 'Ishchi topdim' yopuvchi amal �
   await asMode(context, "employer");
   // e'lonlar — "E'lonlarim" bo'limida (2026-11-21: pastki menyuning 2-bo'limi, "Faol" yorlig'i)
   await page.goto("/cabinet/elonlar");
-  await expect(page.getByText("Faol — qidiruvda ko'rinadi · 22-oktabr 2026 gacha")).toBeVisible();
-  const found = page.getByRole("button", { name: "Ishchi topdim" });
+  await expect(page.getByText("22-oktabr 2026 gacha qidiruvda")).toBeVisible();
+  // «Ishchi topdim» — yopuvchi amal: kartada yorqin tugma emas, «⋮» menyuning oddiy qatori (2026-12-14)
+  await expect(page.locator("main").getByRole("button", { name: "Ishchi topdim" })).toHaveCount(0);
+  await page.locator("[data-listing-menu]").first().click();
+  const found = page.locator("[data-listing-menu-content]").getByRole("menuitem", { name: "Ishchi topdim" });
   await expect(found).toBeVisible();
   const bg = await found.evaluate((el) => getComputedStyle(el).backgroundColor);
   // 5.0 tokenlari oklch da — token rangi brauzer hisoblagan ko'rinishda (namuna element orqali) solishtiriladi
@@ -56,6 +59,7 @@ test("kabinet: faol e'lon muddati 'gacha' bilan; 'Ishchi topdim' yopuvchi amal �
     return c;
   });
   expect(bg).not.toBe(success);
+  await page.keyboard.press("Escape");
   // Profil sodda (2026-11-21): "yangi e'lon" bloki yo'q; rejim almashtirgichi yo'q; rol — "Boshqa sozlamalar" ichida
   await page.goto("/cabinet");
   await expect(page.getByRole("link", { name: "Ish e'loni berish" })).toHaveCount(0);

@@ -84,8 +84,10 @@ test("E'lonlarim: raqami ko'rinmaydigan eski e'lonlar egasiga eslatiladi; raqam 
   await expect(workerCard.locator("[data-phone-hidden]")).toBeVisible();
   await asMode(context, "employer");
   await page.reload();
-  // "O'zgartirish" — tuzatish yo'li shu kartaning o'zida
-  await expect(vacancyCard.getByRole("link", { name: /O'zgartirish/ })).toHaveAttribute("href", `/post/vacancy?edit=${v!.id}`);
+  // "Tahrirlash" — tuzatish yo'li shu kartaning «⋮» menyusida (2026-12-14)
+  await vacancyCard.locator("[data-listing-menu]").click();
+  await expect(page.locator("[data-listing-menu-content]").getByRole("menuitem", { name: "Tahrirlash" })).toHaveAttribute("href", `/post/vacancy?edit=${v!.id}`);
+  await page.keyboard.press("Escape");
 
   await sql("update public.vacancy_contacts set show_phone = true where vacancy_id = $1", [v!.id]);
   await sql("insert into public.worker_listing_phones (worker_id, phone) values ($1, '+998932728766')", [w!.id]);

@@ -4,7 +4,7 @@ import { USERS, asMode, formReady, loginAs, next, pickProfession, pickWholeRegio
 /**
  * 0086 · Bir kishida bir nechta ishchi e'loni (ega, 2026-11-20: "men ishchiman — menga faqat 1 ta e'lon joylay
  * olyapman; 10 ta, 100 ta joylasin kerak bo'lsa"). "E'lonlarim" → "Yana e'lon joylash" → bo'sh forma → ikkinchi e'lon;
- * ikkalasi ham "E'lonlarim"da, har biri o'z tahriri va "Ishga joylashdim" tugmasi bilan; asosiy e'lon o'zgarmaydi.
+ * ikkalasi ham "E'lonlarim"da, har biri o'z tahriri va "Ishga joylashdim" amali bilan («⋮» menyu); asosiy e'lon o'zgarmaydi.
  */
 // alohida sinov foydalanuvchisi — boshqa testlarning ishchilariga tegilmaydi
 const W = "7e2e0000-0000-4000-8000-0000000000a6";
@@ -67,8 +67,14 @@ test("ishchi: ikkinchi e'lon alohida joylanadi; ikkalasi E'lonlarimda, har birin
   await expect(page.locator("[data-my-workers] h2")).toHaveText("O'zim haqimdagi e'lonlar (2)");
   await expect(cards.nth(0)).toContainText("Buxgalter");
   await expect(cards.nth(1)).toContainText("Haydovchi");
-  await expect(cards.nth(0).getByRole("link", { name: /O'zgartirish/ })).toHaveAttribute("href", "/post/worker");
-  await expect(cards.nth(1).getByRole("link", { name: /O'zgartirish/ })).toHaveAttribute("href", `/post/worker?listing=${extra}`);
+  // tahrir — kartadagi «⋮» menyuda (2026-12-14)
+  const menu = page.locator("[data-listing-menu-content]");
+  await cards.nth(0).locator("[data-listing-menu]").click();
+  await expect(menu.getByRole("menuitem", { name: "Tahrirlash" })).toHaveAttribute("href", "/post/worker");
+  await page.keyboard.press("Escape");
+  await cards.nth(1).locator("[data-listing-menu]").click();
+  await expect(menu.getByRole("menuitem", { name: "Tahrirlash" })).toHaveAttribute("href", `/post/worker?listing=${extra}`);
+  await page.keyboard.press("Escape");
 
   // qo'shimcha e'lonni tahrirlash — o'sha e'lon ochiladi (asosiysi emas)
   await page.goto(`/post/worker?listing=${extra}`);
@@ -84,7 +90,8 @@ test("ishchi: ikkinchi e'lon alohida joylanadi; ikkalasi E'lonlarimda, har birin
 
   // faqat qo'shimcha e'lon to'xtatiladi — asosiysi qidiruvda qoladi
   await page.goto("/cabinet/elonlar");
-  await cards.nth(1).getByRole("button", { name: "Ishga joylashdim" }).click();
+  await cards.nth(1).locator("[data-listing-menu]").click();
+  await page.locator("[data-listing-menu-content]").getByRole("menuitem", { name: "Ishga joylashdim" }).click();
   await page.getByRole("button", { name: "Ha, topdim" }).click();
   await expect.poll(async () => (await sql<{ pub: boolean }>("select is_public as pub from public.worker_profiles where id = $1", [extra]))[0]!.pub).toBe(false);
   const [p] = await sql<{ pub: boolean }>("select is_public as pub from public.worker_profiles where id = $1", [primary!.id]);

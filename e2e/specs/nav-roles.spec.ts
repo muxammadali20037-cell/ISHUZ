@@ -24,9 +24,9 @@ test("ish izlovchi: 4 ta bo'lim, nomlar sig'adi; «E'lonlarim» — o'z e'lonlar
   await nav.getByRole("link", { name: "E'lonlarim" }).click();
   await page.waitForURL(/\/cabinet\/elonlar$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("E'lonlarim");
-  // yorliqlar: Faol · Yopilgan · Muddati tugagan; "Faol" ochiq
-  await expect(page.locator("[data-bucket-tab]")).toHaveCount(3);
-  await expect(page.locator("[data-bucket-tab]")).toHaveText([/^Faol/, /^Yopilgan/, /^Tugagan/]);
+  // yorliqlar (ega, 2026-12-14): Faol · To'xtatilgan · Yakunlangan · Qoralama; "Faol" ochiq
+  await expect(page.locator("[data-bucket-tab]")).toHaveCount(4);
+  await expect(page.locator("[data-bucket-tab]")).toHaveText([/^Faol/, /^To'xtatilgan/, /^Yakunlangan/, /^Qoralama/]);
   // yorliq nomlari kesilmaydi (390 va 320 px)
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 800 });
@@ -34,9 +34,9 @@ test("ish izlovchi: 4 ta bo'lim, nomlar sig'adi; «E'lonlarim» — o'z e'lonlar
     expect(cut, `${width}px`).toEqual([]);
   }
   await expect(page.locator("[data-bucket-tab='active']")).toHaveAttribute("aria-current", "page");
-  await page.locator("[data-bucket-tab='closed']").click();
-  await page.waitForURL(/\/cabinet\/elonlar\?holat=yopilgan$/);
-  await expect(page.locator("[data-bucket-tab='closed']")).toHaveAttribute("aria-current", "page");
+  await page.locator("[data-bucket-tab='finished']").click();
+  await page.waitForURL(/\/cabinet\/elonlar\?holat=yakunlangan$/);
+  await expect(page.locator("[data-bucket-tab='finished']")).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "E'lonlarim" })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "Profil" })).not.toHaveAttribute("aria-current", "page");
 
