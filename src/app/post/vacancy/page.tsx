@@ -1,3 +1,4 @@
+import { channelEntryRedirect } from "@/features/telegram-channel/entry";
 import type { Metadata } from "next";
 import { listingImageEnabled } from "@/features/listing-image/server";
 import { Suspense } from "react";
@@ -23,10 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
  * Yangi e'lon (ega, 2026-11-24 auditi) — "AI bilan oson joylash": bir gap, keyin savollar bittadan, tayyor variantlar bilan
  * (VacancyGuide); ?ai=1 ham shu. Oddiy 4 qadamli forma — ?step=1…4 ("Oddiy forma" tugmasi) va tahrirlash (?edit=).
  */
-export default async function PostVacancyPage({ searchParams }: { searchParams: Promise<{ edit?: string; ai?: string; step?: string }> }) {
+export default async function PostVacancyPage({ searchParams }: { searchParams: Promise<{ edit?: string; ai?: string; step?: string; utm_source?: string; utm_medium?: string }> }) {
+  const sp = await searchParams;
+  // kanal postidagi «E'lon berish» (eski postlar) — bosh sahifaga: tanishuv, keyin kanal taklifi
+  const fromChannel = channelEntryRedirect(sp);
+  if (fromChannel) redirect(fromChannel);
   const [session, mode] = await Promise.all([getSession(), getMode()]);
   if (session?.profile.is_blocked) redirect("/blocked");
-  const { edit, ai, step } = await searchParams;
+  const { edit, ai, step } = sp;
   const editId = edit && z.uuid().safeParse(edit).success ? edit : null;
   if (!editId && mode !== "employer") {
     return (

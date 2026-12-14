@@ -1,5 +1,20 @@
 # O'zgarishlar jurnali
 
+## 2026-12-14 — Kanal postidagi «E'lon berish» → bosh sahifa → tugmalar bilan tanishuv → kanal taklifi
+
+Ega: «e'lon berish bosilsa bosh menyuga olib borsin, keyin odam kirishi bilan tugmalar bilan tanishtirsin, keyin kanalga
+qo'shilish so'rovi chiqsin».
+
+- Kanal postidagi «📝 E'lon berish» (ish va ishchi postlari) endi bosh sahifani ochadi (avval — e'lon shaklining o'zi).
+  Kanaldagi eski postlar ham: /post/worker va /post/vacancy kanal belgisi (utm) bilan ochilsa — bosh sahifaga qaytadi;
+  saytning o'zidagi tugmalardan shakl avvalgidek ochiladi. Ustalar postidagi tugma o'zgarmadi.
+- Tugmalar bilan tanishuv birinchi kirgan odamga yana o'zi chiqadi: 2026-11-30 dan beri «Qanday ishlaydi?» videosi yig'ilgan
+  turadi, tanishuv esa video ko'rilmaguncha kutardi — natijada yangi odamga umuman chiqmay qolgan edi. Endi faqat video
+  ochiq bo'lsa kutadi.
+- Kanal taklifi tanishuv tugagach chiqadi (o'tkazib yuborilsa ham). Tanishuv kodi hali yuklanayotgan bo'lsa (sekin internet)
+  ham kutadi — 12 s gacha; avval 2.5 s da tanishuvdan oldin chiqib qolishi mumkin edi.
+- Tanishuv har odamga (har rol uchun) bir marta — avvalgidek; «?tour=1» bilan qayta ochiladi.
+
 ## 2026-12-13 (kechqurun) — Pastki menyu: bosilgan zahoti javob, tezroq surilish, bo'limlar keshi yangi
 
 Ega: «sayt yumshoq va tezroq ishlashi kerak». O'lchov — sekin telefon va mobil internet (CPU 4×, 150 ms kechikish, 1.6 Mbit/s).

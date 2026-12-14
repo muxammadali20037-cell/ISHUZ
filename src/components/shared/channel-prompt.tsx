@@ -81,6 +81,7 @@ export function ChannelPrompt() {
     }
     let done = false;
     let timer = 0;
+    let tourWaits = 0;
     let idle = 0;
     /**
      * oyna va ma'lumot OLDINDAN tayyorlanadi (ega, 2026-12-10: "umuman qotmasin"): oyna chiqayotgan paytda tarmoq kutilmaydi
@@ -102,9 +103,16 @@ export function ChannelPrompt() {
     const show = () => {
       if (done) return;
       if (skipped(current.current)) return;
-      // birinchi kirgandagi tanishtiruv (app-tour) ochiq — u tugagach chiqamiz, ustma-ust emas
-      if (document.documentElement.dataset.tour === "open") {
+      // birinchi kirgandagi tanishtiruv (app-tour) ochiq — u tugagach chiqamiz, ustma-ust emas (ega, 2026-12-14: avval
+      // tugmalar bilan tanishuv, keyin kanal). Hali yuklanayotgan bo'lsa ("pending", sekin internet) — biroz kutamiz;
+      // 12 s ichida ochilmasa — baribir chiqamiz
+      const tour = document.documentElement.dataset.tour;
+      if (tour === "open") {
         window.addEventListener(TOUR_DONE_EVENT, () => window.setTimeout(show, 1200), { once: true });
+        return;
+      }
+      if (tour === "pending" && tourWaits++ < 12) {
+        timer = window.setTimeout(show, 1000);
         return;
       }
       if (typing()) {

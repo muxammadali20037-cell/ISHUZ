@@ -84,8 +84,11 @@ export function AppTour() {
     const forced = new URLSearchParams(window.location.search).get("tour") === "1";
     // o'zi boshlanishi — faqat bosh sahifada (ega, 2026-11-30): chatda odam ish boshlab qo'ygan («Ish qidiryapman»ni bosgan) —
     // tanishuv oynasi savolni yopib qo'yardi. Chatda faqat so'ralganda (?tour=1, yordam sahifasidan)
-    if (!forced && pathname !== "/") return;
-    if (!forced && tourSeen(readCookie(TOUR_COOKIE), panel)) return;
+    const release = () => {
+      if (document.documentElement.dataset.tour === "pending") delete document.documentElement.dataset.tour;
+    };
+    if (!forced && pathname !== "/") return release();
+    if (!forced && tourSeen(readCookie(TOUR_COOKIE), panel)) return release();
     let tries = 0;
     let timer = 0;
     let waiting = false;
@@ -100,8 +103,10 @@ export function AppTour() {
         timer = window.setTimeout(start, 400);
         return;
       }
-      // video-tushuntirish ochiq yoki hali ko'rilmagan (yig'ilgan tugma) — avval u, tugagach yoki yopilgach — tugmalar
-      if (document.querySelector("[data-intro], [data-intro-pending]")) {
+      // video-tushuntirish OCHIQ bo'lsa — avval u, tugagach yoki yopilgach — tugmalar. Hali ko'rilmagani (yig'ilgan
+      // «Qanday ishlaydi?» tugmasi) endi kutilmaydi (ega, 2026-12-14: "kirishi bilan tugmalar bilan tanishtirsin"): video
+      // 2026-11-30 dan beri yig'ilgan holda turadi — uni kutgan tanishuv yangi odamga umuman chiqmay qolgan edi
+      if (document.querySelector("[data-intro]")) {
         waiting = true;
         return;
       }
@@ -118,6 +123,7 @@ export function AppTour() {
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener(INTRO_DONE_EVENT, afterIntro);
+      release();
     };
   }, [pathname, panel]);
 

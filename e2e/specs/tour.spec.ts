@@ -141,26 +141,27 @@ test("rus tilida — matnlar ruscha", async ({ page, context }) => {
   await expect(card(page)).toContainText("Ищу работу");
 });
 
-test("video-tushuntirish hali ko'rilmagan yoki ochiq — tanishuv kutadi; «Ovozsiz» ko'rilib yopilgach boshlanadi va u ham jim", async ({ page, context }) => {
+test("video-tushuntirish ko'rilmagan bo'lsa ham tanishuv kutmaydi (2026-12-14); videoda «Ovozsiz» tanlansa — tanishuv ham jim", async ({ page, context }) => {
   await asGuest(context);
   await asMode(context, "worker");
   await context.clearCookies({ name: "ib_tour" });
   await context.clearCookies({ name: "ib_intro_v" });
   await page.goto("/");
-  // birinchi marta video yig'ilgan (2026-11-30) — ko'rilmaguncha tanishuv boshlanmaydi
-  await expect(page.locator("[data-intro-pending]")).toBeVisible();
-  await page.waitForTimeout(1500);
+  // video yig'ilgan va hali ko'rilmagan — tanishuv baribir kirishi bilan boshlanadi (ega: "kirishi bilan tugmalar bilan
+  // tanishtirsin"; avval video ko'rilmaguncha kutardi va yangi odamga umuman chiqmay qolgan edi)
+  await expect(page.locator("[data-intro-pending]")).toBeAttached();
+  await expect(card(page)).toHaveAttribute("data-tour-card", "B0", { timeout: 5000 });
+  await card(page).getByRole("button", { name: "Kerak emas" }).click();
   await expect(card(page)).toHaveCount(0);
+  // videoni ko'rib, "Ovozsiz"ni tanlagan odam — tanishuv (yordamdan qayta ochilganda) ham jim
   await page.locator("[data-intro-open]").click();
   const intro = page.locator("[data-intro]");
   await expect(intro).toHaveAttribute("data-intro-phase", "ask");
-  await page.waitForTimeout(1500);
-  await expect(card(page)).toHaveCount(0);
   await intro.locator("[data-intro-sound='off']").click();
   await expect(intro).toHaveAttribute("data-intro-phase", "playing");
   await intro.locator("[data-intro-close]").click();
+  await page.goto("/?tour=1");
   await expect(card(page)).toHaveAttribute("data-tour-card", "B0");
-  // videoda "Ovozsiz" tanlangan — tanishuv ham jim (ovozni yoqish tugmasi bilan)
   await expect(card(page).getByRole("button", { name: "Ovozni yoqish" })).toBeVisible();
   await card(page).locator("[data-tour-next]").click();
   await expect(card(page)).toHaveAttribute("data-tour-card", "B2");
