@@ -459,7 +459,11 @@ test("tahrirlash — qayta moderatsiya; admin rad etadi — sabab egasiga ko'rin
   await page.getByRole("dialog").getByRole("button", { name: "O'chirish" }).click();
   await expect(page.locator("[data-masters-my-listings]")).toHaveCount(0);
   await expect(page.getByText("Hali e'loningiz yo'q")).toBeVisible();
-  expect((await sql("select 1 from public.master_listings where id = $1", [row!.id])).length).toBe(0);
+  // 0108 (ega, 2026-12-14): o'chirish — yashirish: ro'yxat va saytdan yo'qoladi, bazada qoladi
+  const [del] = await sql<{ s: string; d: string | null }>("select status::text s, deleted_at d from public.master_listings where id = $1", [row!.id]);
+  expect(del!.d).not.toBeNull();
+  expect(del!.s).not.toBe("active");
+  expect((await page.request.get(`/ustalar/${row!.slug}`)).status()).toBe(404);
   await adminCtx.close();
 });
 

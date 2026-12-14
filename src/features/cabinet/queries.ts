@@ -23,6 +23,14 @@ export interface MyWorkerListing {
   phoneHidden: boolean;
   /** 0086: shaxsning asosiy e'loni (birinchisi) — tahrirlash /post/worker, qolganlari — /post/worker?listing=<id> */
   primary: boolean;
+  /** 0108: egasi to'xtatgan («To'xtatilgan» yorlig'i, qayta faollashtirsa bo'ladi) */
+  paused: boolean;
+  /** e'lon oxirigacha to'ldirilgan; yo'q — «Qoralama» */
+  completed: boolean;
+  /** ko'rishlar soni */
+  views: number;
+  /** murojaatlar: raqamini ochganlar + ish takliflari (null — hisoblab bo'lmadi) */
+  contacts: number | null;
 }
 
 export interface MyVacancy {
@@ -41,6 +49,10 @@ export interface MyVacancy {
   applications: { total: number; fresh: number };
   /** e'londagi raqam yashirilgan (eski "ko'rsatilmasin" tanlovi) — egasiga eslatma */
   phoneHidden: boolean;
+  /** ko'rishlar soni */
+  views: number;
+  /** murojaatlar: raqamini ochganlar + arizalar (null — hisoblab bo'lmadi) */
+  contacts: number | null;
 }
 
 /** Kabinet: foydalanuvchining o'z e'lonlari (ishchi e'loni + ish e'lonlari) */
@@ -51,8 +63,8 @@ export interface MyVacancy {
 export async function countMyListings(session: SessionContext): Promise<number | null> {
   const supabase = await createClient();
   const [vac, masters] = await Promise.all([
-    supabase.from("vacancies").select("id", { count: "exact", head: true }).eq("owner_profile_id", session.userId),
-    supabase.from("master_listings").select("id", { count: "exact", head: true }).eq("owner_profile_id", session.userId),
+    supabase.from("vacancies").select("id", { count: "exact", head: true }).eq("owner_profile_id", session.userId).is("deleted_at", null),
+    supabase.from("master_listings").select("id", { count: "exact", head: true }).eq("owner_profile_id", session.userId).is("deleted_at", null),
   ]);
   if (vac.error || masters.error) {
     console.error("[cabinet] listing count", vac.error?.message ?? masters.error?.message);
@@ -60,7 +72,7 @@ export async function countMyListings(session: SessionContext): Promise<number |
   }
   // 0086: ishchi e'lonlari ham bir nechta bo'lishi mumkin
   const workers = session.workerId
-    ? await supabase.from("worker_profiles").select("id", { count: "exact", head: true }).eq("profile_id", session.userId).not("onboarding_completed_at", "is", null)
+    ? await supabase.from("worker_profiles").select("id", { count: "exact", head: true }).eq("profile_id", session.userId).not("onboarding_completed_at", "is", null).is("deleted_at", null)
     : { count: 0, error: null };
   if (workers.error) return null;
   return (workers.count ?? 0) + (vac.count ?? 0) + (masters.count ?? 0);
@@ -78,9 +90,11 @@ export async function getMyListings(
     session.workerId
       ? supabase
           .from("worker_profiles")
-          .select("id, is_primary, headline, profession_node_id, district_id, is_public, status, listed_until, regions!worker_profiles_region_id_fkey(slug, name_uz, name_ru, name_en, name_oz), districts!worker_profiles_district_id_fkey(name_uz, name_ru, name_oz)")
+          .select("id, is_primary, headline, custom_profession, profession_node_id, district_id, is_public, status, listed_until, paused_at, onboarding_completed_at, views_count, regions!worker_profiles_region_id_fkey(slug, name_uz, name_ru, name_en, name_oz), districts!worker_profiles_district_id_fkey(name_uz, name_ru, name_oz)")
           .eq("profile_id", session.userId)
-          .not("onboarding_completed_at", "is", null)
+          .is("deleted_at", null)
+          // to'ldirilgan e'lonlar va kasbi tanlangan, lekin oxirigacha yetmaganlari (qoralama)
+          .or("onboarding_completed_at.not.is.null,profession_node_id.not.is.null,custom_profession.not.is.null")
           .order("is_primary", { ascending: false })
           .order("created_at", { ascending: true })
           .limit(100)
@@ -88,10 +102,11 @@ export async function getMyListings(
     withVacancies
       ? supabase
           .from("vacancies")
-          .select("id, slug, title, status, expires_at, profession_node_id, district_id, is_remote, regions!vacancies_region_id_fkey(slug, name_uz, name_ru, name_en, name_oz)")
+          .select("id, slug, title, status, expires_at, profession_node_id, district_id, is_remote, views_count, regions!vacancies_region_id_fkey(slug, name_uz, name_ru, name_en, name_oz)")
           .eq("owner_profile_id", session.userId)
+          .is("deleted_at", null)
           .order("created_at", { ascending: false })
-          .limit(30)
+          .limit(100)
       : Promise.resolve({ data: [], error: null }),
     supabase.rpc("listings_paid"),
     supabase.rpc("my_listing_states"),
@@ -104,14 +119,21 @@ export async function getMyListings(
   const workerIds = (workerRes.data ?? []).map((w) => w.id);
   // Ega (2026-11-20): "telefon nomerlar 100% ko'rinsin" — raqami ko'rinmaydigan eski e'lonlar egasiga eslatiladi
   // (yangi e'londa raqam majburiy va doim ko'rinadi). RLS: faqat o'z e'lonlarining raqam qatorlari.
-  const [appsRes, contactsRes, listingPhoneRes, ownContactRes] = await Promise.all([
+  const [appsRes, contactsRes, listingPhoneRes, ownContactRes, revealsRes, offersRes] = await Promise.all([
     vacancyIds.length
       ? supabase.from("applications").select("vacancy_id, status").in("vacancy_id", vacancyIds).neq("status", "withdrawn")
       : Promise.resolve({ data: [], error: null }),
     vacancyIds.length ? supabase.from("vacancy_contacts").select("vacancy_id, phone, show_phone").in("vacancy_id", vacancyIds) : Promise.resolve({ data: [], error: null }),
     workerIds.length ? supabase.from("worker_listing_phones").select("worker_id").in("worker_id", workerIds) : Promise.resolve({ data: [], error: null }),
     workerIds.length ? supabase.from("profile_contacts").select("phone, phone_visibility").eq("profile_id", session.userId).maybeSingle() : Promise.resolve({ data: null, error: null }),
+    // 0108: murojaatlar — e'lon raqamini ochganlar soni (kim ochgani emas)
+    vacancyIds.length || workerIds.length ? supabase.rpc("my_listing_contacts") : Promise.resolve({ data: [], error: null }),
+    workerIds.length ? supabase.from("job_offers").select("worker_id").in("worker_id", workerIds) : Promise.resolve({ data: [], error: null }),
   ]);
+  if (revealsRes.error) console.error("[cabinet] contacts", revealsRes.error.message);
+  const reveals = revealsRes.error ? null : new Map((revealsRes.data ?? []).map((r) => [`${r.kind}:${r.id}`, r.contacts]));
+  const offers = new Map<string, number>();
+  for (const o of offersRes.data ?? []) offers.set(o.worker_id, (offers.get(o.worker_id) ?? 0) + 1);
   const hiddenVacancyPhones = new Set((contactsRes.data ?? []).filter((c) => !c.show_phone || !c.phone).map((c) => c.vacancy_id));
   if (appsRes.error) console.error("[cabinet] applications", appsRes.error.message);
   const apps = new Map<string, { total: number; fresh: number }>();
@@ -132,7 +154,7 @@ export async function getMyListings(
     const region = w.regions as MyWorkerListing["regionName"] & { slug: string } | null;
     return {
       id: w.id,
-      headline: w.headline,
+      headline: w.headline ?? w.custom_profession,
       professionNodeId: w.profession_node_id,
       regionSlug: region?.slug ?? null,
       regionName: region,
@@ -144,6 +166,10 @@ export async function getMyListings(
       // so'rov xatosida eslatma ko'rsatilmaydi (yolg'on ogohlantirish bo'lmasin)
       phoneHidden: !listingPhoneRes.error && !ownContactRes.error && !withPhone.has(w.id) && !accountPhonePublic,
       primary: w.is_primary,
+      paused: !!w.paused_at && !listed,
+      completed: !!w.onboarding_completed_at,
+      views: w.views_count ?? 0,
+      contacts: reveals ? (reveals.get(`worker:${w.id}`) ?? 0) + (offers.get(w.id) ?? 0) : null,
     };
   });
   const vacancies: MyVacancy[] = (vacRes.data ?? []).map((v) => {
@@ -162,6 +188,8 @@ export async function getMyListings(
       moderation: states.get(`vacancy:${v.id}`) ?? toListingStateInfo({ state: v.status === "active" ? "active" : "saved" }),
       applications: apps.get(v.id) ?? { total: 0, fresh: 0 },
       phoneHidden: hiddenVacancyPhones.has(v.id),
+      views: v.views_count ?? 0,
+      contacts: reveals ? (reveals.get(`vacancy:${v.id}`) ?? 0) + (apps.get(v.id)?.total ?? 0) : null,
     };
   });
   return { workers, vacancies, paid, workerPaid };

@@ -70,7 +70,7 @@
   },
   "confirm": {
     "delete_title": "Delete this vacancy?",
-    "delete_desc": "«{title}» will be permanently deleted. This action cannot be undone.",
+    "delete_desc": "«{title}» will be removed from the site and from your list. This can't be undone.",
     "close_title": "Close this vacancy?",
     "close_desc": "The vacancy will no longer be visible to candidates. You can republish it later.",
     "pause_title": "Pause this vacancy?",
@@ -101,7 +101,7 @@
     "vacancy_incomplete": "To publish, fill in the category and address (or mark it as remote)",
     "invalid_status": "This action isn't available in the current status",
     "vacancy_locked": "This vacancy was hidden by a moderator and can't be edited",
-    "cannot_delete": "This vacancy can't be deleted (it's active or has applications). Close it first.",
+    "cannot_delete": "This vacancy can't be deleted.",
     "not_found": "Vacancy not found",
     "employer_only": "This section is for employers only",
     "forbidden": "You don't have permission to edit this vacancy",

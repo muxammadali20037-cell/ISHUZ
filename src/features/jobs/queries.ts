@@ -222,7 +222,8 @@ export const getVacancyBySlug = cache(async (rawSlug: string): Promise<VacancyDe
   if (!slug) return null;
   const supabase = await createClient();
   const [{ data, error }, allBenefits] = await Promise.all([
-    supabase.from("vacancies").select(VACANCY_DETAIL_SELECT).eq("slug", slug).maybeSingle(),
+    // 0108: egasi o'chirgan vakansiya hech kimga ochilmaydi (o'zi va ariza berganlarga ham) — 404
+    supabase.from("vacancies").select(VACANCY_DETAIL_SELECT).eq("slug", slug).is("deleted_at", null).maybeSingle(),
     getBenefits(),
   ]);
   if (error) {

@@ -70,7 +70,7 @@
   },
   "confirm": {
     "delete_title": "Vakansiyani o'chirasizmi?",
-    "delete_desc": "«{title}» butunlay o'chiriladi. Bu amalni qaytarib bo'lmaydi.",
+    "delete_desc": "«{title}» saytdan va ro'yxatingizdan olib tashlanadi. Bu amalni qaytarib bo'lmaydi.",
     "close_title": "Vakansiyani yopasizmi?",
     "close_desc": "Vakansiya nomzodlarga ko'rinmaydi. Keyinroq qayta e'lon qilishingiz mumkin.",
     "pause_title": "Vakansiyani to'xtatasizmi?",
@@ -101,7 +101,7 @@
     "vacancy_incomplete": "E'lon qilish uchun kategoriya va manzil (yoki masofaviy ish) to'ldirilishi shart",
     "invalid_status": "Bu holatda amalni bajarib bo'lmaydi",
     "vacancy_locked": "Vakansiya moderator tomonidan yashirilgan — tahrirlab bo'lmaydi",
-    "cannot_delete": "Bu vakansiyani o'chirib bo'lmaydi (faol yoki arizalari bor). Avval yoping.",
+    "cannot_delete": "Bu vakansiyani o'chirib bo'lmaydi.",
     "not_found": "Vakansiya topilmadi",
     "employer_only": "Bu bo'lim faqat ish beruvchilar uchun",
     "forbidden": "Bu vakansiyani tahrirlashga ruxsatingiz yo'q",

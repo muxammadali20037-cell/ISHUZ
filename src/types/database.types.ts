@@ -1940,6 +1940,7 @@ export type Database = {
         Row: {
           category_id: string;
           created_at: string;
+          deleted_at: string | null;
           description: string;
           display_name: string;
           district_id: string | null;
@@ -1973,6 +1974,7 @@ export type Database = {
         Insert: {
           category_id: string;
           created_at?: string;
+          deleted_at?: string | null;
           description: string;
           display_name: string;
           district_id?: string | null;
@@ -2005,6 +2007,7 @@ export type Database = {
         Update: {
           category_id?: string;
           created_at?: string;
+          deleted_at?: string | null;
           description?: string;
           display_name?: string;
           district_id?: string | null;
@@ -4022,6 +4025,7 @@ export type Database = {
           company_id: string | null;
           created_at: string;
           custom_profession: string | null;
+          deleted_at: string | null;
           description: string | null;
           district_id: string | null;
           education_min: Database["public"]["Enums"]["education_level"] | null;
@@ -4087,6 +4091,7 @@ export type Database = {
           company_id?: string | null;
           created_at?: string;
           custom_profession?: string | null;
+          deleted_at?: string | null;
           description?: string | null;
           district_id?: string | null;
           education_min?: Database["public"]["Enums"]["education_level"] | null;
@@ -4151,6 +4156,7 @@ export type Database = {
           company_id?: string | null;
           created_at?: string;
           custom_profession?: string | null;
+          deleted_at?: string | null;
           description?: string | null;
           district_id?: string | null;
           education_min?: Database["public"]["Enums"]["education_level"] | null;
@@ -4959,6 +4965,7 @@ export type Database = {
           completeness: number;
           created_at: string;
           custom_profession: string | null;
+          deleted_at: string | null;
           district_id: string | null;
           experience_level: Database["public"]["Enums"]["experience_level"];
           headline: string | null;
@@ -4980,6 +4987,7 @@ export type Database = {
           moderation_version: number;
           onboarding_completed_at: string | null;
           onboarding_step: number;
+          paused_at: string | null;
           profession_node_id: string | null;
           profile_id: string;
           promoted_until: string | null;
@@ -5000,6 +5008,7 @@ export type Database = {
           completeness?: number;
           created_at?: string;
           custom_profession?: string | null;
+          deleted_at?: string | null;
           district_id?: string | null;
           experience_level?: Database["public"]["Enums"]["experience_level"];
           headline?: string | null;
@@ -5021,6 +5030,7 @@ export type Database = {
           moderation_version?: number;
           onboarding_completed_at?: string | null;
           onboarding_step?: number;
+          paused_at?: string | null;
           profession_node_id?: string | null;
           profile_id: string;
           promoted_until?: string | null;
@@ -5040,6 +5050,7 @@ export type Database = {
           completeness?: number;
           created_at?: string;
           custom_profession?: string | null;
+          deleted_at?: string | null;
           district_id?: string | null;
           experience_level?: Database["public"]["Enums"]["experience_level"];
           headline?: string | null;
@@ -5061,6 +5072,7 @@ export type Database = {
           moderation_version?: number;
           onboarding_completed_at?: string | null;
           onboarding_step?: number;
+          paused_at?: string | null;
           profession_node_id?: string | null;
           profile_id?: string;
           promoted_until?: string | null;
@@ -5488,6 +5500,10 @@ export type Database = {
       current_worker_id: { Args: Record<PropertyKey, never>; Returns: string };
       delete_message: { Args: { p_message_id: number }; Returns: undefined };
       demo_privileged: { Args: Record<PropertyKey, never>; Returns: boolean };
+      delete_my_listing: {
+        Args: { p_id: string; p_kind: string };
+        Returns: undefined;
+      };
       demo_vacancies_public: {
         Args: {
           p_category?: string;
@@ -5943,6 +5959,14 @@ export type Database = {
       my_listing_state: {
         Args: { p_entity: string; p_id: string };
         Returns: Json;
+      };
+      my_listing_contacts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          contacts: number;
+          id: string;
+          kind: string;
+        }[];
       };
       my_listing_states: {
         Args: Record<PropertyKey, never>;

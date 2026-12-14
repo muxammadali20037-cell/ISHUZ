@@ -46,7 +46,7 @@ export async function getWorkerPrefill(
   const [{ data: w }, { data: pref }, { data: listingPhone }] = await Promise.all([
     supabase
       .from("worker_profiles")
-      .select("profile_id, profession_node_id, custom_profession, category_id, region_id, district_id, about, experience_level, remote_preference, onboarding_completed_at")
+      .select("profile_id, profession_node_id, custom_profession, category_id, region_id, district_id, about, experience_level, remote_preference, onboarding_completed_at, deleted_at")
       .eq("id", workerId)
       .maybeSingle(),
     supabase.from("worker_preferences").select("salary_expected, schedules").eq("worker_id", workerId).maybeSingle(),
@@ -55,6 +55,8 @@ export async function getWorkerPrefill(
   ]);
   if (opts.listingId && w?.profile_id !== session.userId) return null;
   if (!w) return { draft: base, existing: false };
+  // 0108: o'chirilgan e'lon — yangidek bo'sh shakl (eski ma'lumot qaytib chiqmasin); saqlansa e'lon yana ro'yxatga qaytadi
+  if (w.deleted_at) return { draft: base, existing: false };
   const profession = await picked(w.profession_node_id, w.category_id);
   const schedule = pref?.schedules?.[0];
   return {
