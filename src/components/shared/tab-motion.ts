@@ -9,7 +9,8 @@ import { setPendingPath } from "./nav-pending";
 /*
  * Pastki menyu bo'limlari orasida silliq o'tish (ega, 2026-12-13, YouTube videosi: "pastdagi menyularga o'tish ham xuddi
  * shunaqa silliq bo'lsin"). Bo'limlar tartibi — Bosh sahifa · Qidiruv · E'lonlarim · Profil:
- *  - o'ngdagi bo'limga — sahifa chapga suriladi, yangisi o'ngdan kiradi (tab-forward); chapdagisiga — teskarisi (tab-back);
+ *  - o'ngdagi bo'limga — sahifa chapga ozgina siljib so'nadi, yangisi o'ngdan paydo bo'ladi (tab-forward); chapdagisiga —
+ *    teskarisi (tab-back). 2026-12-14 dan butun ekran bo'ylab surilmaydi (ega: "juda qattiq"), globals.css;
  *  - barmoq bilan chapga/o'ngga surish — qo'shni bo'limga o'tish; surish paytida sahifa barmoqqa ergashadi.
  * Animatsiya — brauzerning View Transitions'i (React <ViewTransition>, AppFrame va globals.css). Qo'llamaydigan brauzerda —
  * oddiy o'tish; harakatni kamaytirish yoqilgan bo'lsa — animatsiyasiz.
