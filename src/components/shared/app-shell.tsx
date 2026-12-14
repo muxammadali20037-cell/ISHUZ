@@ -16,7 +16,7 @@ import { LanguageSelect } from "./language-switcher";
 import { UserMenu } from "./user-menu";
 import type { TopBarUser } from "./top-bar";
 import { APP_CHAT, MORE_ITEMS, appSideItems, appTabs, type BadgeKey, type MenuItem } from "./nav-items";
-import { markTabNav, tabIndexOf, tabTransition } from "./tab-motion";
+import { markTabNav, tabIndexOf, tabTransition, useKeepTabsWarm } from "./tab-motion";
 import { usePendingPath } from "./nav-pending";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
 
@@ -75,6 +75,9 @@ function BottomNavView({ counts, find: urlFind }: { counts?: Counts; find: strin
   const { t } = useT();
   const { path, find } = useNavPlace(urlFind);
   const current = tabIndexOf(path, find);
+  // bosilgan, hali ochilmagan bo'lim: belgi darhol o'tadi va yumshoq kengayib chiqadi (globals.css .tab-pill-in)
+  const pending = !!usePendingPath();
+  useKeepTabsWarm(current);
   return (
     <nav
       // ega (2026-12-12, namuna): mayin — tepasi yumaloq, yumshoq soya (globals.css .nav-soft)
@@ -112,7 +115,11 @@ function BottomNavView({ counts, find: urlFind }: { counts?: Counts; find: strin
                 )}
               >
                 <span
-                  className={cn("flex h-8 w-12 items-center justify-center rounded-xl transition-colors", active ? "bg-primary text-primary-foreground shadow-sm" : undefined)}
+                  className={cn(
+                    "flex h-8 w-12 items-center justify-center rounded-xl transition-colors",
+                    active ? "bg-primary text-primary-foreground shadow-sm" : undefined,
+                    active && pending ? "tab-pill-in" : undefined,
+                  )}
                   style={active ? { viewTransitionName: "tab-pill" } : undefined}
                   aria-hidden
                 >
