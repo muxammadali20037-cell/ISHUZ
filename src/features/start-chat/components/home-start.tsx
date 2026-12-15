@@ -154,7 +154,7 @@ export function HomeStart({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={hint}
-              className="absolute inset-0 size-full rounded-l-2xl bg-transparent pl-4 pr-2 text-base text-foreground outline-none placeholder:text-transparent [&::-webkit-search-cancel-button]:hidden"
+              className="absolute inset-0 size-full rounded-l-2xl bg-transparent pl-4 pr-2 text-base text-foreground outline-none placeholder:text-transparent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 [&::-webkit-search-cancel-button]:hidden"
               data-home-q
             />
           </div>

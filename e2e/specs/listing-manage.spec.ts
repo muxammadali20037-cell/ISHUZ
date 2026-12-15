@@ -16,6 +16,12 @@ async function act(page: Page, card: ReturnType<Page["locator"]>, item: string) 
   await menu(page).getByRole("menuitem", { name: item }).click();
 }
 const tab = (page: Page, b: string) => page.locator(`[data-bucket-tab='${b}']`);
+/** amaldan keyin — yangi yorliq serverdan kelguncha kutiladi (manzil o'zgargani yetmaydi: eski sahifa hali ekranda bo'lishi mumkin) */
+async function landed(page: Page, url: RegExp, bucket: string) {
+  await page.waitForURL(url);
+  await expect(page.locator("[data-my-listings-page]")).toHaveAttribute("data-bucket", bucket);
+  await expect(tab(page, bucket)).toHaveAttribute("aria-current", "page");
+}
 
 async function cleanup() {
   await sql("delete from public.vacancies where owner_profile_id = $1 and title like $2", [USERS.employer, `${TAG}%`]);
@@ -52,14 +58,14 @@ test("ish beruvchi: to'xtatish → qayta faollashtirish → o'chirish (tasdiqlas
 
   // To'xtatish — bazada paused, e'lon «To'xtatilgan» yorlig'iga o'tadi (sahifa o'sha yorliqni ochadi)
   await act(page, card, "To'xtatish");
-  await page.waitForURL(/holat=toxtatilgan$/);
+  await landed(page, /holat=toxtatilgan$/, "paused");
   await expect(card).toBeVisible();
   await expect.poll(async () => (await sql<{ s: string }>("select status::text s from public.vacancies where id = $1", [v!.id]))[0]!.s).toBe("paused");
   await expect(tab(page, "paused")).toHaveAttribute("aria-current", "page");
 
   // Qayta faollashtirish — yana faol, «Faol»ga qaytadi
   await act(page, card, "Qayta faollashtirish");
-  await page.waitForURL(/\/cabinet\/elonlar$/);
+  await landed(page, /\/cabinet\/elonlar$/, "active");
   await expect(card).toBeVisible();
   // joylash qoidalari bilan qayta chiqadi: darhol faol yoki (ish beruvchi tasdig'i yoqiq bo'lsa) tekshiruvga
   await expect.poll(async () => (await sql<{ s: string }>("select status::text s from public.vacancies where id = $1", [v!.id]))[0]!.s).toMatch(/^(active|pending_review)$/);
@@ -114,26 +120,26 @@ test("ish izlovchi: to'xtatish → qayta faollashtirish → «Ishga joylashdim»
   const pub = async () => (await sql<{ p: boolean; paused: string | null; s: string }>("select is_public p, paused_at paused, status::text s from public.worker_profiles where id = $1", [w!.id]))[0]!;
 
   await act(page, card, "To'xtatish");
-  await page.waitForURL(/holat=toxtatilgan$/);
+  await landed(page, /holat=toxtatilgan$/, "paused");
   await expect(card).toContainText("To'xtatilgan");
   await expect.poll(async () => (await pub()).p).toBe(false);
   expect((await pub()).paused).not.toBeNull();
 
   await act(page, card, "Qayta faollashtirish");
-  await page.waitForURL(/\/cabinet\/elonlar$/);
+  await landed(page, /\/cabinet\/elonlar$/, "active");
   await expect(card).toBeVisible();
   await expect.poll(async () => (await pub()).p).toBe(true);
   expect((await pub()).paused).toBeNull();
 
   await act(page, card, "Ishga joylashdim");
   await page.getByRole("dialog").getByRole("button", { name: "Ha, topdim" }).click();
-  await page.waitForURL(/holat=yakunlangan$/);
+  await landed(page, /holat=yakunlangan$/, "finished");
   await expect(card).toContainText("Yakunlangan");
   await expect.poll(async () => (await pub()).s).toBe("not_looking");
 
   // arxivdan qayta joylash — yana qidiruvda
   await act(page, card, "Qayta joylash");
-  await page.waitForURL(/\/cabinet\/elonlar$/);
+  await landed(page, /\/cabinet\/elonlar$/, "active");
   await expect(card).toBeVisible();
   await expect.poll(async () => (await pub()).p).toBe(true);
   expect((await pub()).s).toBe("active");
