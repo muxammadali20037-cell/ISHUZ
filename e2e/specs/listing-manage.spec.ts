@@ -11,9 +11,15 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
 
 const TAG = "LM-e2e";
 const menu = (page: Page) => page.locator("[data-listing-menu-content]");
+/**
+ * ⋮ menyu → amal. Oldingi amaldan keyingi kech server yangilanishi kartani qayta chizsa menyu yopiladi (CI, 2026-12-15:
+ * «element was detached») — menyu yo'q bo'lsa qayta ochiladi.
+ */
 async function act(page: Page, card: ReturnType<Page["locator"]>, item: string) {
-  await card.locator("[data-listing-menu]").click();
-  await menu(page).getByRole("menuitem", { name: item }).click();
+  await expect(async () => {
+    if (!(await menu(page).isVisible())) await card.locator("[data-listing-menu]").click({ timeout: 5_000 });
+    await menu(page).getByRole("menuitem", { name: item }).click({ timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
 }
 const tab = (page: Page, b: string) => page.locator(`[data-bucket-tab='${b}']`);
 /** amaldan keyin — yangi yorliq serverdan kelguncha kutiladi (manzil o'zgargani yetmaydi: eski sahifa hali ekranda bo'lishi mumkin) */
