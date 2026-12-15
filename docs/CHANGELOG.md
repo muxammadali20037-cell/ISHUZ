@@ -1,5 +1,12 @@
 # O'zgarishlar jurnali
 
+## 2026-12-15 — Statistika hodisalari bazadagi hisoblagich qatorida navbat kutmaydi
+
+Qotishlar auditi davomi. 12:13 dagi 10 soniyalik umumiy sekinlashuvda loglarda check_rate_limit 8–10 s va «waiting for
+ShareLock»: /api/e har hodisada bazadagi limit qatoriga UPSERT qilardi; operatorning umumiy IP'si ortidagi ko'p
+foydalanuvchining hodisalari bitta qatorda navbatga turib, ulanishlarni band qilardi. Endi /api/e limiti — server xotirasida
+(`allowRateLocal`, taxminiy); xavfsizlik va pul bilan bog'liq limitlar o'zgarmadi (bazada).
+
 ## 2026-12-15 — Bosh sahifa kartalari bitta bosishda ro'yxatni ochadi
 
 Ega: «Ha, bitta bosishda ochilsin». Avval boshqa roldagi mehmon/foydalanuvchi «Ish qidiryapman» yoki «Menga ishchi kerak»ni
