@@ -2520,5 +2520,14 @@
   },
   "family": {
     "manager": "menejer"
+  },
+  "gone": {
+    "title": "Bu e'lon endi faol emas",
+    "worker_text": "Ishchi ish topgan yoki e'lonini olib tashlagan. Boshqa ishchilar ko'p — ularni ko'ring.",
+    "vacancy_text": "Bu vakansiya yopilgan yoki olib tashlangan. Boshqa vakansiyalar ko'p — ularni ko'ring.",
+    "more_workers": "Boshqa ishchilarni ko'rish",
+    "more_jobs": "Boshqa vakansiyalarni ko'rish",
+    "post_vacancy": "Vakansiya joylash",
+    "post_self": "O'zim haqimda e'lon berish"
   }
 }

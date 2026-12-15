@@ -6,10 +6,10 @@ import { getServerEnv } from "@/lib/env";
 import { makeT } from "@/lib/i18n/translate";
 import { miniAppBaseUrl } from "@/lib/telegram/bot";
 import { miniAppLink } from "@/lib/telegram/start-param";
-import { channelChatId, editChannelPhoto, sendChannelMessage } from "./channel";
+import { channelChatId, editChannelPhoto, sendChannelMessage, setChannelButtons } from "./channel";
 import { channelChatIdFrom } from "./media";
 import { AUTOPOST_KEY, parseAutopost } from "./autopost-settings";
-import { masterPost, sanitizeLine, vacancyPost, workerPost, type ChannelPost, type ChannelSocial, type LinkFn } from "./autopost-format";
+import { closedButtons, masterPost, sanitizeLine, vacancyPost, workerPost, type ChannelPost, type ChannelSocial, type LinkFn } from "./autopost-format";
 import { socialLinks } from "@/lib/social";
 
 /**
@@ -68,6 +68,8 @@ export interface AutopostResult {
   stopped?: string;
   /** e'lon egalariga "E'loningiz joylandi" (rasm bilan) — yuborilganlar soni */
   notified?: number;
+  /** yopilgan/qayta chiqqan e'lonlar postidagi tugmalar almashtirildi (syncChannelButtons) */
+  synced?: number;
 }
 
 /** bir qadamda ko'pi bilan nechta egaga xabar (har biri boshqa chat — kanal cheklovi yo'q, lekin qadam qisqa bo'lsin) */
@@ -526,6 +528,115 @@ export async function refreshChannelPhoto(entity: Entity, id: string, version: s
   }
 }
 
+/*
+ * Kanal posti e'lon holatiga mos (ega, 2026-12-15: «telegramdan Bog'lanish tugmasini bossam "sahifa topilmadi" chiqyapti»).
+ * E'lon kanalga chiqqach egasi uni o'chirsa, to'xtatsa yoki yopsa, post kanalda qolardi va tugmasi bo'sh sahifaga olib borardi.
+ * Endi: e'lon ommaviy emas (BUILDERS uni yasamaydi) — tugma «🔒 E'lon yopilgan — boshqa …» (closedButtons) va
+ * channel_posts.error = 'closed' belgisi; e'lon qayta chiqdi — asl tugmalar qaytadi, belgi olib tashlanadi.
+ * Post o'chirilmaydi (48 soat cheklovi va kanal tarixi), faqat tugmasi almashadi.
+ *   · egasi amalidan keyin darhol — syncListingChannelPosts (cabinet/actions.ts, after);
+ *   · qolganlari (admin yashirgani, «Ish topdim», muddati tugagani, eski postlar) — har qadamda, 10 daqiqada bir.
+ */
+const CLOSED_MARK = "closed";
+const SYNC_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+const SYNC_EVERY_MS = 10 * 60 * 1000;
+const SYNC_PER_RUN = 12;
+let syncNextAt = 0;
+/** faqat testlar uchun: 10 daqiqalik oraliqni boshidan boshlash */
+export function resetChannelSyncThrottle(): void {
+  syncNextAt = 0;
+}
+
+type PostRow = { id: number; entity_type: string; entity_id: string; chat_id: string; message_id: number | null; error: string | null };
+
+/** Ommaviy (kanalga chiqsa bo'ladigan) e'lonlar — arzon so'rov; BUILDERS bilan bir xil shartlar */
+async function liveIds(db: Db, entity: Entity, ids: string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const part = ids.slice(i, i + 100);
+    const res =
+      entity === "vacancy"
+        ? await db.from("vacancies").select("id, owner:profiles!vacancies_owner_profile_id_fkey(is_blocked)").in("id", part).eq("status", "active").neq("owner_profile_id", STORE_REVIEW_PROFILE_ID)
+        : entity === "worker"
+          ? await db.from("worker_profiles").select("id, owner:profiles!worker_profiles_profile_id_fkey(is_blocked)").in("id", part).eq("is_public", true).not("onboarding_completed_at", "is", null).neq("profile_id", STORE_REVIEW_PROFILE_ID)
+          : await db.from("master_listings").select("id, owner:profiles!master_listings_owner_profile_id_fkey(is_blocked)").in("id", part).eq("status", "active").eq("is_demo", false).neq("owner_profile_id", STORE_REVIEW_PROFILE_ID);
+    if (res.error) throw new Error(res.error.message);
+    for (const r of res.data ?? []) if (!one(r.owner)?.is_blocked) out.add(r.id);
+  }
+  return out;
+}
+
+async function syncRows(db: Db, rows: PostRow[]): Promise<number> {
+  const t = makeT("uz");
+  const link = channelLink(miniAppBaseUrl());
+  const since = new Date(Date.now() - FRESH_MS).toISOString();
+  const todo: { row: PostRow; entity: Entity; close: boolean }[] = [];
+  for (const entity of ["vacancy", "worker", "master"] as const) {
+    const mine = rows.filter((r) => r.entity_type === entity);
+    if (!mine.length) continue;
+    const live = await liveIds(db, entity, [...new Set(mine.map((r) => r.entity_id))]);
+    for (const row of mine) {
+      const closed = row.error === CLOSED_MARK;
+      if (!live.has(row.entity_id) && !closed) todo.push({ row, entity, close: true });
+      else if (live.has(row.entity_id) && closed) todo.push({ row, entity, close: false });
+    }
+  }
+  let done = 0;
+  for (const { row, entity, close } of todo.slice(0, SYNC_PER_RUN)) {
+    let rows2: { text: string; url: string }[][];
+    if (close) rows2 = closedButtons(entity, t, link);
+    else {
+      const post = (await BUILDERS[entity](db, [row.entity_id], since)).get(row.entity_id);
+      if (!post) continue;
+      rows2 = [[post.button], ...(post.postButton ? [[post.postButton]] : [])];
+    }
+    const r = await setChannelButtons({ chatId: row.chat_id, messageId: row.message_id!, rows: rows2 });
+    if (r === "fail") continue;
+    // post kanaldan o'chirilgan ("gone") — yopilgan deb belgilanadi, qayta urinilmaydi
+    await db.from("channel_posts").update({ error: close || r === "gone" ? CLOSED_MARK : null }).eq("id", row.id);
+    done += 1;
+  }
+  return done;
+}
+
+/** Bitta e'lonning kanal postlari (egasi o'chirgan/to'xtatgan/qayta yoqqanidan keyin). Hech qachon xato otmaydi */
+export async function syncListingChannelPosts(entity: Entity, id: string): Promise<number> {
+  if (!getServerEnv().TELEGRAM_BOT_TOKEN || !process.env.SUPABASE_SERVICE_ROLE_KEY) return 0;
+  try {
+    const db = createAdminClient();
+    const { data } = await db
+      .from("channel_posts")
+      .select("id, entity_type, entity_id, chat_id, message_id, error")
+      .eq("entity_type", entity)
+      .eq("entity_id", id)
+      .eq("status", "posted")
+      .not("message_id", "is", null)
+      .not("chat_id", "like", "dm:%");
+    return data?.length ? await syncRows(db, data) : 0;
+  } catch (e) {
+    console.error("[channel-autopost] sync", e instanceof Error ? e.message : e);
+    return 0;
+  }
+}
+
+/** Oxirgi 30 kundagi barcha kanal postlari — 10 daqiqada bir (har server nusxasida) */
+async function syncChannelButtons(db: Db, res: AutopostResult): Promise<void> {
+  if (Date.now() < syncNextAt) return;
+  syncNextAt = Date.now() + SYNC_EVERY_MS;
+  const { data, error } = await db
+    .from("channel_posts")
+    .select("id, entity_type, entity_id, chat_id, message_id, error")
+    .eq("status", "posted")
+    .not("message_id", "is", null)
+    .not("chat_id", "like", "dm:%")
+    .gte("posted_at", new Date(Date.now() - SYNC_WINDOW_MS).toISOString())
+    .order("posted_at", { ascending: false })
+    .limit(1000);
+  if (error) throw new Error(error.message);
+  const n = data?.length ? await syncRows(db, data) : 0;
+  if (n) res.synced = n;
+}
+
 /** Bir qadam: vakansiyalar, ishchi e'lonlari va ustalar (ishchilar kanaliga; sozlamaga ko'ra). Hech qachon xato otmaydi */
 export async function runChannelAutopost(): Promise<AutopostResult> {
   const res: AutopostResult = { posted: 0, failed: 0 };
@@ -544,10 +655,12 @@ export async function runChannelAutopost(): Promise<AutopostResult> {
     if (MASTERS_ENABLED && cfg.workers && workersChat && budget > 0 && !res.stopped) await runEntity(db, "master", workersChat, budget, res);
     // e'lon egalariga — kanal sozlamasidan qat'i nazar
     await runOwnerNotices(db, res);
+    // yopilgan e'lonlar postidagi tugma (kanal sozlamasidan qat'i nazar — eski postlar ham)
+    if (!res.stopped) await syncChannelButtons(db, res);
   } catch (e) {
     // 0079 qo'llanmagan (channel_posts yo'q) yoki tarmoq xatosi — keyingi qadamda yana
     console.error("[channel-autopost]", e instanceof Error ? e.message : e);
   }
-  if (res.posted || res.failed || res.notified) console.info("[channel-autopost]", res);
+  if (res.posted || res.failed || res.notified || res.synced) console.info("[channel-autopost]", res);
   return res;
 }

@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import type { ActionResult } from "@/features/auth/actions";
 import { getSession } from "@/features/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { PUBLIC_FEED_TAG } from "@/lib/supabase/public";
 import { errorCode } from "@/lib/utils";
+import { syncListingChannelPosts } from "@/features/telegram-channel/autopost";
 
 /*
  * «E'lonlarim» kartasidagi «⋮» menyu amallari (ega, 2026-12-14: «Tahrirlash · To'xtatish · Qayta faollashtirish · O'chirish»;
@@ -22,7 +24,9 @@ export type ListingKind = z.infer<typeof input>["kind"];
 /** amaldan keyingi holat: Faol'ga chiqdimi yoki nima kutmoqda (sahifa toast va yo'naltirish uchun) */
 export type ListingActionState = "active" | "paused" | "review" | "payment_required" | "phone_required" | "deleted";
 
-function revalidate() {
+/** sahifalar keshi + kanaldagi post tugmasi (yopildi — «boshqa …», qayta chiqdi — «Bog'lanish»; ega, 2026-12-15) */
+function revalidate(kind: ListingKind, id: string) {
+  after(() => syncListingChannelPosts(kind, id).then(() => undefined));
   updateTag(PUBLIC_FEED_TAG);
   revalidatePath("/cabinet/elonlar");
   revalidatePath("/employer/vacancies");
@@ -63,7 +67,7 @@ export async function pauseListing(raw: unknown): Promise<ActionResult<{ state: 
     if (error) return { ok: false, error: errorCode(error) };
     if (!data?.length) return { ok: false, error: "invalid_status" };
   }
-  revalidate();
+  revalidate(kind, id);
   return { ok: true, data: { state: "paused" } };
 }
 
@@ -98,7 +102,7 @@ export async function resumeListing(raw: unknown): Promise<ActionResult<{ state:
     if (error) return { ok: false, error: errorCode(error) };
     if (!data?.length) return { ok: false, error: "invalid_status" };
   }
-  revalidate();
+  revalidate(kind, id);
   return { ok: true, data: { state } };
 }
 
@@ -109,6 +113,6 @@ export async function deleteListing(raw: unknown): Promise<ActionResult<{ state:
   if (!c) return { ok: false, error: "not_authenticated" };
   const { error } = await c.supabase.rpc("delete_my_listing", { p_kind: parsed.data.kind, p_id: parsed.data.id });
   if (error) return { ok: false, error: error.code === "P0002" || error.code === "42501" ? "forbidden" : errorCode(error) };
-  revalidate();
+  revalidate(parsed.data.kind, parsed.data.id);
   return { ok: true, data: { state: "deleted" } };
 }

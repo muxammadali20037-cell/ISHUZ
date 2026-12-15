@@ -1,4 +1,5 @@
 import { formatSalaryWithPeriod } from "@/lib/format/core";
+import { EMPTY_FIND, findHref } from "@/features/find/params";
 
 /**
  * Kanalga avtomatik e'lon matni (sof funksiyalar): vakansiya va ishchi e'loni (ega, 2026-11-14: "ish beruvchilar kanaliga —
@@ -178,6 +179,21 @@ export function socialFooter(social: ChannelSocial[], t: T): string[] {
 export const CHANNEL_POST_HOME = "/";
 function postButton(t: T, link: LinkFn, path: string): { text: string; url: string } {
   return { text: t("bot.channel.post_ad"), url: link(path) };
+}
+
+/**
+ * Yopilgan e'lon posti tugmalari (ega, 2026-12-15: «telegramdan Bog'lanish tugmasini bossam "sahifa topilmadi" chiqyapti»):
+ * egasi e'lonni o'chirgan, to'xtatgan yoki yopgan — «Bog'lanish»/«Ariza qoldirish» o'rniga shu turdagi boshqa e'lonlar
+ * ro'yxati; «E'lon berish» o'z joyida qoladi. E'lon qayta chiqsa — asl tugmalar qaytadi (autopost.ts syncChannelButtons).
+ */
+export function closedButtons(entity: "vacancy" | "worker" | "master", t: T, link: LinkFn): { text: string; url: string }[][] {
+  const more =
+    entity === "vacancy"
+      ? { text: t("bot.channel.closed_vacancy"), url: link(findHref(EMPTY_FIND, { mode: "jobs", any: true, region: "all" })) }
+      : entity === "worker"
+        ? { text: t("bot.channel.closed_worker"), url: link(findHref(EMPTY_FIND, { mode: "workers", any: true, region: "all" })) }
+        : { text: t("bot.channel.closed_master"), url: link("/ustalar") };
+  return [[more], [postButton(t, link, entity === "master" ? "/ustalar/elon" : CHANNEL_POST_HOME)]];
 }
 
 export function vacancyPost(d: VacancyPostData, t: T, base: string, link: LinkFn = (p) => `${base}${p}`, social: ChannelSocial[] = []): ChannelPost {

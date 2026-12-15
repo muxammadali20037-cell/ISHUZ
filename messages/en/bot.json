@@ -108,7 +108,10 @@
     "profession": "Profession:",
     "post_ad": "📝 Post an ad",
     "footer_telegram": "Our channel: {handle}",
-    "footer_instagram": "Instagram: {handle}"
+    "footer_instagram": "Instagram: {handle}",
+    "closed_worker": "🔒 Listing closed — other workers",
+    "closed_vacancy": "🔒 Vacancy closed — other jobs",
+    "closed_master": "🔒 Listing closed — other pros"
   },
   "owner_post": {
     "vacancy": "✅ <b>Your listing is live!</b>\n{title} — job seekers can now find it in search.",

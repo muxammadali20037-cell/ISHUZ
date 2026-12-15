@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // eski manzil (0101) — qidiruv botlari metadata bosqichidayoq 308 oladi
     if (moved) permanentRedirect(`/jobs/${moved}`);
     if (stub) return { title: t("jobs.closed.meta_title", { title: stub.title }), robots: { index: false, follow: true } };
-    return { title: t("common.errors.not_found"), robots: { index: false } };
+    return { title: t("easy.gone.title"), robots: { index: false } };
   }
   return vacancyMetadata(vacancy);
 }

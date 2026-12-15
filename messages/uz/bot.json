@@ -108,7 +108,10 @@
     "profession": "Kasbi:",
     "post_ad": "📝 E'lon berish",
     "footer_telegram": "Kanalimiz: {handle}",
-    "footer_instagram": "Instagram: {handle}"
+    "footer_instagram": "Instagram: {handle}",
+    "closed_worker": "🔒 E'lon yopilgan — boshqa ishchilar",
+    "closed_vacancy": "🔒 Vakansiya yopilgan — boshqa ishlar",
+    "closed_master": "🔒 E'lon yopilgan — boshqa ustalar"
   },
   "owner_post": {
     "vacancy": "✅ <b>E'loningiz joylandi!</b>\n{title} — endi qidiruvda ko'rinadi, ish izlovchilar ko'radi.",

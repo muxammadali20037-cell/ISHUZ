@@ -107,10 +107,10 @@ test("xavfsizlik: oddiy foydalanuvchi va mehmon admin sahifasini ko'rmaydi; haqi
   expect(Number(n)).toBeGreaterThan(100);
   const real = (await sql<{ real: string }>("select count(*)::text as real from public.vacancies where slug like 'namuna-%'"))[0]!.real;
   expect(real).toBe("0");
-  // namuna sahifasi haqiqiy vakansiya manzilida ochilmaydi (alohida manzil): "Sahifa topilmadi" (noindex)
-  const asReal = await (await page.request.get("/jobs/namuna-it-1")).text();
-  expect(asReal).toContain("Sahifa topilmadi");
-  expect(asReal).not.toContain("data-demo-banner");
+  // namuna sahifasi haqiqiy vakansiya manzilida ochilmaydi (alohida manzil): «e'lon faol emas» sahifasi (noindex)
+  await page.goto("/jobs/namuna-it-1");
+  await expect(page.locator("[data-gone-listing='vacancy']")).toBeVisible();
+  await expect(page.locator("[data-demo-banner]")).toHaveCount(0);
 
   await asGuest(context);
   await page.goto("/admin/namuna");

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { USERS, asMode, loginAs, sql, streamed } from "../support";
+import { USERS, asGuest, asMode, loginAs, sql, streamed } from "../support";
 
 /*
  * Ega (2026-12-14, «Final UX redesign»): «E'lonlarim» — to'rtta holat (Faol · To'xtatilgan · Yakunlangan · Qoralama),
@@ -11,9 +11,15 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
 
 const TAG = "LM-e2e";
 const menu = (page: Page) => page.locator("[data-listing-menu-content]");
+/**
+ * ⋮ menyu → amal. Oldingi amaldan keyingi kech server yangilanishi kartani qayta chizsa menyu yopiladi (CI, 2026-12-15:
+ * «element was detached») — menyu yo'q bo'lsa qayta ochiladi.
+ */
 async function act(page: Page, card: ReturnType<Page["locator"]>, item: string) {
-  await card.locator("[data-listing-menu]").click();
-  await menu(page).getByRole("menuitem", { name: item }).click();
+  await expect(async () => {
+    if (!(await menu(page).isVisible())) await card.locator("[data-listing-menu]").click({ timeout: 5_000 });
+    await menu(page).getByRole("menuitem", { name: item }).click({ timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
 }
 const tab = (page: Page, b: string) => page.locator(`[data-bucket-tab='${b}']`);
 /** amaldan keyin — yangi yorliq serverdan kelguncha kutiladi (manzil o'zgargani yetmaydi: eski sahifa hali ekranda bo'lishi mumkin) */
@@ -90,9 +96,10 @@ test("ish beruvchi: to'xtatish → qayta faollashtirish → o'chirish (tasdiqlas
     await tab(page, b).click();
     await expect(page.locator("article").filter({ hasText: `${TAG} oshpaz` })).toHaveCount(0);
   }
-  // vakansiya sahifasi endi hech kimga ochilmaydi (egasining o'ziga ham) — «Sahifa topilmadi»
+  // vakansiya sahifasi endi hech kimga ochilmaydi (egasining o'ziga ham) — «Bu e'lon endi faol emas» va boshqa ishlar
   await page.goto(`/jobs/${v!.slug}`);
-  await expect(page.getByRole("heading", { level: 1, name: "Sahifa topilmadi" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Bu e'lon endi faol emas" })).toBeVisible();
+  await expect(page.locator("[data-gone-listing='vacancy'] [data-gone-more]")).toHaveAttribute("href", /\/search\?mode=jobs/);
 
   // Qoralama — «Davom ettirish» tahrir ustasini ochadi
   await page.goto("/cabinet/elonlar?holat=qoralama");
@@ -144,6 +151,35 @@ test("ish izlovchi: to'xtatish → qayta faollashtirish → «Ishga joylashdim»
   await expect(card).toBeVisible();
   await expect.poll(async () => (await pub()).p).toBe(true);
   expect((await pub()).s).toBe("active");
+});
+
+test("o'chirilgan ishchi e'loni havolasi (kanal posti, ulashilgan) — «Sahifa topilmadi» emas: tushuntirish va boshqa ishchilar", async ({ page, context }) => {
+  const [w] = await sql<{ id: string }>(
+    `insert into public.worker_profiles (profile_id, headline, region_id, about, is_public, onboarding_completed_at)
+     select $1, $2, r.id, 'Payvandlash ishlari', true, now() from public.regions r where r.slug = 'tashkent_city' returning id`,
+    [USERS.workerB, `${TAG} Payvandchi`],
+  );
+  await sql("insert into public.worker_listing_phones (worker_id, phone) values ($1, '+998901110003')", [w!.id]);
+  await loginAs(context, USERS.workerB);
+  await asMode(context, "worker");
+  await page.goto("/cabinet/elonlar");
+  await streamed(page);
+  const card = page.locator("[data-my-listing='worker']").filter({ hasText: `${TAG} Payvandchi` });
+  await act(page, card, "O'chirish");
+  await page.getByRole("dialog").getByRole("button", { name: "Ha, o'chirish" }).click();
+  await expect.poll(async () => (await sql<{ d: string | null }>("select deleted_at d from public.worker_profiles where id = $1", [w!.id]))[0]!.d).not.toBeNull();
+
+  // kanaldan kelgan mehmon: «Bog'lanish» havolasi (…#contact)
+  await context.clearCookies();
+  await asGuest(context);
+  await page.goto(`/listing/${w!.id}?utm_source=telegram&utm_medium=kanal#contact`);
+  const gone = page.locator("[data-gone-listing='worker']");
+  await expect(page.getByRole("heading", { level: 1, name: "Bu e'lon endi faol emas" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Sahifa topilmadi" })).toHaveCount(0);
+  await expect(gone.locator("[data-gone-more]")).toHaveText(/Boshqa ishchilarni ko'rish/);
+  await expect(gone.locator("[data-gone-post]")).toHaveText(/Vakansiya joylash/);
+  await gone.locator("[data-gone-more]").click();
+  await expect(page).toHaveURL(/\/search\?mode=workers/);
 });
 
 test("«Fikr» tugmasi surib qo'yilgan joyida turadi (qayta ochilganda ham); oddiy bosish — oyna ochadi", async ({ page, context }) => {

@@ -167,6 +167,17 @@ export async function editChannelPhoto(input: {
   return r.ok;
 }
 
+/**
+ * Kanaldagi post tugmalarini almashtirish (matn va rasm o'sha-o'sha). "ok" — almashdi yoki allaqachon shunday;
+ * "gone" — post kanaldan o'chirilgan (qayta urinish foydasiz); "fail" — keyingi qadamda yana.
+ */
+export async function setChannelButtons(input: { chatId: string; messageId: number; rows: { text: string; url: string }[][] }): Promise<"ok" | "gone" | "fail"> {
+  const r = await tg<unknown>("editMessageReplyMarkup", { chat_id: input.chatId, message_id: input.messageId, reply_markup: { inline_keyboard: input.rows } });
+  if (r.ok || /message is not modified/i.test(r.description)) return "ok";
+  if (/message to edit not found|MESSAGE_ID_INVALID|message can't be edited/i.test(r.description)) return "gone";
+  return "fail";
+}
+
 export async function sendChannelMessage(input: {
   chatId: string;
   html: string;
