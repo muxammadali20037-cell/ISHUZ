@@ -89,11 +89,15 @@ test("kirgan foydalanuvchi: «/» — Bosh sahifa (qidiruv qatori, rolga qarab t
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
   const home = page.locator("main [data-start-home]");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ishingiz shu yerdan boshlanadi!");
-  // 2026-11-27: ikkala oyna (tepada «Ishchi qidiryapman») va «E'lon berish»
-  await expect(home.locator("[data-guided-start]")).toHaveText(["Ishchi qidiryapman", "Ish qidiryapman", "E'lon berish"]);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ish yoki ishchi kerakmi?");
+  // 2026-12-15: ikki yo'nalish kartasi — tepada och ko'k «Ish qidiryapman», ostida to'q ko'k «Menga ishchi kerak»; har birida
+  // o'sha yo'nalishda e'lon berish
+  await expect(home.locator("[data-role-card]")).toHaveCount(2);
+  await expect(home.locator("[data-guided-start='jobs']")).toContainText("Ish qidiryapman");
+  await expect(home.locator("[data-guided-start='workers']")).toContainText("Menga ishchi kerak");
+  await expect(home.locator("[data-role-post]")).toHaveText(["E'lon berish", "Vakansiya joylash"]);
   await expect(home.locator("[data-chat-choices], [data-guided-example]")).toHaveCount(0);
-  await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", "O'zingizga mos ish va ishchini toping");
+  await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", /^Masalan: /);
   // Bosh sahifada suhbat maydoni yo'q — u "Qidiruv" (/chat) da
   await expect(page.locator("#start-chat-text")).toHaveCount(0);
   await expect(tabs(page).getByRole("link", { name: "Bosh sahifa" })).toHaveAttribute("aria-current", "page");
@@ -107,8 +111,8 @@ test("kirgan foydalanuvchi: «/» — Bosh sahifa (qidiruv qatori, rolga qarab t
   await asMode(context, "employer");
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ishingiz shu yerdan boshlanadi!");
-  await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", "O'zingizga mos ish va ishchini toping");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ish yoki ishchi kerakmi?");
+  await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", /^Masalan: /);
   await page.goto("/chat");
   await expect(page.locator("#start-chat-text")).toHaveAttribute("placeholder", "Masalan: menga sotuvchi kerak");
 });
@@ -117,7 +121,7 @@ test("mehmon uchun «/» — darhol bosh ekran (yo'naltirishsiz); /chat — suhb
   await asGuest(context);
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ishingiz shu yerdan boshlanadi!");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ish yoki ishchi kerakmi?");
   // ega (2026-12-13): «Qidiruv» — ChatGPT kabi suhbat oynasi, bosh sahifaning nusxasi emas
   await page.goto("/chat");
   await expect(page.locator("[data-guided-welcome] [data-guided-ai='welcome']")).toContainText("Nima qidiryapsiz?");

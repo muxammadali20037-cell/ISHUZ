@@ -115,6 +115,7 @@ function ConfirmDialog({
   onConfirm,
   destructive,
   loading,
+  returnFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -125,10 +126,21 @@ function ConfirmDialog({
   onConfirm: () => void | Promise<void>;
   destructive?: boolean;
   loading?: boolean;
+  /**
+   * Yopilganda fokus qaytadigan element (masalan, oynani ochgan «⋮» menyu tugmasi). Fokus yopilish boshidayoq qaytadi —
+   * yopilish animatsiyasi oxirida kechikib qaytsa, shu orada qayta ochilgan menyuni yopib yuborardi (2026-12-15).
+   */
+  returnFocus?: React.RefObject<HTMLElement | null>;
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={title} description={description} hideClose>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        onOpenChange(next);
+        if (!next && returnFocus) returnFocus.current?.focus({ preventScroll: true });
+      }}
+    >
+      <DialogContent title={title} description={description} hideClose onCloseAutoFocus={returnFocus ? (e) => e.preventDefault() : undefined}>
         <div className="flex justify-end gap-2">
           <DialogClose asChild>
             <button type="button" className="h-11 rounded-xl bg-secondary px-5 font-semibold">

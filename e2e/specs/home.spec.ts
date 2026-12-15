@@ -103,7 +103,7 @@ test("bosh sahifa kartalari: 360–1440 px da matn karta chetidan chiqmaydi (ikk
   expect(bad).toEqual([]);
 });
 
-test("bosh ekran (ega, 2026-11-23 — C varianti): sarlavha, qidiruv qatori, tugmalar (rolga qarab), tezkor bo'limlar; 320–1280 px da sig'adi", async ({ page, context }) => {
+test("bosh ekran (ega, 2026-12-15 — «Final UX redesign»): sarlavha → «Ish qidiryapman» (och ko'k) → «Menga ishchi kerak» (to'q ko'k) → AI maydoni; 320–1280 px da sig'adi", async ({ page, context }) => {
   await asGuest(context);
   for (const mode of [null, "worker", "employer"] as const) {
     if (mode) await asMode(context, mode);
@@ -114,56 +114,48 @@ test("bosh ekran (ega, 2026-11-23 — C varianti): sarlavha, qidiruv qatori, tug
       await page.goto("/");
       const main = page.locator("main [data-start-chat]");
       const h1 = main.locator("h1");
-      await expect(h1).toHaveText("Ishingiz shu yerdan boshlanadi!");
+      await expect(h1).toHaveText("Ish yoki ishchi kerakmi?");
       // oqim bilan kelgan kontent ko'rinadigan bo'lgach o'lchanadi (avval yashirin nusxada turadi)
       await expect(main.locator("[data-guided-starts]")).toBeVisible();
       expect(await h1.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), at).toBe(true);
-      // tartib: sarlavha → qidiruv qatori → uchta tugma → tezkor bo'limlar
+      // tartib: sarlavha → ikki yo'nalish kartasi → AI maydoni; tezkor bo'limlar va hudud tanlash yo'q (takror)
       const box = async (sel: string) => (await main.locator(sel).boundingBox())!;
-      const [hb, sb, ab, qb] = [await box("h1"), await box("form[data-home-search]"), await box("[data-guided-starts]"), await box("[data-home-quick]")];
-      expect(sb.y, at).toBeGreaterThan(hb.y + hb.height - 1);
-      expect(ab.y, at).toBeGreaterThan(sb.y + sb.height - 1);
-      expect(qb.y, at).toBeGreaterThan(ab.y + ab.height - 1);
-      // ega (2026-11-27): har kimda (ish izlovchi, ish beruvchi, mehmon) ikkala oyna — tepada «Ishchi qidiryapman», ostida
-      // yashil «Ish qidiryapman» — va «E'lon berish»; uchalasi bir xil kenglikda, ingichka; telefonda ustma-ust, kompyuterda yonma-yon
-      await expect(main.locator("[data-guided-start]")).toHaveText(["Ishchi qidiryapman", "Ish qidiryapman", "E'lon berish"]);
-      const [w, j, post] = [await box("[data-guided-start='workers']"), await box("[data-guided-start='jobs']"), await box("[data-guided-start='post']")];
-      for (const b of [j, post]) expect(Math.abs(b.width - w.width), at).toBeLessThan(2);
-      expect(w.width, at).toBeGreaterThan(w.height * 2.5);
-      expect(w.height, at).toBeLessThanOrEqual(72);
-      if (width < 1024) {
-        expect(j.y, at).toBeGreaterThan(w.y + w.height - 1);
-        expect(post.y, at).toBeGreaterThan(j.y + j.height - 1);
-      } else for (const b of [j, post]) expect(Math.abs(b.y - w.y), at).toBeLessThan(2);
-      // qidiruv maydonidagi ko'rsatma (ega, 2026-11-23 — sig'sin; 2026-11-27: "O'zingizga mos ish va ishchini toping"): kesilmaydi, maydon ichida
+      const [hb, seek, hire, sb] = [await box("h1"), await box("[data-role-card='seek']"), await box("[data-role-card='hire']"), await box("form[data-home-search]")];
+      expect(seek.y, at).toBeGreaterThan(hb.y + hb.height - 1);
+      if (width < 768) expect(hire.y, at).toBeGreaterThan(seek.y + seek.height - 1);
+      else expect(Math.abs(hire.y - seek.y), at).toBeLessThan(2);
+      expect(sb.y, at).toBeGreaterThan(Math.max(seek.y + seek.height, hire.y + hire.height) - 1);
+      await expect(main.locator("[data-home-quick], [data-home-place]")).toHaveCount(0);
+      // ranglar rejimga bog'liq emas: «Ish qidiryapman» — och ko'k (--role-seek), «Menga ishchi kerak» — to'q ko'k (--role-hire)
+      const bgColor = (sel: string) => main.locator(sel).evaluate((el) => getComputedStyle(el).backgroundColor);
+      const token = (v: string) =>
+        page.evaluate((c) => {
+          const probe = document.createElement("span");
+          probe.style.color = c;
+          document.body.append(probe);
+          const r = getComputedStyle(probe).color;
+          probe.remove();
+          return r;
+        }, v);
+      expect(await bgColor("[data-role-card='seek']"), at).toBe(await token("var(--role-seek)"));
+      expect(await bgColor("[data-role-card='hire']"), at).toBe(await token("var(--role-hire)"));
+      // tanlangan yo'nalish belgilanadi
+      await expect(main.locator("[data-role-card][data-selected]"), at).toHaveCount(mode ? 1 : 0);
+      if (mode) await expect(main.locator(`[data-role-card='${mode === "worker" ? "seek" : "hire"}'] [data-role-selected]`), at).toHaveText("Tanlangan");
+      // bosish maydonlari ≥ 44 px
+      for (const sel of ["[data-guided-start='jobs']", "[data-guided-start='workers']", "[data-role-post='seek']", "[data-role-post='hire']", "[data-home-submit]"])
+        expect((await box(sel)).height, `${at} ${sel}`).toBeGreaterThanOrEqual(44);
+      // AI maydonidagi ko'rsatma: kesilmaydi, maydon ichida
       const hint = main.locator("[data-home-hint]");
-      await expect(hint).toHaveText("O'zingizga mos ish va ishchini toping");
+      await expect(hint).toHaveText(/^Masalan: /);
       const fit = await hint.evaluate((el) => {
         const f = el.closest("[data-home-field]")!.getBoundingClientRect();
         const r = el.getBoundingClientRect();
         return el.scrollWidth <= el.clientWidth + 1 && r.bottom <= f.bottom + 1 && r.right <= f.right + 1;
       });
       expect(fit, at).toBe(true);
-      // pastdagi yozish maydoni bosh ekranda yo'q — uning o'rnida qidiruv qatori (ikkita matn maydoni bo'lmasin)
+      // pastdagi yozish maydoni bosh ekranda yo'q — ikkita matn maydoni bo'lmasin
       await expect(page.locator("#start-chat-text")).toBeHidden();
-      // uchta tugma yonma-yon: so'z o'rtasidan bo'linmaydi ("qidiryapma-n" emas), 320 px da ham
-      const broken = await main.locator("[data-guided-start]").evaluateAll((els) =>
-        els.flatMap((el) => {
-          const holder = el.querySelector("[data-tile-label]") ?? el;
-          const node = Array.from(holder.childNodes).find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim());
-          if (!node) return ["(yozuv topilmadi)"];
-          const text = node.textContent!;
-          const out: string[] = [];
-          for (const m of text.matchAll(/\S+/g)) {
-            const r = document.createRange();
-            r.setStart(node, m.index!);
-            r.setEnd(node, m.index! + m[0].length);
-            if (new Set(Array.from(r.getClientRects()).map((x) => Math.round(x.top))).size > 1) out.push(m[0]);
-          }
-          return out;
-        }),
-      );
-      expect(broken, at).toEqual([]);
       // ortiqcha narsalar yo'q: misollar, hikoyalar, kanal qatori
       await expect(main.locator("[data-guided-example], [data-stories], [data-channel-row], [data-chat-choice]")).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), at).toBeLessThanOrEqual(0);
@@ -181,20 +173,24 @@ test("Telegram kanal: chatda qator yo'q — kirgandan keyin oyna chiqadi (channe
 
 test("bosh ekran kompyuterda keng (ega, 2026-11-23: «sahifa juda tor»), suhbat boshlangach — o'qish uchun tor ustun", async ({ page, context }) => {
   await asGuest(context);
+  await asMode(context, "worker");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const root = page.locator("main [data-start-chat]");
   await expect(root.locator("[data-guided-starts]")).toBeVisible();
   expect((await root.boundingBox())!.width).toBeGreaterThan(1000);
-  // qidiruv qatori bir qatorda: matn · hudud · "Qidirish"
-  const [q, p, b] = [await root.locator("[data-home-field]").boundingBox(), await root.locator("[data-home-place]").boundingBox(), await root.locator("[data-home-submit]").boundingBox()];
-  expect(Math.abs(q!.y - p!.y)).toBeLessThan(8);
-  expect(Math.abs(p!.y - b!.y)).toBeLessThan(8);
+  // AI maydoni bir qatorda: matn · yuborish tugmasi maydon ichida
+  const [q, b] = [await root.locator("[data-home-field]").boundingBox(), await root.locator("[data-home-submit]").boundingBox()];
+  expect(b!.y).toBeGreaterThanOrEqual(q!.y);
+  expect(b!.y + b!.height).toBeLessThanOrEqual(q!.y + q!.height + 1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await expect(page.locator("form[data-home-search][data-hydrated]")).toBeVisible();
-  await page.locator("[data-guided-start='post']").click();
-  await expect(page.locator("[data-guided-ai='post']")).toBeVisible();
-  expect((await root.boundingBox())!.width).toBeLessThanOrEqual(672 + 1);
+  // AI maydoniga yozilgan gap — «Qidiruv» suhbatida, o'qish uchun tor ustunda
+  await page.locator("[data-home-q]").fill("oshpaz");
+  await page.locator("[data-home-submit]").click();
+  await page.waitForURL((u) => new URL(u).pathname === "/chat");
+  await expect(page.locator("[data-ai-you]").last()).toHaveText("Siz: oshpaz");
+  expect((await page.locator("main [data-start-chat]").boundingBox())!.width).toBeLessThanOrEqual(672 + 1);
 });
 
 test("bosh sahifa to'ri (ega, 2026-12-02, B — ixcham): kartalar tekis, rasm yoki soha belgisi sarlavha yonida, butun karta bosiladi, sichqoncha ustida ko'tariladi", async ({ page, context }) => {
@@ -272,7 +268,7 @@ test("tezlik (2026-12-03): lug'at sahifa HTML'i ichida kelmaydi — alohida, bir
   expect((await request.get("/api/i18n/xx-000000000000.json")).status()).toBe(404);
   // sahifa jonlandi va matnlar o'z joyida (lug'at keldi)
   await expect(page.locator("form[data-home-search][data-hydrated]")).toBeVisible();
-  await expect(page.locator("main [data-guided-start='jobs']")).toHaveText("Ish qidiryapman");
+  await expect(page.locator("main [data-guided-start='jobs']")).toContainText("Ish qidiryapman");
   // bosh sahifa suhbat (savol-javob) kodini yuklamaydi — sahifaning o'z skriptlari (HTML'dagi); keyin "Qidiruv" havolasi
   // oldindan yuklaydigan /chat bo'laklari hisobga olinmaydi (vaqtga bog'liq edi)
   const scripts = [...html.matchAll(/<script src="(\/_next\/static\/chunks\/[^"]+\.js)"/g)].map((m) => m[1]!);

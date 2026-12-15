@@ -69,9 +69,10 @@ test("mehmon ish izlovchi: salom → pastki menyu → til, kirish → yakun; bir
   const voice = page.waitForResponse((r) => r.url().endsWith("/tour/uz/B1.mp3"));
   const codes = await walk(page);
   expect([200, 206]).toContain((await voice).status());
-  // uchta tugma (2026-11-27: har kimda ikkala oyna — tepada «Ishchi qidiryapman», ostida «Ish qidiryapman» — va sariq
+  // ikki yo'nalish kartasi (2026-12-15: tepada och ko'k «Ish qidiryapman», ostida to'q ko'k «Menga ishchi kerak»), kartadagi
+  // «E'lon berish» (avval — sariq tugma; izoh 2026-11-27 dan:
   // "E'lon berish"), qidiruv qatori, Qidiruv · E'lonlarim · Profil; mehmonda "Xabarlar" va qo'ng'iroqcha yo'q
-  expect(codes).toEqual(["B0", "B2", "B1", "B6", "B3", "B4", "B5", "B7", "U2", "U3", "U6"]);
+  expect(codes).toEqual(["B0", "B1", "B2", "B6", "B3", "B4", "B5", "B7", "U2", "U3", "U6"]);
   expect(await tourCookie(page)).toContain("w");
   await page.reload();
   await page.waitForTimeout(1500);
@@ -93,7 +94,7 @@ test("mehmon ish beruvchi: «Kerak emas» — eslab qolinadi; ?tour=1 — qayta;
 
   await page.goto("/?tour=1");
   const codes = await walk(page);
-  expect(codes).toEqual(["B0", "B2", "B1", "B6", "B3", "B4", "B5", "B7", "U2", "U3", "U6"]);
+  expect(codes).toEqual(["B0", "B1", "B2", "B6", "B3", "B4", "B5", "B7", "U2", "U3", "U6"]);
   // kompyuterda: "E'lon berish" tugmasi yuqori panelda — u ham tushuntiriladi
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto("/chat?tour=1");
@@ -113,8 +114,8 @@ test("kirgan ish beruvchi: rol tanlash va «Kirish» yo'q — xabarlar va qo'ng'
   await page.goto("/");
   await expect(card(page)).toHaveAttribute("data-tour-card", "B0");
   await card(page).locator("[data-tour-next]").click();
-  // ikkinchi qadam — tepadagi "Ishchi qidiryapman" (2026-11-27)
-  await expect(card(page)).toHaveAttribute("data-tour-card", "B2");
+  // ikkinchi qadam — tepadagi och ko'k «Ish qidiryapman» kartasi (2026-12-15)
+  await expect(card(page)).toHaveAttribute("data-tour-card", "B1");
   await card(page).getByRole("button", { name: "Orqaga" }).waitFor();
   await page.keyboard.press("Escape");
   await expect(card(page)).toHaveCount(0);
@@ -122,7 +123,7 @@ test("kirgan ish beruvchi: rol tanlash va «Kirish» yo'q — xabarlar va qo'ng'
 
   await page.goto("/chat?tour=1");
   const codes = await walk(page);
-  expect(codes).toEqual(["B0", "B2", "B1", "B6", "B3", "B4", "B5", "B7", "U4", "U2", "U5", "U6"]);
+  expect(codes).toEqual(["B0", "B1", "B2", "B6", "B3", "B4", "B5", "B7", "U4", "U2", "U5", "U6"]);
 });
 
 test("rus tilida — matnlar ruscha", async ({ page, context }) => {
@@ -135,10 +136,10 @@ test("rus tilida — matnlar ruscha", async ({ page, context }) => {
   // ruscha ovoz hali yo'q — tugma ham, so'rov ham yo'q
   await expect(card(page).getByRole("button", { name: /звук/ })).toHaveCount(0);
   await card(page).getByRole("button", { name: "Начать" }).click();
-  // birinchi tugma — tepadagi «Ищу работника» (2026-11-27), keyin «Ищу работу»
-  await expect(card(page)).toContainText("Ищу работника");
-  await card(page).locator("[data-tour-next]").click();
+  // birinchi — tepadagi «Ищу работу» kartasi (2026-12-15), keyin «Мне нужен работник»
   await expect(card(page)).toContainText("Ищу работу");
+  await card(page).locator("[data-tour-next]").click();
+  await expect(card(page)).toContainText("Мне нужен работник");
 });
 
 test("video-tushuntirish ko'rilmagan bo'lsa ham tanishuv kutmaydi (2026-12-14); videoda «Ovozsiz» tanlansa — tanishuv ham jim", async ({ page, context }) => {
@@ -164,8 +165,8 @@ test("video-tushuntirish ko'rilmagan bo'lsa ham tanishuv kutmaydi (2026-12-14); 
   await expect(card(page)).toHaveAttribute("data-tour-card", "B0");
   await expect(card(page).getByRole("button", { name: "Ovozni yoqish" })).toBeVisible();
   await card(page).locator("[data-tour-next]").click();
-  await expect(card(page)).toHaveAttribute("data-tour-card", "B2");
-  await expect(page.locator("[data-tour-spot='start-workers']")).toBeVisible();
+  await expect(card(page)).toHaveAttribute("data-tour-card", "B1");
+  await expect(page.locator("[data-tour-spot='start-jobs']")).toBeVisible();
 });
 
 test("chatda (ish boshlangan) tanishuv o'zi chiqmaydi — savolni yopmaydi; bosh sahifada chiqadi (2026-11-30)", async ({ page, context }) => {

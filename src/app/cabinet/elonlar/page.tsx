@@ -88,11 +88,11 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
                 className={cn(
                   // to'rt yorliq bir qatorda: nom ustida, soni ostida; harf o'lchami ekran eniga qarab (320 px da 11 px) — nom kesilmaydi
                   "press flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[clamp(11px,3.4vw,13px)] font-semibold leading-tight",
-                  active ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  active ? "bg-active text-active-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <span className="max-w-full truncate">{t(`easy.cabinet.bucket_${b}`)}</span>
-                <span className={cn("rounded-md px-1.5 text-xs font-bold", active ? "bg-primary-soft text-primary-ink" : "bg-card/70")}>{n}</span>
+                <span className={cn("rounded-md px-1.5 text-xs font-bold", active ? "bg-card/25 text-active-foreground" : "bg-card/70")}>{n}</span>
               </Link>
             );
           })}

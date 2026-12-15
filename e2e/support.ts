@@ -165,14 +165,19 @@ export async function showFound(answer: Locator) {
 
 /**
  * Bosh ekran (bo'sh chat) — qidiruv qatori (ega, 2026-11-23, C varianti): pastdagi yozish maydoni o'rnida. Matn yozilib
- * "Qidirish" bosiladi; hudud — ro'yxatdan tanlangani ("Butun O'zbekiston" yoki shu qurilmada eslab qolingan viloyat), `region`
+ * yuboriladi; hudud — shu qurilmada eslab qolingani yoki "Butun O'zbekiston" (2026-12-15 dan maydonda tanlash yo'q), `region`
  * berilsa — o'shanisi. Suhbat boshlangach yozish — pastdagi maydon (#start-chat-text).
  */
 export const homeBox = (page: Page) => page.locator("form[data-home-search][data-hydrated] [data-home-q]");
 export async function homeSearch(page: Page, text: string, region?: string) {
+  // 2026-12-15: bosh sahifada hudud tanlash yo'q (AI matndan tushunadi); aniq viloyat kerak bo'lsa — bosh sahifa formasi
+  // yuboradigan manzilning o'zi (/chat?q=…&region=…)
+  if (region) {
+    await page.goto(`/chat?${new URLSearchParams({ q: text, region, from: "home" })}`);
+    return;
+  }
   const q = homeBox(page);
   await q.fill(text);
-  if (region) await page.locator("[data-home-place]").selectOption(region);
   await q.press("Enter");
 }
 

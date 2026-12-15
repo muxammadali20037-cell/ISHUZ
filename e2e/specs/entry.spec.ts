@@ -29,10 +29,11 @@ test.describe("kirish", () => {
     await page.goto("/");
     const main = page.getByRole("main");
     // 2026-11-21 (ega): reklama sahifasi va misollar yo'q; 2026-11-23: C varianti — qidiruv qatori va uchta tugma
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ishingiz shu yerdan boshlanadi!");
-    await expect(main.locator("[data-guided-start]")).toHaveCount(3);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ish yoki ishchi kerakmi?");
+    // 2026-12-15: ikki yo'nalish kartasi va har birida e'lon berish tugmasi
+    await expect(main.locator("[data-guided-start]")).toHaveCount(4);
     await expect(main.getByRole("search")).toBeVisible();
-    await expect(main.locator("[data-home-q]")).toHaveAttribute("placeholder", "O'zingizga mos ish va ishchini toping");
+    await expect(main.locator("[data-home-q]")).toHaveAttribute("placeholder", /^Masalan: /);
     await expect(main.getByRole("button", { name: /^Men ish qidiryapman/ })).toHaveCount(0);
     await expect(page.getByRole("banner").getByRole("link", { name: "Kirish", exact: true })).toHaveAttribute("href", /^\/auth/);
     // faqat ko'rish rejimni tanlamaydi

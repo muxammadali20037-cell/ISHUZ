@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Eye, MoreVertical, Pause, Pencil, Play, RotateCcw, Trash2 } from "lucide-react";
@@ -48,6 +48,7 @@ export function ListingMenu({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [confirm, setConfirm] = useState<"delete" | "finish" | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   const fail = (error: string) => {
     const key = `easy.errors.${error}`;
@@ -101,10 +102,14 @@ export function ListingMenu({
     });
 
   const draft = bucket === "draft";
+  // tasdiqlash oynasi menyu to'liq yopilgach ochiladi; menyu modal emas — oyna yopilgach «⋮» darhol yana bosiladi
+  // (modal menyu + oyna birga sahifani bosib bo'lmaydigan holatda qoldirardi)
+  const ask = (what: "delete" | "finish") => requestAnimationFrame(() => setConfirm(what));
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger
+          ref={trigger}
           disabled={pending}
           aria-label={`${t("easy.cabinet.menu_label")}: ${title}`}
           data-listing-menu={id}
@@ -139,12 +144,12 @@ export function ListingMenu({
             </DropdownMenuItem>
           ) : null}
           {finish ? (
-            <DropdownMenuItem onSelect={() => setConfirm("finish")} data-listing-action="finish">
+            <DropdownMenuItem onSelect={() => ask("finish")} data-listing-action="finish">
               <CheckCircle2 aria-hidden /> {finish.as === "job" ? t("easy.cabinet.found_job") : t("easy.cabinet.found_worker")}
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuSeparator />
-          <DropdownMenuItem destructive onSelect={() => setConfirm("delete")} data-listing-action="delete">
+          <DropdownMenuItem destructive onSelect={() => ask("delete")} data-listing-action="delete">
             <Trash2 aria-hidden /> {t("easy.cabinet.menu_delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -159,6 +164,7 @@ export function ListingMenu({
         destructive
         onConfirm={remove}
         loading={pending}
+        returnFocus={trigger}
       />
       {finish ? (
         <ConfirmDialog
@@ -170,6 +176,7 @@ export function ListingMenu({
           cancelLabel={t("easy.cabinet.confirm_no")}
           onConfirm={doFinish}
           loading={pending}
+          returnFocus={trigger}
         />
       ) : null}
     </>

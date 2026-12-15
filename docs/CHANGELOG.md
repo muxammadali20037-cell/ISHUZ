@@ -1,5 +1,24 @@
 # O'zgarishlar jurnali
 
+## 2026-12-15 — Bosh sahifa va rang tizimi (Final UX redesign, 2-bosqich)
+
+Ega: «Ikkita asosiy yo'nalish: ISH QIDIRYAPMAN — och ko'k… ISHCHI QIDIRYAPMAN — to'q ko'k… Mavjud bosh sahifadagi takroriy
+elementlarni olib tashla… Chat va qidiruv funksiyalarini bitta mantiqiy tizimga birlashtir».
+
+- **Rang tizimi.** Ish izlovchi (va mehmon): och ko'k fon, ko'k belgilar, faol holat — och ko'k plita va ko'k belgi.
+  Ish beruvchi: to'q ko'k asosiy tugmalar va belgilar, faol holat — to'q ko'k to'la plita va oq belgi. Tokenlar:
+  `--active` / `--active-foreground` (pastki menyu, yon menyu, yuqori menyu, E'lonlarim yorliqlari), ish beruvchi
+  `--primary` chuqurroq to'q ko'k. Kontrast hammasida ≥ 5:1.
+- **Bosh sahifa** — tartib: brend sarlavhasi → «Ish yoki ishchi kerakmi?» → och ko'k «Ish qidiryapman» kartasi →
+  to'q ko'k «Menga ishchi kerak» kartasi → AI maydoni → «Yangi mos e'lonlar» → pastki menyu. Har kartaning ichida o'sha
+  yo'nalishda e'lon berish («E'lon berish» / «Vakansiya joylash» — kerak bo'lsa rol o'zi almashadi). Tanlangan yo'nalish —
+  «✓ Tanlangan». Olib tashlandi: tezkor bo'limlar, alohida sariq «E'lon berish», hudud tanlash (AI matndan tushunadi,
+  eslab qolingan hudud o'zi qo'shiladi). «Qanday ishlaydi?» videosi — sahifa oxirida.
+- **Qidiruv — bitta tizim:** bosh sahifadagi AI maydoniga yozilgan gap «Qidiruv» (/chat) suhbatini ochadi.
+- Tanishuv tartibi ekrandagidek: «Ish qidiryapman» → «Menga ishchi kerak» → «E'lon berish» → AI maydoni.
+- Testlar: home.spec (tartib, ranglar, tanlangan belgi, ≥ 44 px), chat-flow (kartadagi e'lon berish, AI maydoni), qolganlari —
+  yangi matnlar.
+
 ## 2026-12-14 (tun) — E'lonlarim: to'rt holat, «⋮» menyu, xavfsiz o'chirish; «Fikr» tugmasi suriladi
 
 Ega («Final UX redesign», 1-bosqich): «E'lonlarim bo'limini qayta ishlab chiq… barcha amallar real backend bilan
