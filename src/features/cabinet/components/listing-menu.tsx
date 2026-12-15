@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Eye, MoreVertical, Pause, Pencil, Play, RotateCcw, Trash2 } from "lucide-react";
@@ -48,6 +48,7 @@ export function ListingMenu({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [confirm, setConfirm] = useState<"delete" | "finish" | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   const fail = (error: string) => {
     const key = `easy.errors.${error}`;
@@ -108,6 +109,7 @@ export function ListingMenu({
     <>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger
+          ref={trigger}
           disabled={pending}
           aria-label={`${t("easy.cabinet.menu_label")}: ${title}`}
           data-listing-menu={id}
@@ -162,6 +164,7 @@ export function ListingMenu({
         destructive
         onConfirm={remove}
         loading={pending}
+        returnFocus={trigger}
       />
       {finish ? (
         <ConfirmDialog
@@ -173,6 +176,7 @@ export function ListingMenu({
           cancelLabel={t("easy.cabinet.confirm_no")}
           onConfirm={doFinish}
           loading={pending}
+          returnFocus={trigger}
         />
       ) : null}
     </>
