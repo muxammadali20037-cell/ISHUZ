@@ -6,6 +6,7 @@ import { clientDictPath } from "@/lib/i18n/client-dict";
 import { getServerEnv } from "@/lib/env";
 import { CelebrationListener } from "@/components/shared/celebration-listener";
 import { SPLASH_BOOT, Splash } from "@/components/shared/splash";
+import { EARLY_BOOT } from "@/components/shared/early-boot";
 import { Providers } from "./providers";
 import "./globals.css";
 import { BRAND } from "@/config/brand";
@@ -64,6 +65,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale === "oz" ? "uz-Cyrl" : locale} className={theme === "dark" ? "dark" : undefined} data-panel={panel} suppressHydrationWarning>
       <head>
         <link rel="preload" href={dictSrc} as="fetch" crossOrigin="anonymous" />
+        {/* jonlanishdan oldingi bosishlarni eslab qolish va haqiqiy telefonlardagi tezlik (early-boot.ts) — eng birinchi */}
+        <script dangerouslySetInnerHTML={{ __html: EARLY_BOOT }} />
         {/* Telegram Mini App SDK faqat Telegram ichida (gidratsiyadan oldin, avvalgidek). Oddiy brauzerda yuklanmaydi —
             tashqi skript kutilmagani uchun sahifa darhol "jonlanadi" (bosishlar kechikmaydi) */}
         <script dangerouslySetInnerHTML={{ __html: TELEGRAM_SDK_LOADER }} />

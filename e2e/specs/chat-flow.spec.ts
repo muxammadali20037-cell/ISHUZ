@@ -247,10 +247,14 @@ test("rol tanlangan (ega, 2026-12-15): bosh sahifada ikki yo'nalish kartasi; jor
   expect(new URL(page.url()).pathname).toBe("/");
   await expect(page.locator("[data-ai-you]")).toHaveCount(0);
   await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("worker");
-  await page.waitForTimeout(800);
-  await page.locator("[data-role-splash]").click();
-  await expect(page.locator("[data-role-splash]")).toHaveCount(0);
-  // butun ekranli yozuv paytidagi o'lchov «Fikr» tugmasini ekrandan chiqarib yubormaydi
+  // yozuv ekranni to'smaydi (2026-12-15, ega: «qotmasin»): uning ustiga bosish ostidagi sahifaga o'tadi; o'zi ~2 s da yo'qoladi
+  const covers = await page.evaluate(() => {
+    const r = document.querySelector("[data-role-splash] .role-splash-card")!.getBoundingClientRect();
+    return !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("[data-role-splash]");
+  });
+  expect(covers, "rol yozuvi bosishni to'smaydi").toBe(false);
+  await expect(page.locator("[data-role-splash]")).toHaveCount(0, { timeout: 6_000 });
+  // yozuv paytidagi o'lchov «Fikr» tugmasini ekrandan chiqarib yubormaydi
   const fab = page.locator("[data-feedback-fab]");
   if (await fab.count()) {
     const vh = page.viewportSize()!.height;

@@ -5,15 +5,16 @@ import { Briefcase, UserRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Rol almashganda (ish izlovchi ↔ ish beruvchi) butun ekranda ~3 soniya yumshoq katta yozuv: "Siz ish beruvchi paneliga
- * o'tdingiz" — joriy tilda. Yozuv yonib, so'ng sekin o'chadi; ostida yangi panel allaqachon ochilayotgan bo'ladi.
- * Bosilsa — darhol yopiladi. Uchala almashtirish joyi (bosh sahifa menyusi, foydalanuvchi menyusi, Sozlamalar)
- * muvaffaqiyatdan keyin announceRoleSwitch() ni chaqiradi. Providers ildiz layoutda — sahifa almashganda ham yashaydi.
+ * Rol almashganda (ish izlovchi ↔ ish beruvchi) yuqorida ixcham yozuv: "Siz ish beruvchi paneliga o'tdingiz" — joriy tilda,
+ * 2.2 s. Ekranni to'smaydi: bosishlar ostidagi yangi panelga o'tadi (2026-12-15, ega: «qotmasin» — avval butun ekran 3 s
+ * xira oyna bilan yopilardi, arzon telefonda kadrlar qotardi). Barcha almashtirish joylari (bosh sahifa kartalari,
+ * foydalanuvchi menyusi, Sozlamalar) muvaffaqiyatdan keyin announceRoleSwitch() ni chaqiradi. Providers ildiz layoutda —
+ * sahifa almashganda ham yashaydi.
  */
 type Role = "worker" | "employer";
 type Splash = { role: Role; id: number } | null;
 
-const DURATION_MS = 3000;
+const DURATION_MS = 2200;
 let current: Splash = null;
 const listeners = new Set<() => void>();
 
@@ -51,15 +52,14 @@ export function RoleSwitchSplash() {
       role="status"
       aria-live="polite"
       data-role-splash={splash.role}
-      onClick={() => emit(null)}
-      className="role-splash fixed inset-0 z-[95] flex flex-col items-center justify-center gap-6 px-8 text-center"
+      className="role-splash pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+4.5rem)] z-[95] flex justify-center px-4"
     >
-      <span className="role-splash-icon grid size-24 place-items-center rounded-full" aria-hidden>
-        <Icon className="size-11" strokeWidth={1.75} />
-      </span>
-      <p className="role-splash-text max-w-xl text-balance text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-        {t(`common.role_switched.${splash.role}`)}
-      </p>
+      <div className="role-splash-card flex max-w-md items-center gap-3 rounded-2xl px-4 py-3 shadow-md">
+        <span className="role-splash-icon grid size-11 shrink-0 place-items-center rounded-full" aria-hidden>
+          <Icon className="size-6" strokeWidth={2} />
+        </span>
+        <p className="role-splash-text text-lg font-bold leading-snug">{t(`common.role_switched.${splash.role}`)}</p>
+      </div>
     </div>
   );
 }

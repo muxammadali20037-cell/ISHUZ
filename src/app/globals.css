@@ -574,33 +574,41 @@ html.no-splash .splash { display: none; }
   .channel-prompt-icon { animation: none; }
 }
 
-/* Rol almashganda: butun ekranda yumshoq katta yozuv — yonib chiqadi, sekin o'chadi (3 s, RoleSwitchSplash) */
+/* Sahifa jonlanguncha bosilgan tugma (early-boot.ts): «bosildi, kutyapti» — sahifa jonlanishi bilan o'zi bajariladi */
+[data-early-tap] { cursor: progress; animation: early-tap 0.8s ease-in-out infinite alternate; }
+@keyframes early-tap { from { opacity: 0.9; } to { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { [data-early-tap] { animation: none; opacity: 0.65; } }
+
+/*
+ * Rol almashganda (RoleSwitchSplash): yuqorida ixcham yozuv — «Siz … paneliga o'tdingiz». 2026-12-15 (ega: «qotmasin»):
+ * avval butun ekranni 3 s xira oyna (backdrop blur 14px) va soya animatsiyasi bilan to'sardi — arzon telefonda kadrlar
+ * qotardi (8× sekin protsessorda ~1 s), bosish esa faqat yozuvni yopardi. Endi ekranni to'smaydi (bosishlar o'tadi),
+ * xiralashtirish yo'q, faqat opacity/transform; 2.2 s.
+ */
 .role-splash {
   --role-c: var(--panel-worker);
-  background: color-mix(in oklch, var(--background) 86%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  color: var(--foreground);
-  animation: role-splash 3s ease-in-out forwards;
+  pointer-events: none;
+  animation: role-splash 2.2s ease-out forwards;
 }
 .role-splash[data-role-splash="employer"] { --role-c: var(--panel-employer); }
+.role-splash-card {
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid color-mix(in oklch, var(--role-c) 35%, var(--border));
+}
 .role-splash-icon {
   color: var(--role-c);
   background: color-mix(in oklch, var(--role-c) 12%, transparent);
-  animation: role-splash-glow 3s ease-in-out forwards;
 }
-.role-splash-text { animation: role-splash-rise 3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-@keyframes role-splash { 0% { opacity: 0; } 12% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
-@keyframes role-splash-rise { 0% { opacity: 0; transform: translateY(10px) scale(0.97); } 18% { opacity: 1; transform: none; } 100% { transform: scale(1.015); } }
-@keyframes role-splash-glow {
-  0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--role-c) 0%, transparent); transform: scale(0.85); }
-  20% { box-shadow: 0 0 48px 14px color-mix(in oklch, var(--role-c) 38%, transparent); transform: none; }
-  50% { box-shadow: 0 0 22px 4px color-mix(in oklch, var(--role-c) 22%, transparent); }
-  75% { box-shadow: 0 0 48px 14px color-mix(in oklch, var(--role-c) 38%, transparent); }
-  100% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--role-c) 0%, transparent); }
+@keyframes role-splash {
+  0% { opacity: 0; transform: translate3d(0, -12px, 0); }
+  10% { opacity: 1; transform: none; }
+  82% { opacity: 1; transform: none; }
+  100% { opacity: 0; visibility: hidden; }
 }
+@keyframes role-splash-still { 0%, 85% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
-  .role-splash-icon, .role-splash-text { animation: none; }
+  .role-splash { animation-name: role-splash-still; }
 }
 
 /* Umumiy "‹ Orqaga" (GlobalBack): sahifaning o'z "Orqaga"si bo'lsa — yashiriladi (ikkita bo'lmasin) */
