@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const rpc = vi.fn();
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc }) }));
-const { hitRate } = await import("./rate-limit");
+const { hitRate, allowRateLocal } = await import("./rate-limit");
 
 describe("hitRate (fail-closed atomik hisoblagich)", () => {
   beforeEach(() => vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-service-key"));
@@ -37,6 +37,19 @@ describe("hitRate (fail-closed atomik hisoblagich)", () => {
   it("service kaliti yo'q (lokal ishlab chiqish) — ruxsat", async () => {
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
     expect(await hitRate("k", 3, 60)).toEqual({ ok: true, count: 0 });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("allowRateLocal (bazasiz, statistika uchun)", () => {
+  it("oyna ichida limitgacha ruxsat, oshsa — yo'q; oyna tugagach yana; bazaga so'rov yo'q", () => {
+    const t0 = 1_000_000;
+    for (let i = 0; i < 3; i++) expect(allowRateLocal("evt:a", 3, 60, t0 + i)).toBe(true);
+    expect(allowRateLocal("evt:a", 3, 60, t0 + 10)).toBe(false);
+    // boshqa kalit — alohida
+    expect(allowRateLocal("evt:b", 3, 60, t0 + 10)).toBe(true);
+    // oyna tugadi
+    expect(allowRateLocal("evt:a", 3, 60, t0 + 60_001)).toBe(true);
     expect(rpc).not.toHaveBeenCalled();
   });
 });

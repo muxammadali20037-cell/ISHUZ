@@ -19,6 +19,25 @@ export async function allowRate(key: string, limit: number, windowSeconds: numbe
   }
 }
 
+/**
+ * Bazasiz, taxminiy limit — har server nusxasining xotirasida (2026-12-15, qotishlar auditi). Faqat yo'qolsa zarar bo'lmagan
+ * yozuvlar uchun (statistika hodisalari /api/e): har hodisada bazaga check_rate_limit (bitta qatorga UPSERT) yuborilardi —
+ * O'zbekistonda ko'p foydalanuvchi operatorning bitta umumiy IP'si orqali chiqadi, ularning hodisalari o'sha qatorda
+ * navbatga turardi va baza sekinlashgan paytda (Free tarif) ulanishlarni band qilib, sahifa so'rovlarini ham kechiktirardi
+ * (loglarda: «waiting for ShareLock», check_rate_limit 8–10 s). Xavfsizlik va pul bilan bog'liq joylarda — allowRate/hitRate.
+ */
+const localHits = new Map<string, { n: number; reset: number }>();
+export function allowRateLocal(key: string, limit: number, windowSeconds: number, now = Date.now()): boolean {
+  let hit = localHits.get(key);
+  if (!hit || hit.reset <= now) {
+    if (localHits.size >= 5000) for (const [k, v] of localHits) if (v.reset <= now) localHits.delete(k);
+    hit = { n: 0, reset: now + windowSeconds * 1000 };
+    localHits.set(key, hit);
+  }
+  hit.n += 1;
+  return hit.n <= limit;
+}
+
 /** count: hisoblagich qiymati; -1 — noma'lum (eski limit funksiyasi) */
 export type RateHit = { ok: true; count: number } | { ok: false; reason: "limited"; count: number } | { ok: false; reason: "unavailable" };
 

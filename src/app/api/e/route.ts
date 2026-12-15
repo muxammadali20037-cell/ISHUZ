@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { allowRate } from "@/lib/rate-limit";
+import { allowRateLocal } from "@/lib/rate-limit";
 import { getSessionUserId } from "@/features/auth/session";
 import { trackServer } from "@/features/analytics/server";
 import { isClientEvent } from "@/features/analytics/events";
@@ -23,8 +23,9 @@ export async function POST(request: NextRequest) {
     return new NextResponse(null, { status: 400 });
   }
   if (!parsed.success || !isClientEvent(parsed.data.name)) return new NextResponse(null, { status: 400 });
-  // limit kaliti — IP ning HMAC'i (ochiq IP bazaga yozilmaydi)
-  if (!(await allowRate(`evt:${subjectHash("ip", ipBucket(clientIp(request.headers)))}`, 600, 3600))) return new NextResponse(null, { status: 429 });
+  // limit kaliti — IP ning HMAC'i; bazasiz, server xotirasida (2026-12-15: bazadagi umumiy hisoblagich qatori operator IP'si
+  // orqali kelgan ko'p foydalanuvchining hodisalarini navbatga qo'yib, sahifa so'rovlarini ham sekinlashtirardi)
+  if (!allowRateLocal(`evt:${subjectHash("ip", ipBucket(clientIp(request.headers)))}`, 600, 3600)) return new NextResponse(null, { status: 429 });
   const existing = request.cookies.get(COOKIE)?.value;
   const anon = existing && /^[A-Za-z0-9_-]{8,64}$/.test(existing) ? existing : randomBytes(16).toString("base64url");
   // faqat foydalanuvchi ID'si (JWT'dan, bazaga so'rovsiz) — har bosishda profil so'ralmaydi (2026-12-02, "qotyapti")
