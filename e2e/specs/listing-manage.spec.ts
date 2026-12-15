@@ -75,6 +75,7 @@ test("ish beruvchi: to'xtatish → qayta faollashtirish → o'chirish (tasdiqlas
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("E'lonni o'chirasizmi?")).toBeVisible();
   await dialog.getByRole("button", { name: "Yo'q, qaytish" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(card).toBeVisible();
   const [still] = await sql<{ d: string | null }>("select deleted_at d from public.vacancies where id = $1", [v!.id]);
   expect(still!.d).toBeNull();

@@ -101,9 +101,12 @@ export function ListingMenu({
     });
 
   const draft = bucket === "draft";
+  // tasdiqlash oynasi menyu to'liq yopilgach ochiladi; menyu modal emas — oyna yopilgach «⋮» darhol yana bosiladi
+  // (modal menyu + oyna birga sahifani bosib bo'lmaydigan holatda qoldirardi)
+  const ask = (what: "delete" | "finish") => requestAnimationFrame(() => setConfirm(what));
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger
           disabled={pending}
           aria-label={`${t("easy.cabinet.menu_label")}: ${title}`}
@@ -139,12 +142,12 @@ export function ListingMenu({
             </DropdownMenuItem>
           ) : null}
           {finish ? (
-            <DropdownMenuItem onSelect={() => setConfirm("finish")} data-listing-action="finish">
+            <DropdownMenuItem onSelect={() => ask("finish")} data-listing-action="finish">
               <CheckCircle2 aria-hidden /> {finish.as === "job" ? t("easy.cabinet.found_job") : t("easy.cabinet.found_worker")}
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuSeparator />
-          <DropdownMenuItem destructive onSelect={() => setConfirm("delete")} data-listing-action="delete">
+          <DropdownMenuItem destructive onSelect={() => ask("delete")} data-listing-action="delete">
             <Trash2 aria-hidden /> {t("easy.cabinet.menu_delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
