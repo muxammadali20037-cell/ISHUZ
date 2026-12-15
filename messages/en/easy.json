@@ -1955,11 +1955,11 @@
         "text": "Looking for work? Tap this button to open the job seeker section with available jobs."
       },
       "B2": {
-        "title": "I'm looking for a worker",
+        "title": "I need a worker",
         "text": "Need a worker? Tap this button to open the employer section with available workers."
       },
       "B3": {
-        "title": "Message box",
+        "title": "AI assistant",
         "text": "Type here in plain words, for example: \"Cook job in Tashkent\". The assistant will understand and find it."
       },
       "B4": {
@@ -2104,8 +2104,8 @@
     "suggest_jobs": "Jobs are open right now in:",
     "suggest_workers": "Workers are available right now in:",
     "home": {
-      "title": "Your work starts here!",
-      "subtitle": "Find a job or the worker you need.",
+      "title": "Need a job or a worker?",
+      "subtitle": "Pick a direction or tell the AI assistant.",
       "search_label": "Search jobs and workers",
       "q_label_jobs": "Job title or profession",
       "q_label_workers": "Which worker you need",
@@ -2118,7 +2118,18 @@
       "all_workers": "All workers ({count})",
       "students": "For students",
       "quick_label": "Quick sections",
-      "placeholder": "Find the right job and worker for you"
+      "placeholder": "Find the right job and worker for you",
+      "card_seek_title": "I'm looking for a job",
+      "card_seek_sub": "Vacancies and a listing about you",
+      "card_seek_post": "Post a listing",
+      "card_hire_title": "I need a worker",
+      "card_hire_sub": "Workers and posting a vacancy",
+      "card_hire_post": "Post a vacancy",
+      "card_selected": "Selected",
+      "ai_label": "Tell the AI assistant",
+      "ai_placeholder_jobs": "e.g. cook job in Chilanzar",
+      "ai_placeholder_workers": "e.g. need a driver in Yunusabad",
+      "latest_title": "New matching listings"
     },
     "ask_post_license": "Which driving licence category do you have?",
     "ask_post_car": "Do you have your own car?",

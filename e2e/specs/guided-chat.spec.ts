@@ -58,16 +58,16 @@ test("mehmon: bosh sahifa — darhol chat: sarlavha, qidiruv qatori va uchta tug
   await asGuest(context);
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ishingiz shu yerdan boshlanadi!");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ish yoki ishchi kerakmi?");
   // ega (2026-11-22): "ish qidiryapman / ishchi qidiryapman"; 2026-11-23 (C varianti): + sariq "E'lon berish"
   await expect(page.locator("[data-guided-start='jobs']")).toContainText("Ish qidiryapman");
-  await expect(page.locator("[data-guided-start='workers']")).toContainText("Ishchi qidiryapman");
+  await expect(page.locator("[data-guided-start='workers']")).toContainText("Menga ishchi kerak");
   await expect(page.locator("[data-guided-start='post']")).toContainText("E'lon berish");
   // eski reklama sahifasi, "Ishchi izlash / Vakansiya berish" qatorlari va misollar yo'q (ega, 2026-11-21 kechqurun)
   await expect(page.locator("[data-chat-choices], [data-guided-example]")).toHaveCount(0);
   // yozish — qidiruv qatorida (kasb + hudud); pastdagi yozish maydoni suhbat boshlangach chiqadi
-  await expect(page.getByRole("searchbox", { name: "Kasb yoki lavozim" })).toHaveAttribute("placeholder", "O'zingizga mos ish va ishchini toping");
-  await expect(page.getByRole("combobox", { name: "Hudud" })).toHaveValue("all");
+  await expect(page.getByRole("searchbox", { name: "AI yordamchiga yozing" })).toHaveAttribute("placeholder", /^Masalan: /);
+  await expect(page.getByRole("combobox", { name: "Hudud" })).toHaveCount(0); // 2026-12-15: hudud matndan tushuniladi
   await expect(page.locator("#start-chat-text")).toBeHidden();
   await expect(page.locator("[data-guided-thread]")).toHaveCount(0);
 });
@@ -113,7 +113,7 @@ test("ish beruvchi bir xabarda hammasini yozsa — savolsiz natija: birinchi 2 t
   await loginAs(context, USERS.employer);
   await asMode(context, "employer");
   await page.goto("/");
-  await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", "O'zingizga mos ish va ishchini toping");
+  await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", /^Masalan: /);
   await search(page, "Menga Toshkentdan haydovchi kerak");
   await expect(page.locator("[data-guided-ai^='ask']")).toHaveCount(0);
   const res = lastAi(page);
@@ -134,7 +134,7 @@ test("kasb aytilmasa — kasb so'raladi (yoziladi), keyin hudud; e'lon berish ni
   await asMode(context, "worker");
   await context.clearCookies({ name: "ib_place" });
   await page.goto("/");
-  await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", "O'zingizga mos ish va ishchini toping");
+  await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", /^Masalan: /);
   await search(page, "Ish kerak");
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "ask-profession");
   await expect(lastAi(page)).toContainText("Kasbingiz qanday? Pastdan tanlang yoki yozing.");

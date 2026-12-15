@@ -24,12 +24,12 @@ export interface TourStep {
  */
 const STEPS: readonly TourStep[] = [
   { code: "B0", target: null },
-  // ekrandagi tartibda (ega, 2026-11-27): tepada «Ishchi qidiryapman», ostida yashil «Ish qidiryapman»
-  { code: "B2", target: "start-workers" },
+  // ekrandagi tartibda (ega, 2026-12-15): tepada och ko'k «Ish qidiryapman», ostida to'q ko'k «Menga ishchi kerak»
   { code: "B1", target: "start-jobs" },
-  // "E'lon berish": bosh ekrandagi sariq tugma (2026-11-23, uchinchi tugma) — kompyuterda yuqori paneldagisi
+  { code: "B2", target: "start-workers" },
+  // "E'lon berish": joriy yo'nalish kartasining ichidagi tugma (2026-12-15) — kompyuterda yuqori paneldagisi
   { code: "B6", target: "post" },
-  // yozish: bosh ekranda — qidiruv qatori, suhbatda — pastdagi maydon
+  // yozish: bosh ekranda — AI qidiruv maydoni, suhbatda — pastdagi maydon
   { code: "B3", target: "composer" },
   { code: "B4", target: "chat" },
   { code: "B5", target: "my-listings" },

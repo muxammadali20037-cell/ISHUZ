@@ -38,7 +38,7 @@ export function CardList({ list, saved, limit, wide }: { list: QuickList; saved:
   );
 }
 
-/** Bosh ekrandagi eng yangi haqiqiy e'lonlar (2 ta) va "Barcha vakansiyalar (N)"; yo'q yoki xato — bo'lim ko'rinmaydi */
+/** Bosh ekrandagi eng yangi haqiqiy e'lonlar (rolga mos) va "Barcha vakansiyalar (N)"; yo'q yoki xato — bo'lim ko'rinmaydi */
 export function Latest({ promise }: { promise: Promise<HomeLatest | null> }) {
   const { t } = useT();
   const data = use(promise);
@@ -46,8 +46,9 @@ export function Latest({ promise }: { promise: Promise<HomeLatest | null> }) {
   const jobs = data.mode === "jobs";
   return (
     <section aria-labelledby="home-latest" className="space-y-3" data-home-latest={data.mode}>
+      {/* ega (2026-12-15): «Yangi mos e'lonlar» — rolga mos: ish izlovchiga vakansiyalar, ish beruvchiga ishchilar */}
       <h2 id="home-latest" className="text-xl font-extrabold">
-        {t(jobs ? "easy.guided.home.latest_jobs" : "easy.guided.home.latest_workers")}
+        {t("easy.guided.home.latest_title")}
       </h2>
       {/* 2026-12-01 (ega: "professional emas"): kompyuterda 6 ta, uch ustunda (ish e'lonlari sayti kabi); telefonda 3 ta */}
       <CardList list={data.list} saved={data.saved} limit={6} wide />

@@ -16,7 +16,7 @@
    Kontrast (WCAG AA) — brand-contrast.test.ts tekshiradi. Radius 10–16 px, soyalar juda yengil.
    ============================================================ */
 :root {
-  --background: oklch(0.982 0.004 250); /* 5.0 ko'k-oq: deyarli oq, sovuq kulrang */
+  --background: oklch(0.975 0.013 240); /* ish izlovchi (ega, 2026-12-15): och ko'k fon; kartalar oq */
   --foreground: oklch(0.2 0.03 260); /* to'q ko'k-qora matn: fonda 17:1 */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.03 260);
@@ -26,7 +26,19 @@
   --primary-ink: oklch(0.52 0.2 260);
   --primary-hover: oklch(0.47 0.2 260);
   --primary-foreground: oklch(0.99 0 0);
-  --primary-soft: oklch(0.95 0.03 260); /* och ko'k fon (tugma, belgi orqasi) */
+  --primary-soft: oklch(0.94 0.04 240); /* och ko'k fon (tugma, belgi orqasi) */
+  /* faol holat (pastki menyu, yon menyu, yorliqlar) — ega, 2026-12-15: ish izlovchida och ko'k fon + ko'k belgi,
+     ish beruvchida to'q ko'k to'la fon + oq belgi. Kontrast: ko'k matn och ko'k fonda 5.3:1 */
+  --active: oklch(0.9 0.06 240);
+  --active-foreground: oklch(0.44 0.18 258);
+  /* ikki yo'nalish kartalari (bosh sahifa) — rejimga bog'liq emas: «Ish qidiryapman» — och ko'k, «Menga ishchi kerak» —
+     to'q ko'k. Kontrast: to'q ko'k kartada oq matn 13:1, och ko'k kartada asosiy matn 15:1 */
+  --role-seek: oklch(0.93 0.05 238);
+  --role-seek-line: oklch(0.86 0.07 240);
+  --role-seek-ink: oklch(0.45 0.18 255);
+  --role-hire: oklch(0.31 0.1 262);
+  --role-hire-foreground: oklch(0.99 0 0);
+  --role-hire-muted: oklch(0.86 0.04 255);
   --secondary: oklch(0.96 0.01 255);
   --secondary-foreground: oklch(0.2 0.03 260);
   --muted: oklch(0.96 0.008 255);
@@ -124,7 +136,7 @@
   --shadow-glow: 0 12px 32px -12px oklch(0.52 0.2 260 / 45%);
   /* ikki panel rangi (rol almashganda katta yozuv — joriy paneldan qat'i nazar): ish izlovchi — ko'k, ish beruvchi — binafsha */
   --panel-worker: oklch(0.52 0.2 260);
-  --panel-employer: oklch(0.4 0.13 258); /* K1: to'q ko'k (avval binafsha) */
+  --panel-employer: oklch(0.34 0.11 260); /* to'q ko'k (2026-12-15: chuqurroq; K1 — 0.4, avval binafsha) */
   /* Telegram'ning rasmiy rangi — faqat uning belgisi uchun (kanal taklifi) */
   --telegram: #2aabee;
 }
@@ -147,6 +159,14 @@ html.tg-fullscreen {
   --primary-ink: #6b93f2;
   --primary-foreground: #0b1222;
   --primary-soft: #1d2c4f;
+  --active: #1f3a66;
+  --active-foreground: #cfe1ff;
+  --role-seek: #14294b;
+  --role-seek-line: #23406e;
+  --role-seek-ink: #8fc0ff;
+  --role-hire: #0b1a38;
+  --role-hire-foreground: #ffffff;
+  --role-hire-muted: #b8c7e4;
   --secondary: #1c2843;
   --secondary-foreground: #e8ecf5;
   --muted: #1c2843;
@@ -226,15 +246,18 @@ html.tg-fullscreen {
  * bilan ~9:1, fonda ~8.5:1, och fonda ~8:1. Tungi rejim — pastdagi blok.
  */
 html[data-panel="employer"] {
-  --background: oklch(0.978 0.005 255);
-  --primary: oklch(0.4 0.13 258);
-  --primary-ink: oklch(0.4 0.13 258);
-  --primary-hover: oklch(0.35 0.12 258);
-  --primary-soft: oklch(0.95 0.025 255);
-  --accent: oklch(0.95 0.025 255);
-  --accent-foreground: oklch(0.4 0.13 258);
-  --ring: oklch(0.4 0.13 258);
-  --brand: oklch(0.4 0.13 258);
+  /* ega, 2026-12-15: «Ishchi qidiryapman — to'q ko'k asosiy tugmalar, ikonlar, faol holatlar»; fon — oq-kulrang (betaraf) */
+  --background: oklch(0.978 0.004 255);
+  --primary: oklch(0.34 0.11 260);
+  --primary-ink: oklch(0.34 0.11 260);
+  --primary-hover: oklch(0.29 0.1 260);
+  --primary-soft: oklch(0.95 0.02 258);
+  --active: oklch(0.34 0.11 260);
+  --active-foreground: oklch(0.99 0 0);
+  --accent: oklch(0.95 0.02 258);
+  --accent-foreground: oklch(0.34 0.11 260);
+  --ring: oklch(0.34 0.11 260);
+  --brand: oklch(0.34 0.11 260);
   --hero-from: oklch(0.95 0.025 255);
   --hero-via: oklch(0.95 0.025 255);
   --hero-to: oklch(0.95 0.025 255);
@@ -258,6 +281,8 @@ html.dark[data-panel="employer"] {
   --primary-ink: #7fa6ff;
   --primary-hover: #93b4ff;
   --primary-soft: #18294a;
+  --active: #7fa6ff;
+  --active-foreground: #0b1222;
   --accent: #18294a;
   --accent-foreground: #a9c3ff;
   --ring: #7fa6ff;
@@ -299,6 +324,14 @@ html.dark[data-panel="employer"] {
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-ink: var(--primary-ink);
   --color-primary-soft: var(--primary-soft);
+  --color-active: var(--active);
+  --color-active-foreground: var(--active-foreground);
+  --color-role-seek: var(--role-seek);
+  --color-role-seek-line: var(--role-seek-line);
+  --color-role-seek-ink: var(--role-seek-ink);
+  --color-role-hire: var(--role-hire);
+  --color-role-hire-foreground: var(--role-hire-foreground);
+  --color-role-hire-muted: var(--role-hire-muted);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);

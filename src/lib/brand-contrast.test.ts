@@ -119,12 +119,15 @@ describe("UI elementlari kontrasti (≥ 3:1)", () => {
 describe("5.0 palitrasi (2026-11-16, ega \"ko'k-oq\" dizayni; docs/DESIGN_SYSTEM.md)", () => {
   const raw = (name: string) => css.match(new RegExp(`:root\\s*\\{[^}]*--${name}:\\s*([^;]+);`))?.[1]?.trim();
   it("talabdagi tokenlar o'z joyida (oklch)", () => {
-    expect(raw("background")).toBe("oklch(0.982 0.004 250)");
+    // 2026-12-15 (ega, «Final UX redesign»): ish izlovchi — och ko'k fon va och ko'k faol holat
+    expect(raw("background")).toBe("oklch(0.975 0.013 240)");
     expect(raw("foreground")).toBe("oklch(0.2 0.03 260)");
     expect(raw("card")).toBe("oklch(1 0 0)");
     expect(raw("primary")).toBe("oklch(0.52 0.2 260)");
     expect(raw("primary-foreground")).toBe("oklch(0.99 0 0)");
-    expect(raw("primary-soft")).toBe("oklch(0.95 0.03 260)");
+    expect(raw("primary-soft")).toBe("oklch(0.94 0.04 240)");
+    expect(raw("active")).toBe("oklch(0.9 0.06 240)");
+    expect(raw("active-foreground")).toBe("oklch(0.44 0.18 258)");
     expect(raw("secondary")).toBe("oklch(0.96 0.01 255)");
     expect(raw("muted")).toBe("oklch(0.96 0.008 255)");
     expect(raw("muted-foreground")).toBe("oklch(0.52 0.03 260)");

@@ -62,7 +62,7 @@ test("kirgan ish izlovchi → rolni almashtiradi → ish beruvchi: har ikki tomo
     await page.locator("main [data-role-switch]").click();
     // almashtirgach — Bosh sahifa ("/") o'sha rolda; suhbat maydoni — /chat da
     await page.waitForURL((u) => new URL(u).pathname === "/");
-    await expect(page.getByRole("searchbox", { name: "Qanday ishchi kerak" })).toBeVisible();
+    await expect(page.getByRole("searchbox", { name: "AI yordamchiga yozing" })).toHaveAttribute("placeholder", /haydovchi kerak/);
     await page.goto("/chat");
     await expect(page.locator("#start-chat-text")).toHaveAttribute("placeholder", "Masalan: menga sotuvchi kerak");
     await expectAllOpen(page, await linksOn(page, ["/", "/chat", "/cabinet", "/cabinet/elonlar", "/search?mode=workers"]));
@@ -73,7 +73,7 @@ test("kirgan ish izlovchi → rolni almashtiradi → ish beruvchi: har ikki tomo
     await page.locator("main [data-role-switch]").click();
     await expect(page.locator("[data-role-splash='worker']")).toHaveText("Siz ish izlovchi paneliga o'tdingiz");
     await page.waitForURL((u) => new URL(u).pathname === "/");
-    await expect(page.getByRole("searchbox", { name: "Kasb yoki lavozim" })).toBeVisible();
+    await expect(page.getByRole("searchbox", { name: "AI yordamchiga yozing" })).toHaveAttribute("placeholder", /oshpaz ishi/);
     await page.goto("/chat");
     await expect(page.locator("#start-chat-text")).toHaveAttribute("placeholder", "Masalan: men oshpazman");
     // ish izlovchi paneli — yorqin ko'k (to'q ko'k faqat ish beruvchida)

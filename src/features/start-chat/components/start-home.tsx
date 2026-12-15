@@ -76,6 +76,30 @@ export function StartHome({ mode, home, introSeen = false }: { mode: AppMode | n
       setGoing(true);
       router.push(vacancyHref());
     },
+    /*
+     * Kartadagi «E'lon berish» / «Vakansiya joylash» (ega, 2026-12-15): o'sha yo'nalishda — kerak bo'lsa avval rol o'sha
+     * yo'nalishga o'tadi (kimligi so'ralmaydi), keyin ish izlovchi — «Qidiruv»da o'zi haqida e'lon, ish beruvchi — vakansiya
+     * yordamchisi.
+     */
+    postFor: (role) => {
+      const target = modeOfFind(role);
+      const open = () => {
+        setGoing(true);
+        if (role === "workers") router.push(vacancyHref());
+        else router.push(`/chat?${new URLSearchParams({ post: "offer", from: "home" })}`);
+      };
+      if (mode === target) return open();
+      setStarting(role);
+      startSwitch(async () => {
+        const res = await callAction(() => chooseMode(target));
+        if (!res.ok) {
+          const known = ["network", "offline", "timeout"].includes(res.error ?? "");
+          toast.error(t(`common.errors.${known ? res.error : "generic"}`));
+          return;
+        }
+        open();
+      });
+    },
   };
   return (
     <>
@@ -89,7 +113,6 @@ export function StartHome({ mode, home, introSeen = false }: { mode: AppMode | n
           place={home.place}
           action="/chat"
           introSeen={introSeen}
-          counts={home.counts}
           latest={
             <Suspense fallback={null}>
               <Latest promise={home.latest} />

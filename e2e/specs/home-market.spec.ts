@@ -7,7 +7,7 @@ import { USERS, asGuest, asMode, loginAs, sql } from "../support";
  * kasblar katalogi, yangi vakansiyalar ro'yxati va raqamlar olib tashlandi — ularning testlari ham.
  */
 
-const HOME_H1 = "Ishingiz shu yerdan boshlanadi!";
+const HOME_H1 = "Ish yoki ishchi kerakmi?";
 
 async function seed() {
   await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
@@ -169,7 +169,7 @@ test.describe("bosh sahifa (marketplace)", () => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${width}px`).toBeLessThanOrEqual(0);
       await expect(main(page).locator("[data-guided-start='jobs']"), `${width}px`).toBeVisible();
-      await expect(main(page).locator("[data-guided-start]"), `${width}px`).toHaveCount(3);
+      await expect(main(page).locator("[data-guided-start]"), `${width}px`).toHaveCount(4);
       await expect(page.locator("[data-home-q]"), `${width}px`).toBeVisible();
       const submit = page.locator("[data-home-submit]");
       const box = (await submit.boundingBox())!;

@@ -1955,11 +1955,11 @@
         "text": "Ish izlasangiz — shu tugmani bosing: ish izlovchi bo'limiga o'tasiz va mavjud ishlarni ko'rasiz."
       },
       "B2": {
-        "title": "Ishchi qidiryapman",
+        "title": "Menga ishchi kerak",
         "text": "Ishchi kerak bo'lsa — shu tugmani bosing: ish beruvchi bo'limiga o'tasiz va mavjud ishchilarni ko'rasiz."
       },
       "B3": {
-        "title": "Yozish maydoni",
+        "title": "AI yordamchi",
         "text": "Savolingizni shu yerga oddiy so'z bilan yozing, masalan: «Toshkentda oshpaz ish kerak». Yordamchi o'zi tushunib, topib beradi."
       },
       "B4": {
@@ -2104,8 +2104,8 @@
     "suggest_jobs": "Hozir shu kasblarda ish bor:",
     "suggest_workers": "Hozir shu kasblarda ishchilar bor:",
     "home": {
-      "title": "Ishingiz shu yerdan boshlanadi!",
-      "subtitle": "Ish toping yoki o'zingizga kerakli ishchini toping.",
+      "title": "Ish yoki ishchi kerakmi?",
+      "subtitle": "Yo'nalishni tanlang yoki AI yordamchiga yozing.",
       "search_label": "Ish va ishchi qidirish",
       "q_label_jobs": "Kasb yoki lavozim",
       "q_label_workers": "Qanday ishchi kerak",
@@ -2118,7 +2118,18 @@
       "all_workers": "Barcha ishchilar ({count})",
       "students": "Talabalar uchun",
       "quick_label": "Tezkor bo'limlar",
-      "placeholder": "O'zingizga mos ish va ishchini toping"
+      "placeholder": "O'zingizga mos ish va ishchini toping",
+      "card_seek_title": "Ish qidiryapman",
+      "card_seek_sub": "Vakansiyalar va o'zingiz haqingizda e'lon",
+      "card_seek_post": "E'lon berish",
+      "card_hire_title": "Menga ishchi kerak",
+      "card_hire_sub": "Ishchilar va vakansiya joylash",
+      "card_hire_post": "Vakansiya joylash",
+      "card_selected": "Tanlangan",
+      "ai_label": "AI yordamchiga yozing",
+      "ai_placeholder_jobs": "Masalan: Chilonzorda oshpaz ishi kerak",
+      "ai_placeholder_workers": "Masalan: Yunusobodga haydovchi kerak",
+      "latest_title": "Yangi mos e'lonlar"
     },
     "ask_post_license": "Haydovchilik guvohnomangiz qaysi toifada?",
     "ask_post_car": "Shaxsiy mashinangiz bormi?",

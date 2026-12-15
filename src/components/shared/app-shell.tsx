@@ -117,7 +117,9 @@ function BottomNavView({ counts, find: urlFind }: { counts?: Counts; find: strin
                 <span
                   className={cn(
                     "flex h-8 w-12 items-center justify-center rounded-xl transition-colors",
-                    active ? "bg-primary text-primary-foreground shadow-sm" : undefined,
+                    // faol: ish izlovchida — och ko'k plita va ko'k belgi, ish beruvchida — to'q ko'k plita va oq belgi
+                    // (ega, 2026-12-15; tokenlar: --active / --active-foreground, globals.css)
+                    active ? "bg-active text-active-foreground shadow-sm" : undefined,
                     active && pending ? "tab-pill-in" : undefined,
                   )}
                   style={active ? { viewTransitionName: "tab-pill" } : undefined}
@@ -168,7 +170,7 @@ function DesktopNavView({ counts, find: urlFind }: { counts?: Counts; find: stri
               className={cn(
                 // to'liq yumaloq (pill) tugma — belgi + matn; faol bo'lim och ko'k fonda
                 "relative flex min-h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition-colors",
-                active ? "bg-primary-soft text-primary-ink" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                active ? "bg-active text-active-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
               )}
             >
               <item.icon className="size-4" aria-hidden />
@@ -269,7 +271,7 @@ function SideNavView({ counts, mode = null, user, social = [], find: urlFind }: 
   // bo'lim qatori — hammasi bir xil rangda (ega, 2026-11-23: "ranglar ketma-ketligi"); tanlangani — och ko'k plita va chap chiziq
   const row = (active: boolean) =>
     // yozuv — to'q (shisha orqasidagi ko'k dog' ustida ham AA kontrast), belgi — kulrang
-    cn("relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors", active ? "bg-primary-soft font-semibold text-primary-ink" : "text-foreground hover:bg-foreground/5");
+    cn("relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors", active ? "bg-active font-semibold text-active-foreground" : "text-foreground hover:bg-foreground/5");
   const bar = <span className="absolute inset-y-2.5 left-0 w-1 rounded-full bg-primary" aria-hidden />;
   const link = (item: MenuItem) => {
     const active = item.match(pathname, find);
@@ -278,7 +280,7 @@ function SideNavView({ counts, mode = null, user, social = [], find: urlFind }: 
       <li key={item.href}>
         <Link href={item.href} aria-current={active ? "page" : undefined} {...(item === APP_CHAT ? { "data-track": "nav_chat", "data-track-to": "side" } : {})} className={row(active)}>
           {active ? bar : null}
-          <item.icon className={cn("size-4.5 shrink-0", active ? "text-primary-ink" : "text-muted-foreground")} aria-hidden />
+          <item.icon className={cn("size-4.5 shrink-0", active ? "text-active-foreground" : "text-muted-foreground")} aria-hidden />
           <span className="min-w-0 flex-1 truncate">{t(item.labelKey)}</span>
           {item.fresh ? <NewDot feature={item.fresh} /> : null}
           {badge ? (
@@ -335,7 +337,7 @@ function SideNavView({ counts, mode = null, user, social = [], find: urlFind }: 
           {MASTERS_ENABLED ? (
             <Link href="/ustalar" data-track="masters_entry" data-masters-entry aria-current={masters ? "page" : undefined} className={row(masters)}>
               {masters ? bar : null}
-              <Wrench className={cn("size-4.5 shrink-0", masters ? "text-primary-ink" : "text-muted-foreground")} aria-hidden />
+              <Wrench className={cn("size-4.5 shrink-0", masters ? "text-active-foreground" : "text-muted-foreground")} aria-hidden />
               <span className="min-w-0 flex-1 truncate">{t("masters.name")}</span>
               <NewDot feature="masters" />
             </Link>
