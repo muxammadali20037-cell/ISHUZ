@@ -44,17 +44,18 @@ export function StartHome({ mode, home, introSeen = false }: { mode: AppMode | n
       go(text ? { q: text, region: place.value } : { start: home.mode, region: place.value });
     },
     /*
-     * «Ishchi qidiryapman» / «Ish qidiryapman» (ega, 2026-12-03: "bossa bo'limga o'tsin — rolni o'zgartirsa o'tadi-ku,
-     * shunaqa bo'lib o'tsin"): boshqa bo'lim — Profildagi rol almashtirishdek (rejim yoziladi, "Siz … paneliga o'tdingiz",
-     * bosh sahifa o'sha rolda qayta chiziladi); o'zi turgan bo'lim — shu bo'limning barcha e'lonlari ro'yxati.
-     * Kasb so'raydigan suhbat — "Qidiruv" (/chat) bo'limida, o'sha yerdagi tugmalar bilan.
+     * «Ish qidiryapman» / «Menga ishchi kerak» — bitta bosishda o'sha bo'lim ro'yxati (ega, 2026-12-15: «bitta bosishda
+     * ochilsin»; avval boshqa rolda faqat rol o'zgarib bosh sahifada qolardi va ro'yxat uchun yana bosish kerak edi).
+     * Boshqa rol — avval rejim yoziladi (Profildagi rol almashtirishdek, "Siz … paneliga o'tdingiz" — ekranni to'smaydi),
+     * keyin ro'yxat; o'zi turgan rol — darhol ro'yxat. Kasb so'raydigan suhbat — "Qidiruv" (/chat) bo'limida.
      */
     start: (role) => {
       const target = modeOfFind(role);
+      const list = findHref(EMPTY_FIND, { mode: role, any: true, region: "all" });
       setStarting(role);
       if (mode === target) {
         setGoing(true);
-        router.push(findHref(EMPTY_FIND, { mode: role, any: true, region: "all" }));
+        router.push(list);
         return;
       }
       startSwitch(async () => {
@@ -64,9 +65,9 @@ export function StartHome({ mode, home, introSeen = false }: { mode: AppMode | n
           toast.error(t(`common.errors.${known ? res.error : "generic"}`));
           return;
         }
-        // cookie o'zgardi — sahifa server amali javobida o'zi yangilanadi (router.refresh() kerak emas)
         announceRoleSwitch(target);
-        window.scrollTo({ top: 0 });
+        setGoing(true);
+        router.push(list);
       });
     },
     // ish beruvchi — to'g'ri vakansiya yordamchisiga; ish izlovchi — "Qidiruv"da o'z e'loni (kimligi so'ralmaydi);

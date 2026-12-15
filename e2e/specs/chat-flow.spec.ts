@@ -236,23 +236,19 @@ test("rol tanlangan (ega, 2026-12-15): bosh sahifada ikki yo'nalish kartasi; jor
   await page.locator("[data-guided-empty] [data-guided-start='post']").click();
   await page.waitForURL(/\/post\/vacancy\?ai=1/);
 
-  // ega (2026-12-03): "/" da «Ish qidiryapman» / «Ishchi qidiryapman» — bo'limga o'tish, Profildagi rol almashtirishdek:
-  // boshqa bo'lim — "Siz … paneliga o'tdingiz", rejim yoziladi, bosh sahifa o'sha rolda; o'zi turgan bo'lim — barcha e'lonlar
+  // ega (2026-12-15: «bitta bosishda ochilsin»): "/" da «Ish qidiryapman» / «Menga ishchi kerak» — boshqa rol: rejim yoziladi
+  // ("Siz … paneliga o'tdingiz" — ekranni to'smaydi) va darhol o'sha bo'lim ro'yxati; o'zi turgan rol — darhol ro'yxat
+  const listOf = (mode: string) => (u: URL) => u.pathname === "/search" && u.searchParams.get("mode") === mode;
   await page.goto("/");
   await page.locator("form[data-home-search][data-hydrated]").waitFor();
   await expect(page.locator("[data-home-start]")).toHaveAttribute("data-home-start", "workers");
   await page.locator("main [data-guided-start='jobs']").click();
-  await expect(page.locator("[data-role-splash='worker']")).toContainText("Siz ish izlovchi paneliga o'tdingiz");
-  await expect(page.locator("[data-home-start]")).toHaveAttribute("data-home-start", "jobs");
-  expect(new URL(page.url()).pathname).toBe("/");
-  await expect(page.locator("[data-ai-you]")).toHaveCount(0);
+  const splash = page.locator("[data-role-splash='worker']");
+  await expect(splash).toContainText("Siz ish izlovchi paneliga o'tdingiz");
+  // yozuv bosishni to'smaydi (2026-12-15, ega: «qotmasin»)
+  await expect(splash).toHaveCSS("pointer-events", "none");
+  await page.waitForURL(listOf("jobs"));
   await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("worker");
-  // yozuv ekranni to'smaydi (2026-12-15, ega: «qotmasin»): uning ustiga bosish ostidagi sahifaga o'tadi; o'zi ~2 s da yo'qoladi
-  const covers = await page.evaluate(() => {
-    const r = document.querySelector("[data-role-splash] .role-splash-card")!.getBoundingClientRect();
-    return !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("[data-role-splash]");
-  });
-  expect(covers, "rol yozuvi bosishni to'smaydi").toBe(false);
   await expect(page.locator("[data-role-splash]")).toHaveCount(0, { timeout: 6_000 });
   // yozuv paytidagi o'lchov «Fikr» tugmasini ekrandan chiqarib yubormaydi
   const fab = page.locator("[data-feedback-fab]");
@@ -262,16 +258,19 @@ test("rol tanlangan (ega, 2026-12-15): bosh sahifada ikki yo'nalish kartasi; jor
     expect(box.y, "«Fikr» tugmasi ekranda").toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(vh);
   }
-  // o'zi turgan bo'lim — barcha vakansiyalar ro'yxati (suhbat emas, rol o'zgarmaydi)
+  // o'zi turgan rol — darhol ro'yxat (rol o'zgarmaydi, yozuv yo'q)
+  await page.goto("/");
+  await page.locator("form[data-home-search][data-hydrated]").waitFor();
+  await expect(page.locator("[data-home-start]")).toHaveAttribute("data-home-start", "jobs");
   await page.locator("main [data-guided-start='jobs']").click();
-  await page.waitForURL((u) => new URL(u).pathname === "/search" && new URL(u).searchParams.get("mode") === "jobs");
+  await page.waitForURL(listOf("jobs"));
   await expect(page.locator("[data-role-splash]")).toHaveCount(0);
-  // qaytib — «Ishchi qidiryapman»: ish beruvchi paneli
+  // qaytib — «Menga ishchi kerak»: ish beruvchi paneli va ishchilar ro'yxati
   await page.goto("/");
   await page.locator("form[data-home-search][data-hydrated]").waitFor();
   await page.locator("main [data-guided-start='workers']").click();
   await expect(page.locator("[data-role-splash='employer']")).toContainText("Siz ish beruvchi paneliga o'tdingiz");
-  await expect(page.locator("[data-home-start]")).toHaveAttribute("data-home-start", "workers");
+  await page.waitForURL(listOf("workers"));
   await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("employer");
 });
 
