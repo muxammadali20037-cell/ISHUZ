@@ -1,5 +1,11 @@
 # O'zgarishlar jurnali
 
+## 2026-12-15 — Bosh sahifa kartalari bitta bosishda ro'yxatni ochadi
+
+Ega: «Ha, bitta bosishda ochilsin». Avval boshqa roldagi mehmon/foydalanuvchi «Ish qidiryapman» yoki «Menga ishchi kerak»ni
+bossa faqat rol o'zgarib bosh sahifada qolardi — ro'yxat uchun yana bosish kerak edi (tushunarsiz holat). Endi: rol
+yoziladi («Siz … paneliga o'tdingiz» — ekranni to'smaydi) va darhol o'sha bo'lim ro'yxati (vakansiyalar / ishchilar).
+
 ## 2026-12-15 — Qotishlar auditi: erta bosishlar, rol yozuvi, sekin tarmoq, haqiqiy telefon o'lchovi
 
 Ega: «juda katta qotishlar, to'xtashlar va tushunarsiz holatlar… har qanday telefonda qotmasin, odamlar chiqib ketmasin».

@@ -18,7 +18,7 @@ async function holdScripts(page: Page): Promise<() => void> {
 }
 const hydrated = (page: Page) => page.evaluate(() => Object.keys(document.documentElement).some((k) => k.startsWith("__reactProps")));
 
-test("jonlanguncha bosilgan «Ish qidiryapman» — eslab qolinadi va JS kelgach bajariladi (rol almashadi)", async ({ page, context }) => {
+test("jonlanguncha bosilgan «Ish qidiryapman» — eslab qolinadi va JS kelgach bajariladi (rol almashadi, ro'yxat ochiladi)", async ({ page, context }) => {
   await asGuest(context);
   const release = await holdScripts(page);
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -32,11 +32,10 @@ test("jonlanguncha bosilgan «Ish qidiryapman» — eslab qolinadi va JS kelgach
   expect(await hydrated(page)).toBe(false);
 
   release();
-  // JS keldi — o'sha bosish bajarildi: ish izlovchi paneli
+  // JS keldi — o'sha bosish bajarildi: ish izlovchi paneli va vakansiyalar ro'yxati (bitta bosishda)
   await expect(page.locator("[data-role-splash='worker']")).toContainText("Siz ish izlovchi paneliga o'tdingiz");
-  await expect(page.locator("[data-home-start]")).toHaveAttribute("data-home-start", "jobs");
+  await page.waitForURL((u) => u.pathname === "/search" && u.searchParams.get("mode") === "jobs");
   await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("worker");
-  await expect(card).not.toHaveAttribute("data-early-tap");
 });
 
 test("jonlanguncha havola (pastki menyu) — o'zi ishlaydi, ushlanmaydi; jonlangach bosishlar odatdagidek", async ({ page, context }) => {
@@ -56,6 +55,7 @@ test("jonlanguncha havola (pastki menyu) — o'zi ishlaydi, ushlanmaydi; jonlang
   await page.locator("main [data-guided-start='workers']").click();
   await expect(page.locator("[data-early-tap]")).toHaveCount(0);
   await expect(page.locator("[data-role-splash='employer']")).toContainText("Siz ish beruvchi paneliga o'tdingiz");
+  await page.waitForURL((u) => u.pathname === "/search" && u.searchParams.get("mode") === "workers");
 });
 
 test("haqiqiy telefon o'lchovi: sahifa jonlanish vaqti va qotishlar yoziladi; /api/e «perf» va «js_error»ni qabul qiladi", async ({ page, context }) => {
