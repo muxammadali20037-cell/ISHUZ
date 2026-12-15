@@ -1,5 +1,28 @@
 # O'zgarishlar jurnali
 
+## 2026-12-15 — Qotishlar auditi: erta bosishlar, rol yozuvi, sekin tarmoq, haqiqiy telefon o'lchovi
+
+Ega: «juda katta qotishlar, to'xtashlar va tushunarsiz holatlar… har qanday telefonda qotmasin, odamlar chiqib ketmasin».
+
+Audit (server, baza, telefon; arzon Android — protsessor 4×/8× sekin, sekin 4G va 3G):
+- Server: sovuq ishga tushish 0,4%, sahifalarning p95 ≤ 1 s; baza kichik (46 MB), lekin vaqti-vaqti bilan butun baza 2–17 s
+  qotadi (eng oddiy so'rov ham) — 7 kunda bir necha marta «statement timeout» (qidiruv, kasb qidiruvi, vakansiya sahifasi).
+- Telefon: bo'sh turganda yuk ~0%, bo'limlar orasida bosish 40–90 ms — doimiy qotish yo'q. Asosiy muammo — birinchi ochilish:
+  sahifa 1–2,5 s da ko'rinadi, lekin JS yuklanguncha (sekin 4G'da yana 2,3–2,7 s, 3G'da 4,4–5,4 s) JS tugmalari bosilsa
+  **hech narsa bo'lmasdi** — bosish yo'qolardi.
+- «Ish qidiryapman» / «Menga ishchi kerak» bosilganda — butun ekranni 3 s xira oyna (backdrop blur) bilan to'sib turuvchi
+  «Siz … paneliga o'tdingiz»: 8× sekin telefonda ~0,95 s qotgan kadrlar, bosish faqat yozuvni yopardi.
+
+O'zgarishlar:
+- **Erta bosishlar** (`early-boot.ts`, `<head>` skripti): sahifa jonlanguncha bosilgan tugma eslab qolinadi — darhol
+  «bosildi» ko'rinishida (30–40 ms), tugma jonlangach o'zi bajariladi. Havolalar va manzilli formalar tegilmaydi.
+- **Rol yozuvi** ekranni to'smaydi: yuqorida ixcham karta, xiralashtirish va soya animatsiyasi yo'q, 2,2 s; bosishlar
+  ostidagi sahifaga o'tadi (8× sekin telefonda qotgan kadrlar 949 → 367 ms).
+- **Sekin tarmoq** (2G/3G, «trafikni tejash»): pastki menyu bo'limlari fonda to'liq oldindan yuklanmaydi — odam bosayotgan
+  so'rov navbat kutmaydi. Tez tarmoqda — avvalgidek (bo'limlar bir zumda ochiladi).
+- **Haqiqiy telefonlardagi tezlik**: «perf» (bo'lim, LCP, eng sekin bosish, eng uzun qotish, jonlanish vaqti, erta bosishlar,
+  tarmoq/qurilma) va «js_error» hodisalari /api/e ga; oddiy sahifalarning 25% i, muammoli — hammasi. Shaxsiy ma'lumot yo'q.
+
 ## 2026-12-15 — Kanal postidagi «Bog'lanish» yopilgan e'longa olib bormaydi
 
 Ega: «telegramdan bog'lanish tugmasini bossam "sahifa topilmadi" chiqyapti… To'g'rila». Sabab: e'lon egasi uni kanalga

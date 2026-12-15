@@ -61,6 +61,9 @@ export const CLIENT_EVENTS = [
   "alert_login",
   // vakansiya yordamchisida ko'rsatilgan savol (step, n, of) — qaysi savolda to'xtashini ko'rish uchun, 2026-12-12
   "vacancy_step",
+  // haqiqiy telefonlardagi tezlik va brauzer xatolari (early-boot.ts, <head> skripti; 2026-12-15, ega: «qotmasin»)
+  "perf",
+  "js_error",
 ] as const;
 
 export const SERVER_EVENTS = [

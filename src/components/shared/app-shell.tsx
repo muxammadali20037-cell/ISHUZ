@@ -64,7 +64,17 @@ function FindParam({ children }: { children: (find: string | null) => ReactNode 
  * skelet (loading.tsx) oldindan kelardi va bosilgach server javobi kutilardi (4× sekin telefonda ~0.4 s). Endi bo'lim
  * keshdan bir zumda ochiladi. Kesh 60 s (next.config staleTimes.static); server amallari va cookie o'zgarishi uni o'zi tozalaydi.
  */
-const TAB_PREFETCH = true;
+/*
+ * Sekin tarmoqda (2G/3G yoki «trafikni tejash») — to'liq oldindan yuklash yo'q (2026-12-15, ega: «qotmasin»): har sahifa
+ * ochilganda qolgan uch bo'lim fonda yuklanardi va sekin aloqada aynan odam bosayotgan paytdagi so'rovlar ularning orqasida
+ * navbat kutardi. Bunday tarmoqda bo'lim bosilganda yuklanadi (darhol skelet ko'rinadi — nav-progress).
+ */
+const SLOW_NET = (() => {
+  if (typeof navigator === "undefined") return false;
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !!c && (!!c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType ?? ""));
+})();
+const TAB_PREFETCH = !SLOW_NET;
 
 /** `mode` — eski chaqiruvlar uchun: 2026-11-21 dan bo'limlar ikkala rejimda bir xil */
 export function BottomNav({ counts }: { role: NavRole; mode?: NavMode; counts?: Counts }) {
