@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
   const { t } = await getT();
   const w = await load(id);
-  return { title: w ? `${w.first_name} — ${w.headline ?? t("easy.listing.title")}` : t("easy.listing.not_found"), robots: { index: false } };
+  return { title: w ? `${w.first_name} — ${w.headline ?? t("easy.listing.title")}` : t("easy.gone.title"), robots: { index: false } };
 }
 
 /** Ish qidiruvchi e'loni (ochiq): kasb, hudud, tajriba, o'zi haqida, ruxsat bo'lsa telefon va "Qo'ng'iroq qilish" */

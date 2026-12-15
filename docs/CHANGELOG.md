@@ -1,5 +1,18 @@
 # O'zgarishlar jurnali
 
+## 2026-12-15 — Kanal postidagi «Bog'lanish» yopilgan e'longa olib bormaydi
+
+Ega: «telegramdan bog'lanish tugmasini bossam "sahifa topilmadi" chiqyapti… To'g'rila». Sabab: e'lon egasi uni kanalga
+chiqqanidan keyin «E'lonlarim» → «O'chirish» bilan olib tashlagan, kanal posti esa eski tugma bilan qolgan.
+
+- **Kanal posti e'lon holatiga mos.** E'lon o'chirilsa, to'xtatilsa, yopilsa yoki admin yashirsa — postdagi «📞 Bog'lanish» /
+  «Ariza qoldirish» o'rniga «🔒 E'lon yopilgan — boshqa ishchilar» (vakansiya: «boshqa ishlar», usta: «boshqa ustalar»);
+  «📝 E'lon berish» qoladi. E'lon qayta chiqsa — asl tugmalar qaytadi. Post o'chirilmaydi, faqat tugmasi almashadi
+  (`editMessageReplyMarkup`). Egasi amalidan keyin — darhol; qolgan holatlar va oxirgi 30 kundagi eski postlar — fon
+  qadamida, 10 daqiqada bir (`channel_posts.error = 'closed'` belgisi, migratsiyasiz).
+- **«Sahifa topilmadi» o'rniga** — «Bu e'lon endi faol emas»: sabab, «Boshqa ishchilarni (vakansiyalarni) ko'rish» va
+  «Vakansiya joylash» / «O'zim haqimda e'lon berish»; pastki menyu joyida (`/listing/[id]` va `/jobs/[slug]`).
+
 ## 2026-12-15 — Bosh sahifa va rang tizimi (Final UX redesign, 2-bosqich)
 
 Ega: «Ikkita asosiy yo'nalish: ISH QIDIRYAPMAN — och ko'k… ISHCHI QIDIRYAPMAN — to'q ko'k… Mavjud bosh sahifadagi takroriy

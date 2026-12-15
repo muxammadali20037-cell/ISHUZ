@@ -2520,5 +2520,14 @@
   },
   "family": {
     "manager": "manager"
+  },
+  "gone": {
+    "title": "This listing is no longer active",
+    "worker_text": "The worker has found a job or removed the listing. Take a look at other workers.",
+    "vacancy_text": "This vacancy is closed or was removed. Take a look at other vacancies.",
+    "more_workers": "See other workers",
+    "more_jobs": "See other vacancies",
+    "post_vacancy": "Post a vacancy",
+    "post_self": "Post a listing about yourself"
   }
 }

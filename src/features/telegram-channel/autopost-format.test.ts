@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeT } from "@/lib/i18n/translate";
-import { dialable, masterPost, sanitizeLine, sanitizeText, socialFooter, vacancyPost, workerPost, type ChannelSocial } from "./autopost-format";
+import { closedButtons, dialable, masterPost, sanitizeLine, sanitizeText, socialFooter, vacancyPost, workerPost, type ChannelSocial } from "./autopost-format";
 
 const t = makeT("uz");
 const BASE = "https://ishuz.vercel.app";
@@ -275,5 +275,19 @@ describe("kanal posti: «📝 E'lon berish» tugmasi va kanal/Instagram havolala
     expect(long.caption!.length).toBeLessThanOrEqual(1024);
     expect(long.caption!.endsWith(FOOTER.slice(1).join("\n"))).toBe(true);
     expect(long.caption).toContain("📞 Tel: +998901234567");
+  });
+});
+
+describe("yopilgan e'lon posti tugmalari (ega, 2026-12-15)", () => {
+  it("«Bog'lanish» o'rniga shu turdagi boshqa e'lonlar; «E'lon berish» qoladi; Mini App havolasi ham ishlaydi", () => {
+    expect(closedButtons("worker", t, (p) => `${BASE}${p}`)).toEqual([
+      [{ text: "🔒 E'lon yopilgan — boshqa ishchilar", url: `${BASE}/search?mode=workers&region=all&any=1` }],
+      [{ text: "📝 E'lon berish", url: `${BASE}/` }],
+    ]);
+    expect(closedButtons("vacancy", t, (p) => `${BASE}${p}`)[0]).toEqual([{ text: "🔒 Vakansiya yopilgan — boshqa ishlar", url: `${BASE}/search?mode=jobs&region=all&any=1` }]);
+    expect(closedButtons("master", t, (p) => `${BASE}${p}`)).toEqual([
+      [{ text: "🔒 E'lon yopilgan — boshqa ustalar", url: `${BASE}/ustalar` }],
+      [{ text: "📝 E'lon berish", url: `${BASE}/ustalar/elon` }],
+    ]);
   });
 });

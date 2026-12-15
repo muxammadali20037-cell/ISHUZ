@@ -32,7 +32,8 @@ function builder(table: string) {
     in: (c: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[c])), api),
     lt: (c: string, v: number) => (filters.push((r) => (r[c] as number) < v), api),
     gte: (c: string, v: string) => (filters.push((r) => String(r[c]) >= v), api),
-    not: (c: string) => (filters.push((r) => r[c] !== null && r[c] !== undefined), api),
+    not: (c: string, op?: string, v?: unknown) =>
+      (filters.push((r) => (op === "like" ? !String(r[c]).startsWith(String(v).replace(/%$/, "")) : r[c] !== null && r[c] !== undefined)), api),
     order: () => api,
     limit: (n: number) => ((max = n), api),
     maybeSingle: () => ((single = true), api),
@@ -61,9 +62,10 @@ const env = vi.hoisted(() => ({ TELEGRAM_BOT_TOKEN: "x" }) as Record<string, str
 vi.mock("@/lib/env", () => ({ getServerEnv: () => env }));
 vi.mock("@/lib/telegram/bot", () => ({ miniAppBaseUrl: () => "https://ishuz.vercel.app" }));
 const send = vi.fn();
-vi.mock("./channel", () => ({ channelChatId: () => "@main", sendChannelMessage: (x: unknown) => send(x) }));
+const buttons = vi.fn();
+vi.mock("./channel", () => ({ channelChatId: () => "@main", sendChannelMessage: (x: unknown) => send(x), setChannelButtons: (x: unknown) => buttons(x) }));
 
-const { runChannelAutopost, channelLink, postListingNow } = await import("./autopost");
+const { runChannelAutopost, channelLink, postListingNow, syncListingChannelPosts, resetChannelSyncThrottle } = await import("./autopost");
 
 const now = () => new Date().toISOString();
 const old = new Date(Date.now() - 3 * 86_400_000).toISOString();
@@ -138,6 +140,9 @@ beforeEach(() => {
   for (const k of Object.keys(tables)) delete tables[k];
   nextId = 1;
   send.mockReset();
+  buttons.mockReset();
+  buttons.mockImplementation(async () => "ok");
+  resetChannelSyncThrottle();
   let m = 100;
   send.mockImplementation(async () => ({ ok: true, messageId: m++ }));
 });
@@ -429,5 +434,74 @@ describe("kanal posti ostida rasmiy sahifalar (ega, 2026-12-08)", () => {
     await runChannelAutopost();
     const html = (send.mock.calls[0]![0] as { html: string }).html;
     expect(html.split("\n").slice(-2)).toEqual(['📢 <a href="https://t.me/ish_topdim_uz">Kanalimiz: @ish_topdim_uz</a>', '📸 <a href="https://www.instagram.com/ishtopdim/">Instagram: @ishtopdim</a>']);
+  });
+});
+
+describe("yopilgan e'lon — kanal postidagi tugma (ega, 2026-12-15: «Bog'lanish bossam sahifa topilmadi chiqyapti»)", () => {
+  const BASE = "https://ishuz.vercel.app";
+  const closedWorker = [
+    [{ text: "🔒 E'lon yopilgan — boshqa ishchilar", url: `${BASE}/search?mode=workers&region=all&any=1&utm_source=telegram&utm_medium=kanal` }],
+    [{ text: "📝 E'lon berish", url: `${BASE}/?utm_source=telegram&utm_medium=kanal` }],
+  ];
+  const posts = () => (tables.channel_posts ?? []).filter((r) => !String(r.chat_id).startsWith("dm:"));
+
+  it("egasi o'chirdi — «Bog'lanish» o'rniga «E'lon yopilgan — boshqa ishchilar», bir marta; qayta chiqsa — asl tugmalar", async () => {
+    tables.worker_profiles = [worker("w")];
+    await postListingNow("worker", "w");
+    expect(await syncListingChannelPosts("worker", "w")).toBe(0);
+    expect(buttons).not.toHaveBeenCalled();
+
+    tables.worker_profiles[0]!.is_public = false;
+    expect(await syncListingChannelPosts("worker", "w")).toBe(1);
+    expect(buttons).toHaveBeenCalledWith({ chatId: "@main", messageId: 100, rows: closedWorker });
+    expect(posts()[0]).toMatchObject({ status: "posted", error: "closed" });
+    // takror yo'q
+    expect(await syncListingChannelPosts("worker", "w")).toBe(0);
+    expect(buttons).toHaveBeenCalledTimes(1);
+
+    tables.worker_profiles[0]!.is_public = true;
+    expect(await syncListingChannelPosts("worker", "w")).toBe(1);
+    expect(buttons.mock.calls[1]![0]).toMatchObject({
+      messageId: 100,
+      rows: [[{ text: "📞 Bog'lanish", url: `${BASE}/listing/w?utm_source=telegram&utm_medium=kanal#contact` }], [{ text: "📝 E'lon berish" }]],
+    });
+    expect(posts()[0]!.error).toBeNull();
+  });
+
+  it("fon qadami: o'chirilgan vakansiya va usta — yopiladi; faol e'lon va egasiga yuborilgan shaxsiy xabar — tegilmaydi", async () => {
+    tables.vacancies = [vacancy("v1"), vacancy("v2")];
+    tables.master_listings = [master("m")];
+    tables.channel_posts = [
+      { id: 1, entity_type: "vacancy", entity_id: "v1", chat_id: "@main", status: "posted", message_id: 11, error: null, posted_at: now() },
+      { id: 2, entity_type: "vacancy", entity_id: "v2", chat_id: "@main", status: "posted", message_id: 12, error: null, posted_at: now() },
+      { id: 3, entity_type: "master", entity_id: "m", chat_id: "@main", status: "posted", message_id: 13, error: null, posted_at: now() },
+      { id: 4, entity_type: "vacancy", entity_id: "v1", chat_id: "dm:42", status: "posted", message_id: 14, error: null, posted_at: now() },
+    ];
+    nextId = 5;
+    tables.vacancies[0]!.status = "closed";
+    tables.master_listings[0]!.status = "hidden";
+    expect((await runChannelAutopost()).synced).toBe(2);
+    expect(buttons.mock.calls.map((c) => (c[0] as { messageId: number }).messageId).sort()).toEqual([11, 13]);
+    expect((buttons.mock.calls[0]![0] as { rows: { text: string }[][] }).rows[0]![0]!.text).toMatch(/Vakansiya yopilgan/);
+    expect(tables.channel_posts.map((r) => r.error)).toEqual(["closed", null, "closed", null]);
+    // keyingi qadam (10 daqiqa ichida) — qayta tekshirilmaydi
+    expect((await runChannelAutopost()).synced).toBeUndefined();
+  });
+
+  it("Telegram xatosi — keyingi safar yana urinadi; post kanaldan o'chirilgan — belgilanadi, qayta urinilmaydi", async () => {
+    tables.worker_profiles = [worker("a", { is_public: false }), worker("b", { is_public: false })];
+    tables.channel_posts = [
+      { id: 1, entity_type: "worker", entity_id: "a", chat_id: "@main", status: "posted", message_id: 21, error: null, posted_at: now() },
+      { id: 2, entity_type: "worker", entity_id: "b", chat_id: "@main", status: "posted", message_id: 22, error: null, posted_at: now() },
+    ];
+    buttons.mockImplementation(async (x: { messageId: number }) => (x.messageId === 21 ? "fail" : "gone"));
+    await syncListingChannelPosts("worker", "a");
+    await syncListingChannelPosts("worker", "b");
+    expect(tables.channel_posts.map((r) => r.error)).toEqual([null, "closed"]);
+    buttons.mockImplementation(async () => "ok");
+    await syncListingChannelPosts("worker", "a");
+    await syncListingChannelPosts("worker", "b");
+    expect(tables.channel_posts.map((r) => r.error)).toEqual(["closed", "closed"]);
+    expect(buttons).toHaveBeenCalledTimes(3);
   });
 });

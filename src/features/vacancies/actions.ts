@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { safeFilterValue } from "@/lib/security/postgrest";
 import { revalidatePath, updateTag } from "next/cache";
 import { after } from "next/server";
+import { syncListingChannelPosts } from "@/features/telegram-channel/autopost";
 import type { ActionResult } from "@/features/auth/actions";
 import { moderateNow } from "@/features/moderation/service";
 import { runBackgroundTickSafe } from "@/features/notifications/tick";
@@ -426,6 +427,8 @@ export async function deleteVacancy(input: unknown): Promise<ActionResult> {
   if (error) return { ok: false, error: error.code === "P0002" || error.code === "42501" ? "cannot_delete" : errorCode(error) };
   revalidateVacancy(parsed.data.vacancyId);
   revalidatePath("/cabinet/elonlar");
+  // kanal postidagi «Ariza qoldirish» — «Vakansiya yopilgan — boshqa ishlar» (ega, 2026-12-15)
+  after(() => syncListingChannelPosts("vacancy", parsed.data.vacancyId).then(() => undefined));
   return { ok: true };
 }
 
