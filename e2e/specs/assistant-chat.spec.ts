@@ -8,7 +8,7 @@ import { USERS, asGuest, asMode, loginAs, quickSearch, sql } from "../support";
  *  - matn → so'rovnoma oynasi (oldindan to'ldirilgan) → "Qidirish" → qisqa xulosa va bazadagi kartalar; javob matni yo'q;
  *  - kirgan ish izlovchi, topilmadi → qidiruv bazada saqlanadi (saved_searches) va "So'rovingiz saqlandi" deyiladi;
  *  - ish beruvchi: "Xodim qidirish", maosh so'ralmaydi; topilmasa — "Vakansiya joylash";
- *  - xato → "Qayta urinish"; kutish paytida "To'xtatish"; ovoz yo'q.
+ *  - xato → "Qayta urinish"; kutish paytida "To'xtatish"; o'qib berish yo'q.
  */
 
 // Ikki testda server amali ushlanadi (page.route). Ilovaning service worker'i sahifani boshqaruvga olgach, Playwright so'rovni
@@ -202,7 +202,7 @@ test("kutish holati ko'rinadi; «To'xtatish» bosilsa — «To'xtatildi», suhba
   await expect(answer.locator("[data-quick-found]")).toHaveText("1 ta ish topildi");
 });
 
-test("ovoz yo'q: brauzer ovozni qo'llasa ham — mikrofon, «Ovoz bilan javob», «O'qib berish» ko'rinmaydi; hech narsa o'qib berilmaydi", async ({ page, context }) => {
+test("o'qib berish yo'q: brauzer qo'llasa ham — «Ovoz bilan javob», «O'qib berish» ko'rinmaydi; hech narsa o'qib berilmaydi (ovoz bilan aytish — voice.spec)", async ({ page, context }) => {
   await context.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     w.__spoken = [];
@@ -232,7 +232,7 @@ test("ovoz yo'q: brauzer ovozni qo'llasa ham — mikrofon, «Ovoz bilan javob»,
   await asGuest(context);
   await asMode(context, "worker");
   await open(page);
-  await expect(main(page).getByRole("button", { name: /Ovoz bilan|Gapirib/ })).toHaveCount(0);
+  await expect(main(page).getByRole("button", { name: /Ovoz bilan javob|Gapirib/ })).toHaveCount(0);
   await say(page, "Toshkentda buxgalter");
   await quickSearch(page);
   await expect(main(page).getByRole("button", { name: "O'qib berish" })).toHaveCount(0);

@@ -2563,5 +2563,16 @@
     "more_jobs": "See other vacancies",
     "post_vacancy": "Post a vacancy",
     "post_self": "Post a listing about yourself"
+  },
+  "voice": {
+    "start": "Say it",
+    "stop": "Stop and send",
+    "busy": "Recognizing…",
+    "listening": "Speak… {time} — then tap ■",
+    "denied": "No microphone access. Allow it in your browser settings.",
+    "empty": "No voice heard. Please say it again, more clearly.",
+    "failed": "Couldn't recognize your voice. Try again or type.",
+    "limited": "Too many tries. Try again later or type.",
+    "short": "Too short. Tap the mic, speak, then tap again."
   }
 }

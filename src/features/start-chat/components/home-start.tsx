@@ -10,6 +10,7 @@ import type { AppMode } from "@/features/mode/mode";
 import type { QuickCounts } from "../quick-counts";
 import { ChatIntro } from "./chat-intro";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
+import { VoiceButton, voiceClock, type VoiceState } from "@/features/voice/voice-button";
 
 const noopSubscribe = () => () => {};
 
@@ -65,10 +66,17 @@ export function HomeStart({
 }) {
   const { t } = useT();
   const [q, setQ] = useState("");
+  /** ovoz bilan yozish (2026-12-16): aytilgan gap matnga aylanib o'zi qidiriladi / e'lon berishga yo'naltiriladi */
+  const [voice, setVoice] = useState<{ state: VoiceState; seconds: number }>({ state: "idle", seconds: 0 });
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const jobs = mode === "jobs";
   const chosen = places.find((p) => p.value === initialPlace) ?? places[0];
-  const hint = t(jobs ? "easy.guided.home.ai_placeholder_jobs" : "easy.guided.home.ai_placeholder_workers");
+  const hint =
+    voice.state === "recording"
+      ? t("easy.voice.listening", { time: voiceClock(voice.seconds) })
+      : voice.state === "busy"
+        ? t("easy.voice.busy")
+        : t(jobs ? "easy.guided.home.ai_placeholder_jobs" : "easy.guided.home.ai_placeholder_workers");
   const seekSelected = role === "worker";
   const hireSelected = role === "employer";
   const postFor = act.postFor ?? (() => act.post());
@@ -170,7 +178,18 @@ export function HomeStart({
               data-home-q
             />
           </div>
-          <div className="flex items-center p-1.5">
+          <div className="flex items-center gap-1 p-1.5">
+            {!q.trim() ? (
+              <VoiceButton
+                attr="home"
+                disabled={act.pending}
+                onState={(state, seconds) => setVoice({ state, seconds })}
+                onText={(text) => {
+                  setQ(text);
+                  if (chosen) act.find(text, chosen);
+                }}
+              />
+            ) : null}
             <button
               type="submit"
               disabled={act.pending}

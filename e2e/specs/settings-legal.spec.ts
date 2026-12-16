@@ -121,7 +121,9 @@ test("cookie siyosati: sahifa 4 tilda, footer'da havola; maxfiylik siyosati AI y
   await context.addCookies([{ name: "ishuz_locale", value: "uz", domain: host, path: "/" }]);
   await page.goto("/privacy");
   const main = page.getByRole("main");
-  await expect(main.getByText(/Mikrofon faqat chatda ovozli xabar yozish tugmasini bosganingizda/)).toBeVisible();
+  await expect(main.getByText(/Mikrofon faqat siz tugmani bosganingizda/)).toBeVisible();
+  // ovoz bilan aytish (2026-12-16): OpenAI'ga matnga aylantirish uchun, yozuv saqlanmaydi
+  await expect(main.getByText(/«Ovoz bilan aytish» \(qidiruv va e'lon berishda\)/)).toBeVisible();
   await expect(main.getByText(/AI yordamchi: unga yozgan matningiz/)).toBeVisible();
   await expect(main.getByRole("link", { name: /Cookie fayllari siyosati/ })).toHaveAttribute("href", "/cookies");
   // footer (mehmon bosh sahifasi)
