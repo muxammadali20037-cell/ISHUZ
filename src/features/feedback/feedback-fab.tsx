@@ -47,7 +47,8 @@ function toFrac(left: number, top: number): Pos {
  * Suhbat ekranlari (xabarlar, "Qidiruv" suhbati, Yordamchi) — o'z yozish maydoni va "Yuborish" tugmasi bor; dumaloq tugma
  * u yerda chiqmaydi (yuborish tugmasini yopardi). Xato xabaridagi «Xabar berish» u yerda ham ishlaydi.
  */
-const NO_FAB = [/^\/messages\/.+/, /^\/chat(\/|$)/, /^\/ai(\/|$)/];
+// /ustalar/elon — xizmat joylash oynalari: tugma «Qo'shish» va «Davom etish»ni to'sardi (2026-12-16)
+const NO_FAB = [/^\/messages\/.+/, /^\/chat(\/|$)/, /^\/ai(\/|$)/, /^\/ustalar\/elon(\/|$)/];
 
 /**
  * «Fikr» — pastki o'ng burchakda oq dumaloq tugma (ega, 2026-12-03, B varianti: "fikr degan tugma juda xunuk, siljishi

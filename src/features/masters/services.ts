@@ -15,6 +15,21 @@ export const MASTER_SERVICE_KEYS: Record<string, readonly string[]> = {
   locksmith: ["open", "replace", "install", "keys"],
   moving: ["flat", "office", "city", "intercity", "loaders"],
   furniture: ["assembly", "disassembly", "kitchen", "wardrobe", "repair"],
+  // 0109–0110 — barcha keng tarqalgan xizmatlar (ega, 2026-12-16: "hamma xizmatlar kirsin")
+  computer: ["printer", "cartridge", "pc", "laptop", "phone", "windows", "network", "cctv"],
+  cleaning: ["flat", "office", "after_repair", "carpet", "sofa", "windows", "disinfection"],
+  catering: ["plov", "buffet", "home_cook", "cakes", "lunch", "national"],
+  events: ["host", "decor", "music", "dj", "karnay", "kids", "rent"],
+  photo: ["wedding", "session", "product", "edit", "drone", "reels"],
+  beauty: ["hair", "barber", "makeup", "nails", "brows", "massage", "bride"],
+  tutor: ["english", "russian", "math", "school", "exams", "coding", "music", "sport"],
+  auto: ["mechanic", "electric", "tires", "diagnostics", "body", "wash", "gas", "tow"],
+  transport: ["taxi", "driver", "airport", "intercity", "school", "wedding"],
+  tailor: ["sew", "alter", "national", "curtains", "shoes"],
+  garden: ["lawn", "trees", "planting", "irrigation", "yard", "landscape"],
+  care: ["nanny", "elderly", "nurse", "patient", "housekeeper", "pets"],
+  digital: ["site", "logo", "smm", "target", "bot", "apps", "copy"],
+  business: ["accounting", "legal", "docs", "translate", "notary", "realty", "plan"],
   other: [],
 };
 

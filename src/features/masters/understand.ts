@@ -23,14 +23,23 @@ const WORDS: Record<string, readonly string[]> = {
   computer: ["kompyuter", "komputer", "noutbuk", "notebook", "printer", "orgtexnika", "orgtehnika", "kartridj", "kartrij", "skaner", "kseroks", "telefon ustasi", "telefon tamir", "kompyuter tamir", "noutbuk tamir", "printer tamir", "ekran almashtirish", "proshivka", "windows", "monoblok"],
   cleaning: ["tozalash", "tozalovchi", "uborka", "klining", "klinning", "gilam yuvish", "gilam", "deraza yuvish", "oyna yuvish", "himchistka", "dezinfeksiya"],
   catering: ["ketring", "keytering", "kejtering", "catering", "oshpaz", "povar", "osh damlash", "osh damla", "osh pishir", "ovqat pishir", "palov", "plov", "dasturxon", "fursht", "furshet", "banket", "taom yetkazish"],
-  events: ["to'y", "toy", "svadba", "tadbir", "marosim", "tamada", "boshlovchi", "vedushiy", "fotograf", "videograf", "foto", "video", "bezatish", "dekor", "muzikant", "xonanda", "karnay", "dj"],
+  events: ["to'y", "toy", "svadba", "tadbir", "marosim", "tamada", "boshlovchi", "vedushiy", "bezatish", "dekor", "muzikant", "xonanda", "karnay", "dj", "bayram", "ijara"],
+  // 0110
+  photo: ["fotograf", "videograf", "foto", "video", "fotosessiya", "syomka", "suratga olish", "montaj", "video montaj", "dron", "reels"],
+  auto: ["avtomexanik", "avto usta", "avtoelektrik", "vulkanizatsiya", "shinomontaj", "diagnostika", "kuzov", "kuzovchi", "avtomoyka", "evakuator", "mashina tamir", "metan", "propan", "xodovoy", "hodovoy"],
+  transport: ["taksi", "taxi", "haydovchi", "voditel", "shofyor", "transfer", "aeroport", "yo'lovchi", "yolovchi", "shaharlararo", "mejgorod"],
+  tailor: ["tikuvchi", "tikish", "shveya", "atelye", "atele", "kiyim tamir", "qisqartirish", "parda", "poyabzal", "etik", "tufli"],
+  garden: ["bog'bon", "bogbon", "maysa", "gazon", "daraxt", "butash", "ko'chat", "kochat", "sug'orish", "landshaft", "hovli", "hovli tozalash"],
+  care: ["enaga", "nyanya", "bola qarash", "qarovchi", "sidelka", "hamshira", "keksa", "bemor", "uy yordamchisi", "domrabotnitsa", "itga qarash"],
+  digital: ["sayt", "veb sayt", "dizayner", "logotip", "logo", "smm", "target", "targetolog", "bot", "telegram bot", "dasturchi", "programmist", "mobil ilova", "kopirayter", "kopirayting"],
+  business: ["buxgalter", "buhgalter", "hisobot", "soliq", "yurist", "advokat", "notarius", "tarjima", "tarjimon", "perevod", "perevodchik", "rieltor", "hujjat", "biznes reja"],
   beauty: ["sartarosh", "parikmaxer", "parikmaher", "manikyur", "pedikyur", "vizajist", "makiyaj", "kosmetolog", "massaj", "soch", "qosh", "kiprik"],
   tutor: ["repetitor", "kurs", "kurslar", "dars", "darslar", "o'qituvchi", "oqituvchi", "ustoz", "ingliz tili", "matematika", "ielts", "sat", "tayyorlov"],
   furniture: ["mebel", "mebelchi", "mebelshik", "shkaf", "kupe", "oshxona mebeli", "yig'ish", "yigish", "sborka", "sborshik", "krovat"],
 };
 
 /** so'rovdagi ma'nosiz so'zlar (qidiruvni toraytirmaydi) */
-const FILLER = new Set(
+export const FILLER = new Set(
   [
     "usta", "ustasi", "ustalar", "ustalari", "ustani", "ustaga", "master", "mastera", "kerak", "kere", "kerek", "menga", "bizga", "sizga", "zarur",
     "chaqirish", "chaqirib", "chaqiraman", "xizmat", "xizmati", "xizmatlari", "xizmatlar", "tez", "tezda", "arzon", "yaxshi", "zo'r", "bor", "nujen",

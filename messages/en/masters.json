@@ -249,10 +249,10 @@
   "wizard": {
     "step": "{current}/{total}",
     "q_category": "What service do you offer?",
-    "q_category_desc": "Choose one.",
+    "q_category_desc": "Type your service or pick from the list below.",
     "q_service": "What jobs do you do?",
-    "q_service_desc": "You can choose several.",
-    "other_service": "Other service",
+    "q_service_desc": "Tick the jobs you do — you can pick several.",
+    "other_service": "Add a job that isn't listed",
     "other_placeholder": "Write the service name",
     "add": "Add",
     "q_name": "Your name",
@@ -287,7 +287,16 @@
     "type_found": "Found: {name}",
     "type_other": "Not in the list — it will go to “Other services” under this name",
     "type_or_pick": "or pick from the list:",
-    "type_unknown": "Didn't get that — pick from the list."
+    "type_unknown": "Didn't get that — pick from the list.",
+    "search_label": "Type your service",
+    "search_placeholder": "For example: printer repair, catering, carpet washing",
+    "suggest_title": "Matches — tap one:",
+    "suggest_own": "«{text}» — post with this name",
+    "suggest_own_hint": "Works even if it's not in the list",
+    "browse_title": "or pick a type:",
+    "change": "Change",
+    "step_names": "Service type|What you do|Your name|Area and phone|Photo and post",
+    "none_found": "Nothing found — you can post with your own name."
   },
   "svc": {
     "ac": {
@@ -365,6 +374,139 @@
       "kitchen": "Kitchen installation",
       "wardrobe": "Wardrobe assembly",
       "repair": "Furniture repair"
+    },
+    "computer": {
+      "printer": "Printer repair",
+      "cartridge": "Cartridge refill",
+      "pc": "Computer repair",
+      "laptop": "Laptop repair",
+      "phone": "Phone repair",
+      "windows": "Windows setup",
+      "network": "Internet and Wi-Fi setup",
+      "cctv": "CCTV installation"
+    },
+    "cleaning": {
+      "flat": "Apartment cleaning",
+      "office": "Office cleaning",
+      "after_repair": "Post-renovation cleaning",
+      "carpet": "Carpet washing",
+      "sofa": "Upholstery cleaning",
+      "windows": "Window washing",
+      "disinfection": "Disinfection"
+    },
+    "catering": {
+      "plov": "Wedding plov",
+      "buffet": "Buffet and banquet",
+      "home_cook": "Home cook",
+      "cakes": "Cakes and sweets",
+      "lunch": "Office lunches",
+      "national": "Samsa and national dishes"
+    },
+    "events": {
+      "host": "Host (MC)",
+      "decor": "Venue decoration",
+      "music": "Singers and musicians",
+      "dj": "DJ and sound",
+      "karnay": "Karnay-surnay",
+      "kids": "Kids' parties",
+      "rent": "Furniture and tableware rental"
+    },
+    "photo": {
+      "wedding": "Wedding photo and video",
+      "session": "Photo session",
+      "product": "Product photography",
+      "edit": "Video editing",
+      "drone": "Drone filming",
+      "reels": "Reels and ad videos"
+    },
+    "beauty": {
+      "hair": "Haircut and coloring",
+      "barber": "Barber",
+      "makeup": "Makeup artist",
+      "nails": "Manicure and pedicure",
+      "brows": "Brows and lashes",
+      "massage": "Massage",
+      "bride": "Bridal styling"
+    },
+    "tutor": {
+      "english": "English",
+      "russian": "Russian",
+      "math": "Math",
+      "school": "School subjects",
+      "exams": "IELTS, SAT and test prep",
+      "coding": "Computer and coding lessons",
+      "music": "Music lessons",
+      "sport": "Sports coach"
+    },
+    "auto": {
+      "mechanic": "Car mechanic",
+      "electric": "Auto electrician",
+      "tires": "Tire service",
+      "diagnostics": "Car diagnostics",
+      "body": "Body work and paint",
+      "wash": "Mobile car wash",
+      "gas": "CNG/LPG equipment",
+      "tow": "Tow truck"
+    },
+    "transport": {
+      "taxi": "Taxi",
+      "driver": "Personal driver",
+      "airport": "Airport and station transfer",
+      "intercity": "Intercity rides",
+      "school": "School runs",
+      "wedding": "Wedding car"
+    },
+    "tailor": {
+      "sew": "Tailoring",
+      "alter": "Alterations",
+      "national": "National clothing",
+      "curtains": "Curtains",
+      "shoes": "Shoe repair"
+    },
+    "garden": {
+      "lawn": "Lawn mowing",
+      "trees": "Tree trimming",
+      "planting": "Planting",
+      "irrigation": "Irrigation systems",
+      "yard": "Yard cleanup",
+      "landscape": "Landscape design"
+    },
+    "care": {
+      "nanny": "Nanny",
+      "elderly": "Elderly care",
+      "nurse": "Home nurse",
+      "patient": "Patient care",
+      "housekeeper": "Housekeeper",
+      "pets": "Pet care"
+    },
+    "digital": {
+      "site": "Websites",
+      "logo": "Logo and design",
+      "smm": "SMM (Instagram, Telegram)",
+      "target": "Targeted ads",
+      "bot": "Telegram bot",
+      "apps": "Mobile apps",
+      "copy": "Copywriting"
+    },
+    "business": {
+      "accounting": "Accounting and tax reports",
+      "legal": "Legal advice",
+      "docs": "Paperwork",
+      "translate": "Translation",
+      "notary": "Notarized translation",
+      "realty": "Real estate agent",
+      "plan": "Business plan"
     }
-  }
+  },
+  "groups": {
+    "build": "Repair and construction",
+    "tech": "Appliances and cars",
+    "home": "Home services",
+    "move": "Transport and moving",
+    "events": "Food, weddings and events",
+    "beauty": "Beauty and lessons",
+    "pro": "Business, IT and design",
+    "other": "Other"
+  },
+  "hero_post": "Post my service"
 }

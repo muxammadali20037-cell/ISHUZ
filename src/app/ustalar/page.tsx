@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Search, ShieldCheck, Star, Timer } from "lucide-react";
+import { ArrowRight, Plus, Search, ShieldCheck, Star, Timer } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { localeAlternates } from "@/lib/seo";
 import { MastersShell } from "@/features/masters/components/masters-shell";
@@ -13,6 +13,8 @@ import {
   searchMasters,
 } from "@/features/masters/queries";
 import { masterSearchHref } from "@/features/masters/schema";
+import { masterServiceKeys } from "@/features/masters/services";
+import { groupCategories } from "@/features/masters/groups";
 import { EmptyState } from "@/components/ui/misc";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -114,6 +116,14 @@ export default async function MastersHomePage() {
                 );
               })}
             </ul>
+            {/* xizmat ko'rsatuvchi uchun — o'z xizmatini joylash (ega, 2026-12-16) */}
+            <Link
+              href="/ustalar/elon"
+              className="press mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-card px-4 text-base font-bold text-primary-ink hover:bg-primary-soft"
+              data-masters-hero-post
+            >
+              <Plus className="size-5" aria-hidden /> {t("masters.hero_post")}
+            </Link>
           </div>
         </section>
 
@@ -121,35 +131,40 @@ export default async function MastersHomePage() {
           <h2 id="masters-cats" className="text-xl font-bold">
             {t("masters.categories_title")}
           </h2>
-          <ul
-            className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 3xl:grid-cols-8"
-            data-masters-categories
-          >
-            {withCount.map(({ c, n }) => (
-              <li key={c.id} className="flex">
-                <Link
-                  href={masterSearchHref({ category: c.slug })}
-                  className="press flex w-full flex-col gap-2 rounded-2xl border border-border bg-card p-3.5 hover:border-primary/50"
-                  data-category={c.slug}
-                >
-                  <span
-                    className="flex size-11 items-center justify-center rounded-xl bg-primary-soft text-primary-ink"
-                    aria-hidden
-                  >
-                    <CategoryIcon icon={c.icon} />
-                  </span>
-                  <span className="text-base font-bold leading-snug">
-                    {name(c)}
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    {n
-                      ? t("masters.count", { count: n })
-                      : t("masters.count_none")}
-                  </span>
-                </Link>
-              </li>
+          {/* turlar mavzu guruhlarida (ega, 2026-12-16: "tushunarli, joy-joyida"): har qatorda — nomi, e'lonlar soni, misollar */}
+          <div className="mt-3 space-y-5" data-masters-categories>
+            {groupCategories(withCount.map((x) => ({ ...x, slug: x.c.slug }))).map((g) => (
+              <div key={g.key} data-masters-group={g.key}>
+                <h3 className="px-1 text-base font-extrabold">{t(`masters.groups.${g.key}`)}</h3>
+                <ul className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                  {g.items.map(({ c, n }) => {
+                    const ex = masterServiceKeys(c.slug)
+                      .slice(0, 3)
+                      .map((k) => t(`masters.svc.${c.slug}.${k}`))
+                      .join(", ");
+                    return (
+                      <li key={c.id} className="flex min-w-0">
+                        <Link
+                          href={masterSearchHref({ category: c.slug })}
+                          className="press flex min-h-16 w-full min-w-0 items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2.5 hover:border-primary/50"
+                          data-category={c.slug}
+                        >
+                          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-ink" aria-hidden>
+                            <CategoryIcon icon={c.icon} className="size-5" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-base font-bold leading-snug">{name(c)}</span>
+                            {ex ? <span className="block truncate text-sm text-muted-foreground">{ex}</span> : null}
+                          </span>
+                          <span className="shrink-0 text-sm font-semibold text-muted-foreground">{n ? t("masters.count", { count: n }) : t("masters.count_none")}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </section>
 
         {sections.length ? (

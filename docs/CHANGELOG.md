@@ -1,5 +1,21 @@
 # O'zgarishlar jurnali
 
+## 2026-12-16 — Xizmat joylash: tushunarli oynalar, yozayotganda aniq xizmatlar, 26 ta xizmat turi
+
+Ega (ekran rasmi bilan): «bo'lmadi, bu vashshe yoqmayapti. Qanaqa qilib qidiradi, qanaqa topadi, tushunmaydi hech kim…
+ketma-ketlikda, hammasini joy-joyida, maksimal udobno… hamma xizmatlar kirsin».
+
+- **1-oyna «Qanday xizmat ko'rsatasiz?»**: bitta katta «Xizmatingizni yozing» maydoni (o'chiq «Davom etish» tugmasi va
+  «Kasbingizni yozing — o'zimiz topamiz» yo'q). Yozayotganda pastda **aniq xizmatlar** chiqadi: «print» → «Printer ta'miri ·
+  Kompyuter, telefon va orgtexnika»; bitta bosish — tur va xizmat tanlanadi. Ro'yxatda yo'q bo'lsa — «"…" — shu nom bilan
+  joylash». Yozmasa — turlar **mavzu guruhlarida** (Ta'mir va qurilish, Texnika va avto, Uy xizmatlari, Transport, Ovqat va
+  tadbirlar, Go'zallik va ta'lim, Biznes/IT), har qatorda misollar.
+- Qadamlar nomi bilan: «1/5 · Xizmat turi», «2/5 · Qanday ishlar»…; 2-oynada tanlangan tur va «O'zgartirish».
+- **0110 — yana 8 ta tur** (jami 26): avto usta, haydovchi va taksi, tikuvchi, bog' va hovli, enaga va qarovchi, foto-video,
+  IT/dizayn/SMM, buxgalter/yurist/tarjimon. 14 ta yangi turning har biriga tayyor ishlar ro'yxati (4 tilda).
+- Katalog (/ustalar) ham guruhlarda, qatorlarda misollar; tepada «+ Xizmatimni joylash». Joylash oynalarida bo'lim qatori va
+  «Fikr» tugmasi yo'q (tugmalarni to'smasin).
+
 ## 2026-12-16 — «Xizmatlar»: bir martalik xizmatlarni taklif qilish (bosh sahifada 3-karta)
 
 Ega: «printer ustasi o'zini xizmatini taklif qilyapti, unga oylikli ish kerak emas… ketring xizmatlari bo'lishi mumkin…
