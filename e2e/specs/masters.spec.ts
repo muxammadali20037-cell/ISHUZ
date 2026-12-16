@@ -57,7 +57,7 @@ async function wizardListing(page: Page, opts: { services?: string[]; withPhoto?
   await w.locator("[data-master-wizard-next]").click();
   await expect(w).toHaveAttribute("data-step", "5");
   if (opts.withPhoto) {
-    await w.locator('input[type="file"]').setInputFiles({ name: "ish.jpg", mimeType: "image/jpeg", buffer: await photo() });
+    await w.locator("input[data-photos-file]").setInputFiles({ name: "ish.jpg", mimeType: "image/jpeg", buffer: await photo() });
     await expect(w.locator("[data-masters-photos-upload] img")).toHaveCount(1, { timeout: 30_000 });
   }
   await w.locator("[data-master-wizard-publish]").click();

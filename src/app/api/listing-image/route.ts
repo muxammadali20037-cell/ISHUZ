@@ -28,6 +28,8 @@ const body = z.union([
     preset: z.literal(true).optional(),
     /** "Boshqa rasm": shu e'lon uchun alohida rasm (kasb rasmi emas) */
     unique: z.boolean().optional(),
+    /** rasmdagi odam: ishchi — o'zi tanlagan jins, vakansiya — talab; yo'q — ishchi/usta uchun profildagi jinsi */
+    gender: z.enum(["male", "female"]).nullable().optional(),
   }),
 ]);
 
@@ -64,7 +66,7 @@ export async function POST(req: NextRequest) {
     if (preset) res = professionId ? await presetDraftImage(input.entity, input.draft, session.userId, professionId) : { ok: false as const, error: "no_preset" };
     else {
       const shared = professionId && !input.unique ? await professionDraftImage(input.entity, input.draft, session.userId, professionId) : null;
-      res = shared ?? (await generateDraftImage(input.entity, input.draft, session.userId, { professionId, title: input.title ?? null, masterCategory: input.masterCategory ?? null }));
+      res = shared ?? (await generateDraftImage(input.entity, input.draft, session.userId, { professionId, title: input.title ?? null, masterCategory: input.masterCategory ?? null, gender: input.gender ?? null }));
     }
   } else res = await generateListingImage(input.entity, input.id, session.userId);
   if (!res.ok) {

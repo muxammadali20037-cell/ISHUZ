@@ -760,7 +760,14 @@ export function VacancyPost({
           {draft.source === "ai" ? <AiReadyBanner questions={aiQuestions} onEdit={() => goTo(3)} /> : null}
           {imageEnabled && viewer.loggedIn ? (
             // e'lon rasmi — joylashdan OLDIN (ega, 2026-11-22: "ma'qul kelsa joylash kerak")
-            <ListingImageDraft entity="vacancy" professionId={draft.profession?.id ?? null} title={draft.title.trim() || professionName} value={draft.image ?? null} onChange={(image) => update({ image })} />
+            <ListingImageDraft
+              entity="vacancy"
+              professionId={draft.profession?.id ?? null}
+              title={draft.title.trim() || professionName}
+              gender={draft.gender === "male" || draft.gender === "female" ? draft.gender : null}
+              value={draft.image ?? null}
+              onChange={(image) => update({ image })}
+            />
           ) : (
             <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
               <ProfessionImage url={imageUrl} icon={category?.icon} name={professionName} label={t("easy.image.label")} className="aspect-[4/3] w-32 shrink-0 sm:w-40" />

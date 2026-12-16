@@ -1995,7 +1995,7 @@
   },
   "listing_image": {
     "ask_title": "E'lon rasmi",
-    "ask_desc": "AI e'loningizga mos real rasm chizadi. Ma'qul kelsa — e'lon shu rasm bilan joylanadi, kelmasa — boshqasini yaratasiz yoki rasmsiz joylaysiz.",
+    "ask_desc": "O'zingizning rasmingizni yuklang yoki AI e'loningizga mos rasm chizsin. Ma'qul kelsa — e'lon shu rasm bilan joylanadi, kelmasa — boshqasini tanlaysiz yoki rasmsiz joylaysiz.",
     "busy": "Rasm tayyorlanmoqda…",
     "busy_note": "20–60 soniya. Sahifani yopmang.",
     "done_alt": "E'lon rasmi",
@@ -2012,7 +2012,16 @@
     "keep": "Avvalgi rasm qolsin",
     "skip": "Rasmsiz davom etish",
     "error_provider_unavailable": "Rasm xizmati hozir ishlamayapti. E'lonni rasmsiz joylashingiz mumkin.",
-    "preset_note": "Bu — kasbingiz uchun tayyor rasm. Yoqsa, shunday joylang."
+    "preset_note": "Bu — kasbingiz uchun tayyor rasm. Yoqsa, shunday joylang.",
+    "upload": "O'z rasmingizni yuklash",
+    "upload_short": "O'z rasmim",
+    "upload_other": "Boshqa rasm tanlash",
+    "upload_busy": "Rasm yuklanmoqda…",
+    "upload_note": "Rasm tekshiriladi — bir necha soniya.",
+    "own_note": "Bu — siz yuklagan rasm.",
+    "error_too_large": "Rasm juda katta. Boshqa rasm tanlang.",
+    "error_bad_image": "Bu fayl ochilmadi. JPG yoki PNG rasm tanlang.",
+    "error_upload_moderation": "Bu rasm qo'yib bo'lmaydi (ishga aloqasi yo'q yoki taqiqlangan narsa bor). Boshqa rasm tanlang."
   },
   "guided": {
     "hello": "Ish yoki ishchini oson toping",

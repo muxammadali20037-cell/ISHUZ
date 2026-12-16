@@ -1,5 +1,22 @@
 # O'zgarishlar jurnali
 
+## 2026-12-16 — E'lon rasmi: to'g'ri kasb sahnasi, erkak/ayol, «O'z rasmingizni yuklash»
+
+Ega: «orgtexnika printer ustasi deb rasm yaratishga so'rov berildi… o'zini rasmini yuklash ham qo'shib qo'y, rasmni to'g'ri
+yaratishi kerak, erkak bo'lsa erkak, ayol bo'lsa ayol».
+
+- **Kasb sahnasi.** «technician / repair / ремонт / слесар» so'zlari hammasi «avtomexanik» turiga tushib, printer ustasi rasmiga
+  avtoservis chizilardi. Yangi tur — `technician` (ustaxona stolida printer, kompyuter, telefon, maishiy texnika ta'miri);
+  avtomexanik endi faqat mashinaga oid so'zlar bilan. Umumiy «technician» — kategoriya aniqroq bo'lsa (santexnik, avtoservis,
+  tozalash, energetika…) kategoriya bo'yicha. Prod kasblari bo'yicha tekshirildi (~70 kasb avtoservisdan to'g'ri sahnaga o'tdi).
+- **Erkak/ayol.** Ishchi va usta e'loni rasmida — bitta kattalar yoshidagi erkak yoki ayol (yonidan/orqadan, yuzi aniq
+  emas): formada tanlangan jins, tanlanmasa profildagisi. Vakansiyada — talab qilingan jins (bo'lsa). Kasbning umumiy rasmi
+  (hamma oladi) endi odamsiz — erkakka ham, ayolga ham mos.
+- **«O'z rasmingizni yuklash».** «Rasm yaratish» tugmasi oldida (va tayyor rasm ostida «O'z rasmim»): galereya/kamera →
+  telefonda kichraytiriladi → serverda turi tekshiriladi, qayta kodlanadi (EXIF/joylashuv olib tashlanadi, 1600 px, JPEG) va
+  AI rasm tekshiruvidan o'tadi → e'lon shu rasm bilan joylanadi. AI pul ketmaydi; soatiga 20 ta (foydalanuvchi) / 30 ta (IP),
+  faqat o'z saytimizdan (CSRF).
+
 ## 2026-12-15 — Statistika hodisalari bazadagi hisoblagich qatorida navbat kutmaydi
 
 Qotishlar auditi davomi. 12:13 dagi 10 soniyalik umumiy sekinlashuvda loglarda check_rate_limit 8–10 s va «waiting for

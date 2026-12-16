@@ -940,7 +940,7 @@ function PostPreviewCard({ part, chat, open }: { part: Extract<AiPart, { kind: "
       </article>
       {open && imageEnabled && p.loggedIn ? (
         <Suspense fallback={<div className="h-24 animate-pulse rounded-2xl bg-secondary" aria-hidden />}>
-          <ListingImageDraft entity="worker" professionId={p.answers.professionId} title={p.profession} value={image} onChange={setImage} />
+          <ListingImageDraft entity="worker" professionId={p.answers.professionId} title={p.profession} gender={p.answers.gender ?? null} value={image} onChange={setImage} />
         </Suspense>
       ) : null}
       {open ? (

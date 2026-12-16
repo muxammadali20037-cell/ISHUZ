@@ -123,6 +123,7 @@ export function PhotosUpload({
         type="file"
         multiple
         accept="image/jpeg,image/png,image/webp"
+        data-photos-file
         className="sr-only"
         tabIndex={-1}
         aria-hidden

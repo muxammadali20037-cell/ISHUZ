@@ -824,7 +824,14 @@ function PreviewSheet({
       </article>
       {aiImage ? (
         <div className="mt-3">
-          <ListingImageDraft entity="worker" professionId={preview.answers.professionId} title={preview.profession} value={aiImage.value} onChange={aiImage.onChange} />
+          <ListingImageDraft
+            entity="worker"
+            professionId={preview.answers.professionId}
+            title={preview.profession}
+            gender={preview.answers.gender ?? null}
+            value={aiImage.value}
+            onChange={aiImage.onChange}
+          />
         </div>
       ) : null}
     </Sheet>

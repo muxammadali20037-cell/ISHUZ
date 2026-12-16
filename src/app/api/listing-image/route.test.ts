@@ -90,7 +90,14 @@ describe("POST /api/listing-image", () => {
       shared.mockResolvedValue(null);
       draft.mockResolvedValue({ ok: true, url: "https://cdn.example/d.jpg" });
       expect(await (await post({ entity: "worker", draft: D, professionId: P, title: "Oshpaz" })).json()).toEqual({ ok: true, url: "https://cdn.example/d.jpg" });
-      expect(draft).toHaveBeenCalledWith("worker", D, "u1", { professionId: P, title: "Oshpaz", masterCategory: null });
+      expect(draft).toHaveBeenCalledWith("worker", D, "u1", { professionId: P, title: "Oshpaz", masterCategory: null, gender: null });
+    });
+
+    it("jins rasmga uzatiladi (erkak — erkak, ayol — ayol); noto'g'ri qiymat — rad", async () => {
+      draft.mockResolvedValue({ ok: true, url: "https://cdn.example/g.jpg" });
+      await post({ entity: "worker", draft: D, professionId: P, unique: true, gender: "female" });
+      expect(draft).toHaveBeenCalledWith("worker", D, "u1", expect.objectContaining({ gender: "female" }));
+      expect((await post({ entity: "worker", draft: D, professionId: P, unique: true, gender: "other" })).status).toBe(400);
     });
 
     it("«Boshqa rasm» (unique) — kasb rasmiga tegilmaydi", async () => {

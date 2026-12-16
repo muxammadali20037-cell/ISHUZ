@@ -15,6 +15,8 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/env", () => ({ getServerEnv: () => env.value, publicEnv: { NEXT_PUBLIC_SUPABASE_URL: "http://x", NEXT_PUBLIC_SUPABASE_ANON_KEY: "a" } }));
 vi.mock("@/lib/ai/usage", () => ({ logAiUsage: vi.fn(async () => undefined) }));
 vi.mock("@/features/moderation/service", () => ({ checkGeneratedImage: vi.fn(async () => verdict.value) }));
+const reencoded = vi.hoisted(() => ({ value: Buffer.from("clean-jpeg") as Buffer | null }));
+vi.mock("@/lib/security/image-reencode", () => ({ IMAGE_MAX_BYTES: 5 * 1024 * 1024, reencodeImage: vi.fn(async () => reencoded.value) }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     rpc,
@@ -24,6 +26,10 @@ vi.mock("@/lib/supabase/admin", () => ({
         eq: () => q,
         maybeSingle: async () => ({ data: table in tables.value ? tables.value[table] : listing.value, error: null }),
         update: (row: Record<string, unknown>) => {
+          updates.push(row);
+          return q;
+        },
+        upsert: (row: Record<string, unknown>) => {
           updates.push(row);
           return q;
         },
@@ -39,7 +45,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   }),
 }));
 
-const { attachDraftImage, generateDraftImage, generateListingImage, isProviderOutage, listingImageEnabled } = await import("./server");
+const { attachDraftImage, generateDraftImage, generateListingImage, isProviderOutage, listingImageEnabled, uploadDraftImage } = await import("./server");
 const ID = "11111111-1111-4111-8111-111111111111";
 
 describe("e'lon rasmi (generateListingImage)", () => {
@@ -91,6 +97,17 @@ describe("e'lon rasmi (generateListingImage)", () => {
     expect(upload).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^vacancy/${ID}-\\d+\\.jpg$`)), expect.any(Buffer), expect.objectContaining({ contentType: "image/jpeg" }));
     expect(updates.at(-1)).toMatchObject({ status: "ready" });
     if (res.ok) expect(res.url).toMatch(/^https:\/\/cdn\.example\/vacancy\//);
+  });
+
+  it("ishchi e'loni — rasmdagi odam egasining jinsida (ayol → ayol), vakansiya — talab qilingan jins", async () => {
+    tables.value = { worker_profiles: { profile_id: "owner-1", custom_profession: null, headline: null, profession: { name_en: "Cook", name_ru: "Повар", name_uz: "Oshpaz" } }, profiles: { gender: "female" } };
+    expect((await generateListingImage("worker", ID, "owner-1")).ok).toBe(true);
+    const calls = (fetch as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls;
+    expect(JSON.parse(String(calls.at(-1)![1].body)).prompt).toContain("one adult Central Asian woman");
+    tables.value = {};
+    listing.value = { ...listing.value!, gender: "male" };
+    expect((await generateListingImage("vacancy", ID, "owner-1")).ok).toBe(true);
+    expect(JSON.parse(String(calls.at(-1)![1].body)).prompt).toContain("one adult Central Asian man employee");
   });
 
   it("yaratilgan rasm tekshiruvdan o'tmasa — saqlanmaydi, failed", async () => {
@@ -161,5 +178,39 @@ describe("joylashdan oldin — qoralama rasm (generateDraftImage / attachDraftIm
     updates.length = 0;
     expect(await attachDraftImage("worker", DRAFT, ID, "owner-1")).toBe(false);
     expect(updates).toHaveLength(0);
+  });
+});
+
+describe("o'z rasmini yuklash (uploadDraftImage)", () => {
+  const DRAFT = "33333333-3333-4333-8333-333333333333";
+  beforeEach(() => {
+    vi.clearAllMocks();
+    updates.length = 0;
+    env.value = { OPENAI_API_KEY: "sk-test", SUPABASE_SERVICE_ROLE_KEY: "srv" };
+    verdict.value = "allow";
+    reencoded.value = Buffer.from("clean-jpeg");
+    // qoralama: mavjud e'lon emas, boshqa odamniki emas
+    tables.value = { listing_images: null, worker_profiles: null };
+  });
+
+  it("tozalangan JPEG saqlanadi va qoralama «ready» (AI'ga pul ketmaydi)", async () => {
+    const res = await uploadDraftImage("worker", DRAFT, "owner-1", Buffer.from("raw"), "image/jpeg");
+    expect(res.ok).toBe(true);
+    expect(upload).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^worker/${DRAFT}-\\d+-own\\.jpg$`)), Buffer.from("clean-jpeg"), expect.objectContaining({ contentType: "image/jpeg" }));
+    expect(updates.at(-1)).toMatchObject({ entity: "worker", entity_id: DRAFT, owner_profile_id: "owner-1", status: "ready", model: "upload" });
+    expect(rpc).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("rasm emas / tekshiruvdan o'tmadi / begona qoralama — saqlanmaydi", async () => {
+    reencoded.value = null;
+    expect(await uploadDraftImage("worker", DRAFT, "owner-1", Buffer.from("x"), "image/jpeg")).toEqual({ ok: false, error: "bad_image" });
+    reencoded.value = Buffer.from("clean-jpeg");
+    verdict.value = "review";
+    expect(await uploadDraftImage("worker", DRAFT, "owner-1", Buffer.from("x"), "image/jpeg")).toEqual({ ok: false, error: "upload_moderation" });
+    verdict.value = "allow";
+    tables.value = { listing_images: { owner_profile_id: "someone-else" }, worker_profiles: null };
+    expect(await uploadDraftImage("worker", DRAFT, "owner-1", Buffer.from("x"), "image/jpeg")).toEqual({ ok: false, error: "forbidden" });
+    expect(upload).not.toHaveBeenCalled();
   });
 });

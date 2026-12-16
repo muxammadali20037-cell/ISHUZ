@@ -34,7 +34,7 @@ test.afterEach(async () => {
   await sql("update public.app_settings set value = '300'::jsonb where key = 'profession_images_backfill_daily'");
   await sql("delete from public.admin_users where profile_id = $1", [USERS.workerB]);
   await cleanup();
-  await sql("update public.profiles set first_name = 'Botir', last_name = 'Boboyev' where id = $1", [USERS.workerB]);
+  await sql("update public.profiles set first_name = 'Botir', last_name = 'Boboyev', gender = null where id = $1", [USERS.workerB]);
 });
 
 /** kirgan ish izlovchi: chatda "oshpaz" e'loni — tayyor kartagacha */
@@ -108,7 +108,8 @@ test("kasb rasmi yo'q: «Rasm yaratish» — kasb rasmini yaratadi (keyingilarga
   const [pi] = await sql<{ status: string; image_url: string; prompt: string }>("select status, image_url, prompt from public.profession_images where node_id = $1", [node]);
   expect(pi).toMatchObject({ status: "ready", image_url: made.url });
   expect(pi!.prompt).toMatch(/Job: Cook|Job: Chef|Job: Oshpaz/);
-  expect(pi!.prompt).toContain("No portrait");
+  // umumiy rasm — har kim oladi: odamsiz (2026-12-16)
+  expect(pi!.prompt).toContain("No people at all");
   // keyingi odam (shu odamning keyingi e'loni ham) — xarajatsiz o'sha rasm
   expect(await (await api({ entity: "vacancy", draft: d2, professionId: node, preset: true })).json()).toEqual({ ok: true, url: made.url });
   // "Boshqa rasm" — faqat shu e'longa (e'lon rasmlari bucket'i), kasb rasmi o'zgarmaydi
@@ -123,6 +124,63 @@ test("kasb rasmi yo'q: «Rasm yaratish» — kasb rasmini yaratadi (keyingilarga
   // boshqa odam birovning qoralamasiga kasb rasmini qo'ya olmaydi
   await loginAs(context, USERS.workerA);
   expect((await api({ entity: "vacancy", draft: d2, professionId: node, preset: true })).status()).toBe(403);
+});
+
+test("«O'z rasmingizni yuklash» — «Rasm yaratish» oldida; yuklangan surat tozalanadi va e'lon shu rasm bilan joylanadi", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await loginAs(context, USERS.workerB);
+  await asMode(context, "worker");
+  await context.clearCookies({ name: "ib_place" });
+  const preview = await workerPostToPreview(page);
+
+  const image = preview.locator("[data-listing-image]");
+  await expect(image).toHaveAttribute("data-listing-image", "ask");
+  const upload = image.locator("[data-listing-image-upload]");
+  await expect(upload).toHaveText("O'z rasmingizni yuklash");
+  // ega: "rasm yaratish oldiga" — yuklash tugmasi yuqorida
+  const [up, create] = [await upload.boundingBox(), await image.locator("[data-listing-image-create]").boundingBox()];
+  expect(up!.y).toBeLessThan(create!.y);
+
+  await image.locator("[data-listing-image-file]").setInputFiles("public/icons/icon-192.png");
+  await expect(image).toHaveAttribute("data-listing-image", "ready", { timeout: 30_000 });
+  const src = await image.locator("[data-listing-image-preview]").getAttribute("src");
+  expect(src).toMatch(/\/listing-images\/worker\/[0-9a-f-]{36}-\d+-own\.jpg$/);
+  await expect(image.locator("[data-listing-image-own]")).toHaveText("Bu — siz yuklagan rasm.");
+  // AI xarajati yo'q
+  expect(await sql("select 1 from public.rate_limits where key like 'listing_images:%'")).toHaveLength(0);
+
+  await preview.locator("[data-post-publish]").click();
+  await expect(page.locator("[data-guided-ai='post-done']")).toContainText("Tabriklaymiz! E'loningiz joylandi", { timeout: 30_000 });
+  const [img] = await sql<{ image_url: string; status: string; model: string }>(
+    `select li.image_url, li.status, li.model from public.listing_images li
+       join public.worker_profiles w on w.id = li.entity_id where li.entity = 'worker' and w.profile_id = $1`,
+    [USERS.workerB],
+  );
+  expect(img).toEqual({ image_url: src, status: "ready", model: "upload" });
+});
+
+test("AI rasmidagi odam — egasining jinsida: tanlagani (ayol), tanlamasa profildagisi (erkak); yuklashda rasm emas — rad", async ({ page, context }) => {
+  await sql("update public.profiles set gender = 'male' where id = $1", [USERS.workerB]);
+  await loginAs(context, USERS.workerB);
+  const origin = new URL(stack.app).origin;
+  const api = (body: Record<string, unknown>) => page.request.post("/api/listing-image", { data: body, headers: { origin } });
+  const prompt = async (draft: string) => (await sql<{ prompt: string }>("select prompt from public.listing_images where entity_id = $1", [draft]))[0]!.prompt;
+  const [d1, d2, d3] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+
+  expect((await (await api({ entity: "worker", draft: d1, professionId: node, title: "Oshpaz", unique: true, gender: "female" })).json()).ok).toBe(true);
+  expect(await prompt(d1)).toContain("one adult Central Asian woman");
+  expect((await (await api({ entity: "worker", draft: d2, professionId: node, title: "Oshpaz", unique: true })).json()).ok).toBe(true);
+  expect(await prompt(d2)).toContain("one adult Central Asian man");
+
+  // yuklash: rasm emas (SVG) — rad; boshqa saytdan — rad
+  const fake = { name: "x.svg", mimeType: "image/svg+xml", buffer: Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>") };
+  expect((await page.request.post("/api/listing-image/upload", { multipart: { entity: "worker", draft: d3, file: fake }, headers: { origin } })).status()).toBe(415);
+  const png = { name: "a.png", mimeType: "image/png", buffer: Buffer.from(await (await page.request.get("/icons/icon-192.png")).body()) };
+  expect((await page.request.post("/api/listing-image/upload", { multipart: { entity: "worker", draft: d3, file: png }, headers: { origin: "https://evil.example" } })).status()).toBe(403);
+  // soxta PNG (turi PNG, ichi boshqa) — qayta kodlashda rad
+  const liar = { name: "b.png", mimeType: "image/png", buffer: Buffer.from("not really a png at all") };
+  expect(await (await page.request.post("/api/listing-image/upload", { multipart: { entity: "worker", draft: d3, file: liar }, headers: { origin } })).json()).toEqual({ ok: false, error: "bad_image" });
+  expect(await sql("select 1 from public.listing_images where entity_id = $1", [d3])).toHaveLength(0);
 });
 
 test("admin: ommabop kasblarga oldindan yaratish va yoqmaganini almashtirish — audit bilan", async ({ page, context }) => {

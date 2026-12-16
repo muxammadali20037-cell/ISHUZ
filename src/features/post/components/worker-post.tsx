@@ -847,7 +847,7 @@ export function WorkerPost({
           {/* oxirgi qism (avval alohida "Tekshirish" qadami edi): e'lon rasmi, kanal va raqam eslatmalari, kirish */}
           {imageEnabled && viewer.loggedIn ? (
             // e'lon rasmi — joylashdan OLDIN (ega, 2026-11-22: "ma'qul kelsa joylash kerak")
-            <ListingImageDraft entity="worker" professionId={draft.profession?.id ?? null} title={professionName} value={draft.image ?? null} onChange={(image) => update({ image })} />
+            <ListingImageDraft entity="worker" professionId={draft.profession?.id ?? null} title={professionName} gender={draft.gender ?? null} value={draft.image ?? null} onChange={(image) => update({ image })} />
           ) : (
             <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
               <ProfessionImage

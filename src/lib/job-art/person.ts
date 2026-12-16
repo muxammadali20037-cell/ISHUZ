@@ -23,6 +23,7 @@ export type Archetype =
   | "electrician"
   | "plumber"
   | "mechanic"
+  | "technician"
   | "factory"
   | "miner"
   | "warehouse"
@@ -90,6 +91,8 @@ const OUTFITS: Record<Archetype, Outfit> = {
   electrician: { top: "#2563EB", collar: "shirt", hat: "hardhat", hatColor: "#F8FAFC", pocket: true },
   plumber: { top: "#CBD5E1", collar: "round", bib: "#1D4ED8", hat: "beanie", hatColor: "#1E3A8A" },
   mechanic: { top: "#475569", collar: "zip", badge: true },
+  // orgtexnika, kompyuter, telefon, maishiy texnika ustasi (2026-12-16 — avval "avtomexanik" bo'lib qolardi)
+  technician: { top: "#1E40AF", collar: "polo", badge: true, pocket: true },
   factory: { top: "#1E40AF", collar: "zip", hat: "cap", hatColor: "#1E3A8A", glasses: true },
   miner: { top: "#374151", collar: "zip", vest: { color: "#EA580C", reflective: true }, hat: "minerhat", hatColor: "#FACC15" },
   warehouse: { top: "#64748B", collar: "round", vest: { color: "#EAB308", reflective: true }, hat: "cap", hatColor: "#334155" },

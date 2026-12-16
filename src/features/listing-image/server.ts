@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { logAiUsage } from "@/lib/ai/usage";
 import { checkGeneratedImage } from "@/features/moderation/service";
 import { buildListingImagePrompt } from "./prompt";
+import { IMAGE_MAX_BYTES, reencodeImage } from "@/lib/security/image-reencode";
 import { isProviderOutage, openAiImage, openAiImageConfig } from "@/lib/ai/openai-image";
 
 export { isProviderOutage };
@@ -63,6 +64,17 @@ interface ListingForImage {
   categorySlug: string | null;
   /** usta e'loni: xizmat kategoriyasi (sahna uchun) */
   masterCategory?: string | null;
+  /** rasmdagi odam: ishchi/usta — egasining jinsi, vakansiya — talab qilingan jins */
+  gender: Gender | null;
+}
+
+export type Gender = "male" | "female";
+const asGender = (g: unknown): Gender | null => (g === "male" || g === "female" ? g : null);
+
+/** E'lon egasining jinsi (profil) — ishchi va usta rasmi uchun ("erkak bo'lsa erkak, ayol bo'lsa ayol") */
+async function profileGender(profileId: string): Promise<Gender | null> {
+  const { data } = await createAdminClient().from("profiles").select("gender").eq("id", profileId).maybeSingle();
+  return asGender(data?.gender);
 }
 
 /** Rasm uchun e'londan faqat kerakli maydonlar: kasb nomlari (ingliz, rus, o'zbek), sarlavha, kategoriya, egasi */
@@ -71,18 +83,18 @@ async function loadListing(entity: ListingEntity, id: string): Promise<ListingFo
   if (entity === "vacancy") {
     const { data } = await db
       .from("vacancies")
-      .select("owner_profile_id, title, category:categories(slug), profession:profession_nodes(name_en, name_ru, name_uz)")
+      .select("owner_profile_id, title, gender, category:categories(slug), profession:profession_nodes(name_en, name_ru, name_uz)")
       .eq("id", id)
       .maybeSingle();
     if (!data?.owner_profile_id) return null;
     const p = one(data.profession);
-    return { owner: data.owner_profile_id, names: [p?.name_en ?? null, data.title, p?.name_ru ?? null, p?.name_uz ?? null], categorySlug: one(data.category)?.slug ?? null };
+    return { owner: data.owner_profile_id, names: [p?.name_en ?? null, data.title, p?.name_ru ?? null, p?.name_uz ?? null], categorySlug: one(data.category)?.slug ?? null, gender: asGender(data.gender) };
   }
   if (entity === "master") {
     const { data } = await db.from("master_listings").select("owner_profile_id, title, category:master_categories(slug, name_en)").eq("id", id).maybeSingle();
     if (!data?.owner_profile_id) return null;
     const c = one(data.category);
-    return { owner: data.owner_profile_id, names: [c?.name_en ?? null, data.title], categorySlug: null, masterCategory: c?.slug ?? null };
+    return { owner: data.owner_profile_id, names: [c?.name_en ?? null, data.title], categorySlug: null, masterCategory: c?.slug ?? null, gender: await profileGender(data.owner_profile_id) };
   }
   const { data } = await db
     .from("worker_profiles")
@@ -91,7 +103,7 @@ async function loadListing(entity: ListingEntity, id: string): Promise<ListingFo
     .maybeSingle();
   if (!data?.profile_id) return null;
   const p = one(data.profession);
-  return { owner: data.profile_id, names: [p?.name_en ?? null, data.custom_profession, p?.name_ru ?? null, p?.name_uz ?? null, data.headline], categorySlug: null };
+  return { owner: data.profile_id, names: [p?.name_en ?? null, data.custom_profession, p?.name_ru ?? null, p?.name_uz ?? null, data.headline], categorySlug: null, gender: await profileGender(data.profile_id) };
 }
 
 export type ListingImageResult = { ok: true; url: string } | { ok: false; error: string };
@@ -144,7 +156,7 @@ export async function generateListingImage(entity: ListingEntity, id: string, us
   const listing = await loadListing(entity, id);
   if (!listing) return { ok: false, error: "not_found" };
   if (listing.owner !== userId) return { ok: false, error: "forbidden" };
-  const prompt = buildListingImagePrompt({ kind: entity, names: listing.names, categorySlug: listing.categorySlug, masterCategory: listing.masterCategory ?? null });
+  const prompt = buildListingImagePrompt({ kind: entity, names: listing.names, categorySlug: listing.categorySlug, masterCategory: listing.masterCategory ?? null, gender: listing.gender });
   return produce(entity, id, userId, prompt, cfg);
 }
 
@@ -183,7 +195,7 @@ export async function generateDraftImage(
   entity: ListingEntity,
   draftId: string,
   userId: string,
-  input: { professionId: string | null; title: string | null; masterCategory?: string | null },
+  input: { professionId: string | null; title: string | null; masterCategory?: string | null; gender?: Gender | null },
 ): Promise<ListingImageResult> {
   const cfg = listingImageConfig();
   if (!cfg) return { ok: false, error: "not_configured" };
@@ -191,8 +203,52 @@ export async function generateDraftImage(
   // usta e'loni: kasb daraxti yo'q — kategoriya (sahna) va sarlavha (xizmatlar)
   const { names, categorySlug } = entity === "master" ? { names: [input.title], categorySlug: null } : await draftNames(input.professionId, input.title);
   if (!names.some((n) => n && n.trim())) return { ok: false, error: "invalid" };
-  const prompt = buildListingImagePrompt({ kind: entity, names, categorySlug, masterCategory: input.masterCategory ?? null });
+  // jins: formada tanlangani (ishchi — o'zi, vakansiya — talab); ishchi/usta tanlamagan bo'lsa — profildagi jinsi
+  const gender = input.gender ?? (entity === "vacancy" ? null : await profileGender(userId));
+  const prompt = buildListingImagePrompt({ kind: entity, names, categorySlug, masterCategory: input.masterCategory ?? null, gender });
   return produce(entity, draftId, userId, prompt, cfg);
+}
+
+/**
+ * «O'z rasmingizni yuklash» (ega, 2026-12-16): AI o'rniga egasining o'z surati — qoralamaga, joylanganda `attachDraftImage`
+ * e'longa o'tkazadi (AI rasmi bilan bir xil yo'l). Xavfsizlik: faqat o'z qoralamasi; baytlar turi bilan mos (magic bytes),
+ * qayta kodlanadi — EXIF/joylashuv olib tashlanadi, 1600 px gacha, JPEG (Telegram kanal posti ham ochadi); AI rasm
+ * tekshiruvi (yalang'ochlik, ekstremizm, reklama…) — o'tmasa saqlanmaydi. AI pul ketmaydi; chegara — so'rovda (IP/foydalanuvchi).
+ */
+export async function uploadDraftImage(entity: ListingEntity, draftId: string, userId: string, bytes: Buffer, mime: string): Promise<ListingImageResult> {
+  if (!listingImageEnabled()) return { ok: false, error: "not_configured" };
+  if (bytes.length > IMAGE_MAX_BYTES) return { ok: false, error: "too_large" };
+  if (!(await draftAllowed(entity, draftId, userId))) return { ok: false, error: "forbidden" };
+  const jpeg = await reencodeImage(bytes, mime, { maxSide: 1600, quality: 84, format: "jpeg" });
+  if (!jpeg) return { ok: false, error: "bad_image" };
+  let verdict: Awaited<ReturnType<typeof checkGeneratedImage>>;
+  try {
+    verdict = await checkGeneratedImage({ mimeType: "image/jpeg", data: jpeg.toString("base64") });
+  } catch (e) {
+    console.error("[listing-image] upload check", e instanceof Error ? e.message.slice(0, 160) : "error");
+    return { ok: false, error: "unavailable" };
+  }
+  if (verdict === "reject" || verdict === "review") return { ok: false, error: "upload_moderation" };
+  const admin = createAdminClient();
+  const path = `${entity}/${draftId}-${Date.now()}-own.jpg`;
+  const up = await admin.storage.from(BUCKET).upload(path, jpeg, { contentType: "image/jpeg", upsert: false, cacheControl: "31536000" });
+  if (up.error) {
+    console.error("[listing-image] upload storage", up.error.message.slice(0, 160));
+    return { ok: false, error: "unavailable" };
+  }
+  const url = admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  const now = new Date().toISOString();
+  const { error } = await admin
+    .from("listing_images")
+    .upsert(
+      { entity, entity_id: draftId, owner_profile_id: userId, status: "ready", image_url: url, storage_path: path, prompt: "upload", model: "upload", attempts: 0, last_error: null, updated_at: now },
+      { onConflict: "entity,entity_id" },
+    );
+  if (error) {
+    console.error("[listing-image] upload row", error.message.slice(0, 160));
+    return { ok: false, error: "unavailable" };
+  }
+  return { ok: true, url };
 }
 
 /**
