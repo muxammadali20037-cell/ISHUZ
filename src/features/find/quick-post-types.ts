@@ -54,7 +54,8 @@ export interface PostAnswers {
   lastName: string;
   regionId: string;
   districtId: string | null;
-  experience: PostExperience;
+  /** ixtiyoriy (2026-12-16) — aytilmagan bo'lsa null */
+  experience: PostExperience | null;
   /**
    * E'londagi raqam — har doim oynada qo'lda yoziladi, majburiy (ega, 2026-11-17: "profildagi nomer emas — xohlasa boshqa
    * nomer, lekin qo'lda yozilsin"). Mehmon uchun kirish sahifasiga ham shu raqam o'tkaziladi.

@@ -21,14 +21,19 @@ export interface SimpleWorkerChoice {
   professionNodeId: string | null;
   customText: string | null;
   headline: string | null;
-  experience: SimpleExperience;
+  /** null — aytilmagan: mavjud daraja qoladi, yo'q bo'lsa — "none" (bazadagi sukut) */
+  experience: SimpleExperience | null;
   schedule: Enums<"work_schedule"> | null;
   remoteOk: boolean;
 }
 
 export function keptWorkerFields(existing: ExistingWorker | null, v: SimpleWorkerChoice) {
-  const experience_level =
-    existing?.experience_level && levelToExperience(existing.experience_level) === v.experience ? existing.experience_level : experienceToLevel(v.experience);
+  const experience_level: Enums<"experience_level"> =
+    v.experience === null
+      ? (existing?.experience_level ?? "none")
+      : existing?.experience_level && levelToExperience(existing.experience_level) === v.experience
+        ? existing.experience_level
+        : experienceToLevel(v.experience);
   const sameProfession =
     !!existing && ((!!v.professionNodeId && existing.profession_node_id === v.professionNodeId) || (!!v.customText && existing.custom_profession === v.customText));
   const headline = sameProfession && existing!.headline?.trim() ? existing!.headline : v.headline;

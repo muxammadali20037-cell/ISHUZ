@@ -55,7 +55,8 @@ const answersSchema = z.object({
   lastName: z.string().trim().max(60),
   regionId: z.uuid(),
   districtId: z.uuid().nullable(),
-  experience: z.enum(["none", "lt1", "1_3", "3plus"]),
+  // ixtiyoriy (2026-12-16: chatdagi e'londa faqat kasb, viloyat, telefon majburiy)
+  experience: z.enum(["none", "lt1", "1_3", "3plus"]).nullable().default(null),
   // e'londagi raqam: oynada qo'lda yoziladi, majburiy; ikkinchisi ixtiyoriy (bir xil bo'lsa — saqlanmaydi)
   phone: phoneSchema,
   phone2: phoneSchema.nullable(),

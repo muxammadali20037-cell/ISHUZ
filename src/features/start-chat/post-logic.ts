@@ -5,7 +5,7 @@ import type { PostAnswers, PostChoice, PostExperience, PostForm } from "@/featur
 import { WORKER_EXTRA_KEYS, parseWorkerAge, pickWorkerExtras, type WorkerExtraKey, type WorkerExtras, type WorkerGender } from "@/features/post/requirements";
 
 /**
- * Chatning o'zida ishchi e'loni (master prompt, 3-bosqich; ega, 2026-11-21: "kasb, viloyat, ism, tajriba — tajriba bormi
+ * Chatning o'zida ishchi e'loni (2026-12-16 dan majburiy — faqat kasb, viloyat, telefon; pastdagi nextPostAsk). Avval (master prompt, 3-bosqich; ega, 2026-11-21: "kasb, viloyat, ism, tajriba — tajriba bormi
  * degan joyiga yozsin"). Savollar bittadan: kasb (yoziladi; guruh bo'lsa — "aynan qaysi biri?" tugmalari) → viloyat
  * (tugmalar) → ism (yoziladi; hisobda bo'lsa so'ralmaydi) → tajriba (yoziladi yoki tugma) → izoh (ixtiyoriy, tayyor
  * variantlar yoki o'z so'zi bilan — 2026-11-22) → telefon (yoziladi, majburiy —
@@ -82,30 +82,41 @@ export function postDraftFromForm(form: PostForm): PostDraft {
   };
 }
 
-/** Keyingi savol yoki null — e'lon tayyor (karta ko'rsatiladi) */
+/**
+ * Keyingi MAJBURIY savol yoki null — e'lon tayyor (karta ko'rsatiladi). 2026-12-16 (ega: "e'lon berish qiyin — qisqartirish,
+ * soddalashtirish"; tanlovi: «3 qadam, telefon 100% so'ralsin»): kasb → viloyat → telefon (ism — faqat hisobda bo'lmasa).
+ * Kasbga xos savollar, jinsi, yoshi, tajriba, izoh — ixtiyoriy: kartadagi «Qo'shimcha» (optionalPostAsks).
+ */
 export function nextPostAsk(d: PostDraft): Exclude<PostAsk, "post_which"> | null {
   if (!d.profession) return "post_profession";
-  // kasbga xos savol — kasbdan keyin darhol (gapda aytilgan bo'lsa — o'tkaziladi)
-  for (const k of d.profession.extraKeys ?? []) if (!d.extras[k]) return `post_${k}`;
   if (!d.regionId) return "post_region";
   if (d.firstName.trim().length < 2) return "post_name";
-  if (!d.gender) return "post_gender";
-  if (!d.age) return "post_age";
-  if (!d.experience) return "post_experience";
-  if (d.notes === null) return "post_note";
   if (!d.phone) return "post_phone";
   return null;
 }
 
+/** E'lon kartasidagi «Qo'shimcha (ixtiyoriy)»: hali javob berilmaganlari — kasbga xoslari avval */
+export function optionalPostAsks(d: PostDraft): PostAsk[] {
+  if (!d.profession) return [];
+  return [
+    ...(d.profession.extraKeys ?? []).filter((k) => !d.extras[k]).map((k) => `post_${k}` as const),
+    ...(d.experience ? [] : (["post_experience"] as const)),
+    ...(d.gender ? [] : (["post_gender"] as const)),
+    ...(d.age ? [] : (["post_age"] as const)),
+    ...(d.notes?.length ? [] : (["post_note"] as const)),
+  ];
+}
+
 /** Tayyor e'lon javoblari (server tekshiradi va joylaydi); to'liq bo'lmasa — null */
 export function postAnswers(d: PostDraft): PostAnswers | null {
-  if (nextPostAsk(d) || !d.profession || !d.regionId || !d.experience || !d.phone) return null;
+  if (nextPostAsk(d) || !d.profession || !d.regionId || !d.phone) return null;
   return {
     professionId: d.profession.id,
     firstName: d.firstName.trim().slice(0, 60),
     lastName: d.lastName.trim().slice(0, 60),
     regionId: d.regionId,
     districtId: d.districtId,
+    // ixtiyoriy (aytilmagan bo'lsa — e'londa tajriba haqida gap yo'q)
     experience: d.experience,
     phone: d.phone,
     phone2: null,

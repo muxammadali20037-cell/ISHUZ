@@ -86,11 +86,9 @@ test("ish izlovchi: «O'zim haqimda e'lon berish» — kasb va viloyat bilan, ke
   await place.locator("[data-guided-place='samarkand']").click();
   await blurComposer(page);
   await page.locator("[data-guided-post-link='worker'], [data-quick-post='worker']").last().click();
-  // buxgalter — kasbga xos savol: qaysi dasturlarni biladi (ega, 2026-11-24)
-  const soft = page.locator("[data-guided-ai='post-fin_soft']");
-  await expect(soft).toContainText("Qaysi dasturlarni bilasiz?");
-  await soft.locator("[data-post-wx-fin_soft='both']").click();
+  // kasb va viloyat qidiruvdan — so'ralmaydi; mehmonning ismi (2026-12-16: kasbga xos savollar — kartada, ixtiyoriy)
   await expect(page.locator("[data-guided-ai='post-name']")).toBeVisible();
+  await expect(page.locator("[data-guided-ai='post-fin_soft']")).toHaveCount(0);
 });
 
 test("ish beruvchi: «Ishchi qidiryapman» → … → «Vakansiya joylash» — kasb bilan yordamchiga", async ({ page, context }) => {

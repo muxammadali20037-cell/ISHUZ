@@ -170,10 +170,11 @@ test("kasb aytilmasa — kasb so'raladi (yoziladi), keyin hudud; e'lon berish ni
   await send(page, "O'zim haqimda e'lon bermoqchiman");
   await settled(page);
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-profession");
-  // kasb aytilgan bo'lsa — kasb so'ralmaydi; keyingisi — oshpazga xos savol (ega, 2026-11-24)
+  // kasb aytilgan bo'lsa — kasb so'ralmaydi; keyingisi — majburiy savol (2026-12-16: kasbga xos savol — kartada, ixtiyoriy;
+  // viloyat qidiruvdan olingan bo'lsa — darhol telefon)
   await send(page, "Men oshpazman, o'zim haqimda e'lon bermoqchiman");
   await settled(page);
-  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-venue");
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", /^post-(region|phone)$/);
 });
 
 test("o'zini tanishtirgan uzun gap (ism, sana, qayerda ishlagani, nima qilgani) — kasb tushuniladi, «tushunmadim» yo'q", async ({ page, context }) => {
