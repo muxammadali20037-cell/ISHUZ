@@ -2566,13 +2566,15 @@
   },
   "voice": {
     "start": "Ovoz bilan aytish",
-    "stop": "To'xtatish va yuborish",
+    "stop": "To'xtatish",
     "busy": "Tushunilmoqda…",
-    "listening": "Gapiring… {time} — tugatgach ■ ni bosing",
     "denied": "Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida mikrofonga ruxsat bering.",
     "empty": "Ovoz eshitilmadi. Yana bir bor aniqroq gapiring.",
     "failed": "Ovozni matnga aylantirib bo'lmadi. Qayta urinib ko'ring yoki yozing.",
     "limited": "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring yoki yozing.",
-    "short": "Juda qisqa. Mikrofonni bosing, gapiring, so'ng yana bosing."
+    "short": "Juda qisqa. Mikrofonni bosing, gapiring, so'ng yana bosing.",
+    "send": "Yuborish",
+    "cancel": "Bekor qilish",
+    "speak": "Gapiring…"
   }
 }

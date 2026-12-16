@@ -10,7 +10,8 @@ import type { AppMode } from "@/features/mode/mode";
 import type { QuickCounts } from "../quick-counts";
 import { ChatIntro } from "./chat-intro";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
-import { VoiceButton, voiceClock, type VoiceState } from "@/features/voice/voice-button";
+import { DictationPanel, MicButton } from "@/features/voice/voice-button";
+import { useDictation } from "@/features/voice/use-dictation";
 
 const noopSubscribe = () => () => {};
 
@@ -66,17 +67,12 @@ export function HomeStart({
 }) {
   const { t } = useT();
   const [q, setQ] = useState("");
-  /** ovoz bilan yozish (2026-12-16): aytilgan gap matnga aylanib o'zi qidiriladi / e'lon berishga yo'naltiriladi */
-  const [voice, setVoice] = useState<{ state: VoiceState; seconds: number }>({ state: "idle", seconds: 0 });
+  /** ovoz bilan aytish (2026-12-16): so'zlar shu zahoti ko'rinadi; ↑ — o'zi qidiriladi / e'lon berishga yo'naltiriladi */
+  const dictation = useDictation({ onAutoStop: (v) => setQ(v.slice(0, 120)) });
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const jobs = mode === "jobs";
   const chosen = places.find((p) => p.value === initialPlace) ?? places[0];
-  const hint =
-    voice.state === "recording"
-      ? t("easy.voice.listening", { time: voiceClock(voice.seconds) })
-      : voice.state === "busy"
-        ? t("easy.voice.busy")
-        : t(jobs ? "easy.guided.home.ai_placeholder_jobs" : "easy.guided.home.ai_placeholder_workers");
+  const hint = t(jobs ? "easy.guided.home.ai_placeholder_jobs" : "easy.guided.home.ai_placeholder_workers");
   const seekSelected = role === "worker";
   const hireSelected = role === "employer";
   const postFor = act.postFor ?? (() => act.post());
@@ -159,7 +155,21 @@ export function HomeStart({
           ko'rsatma tor telefonda kesilmaydi — ikkinchi qatorga o'tadi: ko'rinadigan matn maydon ostidagi qatlam (balandlik
           shunga qarab), maydonning o'z placeholder'i shaffof — ekran o'qigich uchun
         */}
-        <div className="relative flex items-stretch rounded-2xl border border-border bg-card shadow-sm transition-colors focus-within:border-primary" data-home-field>
+        {dictation.phase !== "idle" ? (
+          <DictationPanel
+            dictation={dictation}
+            attr="home"
+            onStop={(v) => setQ(v.slice(0, 120))}
+            onSend={(v) => {
+              setQ(v.slice(0, 120));
+              if (chosen) act.find(v, chosen);
+            }}
+          />
+        ) : null}
+        <div
+          className={cn("relative flex items-stretch rounded-2xl border border-border bg-card shadow-sm transition-colors focus-within:border-primary", dictation.phase !== "idle" && "hidden")}
+          data-home-field
+        >
           <div className="relative min-w-0 flex-1">
             <span aria-hidden className={cn("pointer-events-none block min-h-14 py-4 pl-4 pr-2 text-base leading-6 text-muted-foreground", q && "invisible")} data-home-hint>
               {hint}
@@ -179,17 +189,7 @@ export function HomeStart({
             />
           </div>
           <div className="flex items-center gap-1 p-1.5">
-            {!q.trim() ? (
-              <VoiceButton
-                attr="home"
-                disabled={act.pending}
-                onState={(state, seconds) => setVoice({ state, seconds })}
-                onText={(text) => {
-                  setQ(text);
-                  if (chosen) act.find(text, chosen);
-                }}
-              />
-            ) : null}
+            {!q.trim() ? <MicButton dictation={dictation} attr="home" disabled={act.pending} /> : null}
             <button
               type="submit"
               disabled={act.pending}

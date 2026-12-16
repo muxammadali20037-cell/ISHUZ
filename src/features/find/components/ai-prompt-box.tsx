@@ -6,7 +6,8 @@ import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { MESSAGE_MAX_CHARS } from "@/features/assistant/types";
 import type { FinderMode } from "../ai-chat-model";
-import { VoiceButton, voiceClock, type VoiceState } from "@/features/voice/voice-button";
+import { DictationPanel, MicButton } from "@/features/voice/voice-button";
+import { useDictation } from "@/features/voice/use-dictation";
 
 const noopSubscribe = () => () => {};
 
@@ -57,8 +58,8 @@ export function AiPromptBox({
 }) {
   const { t } = useT();
   const [text, setText] = useState("");
-  /** ovoz bilan yozish holati — maydon ko'rsatmasi "Gapiring… 0:05" / "Tushunilmoqda…" bo'ladi */
-  const [voice, setVoice] = useState<{ state: VoiceState; seconds: number }>({ state: "idle", seconds: 0 });
+  /** ovoz bilan aytish — gapirayotganda so'zlar shu zahoti ko'rinadi (DictationPanel) */
+  const dictation = useDictation({ onAutoStop: (v) => setText(v.slice(0, MESSAGE_MAX_CHARS)) });
   const ownRef = useRef<HTMLTextAreaElement>(null);
   const ref = inputRef ?? ownRef;
   // sahifa skriptlari yuklandi (testlar va sekin telefon: shundan keyin yozish maydoni ishlaydi)
@@ -125,7 +126,24 @@ export function AiPromptBox({
       data-hydrated={hydrated && ready ? "" : undefined}
     >
       {/* ega (2026-12-12, namuna): mayin — oq yumaloq qobiq, yumshoq soya; yuborish — ko'k doira, qog'oz samolyot */}
-      <div className="flex items-end gap-1.5 rounded-2xl bg-card p-1.5 shadow-md ring-1 ring-border/70 transition-shadow focus-within:ring-2 focus-within:ring-ring/40">
+      {/* gapirayotganda — so'zlar shu zahoti (✕ / to'lqin / ■ / ↑); ■ — matn maydonga, ↑ — darhol yuboriladi */}
+      {dictation.phase !== "idle" ? (
+        <DictationPanel
+          dictation={dictation}
+          attr="chat"
+          onStop={(v) => {
+            setText(v.slice(0, MESSAGE_MAX_CHARS));
+            ref.current?.focus();
+          }}
+          onSend={(v) => send(v)}
+        />
+      ) : null}
+      <div
+        className={cn(
+          "flex items-end gap-1.5 rounded-2xl bg-card p-1.5 shadow-md ring-1 ring-border/70 transition-shadow focus-within:ring-2 focus-within:ring-ring/40",
+          dictation.phase !== "idle" && "hidden",
+        )}
+      >
         <label htmlFor={id} className="sr-only">
           {t("easy.finder.label")}
         </label>
@@ -141,19 +159,13 @@ export function AiPromptBox({
           maxLength={MESSAGE_MAX_CHARS}
           enterKeyHint="send"
           inputMode={inputMode}
-          placeholder={
-            voice.state === "recording"
-              ? t("easy.voice.listening", { time: voiceClock(voice.seconds) })
-              : voice.state === "busy"
-                ? t("easy.voice.busy")
-                : (placeholder ?? (chat.mode === "workers" ? t("easy.finder.composer_placeholder_workers") : t("easy.finder.composer_placeholder_jobs")))
-          }
+          placeholder={placeholder ?? (chat.mode === "workers" ? t("easy.finder.composer_placeholder_workers") : t("easy.finder.composer_placeholder_jobs"))}
           // fokus halqasi butun yozish qutisida (focus-within) — ichidagi maydonda ikkinchi halqa chizilmaydi
           className="min-h-11 min-w-0 flex-1 resize-none overflow-hidden bg-transparent px-2.5 py-2.5 text-base leading-6 text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
         />
         {/* ovoz bilan: maydon bo'sh paytda (yozilgan matn bo'lsa — faqat "Yuborish") */}
         {empty && !chat.pending ? (
-          <VoiceButton attr="chat" onText={(v) => send(v)} onState={(state, seconds) => setVoice({ state, seconds })} disabled={!ready} />
+          <MicButton dictation={dictation} attr="chat" disabled={!ready} />
         ) : null}
         {/* har holatning o'z tugmasi (key): "To'xtatish" bosilganda o'sha tugma "Yuborish"ga aylanib qolmasin */}
         {chat.pending ? (

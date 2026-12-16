@@ -46,7 +46,13 @@ const KEYWORDS = [
   "qorovul",
 ];
 
-function prompt(locale: string): string {
+/** Kalit so'zlar (joy va kasb nomlari) — jonli tanish ham shulardan */
+export function voiceKeywords(): string[] {
+  return [...KEYWORDS];
+}
+
+/** Kontekst: sayt nima haqida; o'zbekcha qaysi yozuvda (tanlangan tilga qarab) */
+export function voicePrompt(locale: string): string {
   if (locale === "oz")
     return "Иш топдим — иш ва ишчи топиш сайти. Одамлар иш қидиради ёки эълон беради: касб, вилоят, туман, маош. Ўзбекча — кирилл ёзувида.";
   if (locale === "ru") return "Ish topdim — сайт поиска работы и работников в Узбекистане: профессия, город, район, зарплата. Узбекскую речь писать латиницей (o', g').";
@@ -76,7 +82,7 @@ export async function transcribeAudio(audio: Blob, filename: string, locale: str
     const form = new FormData();
     form.set("file", audio, filename);
     form.set("model", model);
-    form.set("prompt", prompt(locale));
+    form.set("prompt", voicePrompt(locale));
     form.set("response_format", "json");
     if (hints) {
       for (const l of VOICE_LANGUAGES) form.append("languages[]", l);

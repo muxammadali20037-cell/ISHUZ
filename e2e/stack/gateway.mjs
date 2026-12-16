@@ -239,6 +239,8 @@ function partsFromMultipart(body, contentType) {
  */
 let nextTranscript = "Chilonzordagi kafega oshpaz kerak, oyligi 5 mln";
 let lastTranscription = null;
+/** jonli tanish (Realtime, WebRTC): oxirgi qo'ng'iroq so'rovi (sessiya sozlamasi) — haqiqiy SDP javob yo'q, brauzer zaxira yo'lga o'tadi */
+let lastLiveCall = null;
 
 /** multipart/form-data dan fayl qismi (haqiqiy Storage kabi faqat fayl baytlari saqlanadi) */
 function fileFromMultipart(body, contentType) {
@@ -289,6 +291,27 @@ async function handle(req, res) {
     });
   }
   if (url.startsWith("/openai/__e2e/transcription") && req.method === "GET") return json(res, 200, lastTranscription ?? {});
+  if (url.startsWith("/openai/__e2e/live-call") && req.method === "GET") return json(res, 200, lastLiveCall ?? {});
+  if (url.startsWith("/openai/v1/realtime/calls") && req.method === "POST") {
+    if (!(req.headers.authorization || "").startsWith("Bearer ")) return json(res, 401, { error: { code: "invalid_api_key" } });
+    if (/\/hangup$/.test(url.split("?")[0])) return json(res, 200, { message: "ok" });
+    const chunks = [];
+    req.on("data", (d) => chunks.push(d));
+    req.on("end", () => {
+      const parts = partsFromMultipart(Buffer.concat(chunks), req.headers["content-type"]);
+      const field = (n) => parts.find((p) => p.name === n)?.data.toString("utf8") ?? null;
+      let session = null;
+      try {
+        session = JSON.parse(field("session") ?? "null");
+      } catch {
+        session = "invalid";
+      }
+      lastLiveCall = { session, sdpBytes: (field("sdp") ?? "").length, safety: req.headers["openai-safety-identifier"] ?? null };
+      res.writeHead(201, { "content-type": "application/sdp", location: "/v1/realtime/calls/rtc_e2e" });
+      res.end("v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=e2e\r\nt=0 0\r\n");
+    });
+    return;
+  }
   if (url.startsWith("/openai/v1/audio/transcriptions") && req.method === "POST") {
     if (!(req.headers.authorization || "").startsWith("Bearer ")) return json(res, 401, { error: { code: "invalid_api_key" } });
     const chunks = [];

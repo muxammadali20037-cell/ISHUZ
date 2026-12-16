@@ -40,7 +40,8 @@ import { parseMoney } from "../money";
 import { EMPTY_PLACE, SCHEDULES, SIMPLE_EMPLOYER_TYPES, VACANCY_EXPERIENCE, type PostViewer, type VacancyDraft } from "../types";
 import { MoneyInput, PhoneInput, bigInput } from "./inputs";
 import { Select } from "@/components/ui/select";
-import { VoiceButton, voiceClock, type VoiceState } from "@/features/voice/voice-button";
+import { DictationPanel, MicButton } from "@/features/voice/voice-button";
+import { useDictation } from "@/features/voice/use-dictation";
 import { PhonePublicNote } from "./phone-public-note";
 import { placeLabel } from "./region-picker";
 import { FieldError } from "./wizard-frame";
@@ -121,8 +122,8 @@ export function VacancyGuide({
   const [descEdited, setDescEdited] = useState(false);
   /** AI bergan matn (bo'lsa) — avtomatik matn shu asosda */
   const [aiDesc, setAiDesc] = useState("");
-  /** 1-qadam: ovoz bilan aytish (2026-12-16) — ko'rsatma "Gapiring… 0:05" / "Tushunilmoqda…" */
-  const [voice, setVoice] = useState<{ state: VoiceState; seconds: number }>({ state: "idle", seconds: 0 });
+  /** 1-qadam: ovoz bilan aytish (2026-12-16) — so'zlar shu zahoti ko'rinadi; ↑ — darhol boshlanadi */
+  const dictation = useDictation({ onAutoStop: (v) => setText(v.slice(0, 800)) });
   /** "Qayerda va qancha?" ekranida summa yozish maydoni */
   const [amount, setAmount] = useState("");
   /**
@@ -420,13 +421,7 @@ export function VacancyGuide({
             <Textarea
               value={text}
               onChange={(e) => setText(e.target.value.slice(0, 800))}
-              placeholder={
-                voice.state === "recording"
-                  ? t("easy.voice.listening", { time: voiceClock(voice.seconds) })
-                  : voice.state === "busy"
-                    ? t("easy.voice.busy")
-                    : t("easy.vguide.intro_placeholder")
-              }
+              placeholder={t("easy.vguide.intro_placeholder")}
               aria-label={t("easy.vguide.intro_hint")}
               autoFocus
               rows={3}
@@ -434,14 +429,15 @@ export function VacancyGuide({
               data-guide-sentence
             />
             {/* ovoz bilan: aytgan gapi matnga aylanib o'zi boshlanadi (ega, 2026-12-16) */}
-            {!text.trim() ? (
-              <VoiceButton
+            {!text.trim() ? <MicButton dictation={dictation} attr="guide" className="absolute bottom-3 right-3" disabled={thinking} /> : null}
+            {dictation.phase !== "idle" ? (
+              <DictationPanel
+                dictation={dictation}
                 attr="guide"
-                className="absolute bottom-3 right-3"
-                disabled={thinking}
-                onState={(state, seconds) => setVoice({ state, seconds })}
-                onText={(v) => {
-                  setText(v);
+                className="absolute inset-0 z-10"
+                onStop={(v) => setText(v.slice(0, 800))}
+                onSend={(v) => {
+                  setText(v.slice(0, 800));
                   begin(v);
                 }}
               />
