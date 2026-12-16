@@ -119,7 +119,7 @@ export function HomeStart({
             title={t("easy.guided.home.card_service_title")}
             sub={t("easy.guided.home.card_service_sub")}
             postLabel={t("easy.guided.home.card_service_post")}
-            openLabel={t("easy.guided.home.card_service_open")}
+            postShort={t("easy.guided.home.card_service_post_short")}
             disabled={act.pending}
           />
         ) : null}
@@ -286,45 +286,54 @@ function RoleCard({
 
 /**
  * «Xizmat ko'rsataman» (ega, 2026-12-16: "ustalar… ketring xizmatlari… o'zini bir martalik xizmatini taklif qiladiganlar
- * ko'p; ish beruvchilar, ishchi izlovchilar yoniga, pastiga sal kichkinaytirib, chiroyliroq"): ikki asosiy kartadan kichikroq,
- * turkuaz (xizmatlar bo'limi rangi). Asosiy tugma — o'z xizmatini joylash (bir martalik ish taklifi); yonida — xizmatlar ro'yxati
- * (mijoz usta/xizmat qidiradi). Rol o'zgarmaydi: xizmatlar ikkala rolga ham tegishli.
+ * ko'p; ish beruvchilar, ishchi izlovchilar yoniga, pastiga sal kichkinaytirib, chiroyliroq"): ikki asosiy kartadan ixcham —
+ * bitta qator (telefonda AI qidiruv maydoni birinchi ekranda qolsin), turkuaz (xizmatlar bo'limi rangi). Chap qism — xizmatlar
+ * ro'yxati (mijoz usta/xizmat qidiradi), o'ngda — o'z xizmatini joylash. Rol o'zgarmaydi: xizmatlar ikkala rolga ham tegishli.
  */
-function ServiceCard({ title, sub, postLabel, openLabel, disabled }: { title: string; sub: string; postLabel: string; openLabel: string; disabled: boolean }) {
+function ServiceCard({
+  title,
+  sub,
+  postLabel,
+  postShort,
+  disabled,
+}: {
+  title: string;
+  sub: string;
+  postLabel: string;
+  postShort: string;
+  disabled: boolean;
+}) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-role-service-line bg-role-service p-3.5 shadow-sm md:col-span-2 md:flex-row md:items-center md:gap-4" data-role-card="service">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-card text-role-service-ink shadow-sm" aria-hidden>
-          <Wrench className="size-6" strokeWidth={2} />
+    <div className="flex items-center gap-2 rounded-2xl border border-role-service-line bg-role-service p-2.5 shadow-sm md:col-span-2 md:p-3" data-role-card="service">
+      <Link
+        href="/ustalar"
+        prefetch={false}
+        aria-disabled={disabled || undefined}
+        className="press flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl pr-1"
+        data-track="masters_entry"
+        data-service-open
+      >
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-role-service-ink shadow-sm" aria-hidden>
+          <Wrench className="size-5" strokeWidth={2.2} />
         </span>
-        <span className="min-w-0">
-          <span className="block text-lg font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">{title}</span>
-          <span className="mt-0.5 block text-sm leading-snug text-muted-foreground [overflow-wrap:anywhere]">{sub}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">{title}</span>
+          <span className="mt-0.5 line-clamp-2 text-sm leading-snug text-muted-foreground">{sub}</span>
         </span>
-      </div>
-      <div className="grid shrink-0 grid-cols-[1fr_auto] gap-2">
-        <Link
-          href="/ustalar/elon"
-          prefetch={false}
-          aria-disabled={disabled || undefined}
-          className="press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-role-service-ink px-3 text-base font-bold text-primary-foreground hover:opacity-90"
-          data-track="post_start"
-          data-track-to="services"
-          data-service-post
-        >
-          <Plus className="size-5" strokeWidth={2.5} aria-hidden /> {postLabel}
-        </Link>
-        <Link
-          href="/ustalar"
-          prefetch={false}
-          aria-disabled={disabled || undefined}
-          className="press inline-flex min-h-11 items-center justify-center gap-1 rounded-xl bg-card px-3 text-base font-bold text-role-service-ink hover:bg-card/80"
-          data-track="masters_entry"
-          data-service-open
-        >
-          {openLabel} <ChevronRight className="size-5" aria-hidden />
-        </Link>
-      </div>
+        <ChevronRight className="hidden size-5 shrink-0 text-role-service-ink md:block" aria-hidden />
+      </Link>
+      <Link
+        href="/ustalar/elon"
+        prefetch={false}
+        aria-disabled={disabled || undefined}
+        className="press inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-xl bg-role-service-ink px-3 text-base font-bold text-primary-foreground hover:opacity-90"
+        data-track="post_start"
+        data-track-to="services"
+        data-service-post
+      >
+        <Plus className="size-5" strokeWidth={2.5} aria-hidden /> <span className="md:hidden">{postShort}</span>
+        <span className="hidden md:inline">{postLabel}</span>
+      </Link>
     </div>
   );
 }

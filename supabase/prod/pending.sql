@@ -26,6 +26,15 @@ insert into public.master_categories (slug, name_uz, name_ru, name_en, name_oz, 
   ('tutor',    'Repetitor va kurslar',             'Репетиторы и курсы',                'Tutors and lessons',                     'Репетитор ва курслар',             'book', 118)
 on conflict (slug) do nothing;
 
+-- Demo e'lonlar yoqilgan bazada (sinov/stend: har kategoriyada 4 ta) — yangi turlarga ham 4 tadan, holat izchil qolsin.
+-- Prod'da demo e'lonlar olib tashlangan — u yerda hech narsa qo'shilmaydi (shart: demo e'lon bor bo'lsa).
+do $$
+begin
+  if exists (select 1 from public.master_listings where is_demo) then
+    perform public.master_demo_seed();
+  end if;
+end $$;
+
 commit;
 
 -- Natija: har migratsiya bo'yicha holat (hammasi "bor" bo'lishi kerak)
