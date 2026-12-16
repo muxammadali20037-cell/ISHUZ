@@ -119,11 +119,9 @@ test("asosiy ekrandan (chat) kirish → bir gap → faqat tushunilmagani so'rala
   await expect(done).toContainText("08:30–17:30");
   await expect(done).toContainText("Ayol");
   await expect(done).toContainText("20–40 yosh");
-  // e'lon rasmi — JOYLASHDAN OLDIN (ega, 2026-11-22: "ma'qul kelsa joylash kerak"): yaratish → ko'rish → boshqasi → joylash
-  // (stendda soxta OpenAI)
+  // e'lon rasmi — JOYLASHDAN OLDIN (ega, 2026-11-22: "ma'qul kelsa joylash kerak"); 2026-12-16 dan o'zi yaratiladi
+  // ("ko'pchilik rasmsiz tashlayapti — avtomatik rasm yaratilsin"): ko'rish → boshqasi → joylash (stendda soxta OpenAI)
   const image = page.locator("[data-listing-image]");
-  await expect(image).toHaveAttribute("data-listing-image", "ask");
-  await image.locator("[data-listing-image-create]").click();
   await expect(image).toHaveAttribute("data-listing-image", "ready", { timeout: 30_000 });
   const first = await image.locator("[data-listing-image-preview]").getAttribute("src");
   await image.locator("[data-listing-image-again]").click();

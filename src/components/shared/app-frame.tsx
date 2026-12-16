@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  ViewTransition,
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
@@ -17,17 +16,14 @@ import { BottomNav, SideNav } from "./app-shell";
 import { GlobalBack } from "./global-back";
 import { CookieNotice } from "./cookie-notice";
 import { FeedbackAnchor } from "@/features/feedback/anchor";
-import { clearTabNav, isTabNav, useTabSwipe } from "./tab-motion";
+import { clearTabNav, isTabNav } from "./tab-motion";
 
 /*
- * Pastki menyu bo'limlari orasida o'tish (tab-motion.ts): kontent yon tomonga suriladi — yuqori panel va pastki menyu joyida
- * qoladi (globals.css: app-top, app-tabs). Boshqa o'tishlarda (havola, orqaga) — avvalgidek, surilmaydi.
+ * Pastki menyu bo'limlari orasida o'tish — 2026-12-16 dan animatsiyasiz (ega: "pastdagi tugmalar… o'tganda unga-bunga
+ * aylanayapti, harakatlanyapti… juda qotyapti"). Avval View Transitions bilan kontent yonga surilardi va barmoq bilan
+ * surish bo'limni almashtirardi: sekin telefonda brauzer ikki ekranni rasmga olib, server javobini kutib turardi — ekran
+ * "qotib" qolardi. Endi bosilgan bo'lim darhol belgilanadi, kontent o'rnida darhol skelet (nav-progress), keyin sahifa.
  */
-const TAB_SLIDE = {
-  "tab-forward": "tab-forward",
-  "tab-back": "tab-back",
-  default: "none",
-} as const;
 
 /** Qobiq ma'lumoti (serverda Shell tayyorlaydi): yuqori panel va pastki menyu */
 export interface FrameChrome {
@@ -93,7 +89,6 @@ export function AppFrame({
       : "",
   );
   const mainRef = useRef<HTMLElement>(null);
-  useTabSwipe(mainRef, !!chrome && !hideNav && !bare && !skeleton);
 
   useEffect(() => {
     clientNav = true;
@@ -123,13 +118,8 @@ export function AppFrame({
   // kirgan foydalanuvchi, kompyuter (lg+): chap yon menyu (2026-11); yuqori paneldagi bo'lim havolalari o'shanda yashiriladi
   // kirgan foydalanuvchi, kompyuter (lg+): ekran bo'yi to'q ko'k yon menyu, yuqori panel yo'q ("SAT MASTER" uslubi, 2026-11)
   const side = !!chrome?.top.user && !hideNav;
-  // <ViewTransition> sahifaning eng tashqi DOM tugunidan oldin turishi shart: kirish/chiqish animatsiyasi faqat shunda ishlaydi
-  // (ichkaridagi <main> atrofida — yo'q: ustidagi <div> ham yangi qo'yiladi). Panel va menyu nomlangan — ular surilmaydi.
-  // overflow-x-clip (telefon): barmoq bilan o'ngga surilganda <main> ekrandan chiqadi — kesilmasa, telefon brauzeri sahifani
-  // kengroq deb hisoblab ko'rinish maydoni o'lchamini o'zgartiradi va surilish animatsiyasi bekor bo'ladi ("Viewport size changed").
-  // clip — aylantirish konteyneri emas: yuqori panelning sticky holati buzilmaydi
+  // overflow-x-clip (telefon): keng elementlar sahifani yonga surmasin; clip — aylantirish konteyneri emas (sticky buzilmaydi)
   return (
-    <ViewTransition enter={TAB_SLIDE} exit={TAB_SLIDE} default="none">
       <div className={cn("flex min-h-dvh flex-col max-md:overflow-x-clip", side && "lg:pl-64")}>
         {chrome ? <TopBar {...chrome.top} side={side} back={!hideNav} /> : null}
         {side && chrome ? (
@@ -170,7 +160,6 @@ export function AppFrame({
           almashganda o'chib-yonmaydi; bu yerda faqat "shu sahifada chiqsin" belgisi */}
         <FeedbackAnchor />
       </div>
-    </ViewTransition>
   );
 }
 

@@ -9,6 +9,7 @@ const after = vi.hoisted(() => vi.fn((fn: () => unknown) => fn()));
 const draft = vi.hoisted(() => vi.fn());
 const preset = vi.hoisted(() => vi.fn());
 const shared = vi.hoisted(() => vi.fn());
+const masterNode = vi.hoisted(() => vi.fn(async (slug: string | null | undefined) => (slug === "computer" ? "node-computer" : null)));
 const allowRate = vi.hoisted(() => vi.fn(async () => true));
 
 vi.mock("server-only", () => ({}));
@@ -17,7 +18,7 @@ vi.mock("@/features/auth/session", () => ({ getSession: async () => session.valu
 vi.mock("@/lib/rate-limit", () => ({ allowRate }));
 vi.mock("@/lib/security/guard", () => ({ rejectUnsafeRequest: () => null }));
 vi.mock("@/features/listing-image/server", () => ({ generateListingImage: generate, generateDraftImage: draft }));
-vi.mock("@/features/listing-image/profession-draft", () => ({ presetDraftImage: preset, professionDraftImage: shared }));
+vi.mock("@/features/listing-image/profession-draft", () => ({ presetDraftImage: preset, professionDraftImage: shared, masterCategoryNode: masterNode }));
 vi.mock("@/features/telegram-channel/autopost", () => ({ refreshChannelPhoto: refresh }));
 
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -98,6 +99,17 @@ describe("POST /api/listing-image", () => {
       await post({ entity: "worker", draft: D, professionId: P, unique: true, gender: "female" });
       expect(draft).toHaveBeenCalledWith("worker", D, "u1", expect.objectContaining({ gender: "female" }));
       expect((await post({ entity: "worker", draft: D, professionId: P, unique: true, gender: "other" })).status).toBe(400);
+    });
+
+    it("xizmat e'loni — xizmat turiga eng yaqin kasbning umumiy rasmi (oldindan va yaratishda); turi bog'lanmagan — alohida rasm", async () => {
+      preset.mockResolvedValue({ ok: true, url: "https://cdn.example/pc.jpg" });
+      expect(await (await post({ entity: "master", draft: D, masterCategory: "computer", preset: true })).json()).toEqual({ ok: true, url: "https://cdn.example/pc.jpg" });
+      expect(preset).toHaveBeenCalledWith("master", D, "u1", "node-computer");
+      shared.mockResolvedValue({ ok: true, url: "https://cdn.example/pc.jpg" });
+      await post({ entity: "master", draft: D, masterCategory: "computer", title: "Printer ta'miri" });
+      expect(shared).toHaveBeenCalledWith("master", D, "u1", "node-computer");
+      draft.mockResolvedValue({ ok: true, url: "https://cdn.example/x.jpg" });
+      expect(await (await post({ entity: "master", draft: D, masterCategory: "locksmith", preset: true })).json()).toEqual({ ok: false, error: "no_preset" });
     });
 
     it("«Boshqa rasm» (unique) — kasb rasmiga tegilmaydi", async () => {

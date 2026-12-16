@@ -250,8 +250,10 @@ test("qidiruv: «konditsioner ustasi kerak», «santexnk», «сантехник
   }
 });
 
-test("usta e'loni rasmi (AI, soxta OpenAI): oxirgi oynada «Rasm yaratish» → e'lon shu rasm bilan; kartada va sahifada — ish namunalaridan alohida", async ({ page, context }) => {
+test("usta e'loni rasmi (AI, soxta OpenAI): oxirgi oynada rasm o'zi yaratiladi → e'lon shu rasm bilan; kartada va sahifada — ish namunalaridan alohida", async ({ page, context }) => {
   test.setTimeout(120_000);
+  // boshqa testlar shu foydalanuvchining kunlik rasm chegarasini (5 ta) ishlatib qo'ygan bo'lishi mumkin — bu test undan mustaqil
+  await sql("delete from public.rate_limits where key like 'listing_images:%' or key like 'listing-image%'");
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await page.setViewportSize({ width: 390, height: 844 });
@@ -267,7 +269,7 @@ test("usta e'loni rasmi (AI, soxta OpenAI): oxirgi oynada «Rasm yaratish» → 
   await w.getByLabel("Viloyat yoki shahar").selectOption({ label: "Toshkent shahri" });
   await w.locator("[data-master-wizard-next]").click();
   await expect(w).toHaveAttribute("data-step", "5");
-  await w.locator("[data-listing-image-create]").click();
+  // rasm o'zi yaratiladi (2026-12-16) — bosish shart emas
   await expect(w.locator("[data-listing-image='ready'] [data-listing-image-preview]")).toBeVisible({ timeout: 60_000 });
   await w.locator("[data-master-wizard-publish]").click();
   await page.waitForURL(/\/ustalar\/qidiruv\?k=plumber&joylandi=1$/);

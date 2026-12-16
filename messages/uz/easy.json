@@ -1995,7 +1995,7 @@
   },
   "listing_image": {
     "ask_title": "E'lon rasmi",
-    "ask_desc": "O'zingizning rasmingizni yuklang yoki AI e'loningizga mos rasm chizsin. Ma'qul kelsa — e'lon shu rasm bilan joylanadi, kelmasa — boshqasini tanlaysiz yoki rasmsiz joylaysiz.",
+    "ask_desc": "Kasbingizga mos rasm o'zi tayyorlanadi. Yoqmasa — boshqasini yarating, o'z rasmingizni qo'ying yoki rasmsiz joylang.",
     "busy": "Rasm tayyorlanmoqda…",
     "busy_note": "20–60 soniya. Sahifani yopmang.",
     "done_alt": "E'lon rasmi",
@@ -2021,7 +2021,8 @@
     "own_note": "Bu — siz yuklagan rasm.",
     "error_too_large": "Rasm juda katta. Boshqa rasm tanlang.",
     "error_bad_image": "Bu fayl ochilmadi. JPG yoki PNG rasm tanlang.",
-    "error_upload_moderation": "Bu rasm qo'yib bo'lmaydi (ishga aloqasi yo'q yoki taqiqlangan narsa bor). Boshqa rasm tanlang."
+    "error_upload_moderation": "Bu rasm qo'yib bo'lmaydi (ishga aloqasi yo'q yoki taqiqlangan narsa bor). Boshqa rasm tanlang.",
+    "busy_auto_note": "20–60 soniya. Kutmasangiz — o'z rasmingizni qo'ying yoki rasmsiz davom eting."
   },
   "guided": {
     "hello": "Ish yoki ishchini oson toping",
