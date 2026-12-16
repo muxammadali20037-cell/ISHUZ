@@ -14,7 +14,7 @@ test.beforeEach(async () => {
   await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
   // e'lon rasmlari (qoralamalar ham) va ularning kunlik hisoblagichi — har yugurish toza
   await sql("delete from public.listing_images where owner_profile_id = $1", [USERS.employer]);
-  await sql("delete from public.rate_limits where key like 'listing_images:%'");
+  await sql("delete from public.rate_limits where key like 'listing_images:%' or key like 'listing-image:%'");
 });
 test.afterAll(async () => {
   await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);

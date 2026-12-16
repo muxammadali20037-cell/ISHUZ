@@ -15,7 +15,7 @@ test.use({ serviceWorkers: "block" });
 
 test.afterEach(async () => {
   await sql("delete from public.guest_post_handoffs");
-  await sql("delete from public.rate_limits where key = $1", [`listing_images:user:${USERS.workerB}`]);
+  await sql("delete from public.rate_limits where key = $1 or key like 'listing-image:%'", [`listing_images:user:${USERS.workerB}`]);
   await sql("delete from public.worker_listing_phones where worker_id in (select id from public.worker_profiles where profile_id = $1)", [USERS.workerB]);
   await sql("delete from public.worker_profiles where profile_id = $1", [USERS.workerB]);
   await sql("update public.profiles set first_name = 'Botir', last_name = 'Boboyev' where id = $1", [USERS.workerB]);
@@ -40,6 +40,8 @@ async function addMore(page: Page, ask: string) {
 test("kirgan ish izlovchi: «o'zim haqimda e'lon» → kasb → viloyat → telefon → karta (3 savol); qolgani — «Qo'shimcha»dan; «Joylash» va rozilik → joylandi", async ({ page, context }) => {
   test.setTimeout(120_000);
   await sql("delete from public.worker_profiles where profile_id = $1", [USERS.workerB]);
+  // rasm yaratish hisobi — faqat shu test (oldingi speclar ham shu foydalanuvchi bilan yaratgan bo'lishi mumkin)
+  await sql("delete from public.rate_limits where key = $1 or key like 'listing-image:%'", [`listing_images:user:${USERS.workerB}`]);
   await loginAs(context, USERS.workerB);
   await asMode(context, "worker");
   await context.clearCookies({ name: "ib_place" });

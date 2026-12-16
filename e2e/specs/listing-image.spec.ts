@@ -12,6 +12,8 @@ const IMG = "/icons/icon-192.png";
 async function cleanup() {
   await sql("delete from public.listing_images where owner_profile_id = $1", [USERS.employer]);
   await sql("delete from public.vacancies where owner_profile_id = $1 and title = $2", [USERS.employer, TITLE]);
+  // stendda hamma testlar bitta IP'dan: boshqa speclar yaratgan rasmlar soatlik IP chegarasini yemasin
+  await sql("delete from public.rate_limits where key like 'listing-image:%' or key like 'listing_images:%'");
 }
 test.beforeEach(cleanup);
 test.afterEach(cleanup);
