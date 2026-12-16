@@ -19,6 +19,13 @@ const WORDS: Record<string, readonly string[]> = {
   welder: ["payvandchi", "payvand", "svarka", "svarshik", "svarchik", "svarshchik", "darvoza", "vorota", "panjara", "naves", "ayvon", "metall"],
   locksmith: ["qulf", "qulfchi", "zamok", "zamki", "kalit", "klyuch", "eshik ochish", "vskrytie"],
   moving: ["yuk tashish", "yuk tashuvchi", "yukchi", "gruzchik", "gruzoperevozka", "gruzoperevozki", "pereezd", "ko'chish", "ko'chirish", "kochish", "damas", "labo", "gazel", "yuk mashina", "hammol"],
+  // 0109 — yangi xizmat turlari (ega, 2026-12-16: printer ustasi, ketring…)
+  computer: ["kompyuter", "komputer", "noutbuk", "notebook", "printer", "orgtexnika", "orgtehnika", "kartridj", "kartrij", "skaner", "kseroks", "telefon ustasi", "telefon tamir", "kompyuter tamir", "noutbuk tamir", "printer tamir", "ekran almashtirish", "proshivka", "windows", "monoblok"],
+  cleaning: ["tozalash", "tozalovchi", "uborka", "klining", "klinning", "gilam yuvish", "gilam", "deraza yuvish", "oyna yuvish", "himchistka", "dezinfeksiya"],
+  catering: ["ketring", "keytering", "kejtering", "catering", "oshpaz", "povar", "osh damlash", "osh damla", "osh pishir", "ovqat pishir", "palov", "plov", "dasturxon", "fursht", "furshet", "banket", "taom yetkazish"],
+  events: ["to'y", "toy", "svadba", "tadbir", "marosim", "tamada", "boshlovchi", "vedushiy", "fotograf", "videograf", "foto", "video", "bezatish", "dekor", "muzikant", "xonanda", "karnay", "dj"],
+  beauty: ["sartarosh", "parikmaxer", "parikmaher", "manikyur", "pedikyur", "vizajist", "makiyaj", "kosmetolog", "massaj", "soch", "qosh", "kiprik"],
+  tutor: ["repetitor", "kurs", "kurslar", "dars", "darslar", "o'qituvchi", "oqituvchi", "ustoz", "ingliz tili", "matematika", "ielts", "sat", "tayyorlov"],
   furniture: ["mebel", "mebelchi", "mebelshik", "shkaf", "kupe", "oshxona mebeli", "yig'ish", "yigish", "sborka", "sborshik", "krovat"],
 };
 

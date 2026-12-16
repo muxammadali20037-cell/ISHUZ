@@ -39,17 +39,17 @@ test.describe("bosh sahifa (marketplace)", () => {
     await page.goto("/");
     const banner = page.getByRole("banner");
     const nav = banner.getByRole("navigation", { name: "Sayt bo'limlari" });
-    // oxirida — alohida bo'lim: "Yordamchi" (suhbat oynasi); "Universal ustalar" hozircha yashirin (ega, 2026-11-24)
+    // oxirida — alohida bo'limlar: "Yordamchi" (suhbat oynasi) va "Xizmatlar" (turkuaz; 2026-12-16 qaytarildi)
     // (joy tor: qisqa nom; to'liq nom aria-label'da — ekran o'qigichi va sichqoncha uchun)
     // evaluateAll kutmaydi — menyu chizilguncha qayta so'raladi (CI'da sekinroq)
     await expect
       .poll(() => nav.getByRole("link").evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? (el.textContent ?? "").trim())))
-      .toEqual(["Ish qidirish", "Kompaniyalar", "Kasblar", "Ish beruvchilar uchun", "Yordamchi"]);
+      .toEqual(["Ish qidirish", "Kompaniyalar", "Kasblar", "Ish beruvchilar uchun", "Yordamchi", "Xizmatlar"]);
     await expect(nav.getByRole("link", { name: "Yordamchi" })).toHaveText("Yordamchi");
     await expect(nav.getByRole("link", { name: "Yordamchi" })).toHaveAttribute("href", "/ai");
-    await expect(banner.locator("[data-masters-entry]")).toHaveCount(0);
-    // to'lovlar o'chiq stendda — "Xizmatlar" (narxlar) yo'q: o'lik havola ko'rsatilmaydi
-    await expect(nav.getByRole("link", { name: "Xizmatlar" })).toHaveCount(0);
+    await expect(banner.locator("[data-masters-entry]")).toHaveAttribute("href", "/ustalar");
+    // to'lovlar o'chiq stendda — "Tariflar" (narxlar; avval "Xizmatlar" deb atalardi) yo'q: o'lik havola ko'rsatilmaydi
+    await expect(nav.getByRole("link", { name: "Tariflar" })).toHaveCount(0);
     // "Ro'yxatdan o'tish" — "Kirish" oqimining o'zi (telefon raqami); alohida havola — telefon menyusida
     await expect(banner.getByRole("link", { name: "Kirish" })).toBeVisible();
     await expect(banner.getByRole("link", { name: "Ish joylashtirish" })).toHaveAttribute("href", "/post/vacancy");
@@ -80,9 +80,9 @@ test.describe("bosh sahifa (marketplace)", () => {
     const menuButton = page.getByRole("banner").getByRole("button", { name: "Menyu" });
     await menuButton.click();
     const menu = page.getByRole("menu");
-    await expect(menu.getByRole("menuitem")).toHaveText(["Kompaniyalar", "Kasblar", "Ish beruvchilar uchun", "Yordamchi", "Biz haqimizda", "Yordam", "Ish joylashtirish", "Ro'yxatdan o'tish"]);
+    await expect(menu.getByRole("menuitem")).toHaveText(["Kompaniyalar", "Kasblar", "Ish beruvchilar uchun", "Yordamchi", "Xizmatlar", "Biz haqimizda", "Yordam", "Ish joylashtirish", "Ro'yxatdan o'tish"]);
     await expect(menu.getByRole("menuitem", { name: "Yordamchi" })).toHaveAttribute("href", "/ai");
-    await expect(menu.locator("[data-masters-entry]")).toHaveCount(0);
+    await expect(menu.locator("[data-masters-entry]")).toHaveAttribute("href", "/ustalar");
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
     await expect(menuButton).toBeFocused();

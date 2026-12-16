@@ -39,6 +39,10 @@
   --role-hire: oklch(0.31 0.1 262);
   --role-hire-foreground: oklch(0.99 0 0);
   --role-hire-muted: oklch(0.86 0.04 255);
+  /* «Xizmat ko'rsataman» (bosh sahifa, 3-karta, 2026-12-16) — xizmatlar bo'limining turkuaz rangi, och fonda */
+  --role-service: oklch(0.96 0.03 180);
+  --role-service-line: oklch(0.88 0.06 180);
+  --role-service-ink: oklch(0.47 0.09 185);
   --secondary: oklch(0.96 0.01 255);
   --secondary-foreground: oklch(0.2 0.03 260);
   --muted: oklch(0.96 0.008 255);
@@ -167,6 +171,9 @@ html.tg-fullscreen {
   --role-hire: #0b1a38;
   --role-hire-foreground: #ffffff;
   --role-hire-muted: #b8c7e4;
+  --role-service: #0f2d2b;
+  --role-service-line: #1d4a46;
+  --role-service-ink: #5eead4;
   --secondary: #1c2843;
   --secondary-foreground: #e8ecf5;
   --muted: #1c2843;
@@ -332,6 +339,9 @@ html.dark[data-panel="employer"] {
   --color-role-hire: var(--role-hire);
   --color-role-hire-foreground: var(--role-hire-foreground);
   --color-role-hire-muted: var(--role-hire-muted);
+  --color-role-service: var(--role-service);
+  --color-role-service-line: var(--role-service-line);
+  --color-role-service-ink: var(--role-service-ink);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);

@@ -26,12 +26,26 @@ describe("understandMasterQuery — usta qidiruvi va «Qanday ustasiz?» (ega, 2
     ["yuk tashish", "moving"],
     ["грузчик", "moving"],
     ["mebel yig'ish", "furniture"],
+    // 0109 — yangi xizmat turlari (ega, 2026-12-16)
+    ["orgtexnika printer ustasiman", "computer"],
+    ["noutbuk ta'mirlash", "computer"],
+    ["kartridj zapravka", "computer"],
+    ["ketring xizmati", "catering"],
+    ["to'yga osh damlab beraman", "catering"],
+    ["gilam yuvish", "cleaning"],
+    ["uy tozalash", "cleaning"],
+    ["to'yga fotograf", "events"],
+    ["tamada", "events"],
+    ["manikyur uyga chiqib", "beauty"],
+    ["ingliz tili repetitor", "tutor"],
   ])("%s → %s", (text, slug) => {
     expect(understandMasterQuery(text).category).toBe(slug);
   });
 
   it("tushunilmagan so'z — kategoriya yo'q, so'z matn qidiruvi uchun qoladi", () => {
-    expect(understandMasterQuery("akvarium tozalash")).toEqual({ category: null, rest: ["akvarium", "tozalash"] });
+    expect(understandMasterQuery("akvarium baliqlari")).toEqual({ category: null, rest: ["akvarium", "baliqlari"] });
+    // «tozalash» — endi xizmat turi (0109): akvarium tozalash ham tozalash xizmati
+    expect(understandMasterQuery("akvarium tozalash")).toEqual({ category: "cleaning", rest: ["akvarium"] });
     expect(understandMasterQuery("usta kerak")).toEqual({ category: null, rest: [] });
   });
 

@@ -1991,7 +1991,7 @@
     "find_e": "Ishchi izlash",
     "post_e": "Vakansiya berish",
     "ask_find_e": "Qanday ishchi kerak? Pastga yozing va toping.",
-    "find_masters_link": "Ustalar (santexnik, elektrik…)"
+    "find_masters_link": "Xizmatlar (usta, ketring…)"
   },
   "listing_image": {
     "ask_title": "E'lon rasmi",
@@ -2055,10 +2055,11 @@
     "alert_login_text": "«{what}» bo'yicha ish chiqishi bilan sizga xabar beramiz. Buning uchun bir marta kiring.",
     "alert_login_button": "Xabar olish",
     "post_employer": "Yaxshi! Vakansiyani birga joylaymiz — bir nechta savolga javob berasiz.",
-    "post_ask": "E'lon nima uchun: ishchi izlash uchunmi yoki ish izlash uchunmi?",
+    "post_ask": "E'lon nima uchun: ishchi izlash, ish izlash yoki xizmat taklif qilish uchunmi?",
     "post_employer_btn": "Vakansiya joylash",
     "post_who_worker": "Ish izlash uchun",
     "post_who_employer": "Ishchi izlash uchun",
+    "post_who_service": "Xizmat taklif qilish uchun",
     "post_intro": "Yaxshi! O'zingiz haqingizda e'lonni shu yerda tayyorlaymiz — bir nechta savol beraman.",
     "ask_post_prof": "Qanday ish qilasiz? Kasbingizni yozing — masalan: oshpaz, haydovchi, sotuvchi.",
     "ask_post_prof_unknown": "«{word}» degan kasbni tushunmadim. Boshqacha yozib ko'ring — masalan: oshpaz, haydovchi, sotuvchi.",
@@ -2138,7 +2139,11 @@
       "ai_label": "AI yordamchiga yozing",
       "ai_placeholder_jobs": "Masalan: Chilonzorda oshpaz ishi kerak",
       "ai_placeholder_workers": "Masalan: Yunusobodga haydovchi kerak",
-      "latest_title": "Yangi mos e'lonlar"
+      "latest_title": "Yangi mos e'lonlar",
+      "card_service_title": "Xizmat ko'rsataman",
+      "card_service_sub": "Usta, ketring, tozalash — bir martalik xizmatlar",
+      "card_service_post": "Xizmatimni joylash",
+      "card_service_open": "Xizmatlar"
     },
     "ask_post_license": "Haydovchilik guvohnomangiz qaysi toifada?",
     "ask_post_car": "Shaxsiy mashinangiz bormi?",

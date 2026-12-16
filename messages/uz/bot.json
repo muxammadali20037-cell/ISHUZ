@@ -99,7 +99,7 @@
     "contact_on_site": "Raqam — «Bog'lanish» tugmasi orqali saytda",
     "job_tag": "💼 Ish beruvchi ishchi qidiryapti",
     "worker_tag": "👤 Ishchi ish qidiryapti",
-    "master_tag": "🛠 Universal ustalar xizmati",
+    "master_tag": "🛠 Xizmat taklif qilinadi",
     "master_experience": "Tajriba: {value} yil",
     "master_price": "Narxi: {value}",
     "gender_age": "Jinsi: {gender} · Yoshi: {age}",
@@ -111,7 +111,7 @@
     "footer_instagram": "Instagram: {handle}",
     "closed_worker": "🔒 E'lon yopilgan — boshqa ishchilar",
     "closed_vacancy": "🔒 Vakansiya yopilgan — boshqa ishlar",
-    "closed_master": "🔒 E'lon yopilgan — boshqa ustalar"
+    "closed_master": "🔒 E'lon yopilgan — boshqa xizmatlar"
   },
   "owner_post": {
     "vacancy": "✅ <b>E'loningiz joylandi!</b>\n{title} — endi qidiruvda ko'rinadi, ish izlovchilar ko'radi.",

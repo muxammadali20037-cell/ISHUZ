@@ -1,5 +1,22 @@
 # O'zgarishlar jurnali
 
+## 2026-12-16 — «Xizmatlar»: bir martalik xizmatlarni taklif qilish (bosh sahifada 3-karta)
+
+Ega: «printer ustasi o'zini xizmatini taklif qilyapti, unga oylikli ish kerak emas… ketring xizmatlari bo'lishi mumkin…
+ish beruvchilar, ishchi izlovchilar yoniga, pastiga sal kichkinaytirib, chiroyliroq dizaynda qo'shish kerak».
+
+- **Bosh sahifa:** ikki asosiy karta ostida ixchamroq turkuaz karta «Xizmat ko'rsataman» — «+ Xizmatimni joylash» va
+  «Xizmatlar ›» (ro'yxat). Kompyuterda — butun qator.
+- **Bo'lim qaytarildi va nomi «Xizmatlar»** (avval «Universal ustalar xizmati», 2026-11-24 «chalkashtiryapti» deb yashirilgan):
+  endi alohida mini-ilova emas — asosiy ilova qobig'i ichida (yuqori panel, pastki menyu, «Orqaga»), tepada ixcham bo'lim
+  qatori. Menyular, Profil, kompyuter yon menyusi, sitemap va kanal (ishchilar kanali) — yana yoqildi.
+- **6 ta yangi xizmat turi (0109):** kompyuter/telefon/orgtexnika, tozalash, ketring va oshpaz, to'y va tadbirlar,
+  go'zallik, repetitor. «Qanday xizmat ko'rsatasiz?» — yozganidan taniydi (printer → orgtexnika, ketring, gilam yuvish…).
+- **Chatda «E'lon berish»:** rol tanlanmagan bo'lsa uchinchi variant — «Xizmat taklif qilish uchun» (yozganidan xizmat turi
+  topilsa — oldindan tanlangan).
+- Kanal posti: «🛠 Xizmat taklif qilinadi»; yopilganda «boshqa xizmatlar». Narxlar sahifasi havolasi «Xizmatlar» o'rniga
+  «Tariflar» (nomlar to'qnashmasin).
+
 ## 2026-12-16 — E'lon rasmi: to'g'ri kasb sahnasi, erkak/ayol, «O'z rasmingizni yuklash»
 
 Ega: «orgtexnika printer ustasi deb rasm yaratishga so'rov berildi… o'zini rasmini yuklash ham qo'shib qo'y, rasmni to'g'ri

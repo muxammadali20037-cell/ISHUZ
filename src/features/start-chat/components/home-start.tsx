@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { ArrowUp, BriefcaseBusiness, Check, ChevronRight, Loader2, Plus, Sparkles, UsersRound, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { ArrowUp, BriefcaseBusiness, Check, ChevronRight, Loader2, Plus, Sparkles, UsersRound, Wrench, type LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import type { QuickMode, QuickOption } from "@/features/find/quick-types";
 import type { AppMode } from "@/features/mode/mode";
 import type { QuickCounts } from "../quick-counts";
 import { ChatIntro } from "./chat-intro";
+import { MASTERS_ENABLED } from "@/features/masters/flags";
 
 const noopSubscribe = () => () => {};
 
@@ -111,6 +113,16 @@ export function HomeStart({
           start="workers"
           tourPost={hireSelected}
         />
+        {/* uchinchi yo'nalish — bir martalik xizmatlar (ega, 2026-12-16): ixchamroq, ikki karta ostida (kompyuterda — butun qator) */}
+        {MASTERS_ENABLED ? (
+          <ServiceCard
+            title={t("easy.guided.home.card_service_title")}
+            sub={t("easy.guided.home.card_service_sub")}
+            postLabel={t("easy.guided.home.card_service_post")}
+            openLabel={t("easy.guided.home.card_service_open")}
+            disabled={act.pending}
+          />
+        ) : null}
       </div>
 
       {/* AI qidiruv: bitta maydon — gap «Qidiruv» suhbatida davom etadi (kasb, joy, maosh matndan tushuniladi) */}
@@ -267,6 +279,51 @@ function RoleCard({
             <Check className="size-4" strokeWidth={3} aria-hidden /> {selectedLabel}
           </span>
         ) : null}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * «Xizmat ko'rsataman» (ega, 2026-12-16: "ustalar… ketring xizmatlari… o'zini bir martalik xizmatini taklif qiladiganlar
+ * ko'p; ish beruvchilar, ishchi izlovchilar yoniga, pastiga sal kichkinaytirib, chiroyliroq"): ikki asosiy kartadan kichikroq,
+ * turkuaz (xizmatlar bo'limi rangi). Asosiy tugma — o'z xizmatini joylash (bir martalik ish taklifi); yonida — xizmatlar ro'yxati
+ * (mijoz usta/xizmat qidiradi). Rol o'zgarmaydi: xizmatlar ikkala rolga ham tegishli.
+ */
+function ServiceCard({ title, sub, postLabel, openLabel, disabled }: { title: string; sub: string; postLabel: string; openLabel: string; disabled: boolean }) {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-role-service-line bg-role-service p-3.5 shadow-sm md:col-span-2 md:flex-row md:items-center md:gap-4" data-role-card="service">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-card text-role-service-ink shadow-sm" aria-hidden>
+          <Wrench className="size-6" strokeWidth={2} />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-lg font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">{title}</span>
+          <span className="mt-0.5 block text-sm leading-snug text-muted-foreground [overflow-wrap:anywhere]">{sub}</span>
+        </span>
+      </div>
+      <div className="grid shrink-0 grid-cols-[1fr_auto] gap-2">
+        <Link
+          href="/ustalar/elon"
+          prefetch={false}
+          aria-disabled={disabled || undefined}
+          className="press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-role-service-ink px-3 text-base font-bold text-primary-foreground hover:opacity-90"
+          data-track="post_start"
+          data-track-to="services"
+          data-service-post
+        >
+          <Plus className="size-5" strokeWidth={2.5} aria-hidden /> {postLabel}
+        </Link>
+        <Link
+          href="/ustalar"
+          prefetch={false}
+          aria-disabled={disabled || undefined}
+          className="press inline-flex min-h-11 items-center justify-center gap-1 rounded-xl bg-card px-3 text-base font-bold text-role-service-ink hover:bg-card/80"
+          data-track="masters_entry"
+          data-service-open
+        >
+          {openLabel} <ChevronRight className="size-5" aria-hidden />
+        </Link>
       </div>
     </div>
   );

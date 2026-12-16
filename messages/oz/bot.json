@@ -99,7 +99,7 @@
     "contact_on_site": "Рақам — «Боғланиш» тугмаси орқали сайтда",
     "job_tag": "💼 Иш берувчи ишчи қидиряпти",
     "worker_tag": "👤 Ишчи иш қидиряпти",
-    "master_tag": "🛠 Универсал усталар хизмати",
+    "master_tag": "🛠 Хизмат таклиф қилинади",
     "master_experience": "Тажриба: {value} йил",
     "master_price": "Нархи: {value}",
     "gender_age": "Жинси: {gender} · Ёши: {age}",
@@ -111,7 +111,7 @@
     "footer_instagram": "Instagram: {handle}",
     "closed_worker": "🔒 Эълон ёпилган — бошқа ишчилар",
     "closed_vacancy": "🔒 Вакансия ёпилган — бошқа ишлар",
-    "closed_master": "🔒 Эълон ёпилган — бошқа усталар"
+    "closed_master": "🔒 Эълон ёпилган — бошқа хизматлар"
   },
   "owner_post": {
     "vacancy": "✅ <b>Эълонингиз жойланди!</b>\n{title} — энди қидирувда кўринади, иш изловчилар кўради.",

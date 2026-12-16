@@ -60,6 +60,13 @@ const MASTER_SCENES: Record<string, string> = {
   moving: "movers carrying cardboard boxes and furniture into a small cargo van",
   furniture: "a furniture assembler assembling a wooden wardrobe in a bright room",
   other: "a handyman with an open toolbox doing small home repairs in a bright apartment",
+  // 0109 — yangi xizmat turlari
+  computer: SCENES.technician,
+  cleaning: "a professional cleaner with cleaning equipment tidying a bright modern apartment",
+  catering: "a catering cook arranging a festive buffet table with Uzbek dishes and plov in a banquet hall",
+  events: "a beautifully decorated Uzbek wedding hall with flowers, lights and festive tables",
+  beauty: "a beauty specialist with professional tools in a clean modern beauty salon",
+  tutor: "a tutor explaining a lesson at a desk with books and a notebook in a bright study room",
 };
 
 export interface ListingImageInput {
