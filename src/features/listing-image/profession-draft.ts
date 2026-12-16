@@ -8,7 +8,7 @@ import { draftAllowed, type ListingEntity, type ListingImageResult } from "./ser
  * Kasb rasmi → e'lon qoralamasi (ega, 2026-11-27: "har bitta kasbga rasm yaratib olsak, birinchi qo'yib chiqsin — oddiy
  * rasmni tanlab «Joylash» bossa buzilmasin"). Kasbning tayyor rasmi qoralamaga yoziladi (listing_images, holati "ready",
  * fayl nusxalanmaydi — profession-images bucket'idagi o'sha manzil); joylanganda attachDraftImage uni e'longa o'tkazadi —
- * mavjud yo'l, hech narsa o'zgarmaydi. Usta e'lonida kasb daraxti yo'q — kasb rasmi ham yo'q.
+ * mavjud yo'l, hech narsa o'zgarmaydi. Xizmat (usta) e'lonida — xizmat turiga eng yaqin kasbning rasmi (masterCategoryNode).
  */
 async function copyToDraft(entity: ListingEntity, draftId: string, userId: string, url: string, nodeId: string): Promise<ListingImageResult> {
   const { error } = await createAdminClient()
@@ -32,9 +32,51 @@ async function copyToDraft(entity: ListingEntity, draftId: string, userId: strin
   return error ? { ok: false, error: "unavailable" } : { ok: true, url };
 }
 
-/** Faqat tayyor kasb rasmi (xarajatsiz). Yo'q bo'lsa — "no_preset" (tekshiruvda "Rasm yaratish" tugmasi chiqadi) */
+/**
+ * Xizmat turi → shu xizmatga eng yaqin kasb (umumiy kasb rasmi uchun; ega, 2026-12-16: "yaratilgan rasm o'sha kasbga saqlanib
+ * qolsin, keyingi safar o'sha rasm chiqsin"). Kasb daraxtidagi inglizcha nomi bo'yicha (id har bazada boshqa); topilmasa —
+ * xizmat e'loniga alohida rasm (avvalgidek).
+ */
+const MASTER_NODE: Record<string, string> = {
+  ac: "HVAC technician",
+  plumber: "Plumber",
+  electric: "Electrician",
+  appliance: "Appliance repair technician",
+  computer: "Computer repair technician",
+  repair: "Finishing master",
+  painter: "Painter",
+  builder: "Builder",
+  welder: "Welder",
+  moving: "Loader",
+  cleaning: "Cleaner",
+  catering: "Cook",
+  events: "Event host / MC",
+  photo: "Photographer",
+  beauty: "Hairdresser",
+  tutor: "Tutor",
+  auto: "Car mechanic",
+  transport: "Taxi driver",
+  tailor: "Seamstress",
+  garden: "Gardener",
+  care: "Nanny",
+  digital: "Graphic designer",
+  business: "Accountant",
+  other: "Handyman",
+};
+const nodeCache = new Map<string, string | null>();
+
+export async function masterCategoryNode(slug: string | null | undefined): Promise<string | null> {
+  const name = slug ? MASTER_NODE[slug] : undefined;
+  if (!name) return null;
+  if (nodeCache.has(name)) return nodeCache.get(name) ?? null;
+  const { data } = await createAdminClient().from("profession_nodes").select("id").eq("name_en", name).eq("is_active", true).order("depth").limit(1).maybeSingle();
+  const id = data?.id ?? null;
+  nodeCache.set(name, id);
+  return id;
+}
+
+/** Faqat tayyor kasb rasmi (xarajatsiz). Yo'q bo'lsa — "no_preset" (tekshiruvda rasm o'zi yaratiladi) */
 export async function presetDraftImage(entity: ListingEntity, draftId: string, userId: string, professionId: string): Promise<ListingImageResult> {
-  if (entity === "master") return { ok: false, error: "no_preset" };
   const url = await readyProfessionImage(professionId);
   if (!url) return { ok: false, error: "no_preset" };
   if (!(await draftAllowed(entity, draftId, userId))) return { ok: false, error: "forbidden" };
@@ -47,7 +89,6 @@ export async function presetDraftImage(entity: ListingEntity, draftId: string, u
  * birov shu kasbga yaratyapti, o'chirilgan, 3 marta xato bo'lgan) — chaqiruvchi oddiy e'lon rasmini yaratadi.
  */
 export async function professionDraftImage(entity: ListingEntity, draftId: string, userId: string, professionId: string): Promise<ListingImageResult | null> {
-  if (entity === "master") return null;
   if (!(await draftAllowed(entity, draftId, userId))) return { ok: false, error: "forbidden" };
   const ready = await readyProfessionImage(professionId);
   if (ready) return copyToDraft(entity, draftId, userId, ready, professionId);

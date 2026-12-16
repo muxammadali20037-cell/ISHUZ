@@ -267,7 +267,7 @@ test("usta e'loni rasmi (AI, soxta OpenAI): oxirgi oynada «Rasm yaratish» → 
   await w.getByLabel("Viloyat yoki shahar").selectOption({ label: "Toshkent shahri" });
   await w.locator("[data-master-wizard-next]").click();
   await expect(w).toHaveAttribute("data-step", "5");
-  await w.locator("[data-listing-image-create]").click();
+  // rasm o'zi yaratiladi (2026-12-16) — bosish shart emas
   await expect(w.locator("[data-listing-image='ready'] [data-listing-image-preview]")).toBeVisible({ timeout: 60_000 });
   await w.locator("[data-master-wizard-publish]").click();
   await page.waitForURL(/\/ustalar\/qidiruv\?k=plumber&joylandi=1$/);

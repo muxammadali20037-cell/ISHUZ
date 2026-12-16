@@ -1,5 +1,21 @@
 # O'zgarishlar jurnali
 
+## 2026-12-16 — Pastki menyu darhol almashadi; e'lon rasmi o'zi yaratiladi va kasbga saqlanadi
+
+Ega: «pastdagi tugmalar… o'tganda unga-bunga aylanayapti, harakatlanyapti… juda qotyapti»; «ko'pchilik rasmsiz tashlayapti —
+avtomatik rasm yaratilsin, yonida rasmsiz, o'z rasmimni joylash; tayyor rasm bo'lmasa yaratilsin, keyin o'sha kasbga saqlanib
+qolsin, keyingi safar o'sha rasm chiqsin».
+
+- **Pastki menyu:** bo'limlar orasidagi surilish animatsiyasi (View Transitions — brauzer ikki ekranni rasmga olib, server
+  javobini kutib turardi), ko'k belgining kengayishi va barmoq bilan surib bo'lim almashtirish olib tashlandi. Bosilgan bo'lim
+  darhol belgilanadi, kontent o'rnida darhol skelet, keyin sahifa — harakatsiz.
+- **E'lon rasmi o'zi:** tekshiruv oynasida kasbning tayyor rasmi bo'lsa — darhol o'sha; bo'lmasa — hech narsa bosmasdan rasm
+  yaratiladi va **kasbga saqlanadi** (keyingi odamlarga xarajatsiz o'sha chiqadi). Kutayotganda ham «O'z rasmim» va «Rasmsiz».
+  «Rasmsiz» bosilsa — qayta yaratilmaydi. Xizmat (usta) e'lonlari — xizmat turiga eng yaqin kasbning umumiy rasmi
+  (masalan, Kompyuter va orgtexnika → «Computer repair technician»).
+- Prod: printer, konditsioner, gaz plita, optik tola, aviatexnik kasblarining avtoservis chizilgan eski rasmlari o'chirildi —
+  birinchi e'londa yangisi (to'g'ri sahna, odamsiz) o'zi yaratiladi.
+
 ## 2026-12-16 — Xizmat joylash: tushunarli oynalar, yozayotganda aniq xizmatlar, 26 ta xizmat turi
 
 Ega (ekran rasmi bilan): «bo'lmadi, bu vashshe yoqmayapti. Qanaqa qilib qidiradi, qanaqa topadi, tushunmaydi hech kim…

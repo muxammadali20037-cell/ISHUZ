@@ -126,14 +126,49 @@ test("kasb rasmi yo'q: «Rasm yaratish» — kasb rasmini yaratadi (keyingilarga
   expect((await api({ entity: "vacancy", draft: d2, professionId: node, preset: true })).status()).toBe(403);
 });
 
-test("«O'z rasmingizni yuklash» — «Rasm yaratish» oldida; yuklangan surat tozalanadi va e'lon shu rasm bilan joylanadi", async ({ page, context }) => {
+test("kasb rasmi yo'q — rasm O'ZI yaratiladi va kasbga saqlanadi; keyingi odamga o'sha rasm (yaratishsiz) chiqadi", async ({ page, context }) => {
   test.setTimeout(120_000);
+  // ega (2026-12-16): "ko'pchilik rasmsiz tashlayapti — avtomatik rasm yaratilsin… o'sha kasbga saqlanib qolsin, keyingi safar
+  // kimdir yaratmoqchi bo'lsa, o'sha saqlanib qolgan rasm chiqsin"
+  await loginAs(context, USERS.workerB);
+  await asMode(context, "worker");
+  await context.clearCookies({ name: "ib_place" });
+  const preview = await workerPostToPreview(page);
+  const image = preview.locator("[data-listing-image]");
+  // hech narsa bosilmaydi — rasm o'zi tayyorlanadi; kutib turmasdan o'z rasmi yoki «Rasmsiz» ham bor
+  await expect(image).toHaveAttribute("data-listing-image", "ready", { timeout: 30_000 });
+  const url = await image.locator("[data-listing-image-preview]").getAttribute("src");
+  const [pi] = await sql<{ status: string; image_url: string }>("select status, image_url from public.profession_images where node_id = $1", [node]);
+  expect(pi).toEqual({ status: "ready", image_url: url });
+  await expect(image.locator("[data-listing-image-preset]")).toBeVisible();
+  for (const b of ["again", "upload", "remove"]) await expect(image.locator(`[data-listing-image-${b}]`)).toBeVisible();
+
+  // keyingi odam — o'sha saqlangan rasm, yangi yaratish yo'q
+  await loginAs(context, USERS.workerA);
+  const res = await page.request.post("/api/listing-image", { data: { entity: "worker", draft: crypto.randomUUID(), professionId: node, preset: true }, headers: { origin: new URL(stack.app).origin } });
+  expect(await res.json()).toEqual({ ok: true, url });
+  expect(await sql("select 1 from public.rate_limits where key = $1", [`listing_images:user:${USERS.workerA}`])).toHaveLength(0);
+});
+
+test("«Rasmsiz» — rasm qayta yaratilmaydi; «O'z rasmingizni yuklash» «Rasm yaratish» oldida; yuklangan surat bilan joylanadi", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  // kasbning tayyor rasmi bor — oldindan qo'yiladi (AI xarajati yo'q)
+  await sql(
+    `insert into public.profession_images (node_id, status, image_url, storage_path, model, attempts)
+     values ($1, 'ready', $2, 'e2e-oshpaz.jpg', 'e2e', 1)`,
+    [node, `${gatewayUrl}/storage/v1/object/public/profession-images/e2e-oshpaz.jpg`],
+  );
   await loginAs(context, USERS.workerB);
   await asMode(context, "worker");
   await context.clearCookies({ name: "ib_place" });
   const preview = await workerPostToPreview(page);
 
   const image = preview.locator("[data-listing-image]");
+  await expect(image).toHaveAttribute("data-listing-image", "ready");
+  await image.locator("[data-listing-image-remove]").click();
+  // «Rasmsiz» — rasm qayta qo'yilmaydi va o'zi yaratilmaydi; xohlasa — o'z rasmi yoki yaratish
+  await expect(image).toHaveAttribute("data-listing-image", "ask");
+  await page.waitForTimeout(800);
   await expect(image).toHaveAttribute("data-listing-image", "ask");
   const upload = image.locator("[data-listing-image-upload]");
   await expect(upload).toHaveText("O'z rasmingizni yuklash");

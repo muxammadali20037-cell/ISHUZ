@@ -5,7 +5,7 @@ import { allowRate } from "@/lib/rate-limit";
 import { rejectUnsafeRequest } from "@/lib/security/guard";
 import { clientIp, ipBucket, subjectHash } from "@/lib/security/request";
 import { generateDraftImage, generateListingImage } from "@/features/listing-image/server";
-import { presetDraftImage, professionDraftImage } from "@/features/listing-image/profession-draft";
+import { masterCategoryNode, presetDraftImage, professionDraftImage } from "@/features/listing-image/profession-draft";
 import { refreshChannelPhoto } from "@/features/telegram-channel/autopost";
 
 export const runtime = "nodejs";
@@ -62,7 +62,8 @@ export async function POST(req: NextRequest) {
 
   let res;
   if ("draft" in input) {
-    const professionId = input.professionId ?? null;
+    // xizmat e'loni — xizmat turiga eng yaqin kasbning umumiy rasmi (bor bo'lsa — o'sha, yo'q bo'lsa — yaratiladi va saqlanadi)
+    const professionId = input.professionId ?? (input.entity === "master" ? await masterCategoryNode(input.masterCategory) : null);
     if (preset) res = professionId ? await presetDraftImage(input.entity, input.draft, session.userId, professionId) : { ok: false as const, error: "no_preset" };
     else {
       const shared = professionId && !input.unique ? await professionDraftImage(input.entity, input.draft, session.userId, professionId) : null;

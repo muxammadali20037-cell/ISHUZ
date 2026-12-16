@@ -101,42 +101,25 @@ export function ListingImageDraft({
   useEffect(() => {
     valueRef.current = value;
   }, [value]);
-  const shared = entity !== "master" && !!professionId;
+  /**
+   * Umumiy rasm kaliti: kasb (ishchi, vakansiya) yoki xizmat turi (usta e'loni — serverda eng yaqin kasbga bog'lanadi).
+   * Ega (2026-12-16): "ko'pchilik rasmsiz tashlayapti — avtomatik rasm yaratilsin; tayyor rasm bo'lmasa yaratilsin, keyin
+   * o'sha kasbga saqlanib qolsin, keyingi safar o'sha rasm chiqsin".
+   */
+  const sharedKey = entity === "master" ? (masterCategory ? `master:${masterCategory}` : null) : professionId;
+  const shared = !!sharedKey;
+  const autoKey = sharedKey ?? `${entity}:own`;
   const fileRef = useRef<HTMLInputElement>(null);
-
-  // kasbning tayyor rasmi — sahifa ochilganda oldindan (bor bo'lsa); o'zi tanlagan/yaratgan rasm almashtirilmaydi
-  useEffect(() => {
-    const current = valueRef.current;
-    if (!shared || !professionId || declined.current === professionId) return;
-    if (current && (!current.preset || current.preset === professionId)) return;
-    let alive = true;
-    const draft = newId();
-    setPhase({ step: "preset" });
-    fetch("/api/listing-image", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ entity, draft, professionId, preset: true }),
-    })
-      .then((r) => r.json().catch(() => null) as Promise<{ ok?: boolean; url?: string } | null>)
-      .then((data) => {
-        if (!alive) return;
-        if (data?.ok && data.url) onChange({ draft, url: data.url, preset: professionId });
-        // boshqa kasbning oldindan qo'yilgan rasmi qolmasin
-        else if (current?.preset) onChange(null);
-      })
-      .catch(() => undefined)
-      .finally(() => alive && setPhase((p) => (p.step === "preset" ? { step: "idle" } : p)));
-    return () => {
-      alive = false;
-    };
-    // onChange — ota komponentning yangi funksiyasi har renderda; faqat kasb almashganda
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entity, professionId, shared]);
+  /** joriy rasm yaratish so'rovi raqami: foydalanuvchi kutmasdan o'z rasmini qo'ysa yoki «Rasmsiz» desa — eski javob e'tiborsiz */
+  const gen = useRef(0);
+  /** shu kasb/tur uchun avtomatik yaratish boshlangan (bir marta) */
+  const autoStarted = useRef<string | null>(null);
 
   const create = async (opts: { retry?: boolean; unique?: boolean } = {}) => {
     const again = opts.retry && failed.current;
     const draft = again ? failed.current!.draft : newId();
     const unique = again ? failed.current!.unique : !!opts.unique;
+    const my = ++gen.current;
     failed.current = null;
     setPhase({ step: "busy" });
     try {
@@ -154,25 +137,77 @@ export function ListingImageDraft({
         }),
       });
       const data = (await res.json().catch(() => null)) as { ok?: boolean; url?: string; error?: string } | null;
+      // kutmasdan o'z rasmini qo'ydi yoki «Rasmsiz» dedi — bu javob endi kerak emas (kasb rasmi baribir saqlangan)
+      if (my !== gen.current) return;
       if (data?.ok && data.url) {
-        // birinchi "Rasm yaratish" kasb rasmini yaratadi — u ham kasbniki (boshqa kasb tanlansa almashtiriladi)
-        onChange({ draft, url: data.url, ...(shared && !unique && professionId ? { preset: professionId } : {}) });
+        // birinchi yaratilgan rasm — kasbniki (boshqa kasb tanlansa almashtiriladi)
+        onChange({ draft, url: data.url, ...(shared && !unique && sharedKey ? { preset: sharedKey } : {}) });
         setPhase({ step: "idle" });
       } else {
         failed.current = { draft, unique };
         setPhase({ step: "error", code: data?.error ?? "generation_failed" });
       }
     } catch {
+      if (my !== gen.current) return;
       failed.current = { draft, unique };
       setPhase({ step: "error", code: "network" });
     }
   };
+
+  // kasbning tayyor rasmi — sahifa ochilganda oldindan (bor bo'lsa); yo'q bo'lsa — rasm O'ZI yaratiladi (va kasbga saqlanadi).
+  // O'zi tanlagan/yaratgan/yuklagan rasm almashtirilmaydi; «Rasmsiz» bosilgan kasbga qayta qo'yilmaydi
+  useEffect(() => {
+    const current = valueRef.current;
+    if (declined.current === autoKey) return;
+    if (current && (!current.preset || current.preset === sharedKey)) return;
+    const startAuto = () => {
+      if (autoStarted.current === autoKey || valueRef.current || declined.current === autoKey) return;
+      autoStarted.current = autoKey;
+      void create();
+    };
+    let alive = true;
+    // effektdan keyingi navbatda (holat effekt ichida sinxron o'zgarmasin)
+    const timer = window.setTimeout(() => {
+      if (!alive) return;
+      if (!shared) return startAuto();
+      const draft = newId();
+      setPhase({ step: "preset" });
+      fetch("/api/listing-image", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ entity, draft, professionId, ...(entity === "master" ? { masterCategory } : {}), preset: true }),
+      })
+        .then((r) => r.json().catch(() => null) as Promise<{ ok?: boolean; url?: string; error?: string } | null>)
+        .then((data) => {
+          if (!alive) return;
+          if (data?.ok && data.url) {
+            onChange({ draft, url: data.url, preset: sharedKey ?? undefined });
+            setPhase({ step: "idle" });
+            return;
+          }
+          // boshqa kasbning oldindan qo'yilgan rasmi qolmasin
+          if (current?.preset) onChange(null);
+          setPhase((p) => (p.step === "preset" ? { step: "idle" } : p));
+          // tayyor rasm yo'q — o'zi yaratiladi (kasb rasmi bo'lib saqlanadi)
+          if (data?.error === "no_preset") startAuto();
+        })
+        .catch(() => alive && setPhase((p) => (p.step === "preset" ? { step: "idle" } : p)));
+    }, 0);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+    // onChange va create — ota komponentning yangi funksiyasi har renderda; faqat kasb almashganda
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entity, autoKey, shared]);
 
   // «O'z rasmingizni yuklash» (ega, 2026-12-16): galereya yoki kamera → kichraytiriladi → serverda tekshiriladi → qoralama
   const pick = () => fileRef.current?.click();
   const upload = async (file: File | undefined) => {
     if (fileRef.current) fileRef.current.value = "";
     if (!file) return;
+    // yaratilayotgan rasm kutilmaydi — o'z rasmi ustun
+    gen.current++;
     failed.current = null;
     setPhase({ step: "uploading" });
     const blob = await shrinkPhoto(file);
@@ -196,7 +231,10 @@ export function ListingImageDraft({
   };
 
   const remove = () => {
-    if (value?.preset) declined.current = value.preset;
+    // «Rasmsiz» — shu kasbga rasm qayta qo'yilmaydi va o'zi yaratilmaydi; yaratilayotgani kutilmaydi
+    declined.current = autoKey;
+    gen.current++;
+    setPhase({ step: "idle" });
     onChange(null);
   };
 
@@ -250,7 +288,18 @@ export function ListingImageDraft({
             <Loader2 className="size-8 animate-spin text-primary-ink" aria-hidden />
           </div>
           <p className="text-base font-semibold">{t(uploading ? "easy.listing_image.upload_busy" : "easy.listing_image.busy")}</p>
-          <p className="text-sm text-muted-foreground">{t(uploading ? "easy.listing_image.upload_note" : "easy.listing_image.busy_note")}</p>
+          <p className="text-sm text-muted-foreground">{t(uploading ? "easy.listing_image.upload_note" : "easy.listing_image.busy_auto_note")}</p>
+          {/* kutmasdan: o'z rasmi yoki rasmsiz (ega, 2026-12-16: "yonida rasmsiz, o'z rasmimni joylash") */}
+          {uploading ? null : (
+            <div className="grid grid-cols-2 gap-2">
+              <Button type="button" variant="outline" size="lg" className="text-base" onClick={pick} data-listing-image-upload>
+                <Camera className="size-5" aria-hidden /> {t("easy.listing_image.upload_short")}
+              </Button>
+              <Button type="button" variant="ghost" size="lg" className="text-base" onClick={remove} data-listing-image-remove>
+                <ImageOff className="size-5" aria-hidden /> {t("easy.listing_image.remove")}
+              </Button>
+            </div>
+          )}
         </div>
       ) : null}
 
