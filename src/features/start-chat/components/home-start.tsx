@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { ArrowUp, BriefcaseBusiness, Check, ChevronRight, Loader2, Plus, Sparkles, UsersRound, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { ArrowUp, BriefcaseBusiness, Check, ChevronRight, Loader2, Plus, Sparkles, UsersRound, Wrench, type LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import type { QuickMode, QuickOption } from "@/features/find/quick-types";
 import type { AppMode } from "@/features/mode/mode";
 import type { QuickCounts } from "../quick-counts";
 import { ChatIntro } from "./chat-intro";
+import { MASTERS_ENABLED } from "@/features/masters/flags";
 
 const noopSubscribe = () => () => {};
 
@@ -111,6 +113,16 @@ export function HomeStart({
           start="workers"
           tourPost={hireSelected}
         />
+        {/* uchinchi yo'nalish — bir martalik xizmatlar (ega, 2026-12-16): ixchamroq, ikki karta ostida (kompyuterda — butun qator) */}
+        {MASTERS_ENABLED ? (
+          <ServiceCard
+            title={t("easy.guided.home.card_service_title")}
+            sub={t("easy.guided.home.card_service_sub")}
+            postLabel={t("easy.guided.home.card_service_post")}
+            postShort={t("easy.guided.home.card_service_post_short")}
+            disabled={act.pending}
+          />
+        ) : null}
       </div>
 
       {/* AI qidiruv: bitta maydon — gap «Qidiruv» suhbatida davom etadi (kasb, joy, maosh matndan tushuniladi) */}
@@ -268,6 +280,60 @@ function RoleCard({
           </span>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+/**
+ * «Xizmat ko'rsataman» (ega, 2026-12-16: "ustalar… ketring xizmatlari… o'zini bir martalik xizmatini taklif qiladiganlar
+ * ko'p; ish beruvchilar, ishchi izlovchilar yoniga, pastiga sal kichkinaytirib, chiroyliroq"): ikki asosiy kartadan ixcham —
+ * bitta qator (telefonda AI qidiruv maydoni birinchi ekranda qolsin), turkuaz (xizmatlar bo'limi rangi). Chap qism — xizmatlar
+ * ro'yxati (mijoz usta/xizmat qidiradi), o'ngda — o'z xizmatini joylash. Rol o'zgarmaydi: xizmatlar ikkala rolga ham tegishli.
+ */
+function ServiceCard({
+  title,
+  sub,
+  postLabel,
+  postShort,
+  disabled,
+}: {
+  title: string;
+  sub: string;
+  postLabel: string;
+  postShort: string;
+  disabled: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-2 rounded-2xl border border-role-service-line bg-role-service p-2.5 shadow-sm md:col-span-2 md:p-3" data-role-card="service">
+      <Link
+        href="/ustalar"
+        prefetch={false}
+        aria-disabled={disabled || undefined}
+        className="press flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl pr-1"
+        data-track="masters_entry"
+        data-service-open
+      >
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-role-service-ink shadow-sm" aria-hidden>
+          <Wrench className="size-5" strokeWidth={2.2} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">{title}</span>
+          <span className="mt-0.5 line-clamp-2 text-sm leading-snug text-muted-foreground">{sub}</span>
+        </span>
+        <ChevronRight className="hidden size-5 shrink-0 text-role-service-ink md:block" aria-hidden />
+      </Link>
+      <Link
+        href="/ustalar/elon"
+        prefetch={false}
+        aria-disabled={disabled || undefined}
+        className="press inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-xl bg-role-service-ink px-3 text-base font-bold text-primary-foreground hover:opacity-90"
+        data-track="post_start"
+        data-track-to="services"
+        data-service-post
+      >
+        <Plus className="size-5" strokeWidth={2.5} aria-hidden /> <span className="md:hidden">{postShort}</span>
+        <span className="hidden md:inline">{postLabel}</span>
+      </Link>
     </div>
   );
 }

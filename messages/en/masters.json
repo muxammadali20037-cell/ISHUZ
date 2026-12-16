@@ -1,15 +1,15 @@
 {
-  "name": "Universal masters service",
-  "short": "Masters",
-  "tagline": "Reliable masters for any service",
+  "name": "Services",
+  "short": "Services",
+  "tagline": "Handymen, catering, cleaning and other one-off services — find one or offer yours",
   "back": "Back to Ish topdim",
   "post": "Post a listing",
   "post_short": "Post",
   "cabinet": "My listings",
-  "search_placeholder": "Find a handyman…",
+  "search_placeholder": "Search for a service or pro…",
   "search": "Search",
   "search_label": "Find a handyman",
-  "meta_title": "Universal masters service — plumber, electrician, air conditioner technician and other services",
+  "meta_title": "Services — handymen, catering, cleaning, plumbers, electricians, computer repair and more",
   "meta_description": "Masters across Tashkent and Uzbekistan: air conditioners, plumbing, electrics, appliances, repairs, moving. Listings appear after review.",
   "badges": {
     "fast": "Fast service",
@@ -41,7 +41,7 @@
     "contact_request": "Contact via request"
   },
   "results": {
-    "title": "Masters",
+    "title": "Services",
     "found": "{count} listings found",
     "empty_title": "No such masters yet",
     "empty_desc": "Choose another category or region — or post a listing if you are a master.",
@@ -84,7 +84,7 @@
     "request_title": "Send a request to the master",
     "request_desc": "Leave your name and phone — the master will contact you.",
     "demo_contact": "This is a demo listing — it cannot be contacted.",
-    "other_in_category": "Other masters for this service",
+    "other_in_category": "Other services in this area",
     "whole_country": "All of Uzbekistan"
   },
   "request": {
@@ -198,7 +198,7 @@
     "listing_of": "Listing: {title}"
   },
   "admin": {
-    "title": "Universal masters service — moderation",
+    "title": "Services — moderation",
     "pending": "Pending",
     "all": "All",
     "approve": "Approve",
@@ -239,16 +239,16 @@
   "nav_hint": "New",
   "entry_desc": "Plumber, electrician, air conditioner technician and more",
   "unavailable_title": "This section is being prepared",
-  "unavailable_desc": "Universal masters will be available soon. Meanwhile you can keep searching for jobs and staff.",
+  "unavailable_desc": "Services will be available soon. Meanwhile you can keep searching for jobs and staff.",
   "home": {
     "desc": "Plumbers, electricians, AC technicians and other services — separate from job listings",
     "all": "All services",
-    "open": "See handymen"
+    "open": "See services"
   },
   "blocked": "Your account was blocked for prohibited content (erotica, massage/spa, extremism or illegal content).",
   "wizard": {
     "step": "{current}/{total}",
-    "q_category": "What kind of pro are you?",
+    "q_category": "What service do you offer?",
     "q_category_desc": "Choose one.",
     "q_service": "What jobs do you do?",
     "q_service_desc": "You can choose several.",

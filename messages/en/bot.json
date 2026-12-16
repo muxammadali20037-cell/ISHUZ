@@ -99,7 +99,7 @@
     "contact_on_site": "Number — on the site, via the “Contact” button",
     "job_tag": "💼 Employer looking for a worker",
     "worker_tag": "👤 Worker looking for a job",
-    "master_tag": "🛠 Universal masters service",
+    "master_tag": "🛠 Service offered",
     "master_experience": "Experience: {value} yrs",
     "master_price": "Price: {value}",
     "gender_age": "Gender: {gender} · Age: {age}",
@@ -111,7 +111,7 @@
     "footer_instagram": "Instagram: {handle}",
     "closed_worker": "🔒 Listing closed — other workers",
     "closed_vacancy": "🔒 Vacancy closed — other jobs",
-    "closed_master": "🔒 Listing closed — other pros"
+    "closed_master": "🔒 Listing closed — other services"
   },
   "owner_post": {
     "vacancy": "✅ <b>Your listing is live!</b>\n{title} — job seekers can now find it in search.",

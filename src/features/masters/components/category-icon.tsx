@@ -1,14 +1,20 @@
 import { createElement } from "react";
 import {
   Armchair,
+  BookOpen,
   BrickWall,
+  ChefHat,
   Droplets,
   Flame,
   Hammer,
   KeyRound,
   LayoutGrid,
+  Monitor,
   PaintRoller,
+  PartyPopper,
+  Scissors,
   Snowflake,
+  Sparkles,
   Truck,
   WashingMachine,
   Wrench,
@@ -32,6 +38,13 @@ const ICONS: Record<string, LucideIcon> = {
   armchair: Armchair,
   grid: LayoutGrid,
   wrench: Wrench,
+  // 0109 — yangi xizmat turlari
+  monitor: Monitor,
+  sparkles: Sparkles,
+  chef: ChefHat,
+  party: PartyPopper,
+  scissors: Scissors,
+  book: BookOpen,
 };
 
 export function CategoryIcon({

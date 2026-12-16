@@ -1991,7 +1991,7 @@
     "find_e": "Find a worker",
     "post_e": "Post a vacancy",
     "ask_find_e": "What worker do you need? Type below and find.",
-    "find_masters_link": "Handymen (plumber, electrician…)"
+    "find_masters_link": "Services (handymen, catering…)"
   },
   "listing_image": {
     "ask_title": "Listing image",
@@ -2055,10 +2055,11 @@
     "alert_login_text": "We'll let you know as soon as a job for “{what}” appears. Just sign in once.",
     "alert_login_button": "Get notified",
     "post_employer": "Great! Let's post the vacancy together — you'll answer a few questions.",
-    "post_ask": "What is the ad for: finding a worker or finding a job?",
+    "post_ask": "What is the listing for: finding a worker, finding a job or offering a service?",
     "post_employer_btn": "Post a vacancy",
     "post_who_worker": "To find a job",
     "post_who_employer": "To find a worker",
+    "post_who_service": "To offer a service",
     "post_intro": "Great! Let's prepare a listing about you right here — I'll ask a few questions.",
     "ask_post_prof": "What work do you do? Write your profession — for example: cook, driver, salesperson.",
     "ask_post_prof_unknown": "I didn't understand the profession “{word}”. Try writing it differently — for example: cook, driver, salesperson.",
@@ -2138,7 +2139,11 @@
       "ai_label": "Tell the AI assistant",
       "ai_placeholder_jobs": "e.g. cook job in Chilanzar",
       "ai_placeholder_workers": "e.g. need a driver in Yunusabad",
-      "latest_title": "New matching listings"
+      "latest_title": "New matching listings",
+      "card_service_title": "I offer services",
+      "card_service_sub": "Handymen, catering, cleaning — one-off services",
+      "card_service_post": "Post my service",
+      "card_service_post_short": "Post"
     },
     "ask_post_license": "Which driving licence category do you have?",
     "ask_post_car": "Do you have your own car?",

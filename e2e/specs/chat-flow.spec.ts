@@ -209,7 +209,8 @@ test("rol tanlangan (ega, 2026-12-15): bosh sahifada ikki yo'nalish kartasi; jor
   await loginAs(context, USERS.workerB);
   await asMode(context, "worker");
   await page.goto("/");
-  await expect(page.locator("main [data-role-card]")).toHaveCount(2);
+  // ikki yo'nalish kartasi + ixcham «Xizmat ko'rsataman» (2026-12-16)
+  await expect(page.locator("main [data-role-card]")).toHaveCount(3);
   await expect(page.locator("main [data-role-card='seek']")).toHaveAttribute("data-selected", "");
   await page.locator("form[data-home-search][data-hydrated]").waitFor();
   await page.locator("main [data-guided-start='post']").click();

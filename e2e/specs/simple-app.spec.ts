@@ -92,7 +92,9 @@ test("kirgan foydalanuvchi: «/» — Bosh sahifa (qidiruv qatori, rolga qarab t
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ish yoki ishchi kerakmi?");
   // 2026-12-15: ikki yo'nalish kartasi — tepada och ko'k «Ish qidiryapman», ostida to'q ko'k «Menga ishchi kerak»; har birida
   // o'sha yo'nalishda e'lon berish
-  await expect(home.locator("[data-role-card]")).toHaveCount(2);
+  // 2026-12-16: ostida uchinchi, ixchamroq — «Xizmat ko'rsataman» (bir martalik xizmatlar)
+  await expect(home.locator("[data-role-card]")).toHaveCount(3);
+  await expect(home.locator("[data-role-card='service']")).toContainText("Xizmat ko'rsataman");
   await expect(home.locator("[data-guided-start='jobs']")).toContainText("Ish qidiryapman");
   await expect(home.locator("[data-guided-start='workers']")).toContainText("Menga ishchi kerak");
   await expect(home.locator("[data-role-post]")).toHaveText(["E'lon berish", "Vakansiya joylash"]);
@@ -178,11 +180,11 @@ test("ish izlovchi: kasb → hudud (tugma) → haqiqiy e'lonlar; topilmasa — �
   await expect(page).toHaveURL(/\/chat$/);
 });
 
-test("«Universal ustalar» — hozircha yashirin (ega, 2026-11-24): Profilda yo'q, eski havola (/ustalar) esa ochilaveradi", async ({ page, context }) => {
+test("«Xizmatlar» (avval «Universal ustalar», 2026-11-24 yashirilgan; 2026-12-16 qaytarildi): Profilda havola, /ustalar ochiladi", async ({ page, context }) => {
   await asGuest(context);
   await page.goto("/cabinet");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.locator("main [data-cabinet-masters]")).toHaveCount(0);
+  await expect(page.locator("main [data-cabinet-masters]").first()).toContainText("Xizmatlar");
   await loginAs(context, USERS.employer);
   await asMode(context, "employer");
   await page.goto("/chat");
@@ -190,9 +192,7 @@ test("«Universal ustalar» — hozircha yashirin (ega, 2026-11-24): Profilda yo
   await expect(page.locator("[data-home-quick] a[href='/ustalar']")).toHaveCount(0);
   await page.goto("/cabinet");
   await page.locator("main [data-fold='more'] [data-fold-toggle]").click();
-  await expect(page.locator("main [data-cabinet-masters]")).toHaveCount(0);
-  await expect(page.locator("[data-masters-entry]")).toHaveCount(0);
-  // e'lonlar bazada qoladi — to'g'ridan-to'g'ri havola ishlaydi
+  await expect(page.locator("main [data-cabinet-masters]").first()).toHaveAttribute("href", "/ustalar");
   await page.goto("/ustalar");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });

@@ -183,7 +183,7 @@ describe("kanal: usta e'loni (ega, 2026-11-24: ishchi e'lonlari kanaliga)", () =
   it("turi, kategoriya, sarlavha, xizmatlar, joy, tajriba, narx, tavsif; telefon va ism yo'q; tugma — usta sahifasidagi aloqa", () => {
     const p = masterPost(base, t, BASE);
     expect(p.html.split("\n").slice(0, 9)).toEqual([
-      "🛠 Universal ustalar xizmati",
+      "🛠 Xizmat taklif qilinadi",
       "",
       "<b>Santexnik</b>",
       "<i>Santexnika ishlari, tez va sifatli</i>",
@@ -286,7 +286,7 @@ describe("yopilgan e'lon posti tugmalari (ega, 2026-12-15)", () => {
     ]);
     expect(closedButtons("vacancy", t, (p) => `${BASE}${p}`)[0]).toEqual([{ text: "🔒 Vakansiya yopilgan — boshqa ishlar", url: `${BASE}/search?mode=jobs&region=all&any=1` }]);
     expect(closedButtons("master", t, (p) => `${BASE}${p}`)).toEqual([
-      [{ text: "🔒 E'lon yopilgan — boshqa ustalar", url: `${BASE}/ustalar` }],
+      [{ text: "🔒 E'lon yopilgan — boshqa xizmatlar", url: `${BASE}/ustalar` }],
       [{ text: "📝 E'lon berish", url: `${BASE}/ustalar/elon` }],
     ]);
   });

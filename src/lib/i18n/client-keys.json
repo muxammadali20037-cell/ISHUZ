@@ -1,8 +1,8 @@
 {
  "note": "node scripts/gen-client-i18n-keys.mjs — qo'lda o'zgartirilmaydi",
  "clientFiles": 693,
- "keys": 4057,
- "of": 6395,
+ "keys": 4062,
+ "of": 6400,
  "literals": [
   "ai.analyze",
   "ai.analyzing",
@@ -627,6 +627,9 @@
   "easy.guided.home.card_seek_sub",
   "easy.guided.home.card_seek_title",
   "easy.guided.home.card_selected",
+  "easy.guided.home.card_service_post",
+  "easy.guided.home.card_service_sub",
+  "easy.guided.home.card_service_title",
   "easy.guided.home.latest_title",
   "easy.guided.home.post",
   "easy.guided.home.search",
@@ -662,6 +665,7 @@
   "easy.guided.post_publish",
   "easy.guided.post_sub",
   "easy.guided.post_who_employer",
+  "easy.guided.post_who_service",
   "easy.guided.post_who_worker",
   "easy.guided.searching_",
   "easy.guided.see_all",

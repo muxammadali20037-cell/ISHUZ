@@ -2,7 +2,7 @@
 
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, Briefcase, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound } from "lucide-react";
+import { ArrowRight, BellRing, Briefcase, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound, Wrench } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,14 @@ import type { HomeActions } from "./home-start";
 import type { HomeData } from "../home";
 import { WORKER_EXTRA_OPTIONS } from "@/features/post/requirements";
 import { postExtraKey } from "../post-logic";
+import { MASTERS_ENABLED } from "@/features/masters/flags";
+import { understandMasterQuery } from "@/features/masters/understand";
+
+/** "Xizmat taklif qilish uchun" — yozganidan xizmat turi (printer → kompyuter va orgtexnika) topilsa, oldindan tanlangan */
+function serviceHref(query: string | null | undefined): string {
+  const k = query ? understandMasterQuery(query).category : null;
+  return k ? `/ustalar/elon?k=${encodeURIComponent(k)}` : "/ustalar/elon";
+}
 
 
 /** Chatda birinchi ko'rinadigan kartalar soni (qolgani "Yana N tasini ko'rsatish" bilan) */
@@ -370,6 +378,14 @@ function Answer({ msg, part, chat, latest }: { msg: Msg; part: AiPart; chat: Gui
             {part.who !== "employer" && open ? (
               <Button type="button" className="h-auto min-h-11 whitespace-normal py-2 text-base" onClick={() => chat.beginPost(part.query, t("easy.guided.post_who_worker"))} data-guided-post-to="worker">
                 <BriefcaseBusiness className="size-5" aria-hidden /> {t("easy.guided.post_who_worker")}
+              </Button>
+            ) : null}
+            {/* bir martalik xizmat (usta, ketring…) — "Xizmatlar" bo'limida (ega, 2026-12-16); yozganidan xizmat turi topilsa — tanlangan holda */}
+            {!part.who && MASTERS_ENABLED ? (
+              <Button asChild variant="outline" className="h-auto min-h-11 whitespace-normal py-2 text-base" data-guided-post-to="service">
+                <Link href={serviceHref(part.query)}>
+                  <Wrench className="size-5" aria-hidden /> {t("easy.guided.post_who_service")}
+                </Link>
               </Button>
             ) : null}
           </div>
