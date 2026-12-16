@@ -69,11 +69,10 @@ test("navigatsiya: sahifa almashganda bosish bloklangan vaqt (View Transition)",
   record("navigation", { viewTransitionsMs: vt, blockedAfterUrlChangeMs: lost });
   // oddiy havola (logotip): sahifa almashganda bosish 150 ms dan ortiq bloklanmasin (4× sekin CPU)
   expect(lost[1]).toBeLessThanOrEqual(150);
-  // pastki menyu bo'limi — ataylab animatsiya (ega, 2026-12-13: "YouTube'dagidek silliq"; 2026-12-14 dan — ozgina siljib so'nish, 0.32 s), shu vaqt
-  // bosish qabul qilinmaydi. 4× sekin CPU'da ham 0.7 s dan oshmasin; o'tish animatsiyasi faqat shu bitta bo'lim almashishida
-  expect(vt.length).toBe(1);
-  expect(vt[0]).toBeLessThanOrEqual(700);
-  expect(lost[0]).toBeLessThanOrEqual(700);
+  // pastki menyu bo'limi ham — animatsiyasiz (ega, 2026-12-16: "aylanayapti, harakatlanyapti… juda qotyapti"): View Transition
+  // umuman yo'q, bosish bloklanmaydi
+  expect(vt).toEqual([]);
+  expect(lost[0]).toBeLessThanOrEqual(300);
 });
 
 test("natijalar ro'yxati: oxirgi karta qancha vaqtda to'liq ko'rinadi", async ({ page, context }) => {

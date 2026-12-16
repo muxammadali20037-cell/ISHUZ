@@ -250,8 +250,10 @@ test("qidiruv: «konditsioner ustasi kerak», «santexnk», «сантехник
   }
 });
 
-test("usta e'loni rasmi (AI, soxta OpenAI): oxirgi oynada «Rasm yaratish» → e'lon shu rasm bilan; kartada va sahifada — ish namunalaridan alohida", async ({ page, context }) => {
+test("usta e'loni rasmi (AI, soxta OpenAI): oxirgi oynada rasm o'zi yaratiladi → e'lon shu rasm bilan; kartada va sahifada — ish namunalaridan alohida", async ({ page, context }) => {
   test.setTimeout(120_000);
+  // boshqa testlar shu foydalanuvchining kunlik rasm chegarasini (5 ta) ishlatib qo'ygan bo'lishi mumkin — bu test undan mustaqil
+  await sql("delete from public.rate_limits where key like 'listing_images:%' or key like 'listing-image%'");
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await page.setViewportSize({ width: 390, height: 844 });

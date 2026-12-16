@@ -98,7 +98,8 @@ export async function professionDraftImage(entity: ListingEntity, draftId: strin
     const url = await readyProfessionImage(professionId);
     return url ? copyToDraft(entity, draftId, userId, url, professionId) : null;
   }
-  // xarajat chegarasi, moderatsiya, provayder ishlamayapti, yaratib bo'lmadi — foydalanuvchiga o'sha javob (qayta urinsin)
+  // xarajat chegarasi, moderatsiya, provayder ishlamayapti, yaratib bo'lmadi — foydalanuvchiga o'sha javob (qayta urinsin).
+  // Kasb rasmlari o'chirilgan ("disabled") yoki band — null: chaqiruvchi shu e'longa alohida rasm yaratadi
   if (["user_limit", "daily_limit", "moderation", "provider_unavailable", "generation_failed", "not_configured"].includes(res.error)) return res;
   return null;
 }
