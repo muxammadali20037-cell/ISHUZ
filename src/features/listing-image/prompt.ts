@@ -25,6 +25,7 @@ const SCENES: Record<Archetype, string> = {
   electrician: "an electrician in work clothes working on an electrical panel",
   plumber: "a plumber in work clothes fixing pipes in a modern bathroom",
   mechanic: "an auto mechanic in overalls working in a clean car service garage",
+  technician: "a repair technician fixing an office printer or electronic device at a workbench in a small service center, with screwdrivers, spare parts and opened equipment",
   factory: "a worker in a uniform operating equipment in a modern factory",
   miner: "a worker in a hard hat and protective clothing at an industrial site",
   warehouse: "a warehouse worker in a safety vest among shelves with boxes",
@@ -68,6 +69,11 @@ export interface ListingImageInput {
   /** kasbning nomlari (inglizcha birinchi), sarlavha — kasb turini aniqlash uchun */
   names: (string | null | undefined)[];
   categorySlug?: string | null;
+  /**
+   * Rasmdagi odam kim (ega, 2026-12-16: "erkak bo'lsa erkak, ayol bo'lsa ayol"): ishchi/usta e'lonida — e'lon egasining jinsi,
+   * vakansiyada — talab qilingan jins. `none` — odamsiz (umumiy kasb rasmi: uni erkak ham, ayol ham oladi). Noma'lum — null.
+   */
+  gender?: "male" | "female" | "none" | null;
 }
 
 function clean(s: string): string {
@@ -81,15 +87,26 @@ export function buildListingImagePrompt(input: ListingImageInput): string {
   const scene = (input.kind === "master" && input.masterCategory ? MASTER_SCENES[input.masterCategory] : undefined) ?? SCENES[archetype];
   // ishchi e'loni: rasm belgisiz ko'rsatiladi (ega, 2026-11-22) — shuning uchun kameraga qaragan "portret" yo'q, aks holda
   // ish beruvchi uni e'lon egasining o'z surati deb o'ylashi mumkin. Ish joyi va asboblari; odam — faqat orqadan/uzoqdan
-  const who =
-    input.kind !== "vacancy"
-      ? "Focus on the workplace and the tools of this profession. No portrait and no close-up face: if a person is visible, show them only from behind or far away, busy at work, so the image never looks like a photo of a specific person."
+  const person = input.gender === "male" ? "man" : input.gender === "female" ? "woman" : null;
+  const modest = input.gender === "female" ? " She is dressed modestly in work clothes suitable for this job." : "";
+  let who: string;
+  if (input.gender === "none") {
+    // umumiy kasb rasmi — kim olsa ham mos bo'lsin: odam umuman yo'q
+    who = "Show only the workplace, equipment and tools of this profession. No people at all: no person, no face, no hands, no silhouette.";
+  } else if (input.kind !== "vacancy") {
+    who = person
+      ? `The only person in the frame is one adult Central Asian ${person}, busy at work, seen from the side or from behind with the face turned away or out of focus, so the image never looks like a photo of a specific person.${modest} Never show a ${person === "man" ? "woman" : "man"}.`
+      : "Focus on the workplace and the tools of this profession. No portrait and no close-up face: if a person is visible, show them only from behind or far away, busy at work, so the image never looks like a photo of a specific person.";
+  } else {
+    who = person
+      ? `The workplace of this job with one adult Central Asian ${person} employee busy at work.${modest}`
       : "The workplace of this job with an adult Central Asian employee busy at work.";
+  }
   return [
     `Photorealistic, high-quality commercial photograph for a job advertisement in Uzbekistan. Job: ${job}.`,
-    `Scene: ${scene}. ${who}`,
+    input.gender === "none" ? `Setting: the typical workplace of ${scene}. ${who}` : `Scene: ${scene}. ${who}`,
     "Composition: the main subject on the right half of the frame; the left half is a calm, softly blurred background with space for text.",
     "Natural soft daylight, shallow depth of field, clean, modern and trustworthy look, landscape 3:2.",
-    "Modest professional clothing. Adults only. Strictly no text, no letters, no numbers, no logos, no brand names, no watermarks, no signs with writing.",
+    `${input.gender === "none" ? "" : "Modest professional clothing. Adults only. "}Strictly no text, no letters, no numbers, no logos, no brand names, no watermarks, no signs with writing.`,
   ].join(" ");
 }

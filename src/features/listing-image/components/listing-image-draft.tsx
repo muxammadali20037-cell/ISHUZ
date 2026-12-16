@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ImageOff, ImagePlus, Loader2, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
+import { Camera, ImageOff, ImagePlus, Loader2, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
 import { AiReportButton } from "@/features/reports/ai-report-button";
@@ -12,13 +12,44 @@ export interface DraftImage {
   url: string;
   /** kasbning tayyor rasmi (0093) — qaysi kasbniki; o'zi yaratgan rasmda yo'q */
   preset?: string;
+  /** egasining o'zi yuklagan surati (AI emas) */
+  own?: true;
 }
 
-type Phase = { step: "idle" } | { step: "preset" } | { step: "busy" } | { step: "error"; code: string };
+type Phase = { step: "idle" } | { step: "preset" } | { step: "busy" } | { step: "uploading" } | { step: "error"; code: string; upload?: boolean };
 
 /** Qayta urinish mantiqli bo'lgan xatolar (cheklov va taqiq emas) */
 const RETRY = new Set(["generation_failed", "network", "unavailable", "busy", "rate_limited", "provider_unavailable"]);
-const KNOWN = new Set(["moderation", "user_limit", "daily_limit", "too_many", "provider_unavailable"]);
+const KNOWN = new Set(["moderation", "user_limit", "daily_limit", "too_many", "provider_unavailable", "too_large", "bad_image", "upload_moderation"]);
+/** yuklanadigan rasm: telefonda kichraytiriladi (tez yuklansin) — server baribir qayta kodlaydi (EXIF ham olib tashlanadi) */
+const UPLOAD_MAX_SIDE = 1600;
+const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
+const UPLOAD_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+async function shrinkPhoto(file: File): Promise<Blob | null> {
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const k = Math.min(1, UPLOAD_MAX_SIDE / Math.max(bmp.width, bmp.height));
+    if (k === 1 && file.size <= 1_500_000 && UPLOAD_TYPES.has(file.type)) {
+      bmp.close();
+      return file;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bmp.width * k));
+    canvas.height = Math.max(1, Math.round(bmp.height * k));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return UPLOAD_TYPES.has(file.type) ? file : null;
+    // shaffof PNG — oq fonda (JPEG qora fon bermasin)
+    ctx.fillStyle = "rgb(255 255 255)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close();
+    return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
+  } catch {
+    // brauzer ochmadi (masalan HEIC) — oddiy rasm bo'lsa o'zi yuboriladi, server tekshiradi
+    return UPLOAD_TYPES.has(file.type) ? file : null;
+  }
+}
 
 function newId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -45,6 +76,7 @@ export function ListingImageDraft({
   value,
   onChange,
   masterCategory = null,
+  gender = null,
 }: {
   entity: "vacancy" | "worker" | "master";
   professionId: string | null;
@@ -53,6 +85,11 @@ export function ListingImageDraft({
   onChange: (next: DraftImage | null) => void;
   /** usta e'loni: xizmat kategoriyasi (rasm sahnasi) */
   masterCategory?: string | null;
+  /**
+   * Rasmdagi odamning jinsi (ega, 2026-12-16: "erkak bo'lsa erkak, ayol bo'lsa ayol"): ishchi — o'zi tanlagani, vakansiya —
+   * talab. Berilmasa: ishchi/usta — profildagi jinsi (serverda), vakansiya — farqi yo'q.
+   */
+  gender?: "male" | "female" | null;
 }) {
   const { t } = useT();
   const [phase, setPhase] = useState<Phase>({ step: "idle" });
@@ -65,6 +102,7 @@ export function ListingImageDraft({
     valueRef.current = value;
   }, [value]);
   const shared = entity !== "master" && !!professionId;
+  const fileRef = useRef<HTMLInputElement>(null);
 
   // kasbning tayyor rasmi — sahifa ochilganda oldindan (bor bo'lsa); o'zi tanlagan/yaratgan rasm almashtirilmaydi
   useEffect(() => {
@@ -105,7 +143,15 @@ export function ListingImageDraft({
       const res = await fetch("/api/listing-image", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ entity, draft, professionId, title: title.trim().slice(0, 120) || null, ...(entity === "master" ? { masterCategory } : {}), ...(unique ? { unique: true } : {}) }),
+        body: JSON.stringify({
+          entity,
+          draft,
+          professionId,
+          title: title.trim().slice(0, 120) || null,
+          ...(entity === "master" ? { masterCategory } : {}),
+          ...(unique ? { unique: true } : {}),
+          ...(gender ? { gender } : {}),
+        }),
       });
       const data = (await res.json().catch(() => null)) as { ok?: boolean; url?: string; error?: string } | null;
       if (data?.ok && data.url) {
@@ -122,14 +168,53 @@ export function ListingImageDraft({
     }
   };
 
+  // «O'z rasmingizni yuklash» (ega, 2026-12-16): galereya yoki kamera → kichraytiriladi → serverda tekshiriladi → qoralama
+  const pick = () => fileRef.current?.click();
+  const upload = async (file: File | undefined) => {
+    if (fileRef.current) fileRef.current.value = "";
+    if (!file) return;
+    failed.current = null;
+    setPhase({ step: "uploading" });
+    const blob = await shrinkPhoto(file);
+    if (!blob) return setPhase({ step: "error", code: "bad_image", upload: true });
+    if (blob.size > UPLOAD_MAX_BYTES) return setPhase({ step: "error", code: "too_large", upload: true });
+    const draft = newId();
+    const form = new FormData();
+    form.set("entity", entity);
+    form.set("draft", draft);
+    form.set("file", blob, "photo.jpg");
+    try {
+      const res = await fetch("/api/listing-image/upload", { method: "POST", body: form });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; url?: string; error?: string } | null;
+      if (data?.ok && data.url) {
+        onChange({ draft, url: data.url, own: true });
+        setPhase({ step: "idle" });
+      } else setPhase({ step: "error", code: data?.error ?? "generation_failed", upload: true });
+    } catch {
+      setPhase({ step: "error", code: "network", upload: true });
+    }
+  };
+
   const remove = () => {
     if (value?.preset) declined.current = value.preset;
     onChange(null);
   };
 
-  const state = phase.step === "busy" ? "busy" : phase.step === "preset" ? "preset" : phase.step === "error" ? "error" : value ? "ready" : "ask";
+  const state =
+    phase.step === "busy" || phase.step === "uploading" ? "busy" : phase.step === "preset" ? "preset" : phase.step === "error" ? "error" : value ? "ready" : "ask";
+  const uploading = phase.step === "uploading";
   return (
     <section className="rounded-xl border border-border bg-card p-4 shadow-sm" data-listing-image={state} aria-live="polite">
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(e) => void upload(e.currentTarget.files?.[0])}
+        data-listing-image-file
+      />
       {state === "ask" ? (
         <>
           <div className="flex items-start gap-3">
@@ -141,9 +226,14 @@ export function ListingImageDraft({
               <p className="mt-1 text-sm leading-snug text-muted-foreground">{t("easy.listing_image.ask_desc")}</p>
             </div>
           </div>
-          <Button type="button" size="lg" fullWidth className="mt-4 text-base" onClick={() => create()} data-listing-image-create>
-            <Sparkles className="size-5" aria-hidden /> {t("easy.listing_image.create")}
-          </Button>
+          <div className="mt-4 grid gap-2">
+            <Button type="button" variant="outline" size="lg" fullWidth className="text-base" onClick={pick} data-listing-image-upload>
+              <Camera className="size-5" aria-hidden /> {t("easy.listing_image.upload")}
+            </Button>
+            <Button type="button" size="lg" fullWidth className="text-base" onClick={() => create()} data-listing-image-create>
+              <Sparkles className="size-5" aria-hidden /> {t("easy.listing_image.create")}
+            </Button>
+          </div>
         </>
       ) : null}
 
@@ -159,8 +249,8 @@ export function ListingImageDraft({
           <div className="flex aspect-[3/2] w-full items-center justify-center rounded-lg bg-secondary motion-safe:animate-pulse">
             <Loader2 className="size-8 animate-spin text-primary-ink" aria-hidden />
           </div>
-          <p className="text-base font-semibold">{t("easy.listing_image.busy")}</p>
-          <p className="text-sm text-muted-foreground">{t("easy.listing_image.busy_note")}</p>
+          <p className="text-base font-semibold">{t(uploading ? "easy.listing_image.upload_busy" : "easy.listing_image.busy")}</p>
+          <p className="text-sm text-muted-foreground">{t(uploading ? "easy.listing_image.upload_note" : "easy.listing_image.busy_note")}</p>
         </div>
       ) : null}
 
@@ -170,16 +260,20 @@ export function ListingImageDraft({
           <img src={value.url} alt={t("easy.listing_image.done_alt")} width={1536} height={1024} className="aspect-[3/2] w-full rounded-lg border border-border object-cover" data-listing-image-preview />
           <p className="text-base font-semibold text-success">{t("easy.listing_image.ready")}</p>
           {value.preset ? <p className="-mt-2 text-sm text-muted-foreground" data-listing-image-preset>{t("easy.listing_image.preset_note")}</p> : null}
+          {value.own ? <p className="-mt-2 text-sm text-muted-foreground" data-listing-image-own>{t("easy.listing_image.own_note")}</p> : null}
           <div className="grid grid-cols-2 gap-2">
             <Button type="button" variant="outline" size="lg" className="text-base" onClick={() => create({ unique: true })} data-listing-image-again>
               <RefreshCw className="size-5" aria-hidden /> {t("easy.listing_image.again")}
             </Button>
-            <Button type="button" variant="ghost" size="lg" className="text-base" onClick={remove} data-listing-image-remove>
-              <ImageOff className="size-5" aria-hidden /> {t("easy.listing_image.remove")}
+            <Button type="button" variant="outline" size="lg" className="text-base" onClick={pick} data-listing-image-upload>
+              <Camera className="size-5" aria-hidden /> {t("easy.listing_image.upload_short")}
             </Button>
           </div>
-          {/* Google Play: AI natijasi haqida ilova ichidan xabar berish (0092) */}
-          <AiReportButton kind="listing_image" content={value.url} />
+          <Button type="button" variant="ghost" size="lg" fullWidth className="text-base" onClick={remove} data-listing-image-remove>
+            <ImageOff className="size-5" aria-hidden /> {t("easy.listing_image.remove")}
+          </Button>
+          {/* Google Play: AI natijasi haqida ilova ichidan xabar berish (0092) — o'zi yuklagan suratda emas */}
+          {value.own ? null : <AiReportButton kind="listing_image" content={value.url} />}
         </div>
       ) : null}
 
@@ -187,7 +281,11 @@ export function ListingImageDraft({
         <div className="space-y-3">
           <p className="text-base">{t(`easy.listing_image.error_${KNOWN.has(phase.code) ? phase.code : "generic"}`)}</p>
           <div className="flex flex-wrap gap-2">
-            {RETRY.has(phase.code) ? (
+            {phase.upload ? (
+              <Button type="button" variant="outline" className="h-11 text-base" onClick={pick} data-listing-image-upload>
+                <Camera className="size-5" aria-hidden /> {t("easy.listing_image.upload_other")}
+              </Button>
+            ) : RETRY.has(phase.code) ? (
               <Button type="button" variant="outline" className="h-11 text-base" onClick={() => create({ retry: true })} data-listing-image-retry>
                 <RotateCcw className="size-5" aria-hidden /> {t("easy.listing_image.retry")}
               </Button>

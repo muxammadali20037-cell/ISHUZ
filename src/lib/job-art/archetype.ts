@@ -23,6 +23,8 @@ const RULES: [RegExp, Archetype][] = [
   [/forklift|loader|warehouse|storekeeper|\bstock|order picker|packer|погрузчик|грузчик|склад|кладовщ|комплектов|упаковщ|omborchi|ombor|yuk ortuv|yukchi|qadoqlov/, "warehouse"],
   [/reception|concierge|hotel|bellboy|flight attendant|steward|ресепшн|портье|стюард|mehmonxona/, "hotel"],
   [/weld|сварщ|payvand/, "welder"],
+  // orgtexnika, kompyuter, telefon, maishiy texnika ustasi (2026-12-16) — «electric»dan oldin
+  [/printer|copier|photocop|office equipment|orgtex|оргтехн|принтер|копир|computer repair|pc repair|laptop repair|phone repair|mobile repair|screen replacement|board-level|electronics (tech|repair)|электроник|elektronika|appliance|washing machine|dishwasher tech|refrigerator tech|refrigeration tech|air condition|\bhvac tech|\ba\/c (tech|install)|kompyuter ta'mir|kompyuter ustasi|noutbuk|telefon ta'mir|telefon ustasi|maishiy texnika|konditsioner|ремонт\S* (компьют|ноутбук|телефон|бытов|оргтех|телевиз|плат)|бытов(ой|ая|ую|ых) техник|(?<!авто)кондиционер|холодильн(ого|ик)/, "technician"],
   [/electric|электрик|электромонт|электромех|elektrik|elektromont|cctv|intercom|домофон/, "electrician"],
   [/plumb|pipe ?fitter|сантехник|santexnik/, "plumber"],
   [/\bminer|mining|driller|drilling|oil (and|&) gas|oil field|oilfield|refinery|petroleum|шахт|горняк|бурил|нефтегаз|konchi|burg'ul/, "miner"],
@@ -35,7 +37,12 @@ const RULES: [RegExp, Archetype][] = [
   [/farm|garden|agronom|tractor|livestock|shepherd|grower|orchard|irrigat|forest|beekeep|poultry|фермер|садовн|агроном|тракторист|животнов|пастух|пчел|птицев|dehqon|bog'bon|traktor|chorva|cho'pon|asalari|parranda/, "farmer"],
   [/call cent|hotline|support agent|support specialist|chat support|telemarket|колл-центр|горячей линии|kol-markaz/, "callcenter"],
   [/developer|programm|software|devops|frontend|backend|full-?stack|data scien|data engineer|\bqa\b|tester|sysadmin|system admin|network admin|cyber|программист|разработчик|тестировщ|сисадмин|dasturchi/, "it"],
-  [/mechanic|repair|technician|\btire|\btyre|car wash|vulcan|механик|ремонт|слесар|шиномонтаж|автомой|mexanik|ta'mirlov|vulkan/, "mechanic"],
+  // avtomobil ustasi. Avval «repair/technician/ремонт/слесар» ham shu yerga tushardi — «Orgtexnika (printer) ustasi»
+  // rasmiga avtoservis chizilardi (2026-12-16). Endi faqat mexanik va mashinaga oid so'zlar
+  [/mechanic|car repair|auto repair|\btire|\btyre|car wash|vulcan|механик|автослес|автосерв|шиномонтаж|автомой|mexanik|avtoservis|avtoslesar|vulkan/, "mechanic"],
+  // qolgan ta'mirlovchi va texniklar — umumiy usta (ustaxona stoli). "Kuchsiz": kategoriya aniqroq bo'lsa (santexnik,
+  // avtoservis, tozalash…) — kategoriya bo'yicha (WEAK_CATEGORY)
+  [/repair|technician|ремонт|слесар|ta'mirlov/, "technician"],
   [/teacher|tutor|instructor|lecturer|professor|principal|\bcoach|trainer|pedagog|учител|преподав|репетитор|тренер|педагог|o'qituvchi|ustoz|murabbiy/, "teacher"],
   [/design|artist|photograph|video|animat|\beditor|journalist|reporter|musician|singer|\bactor|dancer|sculpt|calligraph|дизайнер|художник|фотограф|видео|журналист|музыкант|режисс|dizayner|rassom|fotograf|jurnalist|xonanda/, "creative"],
   [/seller|shop assistant|sales (assistant|consultant|associate|representative)|salesperson|merchandis|продав|мерчандайз|sotuvchi/, "seller"],
@@ -85,12 +92,22 @@ const CATEGORY: Record<string, Archetype> = {
   crafts: "artisan",
 };
 
+/** Umumiy «technician» topilganda kategoriya ustun bo'ladigan sohalar (masalan "Boiler technician" — santexnik) */
+const WEAK_CATEGORY = new Set(["plumber", "auto_service", "cleaning", "agriculture", "mining", "construction", "production", "beauty", "science", "sewing", "culture", "telecom", "energy", "medicine", "crafts"]);
+const WEAK_RULE = RULES.findIndex(([re, a]) => a === "technician" && re.source.startsWith("repair|"));
+
 export function jobArchetype(input: { names: (string | null | undefined)[]; categorySlug?: string | null }): Archetype {
   const text = input.names
     .filter((x): x is string => !!x)
     .join(" | ")
     .toLowerCase()
     .replace(/[ʻʼ’`‘]/g, "'");
-  if (text) for (const [re, a] of RULES) if (re.test(text)) return a;
+  if (text)
+    for (let i = 0; i < RULES.length; i++) {
+      const [re, a] = RULES[i]!;
+      if (!re.test(text)) continue;
+      if (i === WEAK_RULE && input.categorySlug && WEAK_CATEGORY.has(input.categorySlug)) return CATEGORY[input.categorySlug] ?? a;
+      return a;
+    }
   return (input.categorySlug && CATEGORY[input.categorySlug]) || "generic";
 }

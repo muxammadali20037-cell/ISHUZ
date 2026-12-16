@@ -1995,7 +1995,7 @@
   },
   "listing_image": {
     "ask_title": "Listing image",
-    "ask_desc": "AI draws a realistic picture for your listing. If you like it, the listing is posted with it; if not, make another or post without one.",
+    "ask_desc": "Upload your own photo or let AI draw a picture for your listing. If you like it, the listing is posted with it; if not, pick another or post without one.",
     "busy": "Preparing the picture…",
     "busy_note": "20–60 seconds. Don't close the page.",
     "done_alt": "Listing picture",
@@ -2012,7 +2012,16 @@
     "keep": "Keep the previous one",
     "skip": "Continue without an image",
     "error_provider_unavailable": "The image service isn't working right now. You can post the listing without an image.",
-    "preset_note": "This is a ready image for your profession. Like it? Just post."
+    "preset_note": "This is a ready image for your profession. Like it? Just post.",
+    "upload": "Upload your own photo",
+    "upload_short": "My photo",
+    "upload_other": "Choose another photo",
+    "upload_busy": "Uploading the photo…",
+    "upload_note": "The photo is being checked — a few seconds.",
+    "own_note": "This is the photo you uploaded.",
+    "error_too_large": "The photo is too large. Choose another one.",
+    "error_bad_image": "This file couldn't be opened. Choose a JPG or PNG photo.",
+    "error_upload_moderation": "This photo can't be used (not work-related or not allowed). Choose another one."
   },
   "guided": {
     "hello": "Find a job or a worker, easily",

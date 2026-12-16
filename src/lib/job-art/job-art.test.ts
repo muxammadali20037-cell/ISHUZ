@@ -35,6 +35,27 @@ describe("kasb → kiyim turi", () => {
     expect(a(["Barista"])).toBe("barista");
   });
 
+  it("ta'mirlovchi ustalar avtoservis emas (2026-12-16: printer ustasi rasmiga avtomexanik chizilgan edi)", () => {
+    expect(a(["Printer & office equipment technician", "Мастер по оргтехнике", "Orgtexnika (printer) ustasi"], "craftsman")).toBe("technician");
+    expect(a(["Orgtexnika (printer) ustasi"])).toBe("technician");
+    expect(a(["Computer repair technician", "Мастер по ремонту компьютеров", "Kompyuter ustasi"], "craftsman")).toBe("technician");
+    expect(a(["Phone repair technician", "Мастер по ремонту телефонов", "Telefon ustasi"], "craftsman")).toBe("technician");
+    expect(a(["Washing machine technician", "Мастер по стиральным машинам", "Kir yuvish mashinasi ustasi"], "craftsman")).toBe("technician");
+    expect(a(["Electronics technician", "Мастер по электронике", "Elektronika ustasi"], "electrician")).toBe("technician");
+    expect(a(["Technician", "Техник", "Texnik"], "mechanic")).toBe("technician");
+    // avtomobil ustalari — avvalgidek avtoservis
+    expect(a(["Car mechanic", "Автомеханик", "Avtomexanik"], "auto_service")).toBe("mechanic");
+    expect(a(["Tire technician", "Шиномонтажник", "Shinomontajchi"], "auto_service")).toBe("mechanic");
+    expect(a(["Oil change technician", "Мастер по замене масла", "Moy almashtirish ustasi"], "auto_service")).toBe("mechanic");
+    // umumiy «technician» — kategoriya aniqroq bo'lsa, kategoriya bo'yicha
+    expect(a(["Boiler technician", "Мастер по котлам", "Qozon (kotel) ustasi"], "plumber")).toBe("plumber");
+    expect(a(["Pest control technician", "Дезинфектор", "Dezinfektor"], "cleaning")).toBe("cleaner");
+    // «texnik» so'zi bor, lekin usta emas
+    expect(a(["Technical writer", "Технический писатель", "Texnik yozuvchi"], "office")).toBe("office");
+    expect(a(["Dental technician", "Зубной техник", "Tish texnigi"], "medicine")).toBe("doctor");
+    expect(a(["Electronics sales assistant", "Продавец телефонов и техники", "Telefon va texnika sotuvchisi"], "sales")).toBe("seller");
+  });
+
   it("adashtiradigan so'zlar: «делопроизводитель» haydovchi emas, «livestock» ombor emas, «nursery» hamshira emas", () => {
     expect(a(["Records clerk", "Делопроизводитель"])).toBe("office");
     expect(a(["Branch manager", "Руководитель филиала"])).toBe("office");

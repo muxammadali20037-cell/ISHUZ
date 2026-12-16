@@ -30,6 +30,16 @@ export function rejectUnsafeRequest(req: NextRequest): NextResponse | null {
   return null;
 }
 
+/**
+ * Fayl yuklash (multipart) so'rovlari uchun: JSON emas, lekin faqat o'z saytimizdan (boshqa sayt formasi — boshqa Origin,
+ * CSRF yopiladi). Muvofiq bo'lsa null.
+ */
+export function rejectCrossSiteUpload(req: NextRequest): NextResponse | null {
+  if (!/^multipart\/form-data\b/i.test(req.headers.get("content-type") ?? "")) return NextResponse.json({ error: "unsupported_media_type" }, { status: 415 });
+  if (isCrossSiteRequest(req.headers, req.nextUrl.origin, allowedOrigins())) return NextResponse.json({ error: "cross_site" }, { status: 403 });
+  return null;
+}
+
 /** Kichik JSON tana (bayt chegarasi) — katta tana xotira/CPU'ni band qilmasin */
 export async function readJsonBody(req: NextRequest, maxBytes = 16 * 1024): Promise<unknown> {
   const len = Number(req.headers.get("content-length") ?? "0");

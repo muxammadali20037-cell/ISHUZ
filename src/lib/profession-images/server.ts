@@ -93,7 +93,8 @@ async function nodePrompt(nodeId: string, provider: Provider): Promise<string | 
   const names = professionAndSpecialization(path);
   if (!names) return null;
   if (provider.kind === "openai") {
-    return buildListingImagePrompt({ kind: "worker", names: [promptName(node), names.profession, node.name_ru, node.name_uz], categorySlug: one(node.category)?.slug ?? null });
+    // umumiy rasm — har kim (erkak ham, ayol ham) oladi: odamsiz (2026-12-16)
+    return buildListingImagePrompt({ kind: "worker", names: [promptName(node), names.profession, node.name_ru, node.name_uz], categorySlug: one(node.category)?.slug ?? null, gender: "none" });
   }
   return buildProfessionPrompt(names.profession, names.specialization);
 }
