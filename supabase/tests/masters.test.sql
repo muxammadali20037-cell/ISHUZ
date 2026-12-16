@@ -49,10 +49,10 @@ select pg_temp.ok((select public.master_demo_seed()) = 0, 'seed takrorlansa — 
 -- ===== 2. Mehmon: jadvalga kira olmaydi, faqat funksiyalar; ro'yxatda telefon ustuni yo'q =====
 select pg_temp.anon();
 select pg_temp.fails($$select * from public.master_listings$$, 'mehmon e''lonlar jadvalini o''qimaydi', '42501');
--- 18 kategoriya × 4 = 72 demo (0109); ro'yxat bir sahifada ko'pi bilan 60 ta
+-- 26 kategoriya × 4 = 104 demo (0109, 0110); ro'yxat bir sahifada ko'pi bilan 60 ta
 select pg_temp.ok((select count(*) from public.master_listings_public(p_limit => 60)) = 60, 'mehmon ro''yxatni funksiya orqali ko''radi (demo belgisi bilan)');
 select pg_temp.ok((select bool_and(is_demo) from public.master_listings_public(p_limit => 60)), 'hozircha hammasi demo');
-select pg_temp.ok((select count(*) from public.master_category_counts() where active_count = 4 and real_count = 0) = 18, 'kategoriya sonlari: 4 faol, 0 haqiqiy');
+select pg_temp.ok((select count(*) from public.master_category_counts() where active_count = 4 and real_count = 0) = 26, 'kategoriya sonlari: 4 faol, 0 haqiqiy');
 select pg_temp.fails($$select public.master_demo_remove()$$, 'mehmon demo e''lonlarni o''chira olmaydi', '42501');
 select pg_temp.fails($$select public.master_demo_seed()$$, 'mehmon demo e''lon yarata olmaydi', '42501');
 select pg_temp.fails($$select public.master_request_create((select id from public.master_listings_public(p_limit => 1)), 'Ali', '+998901112233', 'salom')$$, 'mehmon so''rov funksiyasini to''g''ridan-to''g''ri chaqira olmaydi (faqat server)', '42501');
@@ -160,7 +160,7 @@ select pg_temp.ok((select status from public.master_listings where slug = 'usta-
 
 -- ===== 8. Demo e'lonlarni olib tashlash — faqat admin/server; haqiqiy e'longa tegmaydi =====
 select pg_temp.login('c7600000-0000-0000-0000-00000000000c');
-select pg_temp.ok((select public.master_demo_remove()) = 72, 'admin demo e''lonlarni bir buyruqda olib tashladi');
+select pg_temp.ok((select public.master_demo_remove()) = 104, 'admin demo e''lonlarni bir buyruqda olib tashladi');
 select pg_temp.ok((select count(*) from public.master_listings) = 1, 'haqiqiy e''lon qoldi');
 
 -- oddiy foydalanuvchi (admin emas): funksiyani chaqira oladi, lekin ichki tekshiruvdan o'tmaydi
@@ -172,8 +172,8 @@ select pg_temp.fails($$select public.master_demo_remove()$$, 'oddiy foydalanuvch
 -- qo'lda buyruqlar ishlaydi — egasi 0076 ni qo'llaganda "forbidden" bilan to'xtab qolmasin
 select pg_temp.superuser();
 set role postgres;
-select pg_temp.ok((select public.master_demo_seed()) = 72, 'operator (SET ROLE postgres) demo e''lonlarni qaytaradi');
-select pg_temp.ok((select public.master_demo_remove()) = 72, 'operator (SET ROLE postgres) demo e''lonlarni olib tashlaydi');
+select pg_temp.ok((select public.master_demo_seed()) = 104, 'operator (SET ROLE postgres) demo e''lonlarni qaytaradi');
+select pg_temp.ok((select public.master_demo_remove()) = 104, 'operator (SET ROLE postgres) demo e''lonlarni olib tashlaydi');
 reset role;
 select pg_temp.ok((select count(*) from public.master_listings) = 1, 'operator buyruqlari haqiqiy e''longa tegmadi');
 
@@ -181,6 +181,6 @@ select pg_temp.ok((select count(*) from public.master_listings) = 1, 'operator b
 delete from public.master_listings;
 \i supabase/migrations/0076_masters.sql
 select pg_temp.ok((select count(*) from public.master_listings) = 0, 'takror o''rnatish olib tashlangan demo e''lonlarni qaytarmaydi');
-select pg_temp.ok((select public.master_demo_seed()) = 72, 'qo''lda qaytarish ishlaydi');
+select pg_temp.ok((select public.master_demo_seed()) = 104, 'qo''lda qaytarish ishlaydi');
 
 rollback;

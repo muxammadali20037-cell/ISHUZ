@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { Check, ChevronLeft, Clock3, Phone, Plus, Search, Sparkles } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Clock3, Phone, Plus, Search, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { callAction } from "@/lib/action-call";
 import { normalizePhone } from "@/lib/format/phone";
@@ -15,13 +15,20 @@ import { PhoneInput } from "@/features/post/components/inputs";
 import { publishMasterQuick } from "../actions";
 import { masterServiceKeys } from "../services";
 import { understandMasterQuery } from "../understand";
+import { suggestServices, type Suggestion } from "../suggest";
+import { groupCategories } from "../groups";
 import { MASTER_SERVICES_MAX, type MasterCategory } from "../types";
 import { CategoryIcon } from "./category-icon";
 import { PhotosUpload } from "./photos-upload";
 import { ListingImageDraft, type DraftImage } from "@/features/listing-image/components/listing-image-draft";
 
 /**
- * Usta e'loni — oynama-oyna (ega, 2026-11-17): 1) kategoriya (katta plitkalar) → 2) xizmat(lar) → 3) ism-familiya →
+ * Xizmat e'loni — oynama-oyna. 2026-12-16 (ega: "qanaqa qilib qidiradi, qanaqa topadi, tushunmaydi hech kim… ketma-ketlikda,
+ * joy-joyida, maksimal udobno; hamma xizmatlar kirsin"): 1-oyna — bitta katta "Xizmatingizni yozing" maydoni: yozayotganda
+ * pastda aniq xizmatlar chiqadi ("print" → «Printer ta'miri · Kompyuter va orgtexnika») — bittasini bosadi; ro'yxatda yo'q
+ * bo'lsa — «"…" — shu nom bilan joylash». Yozmasa — turlar mavzu guruhlarida (Ta'mir, Texnika, Uy xizmatlari…), har birida
+ * misollar. Har oyna tepasida — qadam nomi ("1/5 · Xizmat turi").
+ * Avval (2026-11-17): 1) kategoriya (katta plitkalar) → 2) xizmat(lar) → 3) ism-familiya →
  * 4) hudud va telefon → 5) ish namunalari (rasm) → "E'lon joylash". Narx va ish vaqti so'ralmaydi. Joylash — darhol
  * avtomatik tekshiruv bilan; toza bo'lsa — kategoriya sahifasiga ("E'loningiz joylandi").
  */
@@ -42,7 +49,12 @@ export function MasterWizard({
   categories: MasterCategory[];
   regions: Region[];
   districts: District[];
-  defaults: { firstName: string; lastName: string; phone: string | null; category: string | null };
+  defaults: {
+    firstName: string;
+    lastName: string;
+    phone: string | null;
+    category: string | null;
+  };
   /** AI rasm modeli sozlangan (ega, 2026-11-23: "ustalarda ham rasm yaratish bo'lsin") */
   imageEnabled?: boolean;
 }) {
@@ -67,7 +79,8 @@ export function MasterWizard({
   const [typed, setTyped] = useState("");
 
   const category = categories.find((c) => c.id === categoryId) ?? null;
-  const catalog = category ? masterServiceKeys(category.slug).map((k) => t(`masters.svc.${category.slug}.${k}`)) : [];
+  const servicesOf = (slug: string) => masterServiceKeys(slug).map((k) => t(`masters.svc.${slug}.${k}`));
+  const catalog = category ? servicesOf(category.slug) : [];
   // ro'yxatda yo'q, o'zi yozgan xizmatlar ham tanlanganlar qatorida ko'rinadi
   const shown = [...catalog, ...services.filter((s) => !catalog.includes(s))];
   const regionDistricts = districts.filter((d) => d.region_id === regionId);
@@ -78,8 +91,7 @@ export function MasterWizard({
     window.scrollTo({ top: 0 });
   };
 
-  const toggle = (s: string) =>
-    setServices((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : cur.length < MASTER_SERVICES_MAX ? [...cur, s] : cur));
+  const toggle = (s: string) => setServices((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : cur.length < MASTER_SERVICES_MAX ? [...cur, s] : cur));
 
   const addOther = () => {
     const s = other.replace(/\s+/g, " ").trim().slice(0, 40);
@@ -166,7 +178,14 @@ export function MasterWizard({
     );
   }
 
-  const titles = ["", t("masters.wizard.q_category"), t("masters.wizard.q_service"), t("masters.wizard.q_name"), t("masters.wizard.q_place"), t("masters.wizard.q_photos")];
+  const titles = [
+    "",
+    t("masters.wizard.q_category"),
+    t("masters.wizard.q_service"),
+    t("masters.wizard.q_name"),
+    t("masters.wizard.q_place"),
+    t("masters.wizard.q_photos"),
+  ];
   const descs = ["", t("masters.wizard.q_category_desc"), t("masters.wizard.q_service_desc"), "", "", t("masters.wizard.q_photos_desc")];
   const label = "text-base font-bold";
   const err = (m?: string) =>
@@ -176,111 +195,190 @@ export function MasterWizard({
       </p>
     ) : null;
 
-  // yozilgan so'zdan kategoriya ("santexnikman", "konditsoner", "сантехник") — plitka belgilanadi, "Davom etish" bilan tanlanadi
-  const guess = typed.trim().length >= 3 ? understandMasterQuery(typed, categories.map((c) => c.slug)).category : null;
-  const guessed = guess ? (categories.find((c) => c.slug === guess) ?? null) : null;
-  const pickTyped = () => {
-    const s = typed.replace(/\s+/g, " ").trim();
-    if (s.length < 2) return;
-    if (guessed) {
-      if (guessed.id !== categoryId) setServices([]);
-      setCategoryId(guessed.id);
-      return go(2);
-    }
-    // tanilmadi — "Boshqa xizmatlar", yozgani xizmat bo'lib (keyingi oynada ko'rinadi, o'zgartirsa bo'ladi)
-    const other = categories.find((c) => c.slug === "other");
-    if (!other) return setErrors({ category: t("masters.wizard.type_unknown") });
-    setCategoryId(other.id);
-    setServices([(s.charAt(0).toLocaleUpperCase("uz") + s.slice(1)).slice(0, 40)]);
+  // 1-oyna: yozilgan gapdan aniq xizmatlar va turlar (barcha turlar bo'yicha); yozmasa — guruhlangan turlar
+  const query = typed.replace(/\s+/g, " ").trim();
+  const bySlug = new Map(categories.map((c) => [c.slug, c]));
+  const suggestions =
+    query.length >= 2
+      ? suggestServices(
+          query,
+          categories.map((c) => ({
+            slug: c.slug,
+            name: name(c),
+            services: servicesOf(c.slug),
+          })),
+        )
+      : [];
+  const choose = (c: MasterCategory, picked: string[]) => {
+    if (c.id !== categoryId) setServices(picked);
+    else if (picked.length) setServices((cur) => [...new Set([...cur, ...picked])].slice(0, MASTER_SERVICES_MAX));
+    setCategoryId(c.id);
     go(2);
   };
+  const pickSuggestion = (sg: Suggestion) => {
+    const c = bySlug.get(sg.slug);
+    if (c) choose(c, sg.service ? [sg.service] : []);
+  };
+  /** ro'yxatda yo'q — yozgani xizmat nomi bo'ladi: kalit so'zdan tur topilsa — o'sha turda, aks holda «Boshqa xizmatlar» */
+  const pickOwn = () => {
+    if (query.length < 2) return;
+    const own = (query.charAt(0).toLocaleUpperCase("uz") + query.slice(1)).slice(0, 40);
+    const guess = understandMasterQuery(
+      query,
+      categories.map((c) => c.slug),
+    ).category;
+    const c = (guess && bySlug.get(guess)) || bySlug.get("other");
+    if (!c) return setErrors({ category: t("masters.wizard.type_unknown") });
+    choose(c, [own]);
+  };
+  const examples = (slug: string) => servicesOf(slug).slice(0, 3).join(", ");
 
   let body: ReactNode = null;
   if (step === 1) {
     body = (
-      <div className="space-y-4">
-      <form
-        className="space-y-2 rounded-2xl border-2 border-primary/30 bg-primary-soft/40 p-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          pickTyped();
-        }}
-        data-master-wizard-type
-      >
-        <label htmlFor="master-type" className="flex items-center gap-1.5 text-base font-bold">
-          <Sparkles className="size-4 text-primary-ink" aria-hidden /> {t("masters.wizard.type_label")}
-        </label>
-        <div className="flex gap-2">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+      <div className="space-y-5">
+        <form
+          className="space-y-2"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (suggestions[0]) pickSuggestion(suggestions[0]);
+            else pickOwn();
+          }}
+          data-master-wizard-type
+        >
+          <label htmlFor="master-type" className="block text-base font-bold">
+            {t("masters.wizard.search_label")}
+          </label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               id="master-type"
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
-              placeholder={t("masters.wizard.type_placeholder")}
-              className="h-12 pl-9 text-base"
+              placeholder={t("masters.wizard.search_placeholder")}
+              className="h-14 rounded-2xl pl-12 pr-12 text-base"
               maxLength={60}
-              enterKeyHint="go"
+              enterKeyHint="search"
               autoComplete="off"
+              aria-controls={query.length >= 2 ? "master-type-results" : undefined}
               data-master-type
             />
+            {typed ? (
+              <button
+                type="button"
+                onClick={() => setTyped("")}
+                aria-label={t("common.actions.clear")}
+                className="press absolute right-1.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-xl text-muted-foreground hover:bg-secondary"
+                data-master-type-clear
+              >
+                <X className="size-5" aria-hidden />
+              </button>
+            ) : null}
           </div>
-          <Button type="submit" className="h-12 shrink-0 px-4 text-base" disabled={typed.trim().length < 2} data-master-type-go>
-            {t("masters.wizard.next")}
-          </Button>
-        </div>
-        {typed.trim().length >= 3 ? (
-          <p className="text-sm font-semibold" role="status" data-master-type-guess={guessed?.slug ?? ""}>
-            {guessed ? (
-              <span className="inline-flex items-center gap-1.5 text-success">
-                <Check className="size-4" aria-hidden /> {t("masters.wizard.type_found", { name: name(guessed) })}
-              </span>
-            ) : (
-              <span className="text-muted-foreground">{t("masters.wizard.type_other")}</span>
-            )}
-          </p>
-        ) : null}
-      </form>
-      <p className="text-sm font-semibold text-muted-foreground">{t("masters.wizard.type_or_pick")}</p>
-      <div role="radiogroup" aria-label={titles[1]} className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-master-wizard-categories>
-        {categories.map((c) => {
-          // yozilgan so'zdan topilgani ham belgilanadi (tanlov — "Davom etish" yoki plitkani bosganda)
-          const picked = c.id === categoryId;
-          const on = picked || c.id === guessed?.id;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={picked}
-              onClick={() => {
-                if (c.id !== categoryId) setServices([]);
-                setCategoryId(c.id);
-                go(2);
-              }}
-              className={cn(
-                "press flex min-h-28 flex-col items-start justify-between gap-3 rounded-2xl border-2 p-4 text-left text-base font-bold leading-snug",
-                on ? "border-primary bg-primary-soft text-primary-ink" : "border-border bg-card hover:border-primary/50",
-              )}
-              data-category={c.slug}
-            >
-              <span className="flex size-11 items-center justify-center rounded-xl bg-primary-soft text-primary-ink" aria-hidden>
-                <CategoryIcon icon={c.icon} className="size-6" />
-              </span>
-              <span className="[overflow-wrap:anywhere]">{name(c)}</span>
-            </button>
-          );
-        })}
-      </div>
+        </form>
+
+        {query.length >= 2 ? (
+          <section id="master-type-results" aria-live="polite" className="space-y-2" data-master-suggest>
+            <p className="text-sm font-semibold text-muted-foreground">
+              {suggestions.length ? t("masters.wizard.suggest_title") : t("masters.wizard.none_found")}
+            </p>
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+              {suggestions.map((sg) => {
+                const c = bySlug.get(sg.slug);
+                if (!c) return null;
+                return (
+                  <li key={`${sg.slug}|${sg.service ?? ""}`}>
+                    <button
+                      type="button"
+                      onClick={() => pickSuggestion(sg)}
+                      className="press flex min-h-16 w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-secondary/60"
+                      data-suggest={sg.slug}
+                      data-suggest-service={sg.service ?? ""}
+                    >
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-ink" aria-hidden>
+                        <CategoryIcon icon={c.icon} className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-base font-bold leading-snug [overflow-wrap:anywhere]">{sg.service ?? name(c)}</span>
+                        <span className="block truncate text-sm text-muted-foreground">{sg.service ? name(c) : examples(c.slug)}</span>
+                      </span>
+                      <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                    </button>
+                  </li>
+                );
+              })}
+              <li>
+                <button
+                  type="button"
+                  onClick={pickOwn}
+                  className="press flex min-h-16 w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-secondary/60"
+                  data-suggest-own
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl border-2 border-dashed border-primary/40 text-primary-ink" aria-hidden>
+                    <Plus className="size-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-bold leading-snug [overflow-wrap:anywhere]">
+                      {t("masters.wizard.suggest_own", {
+                        text: query.slice(0, 40),
+                      })}
+                    </span>
+                    <span className="block text-sm text-muted-foreground">{t("masters.wizard.suggest_own_hint")}</span>
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </section>
+        ) : (
+          <section className="space-y-4" aria-label={titles[1]} data-master-wizard-categories>
+            <p className="text-sm font-semibold text-muted-foreground">{t("masters.wizard.browse_title")}</p>
+            {groupCategories(categories).map((g) => (
+              <div key={g.key} className="space-y-2" data-master-group={g.key}>
+                <h2 className="px-1 text-base font-extrabold">{t(`masters.groups.${g.key}`)}</h2>
+                <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+                  {g.items.map((c) => (
+                    <li key={c.id}>
+                      <button
+                        type="button"
+                        onClick={() => choose(c, [])}
+                        aria-current={c.id === categoryId || undefined}
+                        className={cn(
+                          "press flex min-h-16 w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-secondary/60",
+                          c.id === categoryId && "bg-primary-soft/60",
+                        )}
+                        data-category={c.slug}
+                      >
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-ink" aria-hidden>
+                          <CategoryIcon icon={c.icon} className="size-5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-base font-bold leading-snug [overflow-wrap:anywhere]">{name(c)}</span>
+                          {examples(c.slug) ? <span className="block truncate text-sm text-muted-foreground">{examples(c.slug)}</span> : null}
+                        </span>
+                        <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+        )}
       </div>
     );
   } else if (step === 2) {
     body = (
       <div className="space-y-5">
         {category ? (
-          <p className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-sm font-bold text-primary-ink">
-            <CategoryIcon icon={category.icon} className="size-4" /> {name(category)}
-          </p>
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-card p-2 pl-3 shadow-sm" data-master-wizard-chosen>
+            <span className="flex min-w-0 items-center gap-2 text-base font-bold text-primary-ink">
+              <CategoryIcon icon={category.icon} className="size-5 shrink-0" /> <span className="[overflow-wrap:anywhere]">{name(category)}</span>
+            </span>
+            <Button type="button" variant="ghost" className="h-11 shrink-0 text-base" onClick={() => go(1)} data-master-wizard-change>
+              {t("masters.wizard.change")}
+            </Button>
+          </div>
         ) : null}
         {shown.length ? (
           <div className="flex flex-wrap gap-2" role="group" aria-label={titles[2]} data-master-wizard-services>
@@ -339,7 +437,13 @@ export function MasterWizard({
           <label htmlFor="mw-first" className={label}>
             {t("masters.wizard.first_name")}
           </label>
-          <Input id="mw-first" value={firstName} onChange={(e) => setFirstName(e.target.value.slice(0, 40))} autoComplete="given-name" invalid={!!errors.firstName} />
+          <Input
+            id="mw-first"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value.slice(0, 40))}
+            autoComplete="given-name"
+            invalid={!!errors.firstName}
+          />
           {err(errors.firstName)}
         </div>
       </div>
@@ -373,7 +477,13 @@ export function MasterWizard({
               id="mw-district"
               value={districtId}
               onChange={(e) => setDistrictId(e.target.value)}
-              options={[{ value: "", label: t("masters.wizard.district_any") }, ...regionDistricts.map((d) => ({ value: d.id, label: name(d) }))]}
+              options={[
+                { value: "", label: t("masters.wizard.district_any") },
+                ...regionDistricts.map((d) => ({
+                  value: d.id,
+                  label: name(d),
+                })),
+              ]}
             />
           </div>
         ) : null}
@@ -426,7 +536,9 @@ export function MasterWizard({
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary" aria-hidden>
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(step / TOTAL) * 100}%` }} />
         </div>
-        <span className="shrink-0 text-sm font-bold text-muted-foreground">{t("masters.wizard.step", { current: step, total: TOTAL })}</span>
+        <span className="shrink-0 text-sm font-bold text-muted-foreground" data-master-wizard-step-name>
+          {t("masters.wizard.step", { current: step, total: TOTAL })} · {t("masters.wizard.step_names").split("|")[step - 1]}
+        </span>
       </div>
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{titles[step]}</h1>

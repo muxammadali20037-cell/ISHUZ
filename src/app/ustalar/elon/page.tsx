@@ -37,7 +37,7 @@ export default async function MasterNewListingPage({
     ],
   );
   return (
-    <MastersShell search={false} post={false}>
+    <MastersShell search={false} post={false} bar={false}>
       <div className="container-narrow py-5 sm:py-8">
         {categories.length ? (
           <MasterWizard

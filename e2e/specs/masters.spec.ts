@@ -93,10 +93,11 @@ test("kirish va katalog: bosh sahifa kartasi, ilova qobig'i, 18 kategoriya × 4 
   await expect(page.locator("[data-masters-post]")).toHaveAttribute("href", "/auth?next=%2Fustalar%2Felon");
 
   const cats = page.locator("[data-masters-categories] a");
-  // 12 ta + 0109 dagi 6 ta yangi xizmat turi (kompyuter/orgtexnika, tozalash, ketring, to'y, go'zallik, repetitor)
-  await expect(cats).toHaveCount(18);
-  for (const name of ["Kompyuter, telefon va orgtexnika", "Tozalash xizmati", "Ketring va oshpaz", "To'y va tadbirlar", "Go'zallik xizmati", "Repetitor va kurslar", "Konditsioner ustasi", "Santexnik", "Elektrik", "Maishiy texnika ustasi", "Ta'mirlash ustasi", "Bo'yoqchi", "Quruvchi", "Payvandchi", "Qulf ustasi", "Yuk tashish", "Mebel yig'uvchi", "Boshqa xizmatlar"]) {
-    await expect(cats.filter({ hasText: name })).toContainText("4 ta e'lon");
+  // 12 ta + 0109 dagi 6 ta + 0110 dagi 8 ta (avto, taksi, tikuvchi, bog', enaga, foto-video, IT, buxgalter/yurist) — guruhlarda
+  await expect(cats).toHaveCount(26);
+  for (const name of ["Kompyuter, telefon va orgtexnika", "Tozalash xizmati", "Ketring va oshpaz", "To'y va tadbirlar", "Go'zallik xizmati", "Repetitor va kurslar", "Avto ustasi", "Haydovchi va taksi", "Tikuvchi va kiyim ta'miri", "Bog' va hovli", "Enaga va qarovchi", "Foto va video", "IT, dizayn va SMM", "Buxgalter, yurist, tarjimon", "Konditsioner ustasi", "Santexnik", "Elektrik", "Maishiy texnika ustasi", "Ta'mirlash ustasi", "Bo'yoqchi", "Quruvchi", "Payvandchi", "Qulf ustasi", "Yuk tashish", "Mebel yig'uvchi", "Boshqa xizmatlar"]) {
+    // nomi aniq (misollardagi so'z emas: «Avtoelektrik» — «Elektrik» qatori emas)
+    await expect(cats.filter({ has: page.getByText(name, { exact: true }) })).toContainText("4 ta e'lon");
   }
   await expect(page.locator("[data-masters-demo-note]")).toContainText("Demo ma'lumot");
   // kartalarda telefon yo'q, reyting yo'q (soxta baho yo'q)
@@ -137,9 +138,11 @@ test("oynama-oyna: kategoriya → xizmatlar → ism → hudud va telefon → ras
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/ustalar/elon");
   const w = page.locator("[data-master-wizard]");
-  // 1-oyna: kategoriyalar — katta plitkalar; narx va ish vaqti hech qayerda so'ralmaydi
+  // 1-oyna: yozish maydoni va mavzu guruhlaridagi turlar (har birida misollar); narx va ish vaqti hech qayerda so'ralmaydi
   await expect(w.getByRole("heading", { level: 1, name: "Qanday xizmat ko'rsatasiz?" })).toBeVisible();
-  await expect(w.locator("[data-master-wizard-categories] [data-category]")).toHaveCount(18);
+  await expect(w.locator("[data-master-wizard-step-name]")).toHaveText("1/5 · Xizmat turi");
+  await expect(w.locator("[data-master-wizard-categories] [data-category]")).toHaveCount(26);
+  await expect(w.locator("[data-master-group='tech'] [data-category='computer']")).toContainText("Printer ta'miri, Kartridj zapravka");
   await expect(async () => {
     await w.locator("[data-category='ac']").click();
     await expect(w).toHaveAttribute("data-step", "2", { timeout: 1_000 });
@@ -183,34 +186,44 @@ test("oynama-oyna: kategoriya → xizmatlar → ism → hudud va telefon → ras
   });
 });
 
-test("«Qanday ustasiz?» — yozsa ham tanib topadi (imlo xatosi bilan ham); tanilmasa — «Boshqa xizmatlar», yozgani xizmat bo'ladi", async ({ page, context }) => {
+test("«Qanday xizmat ko'rsatasiz?» — yozayotganda aniq xizmatlar chiqadi (kirill, xato bilan ham); ro'yxatda yo'q — o'z nomi bilan", async ({ page, context }) => {
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/ustalar/elon");
   const w = page.locator("[data-master-wizard]");
   const box = w.locator("[data-master-type]");
-  await expect(w.locator("[data-master-wizard-categories] [data-category]")).toHaveCount(18);
-  await box.fill("konditsoner ustasiman");
-  await expect(w.locator("[data-master-type-guess]")).toHaveAttribute("data-master-type-guess", "ac");
-  await expect(w.locator("[data-master-type-guess]")).toHaveText("Topildi: Konditsioner ustasi");
-  await expect(w.locator("[data-category='ac']")).toHaveClass(/border-primary/);
-  await box.fill("сантехник");
-  await expect(w.locator("[data-master-type-guess]")).toHaveAttribute("data-master-type-guess", "plumber");
+  await expect(w.locator("[data-master-wizard-categories] [data-category]")).toHaveCount(26);
+  // ega (2026-12-16): printer ustasi — «Printer ta'miri» (Kompyuter va orgtexnika) birinchi bo'lib chiqadi, bossa — tanlangan
+  await box.fill("print");
+  const first = w.locator("[data-master-suggest] [data-suggest]").first();
+  await expect(first).toHaveAttribute("data-suggest", "computer");
+  await expect(first).toContainText("Printer ta'miri");
+  await expect(first).toContainText("Kompyuter, telefon va orgtexnika");
+  await expect(w.locator("[data-master-wizard-categories]")).toHaveCount(0);
   await expect(async () => {
-    await w.locator("[data-master-type-go]").click();
+    await first.click();
     await expect(w).toHaveAttribute("data-step", "2", { timeout: 1_000 });
   }).toPass();
-  await expect(w).toContainText("Santexnik");
-
-  // tanilmagan kasb — "Boshqa xizmatlar", yozgani — tanlangan xizmat («akvarium tozalash» endi «Tozalash xizmati» — 0109)
-  await w.locator("[data-master-wizard-back]").click();
+  await expect(w.locator("[data-master-wizard-chosen]")).toContainText("Kompyuter, telefon va orgtexnika");
+  await expect(w.locator("[data-service][aria-pressed='true']")).toHaveText("Printer ta'miri");
+  // «O'zgartirish» — 1-oynaga
+  await w.locator("[data-master-wizard-change]").click();
   await expect(w).toHaveAttribute("data-step", "1");
-  await w.locator("[data-master-type]").fill("akvarium baliqlari");
-  await expect(w.locator("[data-master-type-guess]")).toHaveAttribute("data-master-type-guess", "");
-  await w.locator("[data-master-type-go]").click();
+
+  // kirillda va xato bilan ham
+  await box.fill("сантехник");
+  await expect(w.locator("[data-master-suggest] [data-suggest='plumber']").first()).toBeVisible();
+  await box.fill("konditsoner");
+  await expect(w.locator("[data-master-suggest] [data-suggest='ac']").first()).toBeVisible();
+
+  // ro'yxatda yo'q — «"…" — shu nom bilan joylash»: «Boshqa xizmatlar», yozgani — tanlangan xizmat
+  await box.fill("akvarium baliqlari");
+  const own = w.locator("[data-suggest-own]");
+  await expect(own).toContainText("«akvarium baliqlari» — shu nom bilan joylash");
+  await own.click();
   await expect(w).toHaveAttribute("data-step", "2");
-  await expect(w).toContainText("Boshqa xizmatlar");
+  await expect(w.locator("[data-master-wizard-chosen]")).toContainText("Boshqa xizmatlar");
   await expect(w.locator("[data-service][aria-pressed='true']")).toHaveText("Akvarium baliqlari");
 });
 
@@ -556,10 +569,10 @@ test("admin: demo e'lonlarni bir bosishda olib tashlaydi va qaytaradi; haqiqiy e
   await loginAs(context, USERS.workerB, "aal2");
   await page.goto("/admin/ustalar");
   const controls = page.locator("[data-masters-demo-controls]");
-  await expect(page.locator("[data-admin-masters]")).toContainText("Demo: 72");
+  await expect(page.locator("[data-admin-masters]")).toContainText("Demo: 104");
   await controls.getByRole("button", { name: "Demo e'lonlarni olib tashlash" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Demo e'lonlarni olib tashlash" }).click();
-  await expect(controls).toContainText("72 ta demo e'lon olib tashlandi");
+  await expect(controls).toContainText("104 ta demo e'lon olib tashlandi");
   expect((await sql<{ n: string }>("select count(*)::text as n from public.master_listings where is_demo"))[0]!.n).toBe("0");
   expect((await sql("select 1 from public.master_listings where slug = 'e2e-haqiqiy-usta'")).length).toBe(1);
 
@@ -574,8 +587,8 @@ test("admin: demo e'lonlarni bir bosishda olib tashlaydi va qaytaradi; haqiqiy e
   // qaytarish
   await page.goto("/admin/ustalar");
   await controls.getByRole("button", { name: "Demo e'lonlarni qaytarish" }).click();
-  await expect(controls).toContainText("72 ta demo e'lon qo'shildi");
-  expect((await sql<{ n: string }>("select count(*)::text as n from public.master_listings where is_demo"))[0]!.n).toBe("72");
+  await expect(controls).toContainText("104 ta demo e'lon qo'shildi");
+  expect((await sql<{ n: string }>("select count(*)::text as n from public.master_listings where is_demo"))[0]!.n).toBe("104");
 });
 
 test("kirill nomli e'lon sahifasi ochiladi (avval faqat lotin slug qabul qilinib, 404 berardi)", async ({ context, page }) => {

@@ -67,6 +67,15 @@ const MASTER_SCENES: Record<string, string> = {
   events: "a beautifully decorated Uzbek wedding hall with flowers, lights and festive tables",
   beauty: "a beauty specialist with professional tools in a clean modern beauty salon",
   tutor: "a tutor explaining a lesson at a desk with books and a notebook in a bright study room",
+  // 0110
+  auto: SCENES.mechanic,
+  transport: SCENES.driver,
+  tailor: SCENES.tailor,
+  garden: "a gardener trimming bushes and caring for plants in a green courtyard garden on a sunny day",
+  care: SCENES.nanny,
+  photo: "a photographer with a professional camera and lighting at a bright photo studio",
+  digital: "a designer working on a laptop with a large monitor at a modern creative studio desk",
+  business: SCENES.office,
 };
 
 export interface ListingImageInput {
