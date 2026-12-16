@@ -3,7 +3,7 @@
 import { ListingImageDraft } from "@/features/listing-image/components/listing-image-draft";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronLeft, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, Briefcase, Check, ChevronLeft, FileText, MapPin, Pencil, Phone, Plus, RotateCcw, Sparkles, UserRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { callAction } from "@/lib/action-call";
 import { formatMoneyShort, formatPhone } from "@/lib/format/core";
@@ -42,7 +42,7 @@ import { MoneyInput, PhoneInput, bigInput } from "./inputs";
 import { Select } from "@/components/ui/select";
 import { PhonePublicNote } from "./phone-public-note";
 import { placeLabel } from "./region-picker";
-import { FieldError, ReviewRow } from "./wizard-frame";
+import { FieldError } from "./wizard-frame";
 
 /** Kasb variantlari uzun bo'lsa ("menejer" — 77 ta) birinchi ko'rinadigani; qolgani "Hammasi" tugmasi ortida */
 const OPTIONS_FIRST = 12;
@@ -122,6 +122,11 @@ export function VacancyGuide({
   const [aiDesc, setAiDesc] = useState("");
   /** "Qayerda va qancha?" ekranida summa yozish maydoni */
   const [amount, setAmount] = useState("");
+  /**
+   * Rasm qaysi kasb uchun boshlangan/tanlangan: tekshirish ekrani qayta ochilganda (qo'shimcha savoldan keyin) rasm qayta
+   * yaratilmaydi, «Rasmsiz» va o'z rasmi saqlanadi; kasb o'zgarsa — yangi kasbga qaytadan (2026-12-16)
+   */
+  const [imageFor, setImageFor] = useState<string | null>(null);
 
   /** kasb sohasi va nomlari → shu kasbga xos savollar (ega, 2026-11-24: "kasbga qarab nima kerak bo'lsa — shu so'ralsin") */
   const contextOf = (p: PickedProfession | null, custom = draft.custom): ProfessionContext => {
@@ -842,10 +847,23 @@ export function VacancyGuide({
       if (s === "where") setAmount("");
       setEditing(s);
     };
-    const row = (s: GuideStep, label: string, value: ReactNode) => (
-      <ReviewRow key={String(s)} label={label} onChange={open(s)} changeLabel={t("easy.wizard.change")}>
-        {value}
-      </ReviewRow>
+    /** ixcham qator: belgi, qiymat, qalamcha — butun qator bosilsa o'sha savol (2026-12-16, ega: "tekshirish juda uzun — qisqa qil") */
+    const line = (s: GuideStep, label: string, icon: ReactNode, value: ReactNode) => (
+      <li key={`${s}-${label}`}>
+        <button
+          type="button"
+          onClick={open(s)}
+          aria-label={`${label}: ${t("easy.wizard.change")}`}
+          className="press flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-secondary/60"
+          data-guide-edit={s}
+        >
+          <span className="shrink-0 text-muted-foreground" aria-hidden>
+            {icon}
+          </span>
+          <span className="min-w-0 flex-1 text-base leading-snug">{value}</span>
+          <Pencil className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        </button>
+      </li>
     );
     const salary = draft.negotiable
       ? t("easy.vacancy.negotiable")
@@ -877,21 +895,29 @@ export function VacancyGuide({
       };
       return map[s] ?? s;
     };
+    const imageKey = draft.profession?.id ?? `own:${professionName}`;
     const optional = optionalSteps(keys).filter((s) => s !== "employerType" && s !== "orgName" && guideRelevant(s, draft, keys));
     body = (
       <div className="space-y-4" data-guide-done>
-        <div className="rounded-2xl border border-border bg-card px-4">
-          {row("profession", t("easy.wizard.steps.specialist"), professionName)}
-          {row("where", t("easy.wizard.steps.location"), placeLabel(draft.place, regions, districts, name, t))}
-          {row("where", t("easy.aichat.salary"), salary)}
-          {row("phone", t("easy.vacancy.phone"), <span className="tabular">{formatPhone(normalizePhone(draft.phone))}</span>)}
-          {row(
+        {/* e'lon — bitta ixcham karta: kasb, joy va maosh, telefon, kim beradi, matn (2 qator) */}
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card" data-guide-summary>
+          {line("profession", t("easy.wizard.steps.specialist"), <Briefcase className="size-5" />, <span className="text-lg font-bold">{professionName}</span>)}
+          {line(
+            "where",
+            t("easy.wizard.steps.location"),
+            <MapPin className="size-5" />,
+            <>
+              {placeLabel(draft.place, regions, districts, name, t)} · <span className="font-semibold">{salary}</span>
+            </>,
+          )}
+          {line("phone", t("easy.vacancy.phone"), <Phone className="size-5" />, <span className="tabular">{formatPhone(normalizePhone(draft.phone))}</span>)}
+          {line(
             "employerType",
             t("easy.vacancy.employer_type"),
+            <UserRound className="size-5" />,
             employerKnown ? (
               <>
-                {draft.orgName}
-                <span className="block text-base font-normal text-muted-foreground">{t(`easy.vacancy.types.${draft.employerType}`)}</span>
+                {draft.orgName} <span className="text-muted-foreground">· {t(`easy.vacancy.types.${draft.employerType}`)}</span>
               </>
             ) : (
               <span className="text-destructive" data-guide-employer-missing>
@@ -899,32 +925,31 @@ export function VacancyGuide({
               </span>
             ),
           )}
-          {row("description", t("easy.vacancy.description"), <span className="whitespace-pre-line font-normal">{draft.description}</span>)}
-        </div>
+          {line("description", t("easy.vacancy.description"), <FileText className="size-5" />, <span className="line-clamp-2 whitespace-pre-line text-muted-foreground" data-guide-desc-preview>{draft.description}</span>)}
+        </ul>
 
-        {/* ixtiyoriy: xohlasa qo'shadi — bosilsa o'sha savol, keyin yana shu ekran */}
+        {/* ixtiyoriy: kichik tugmalar — bosilsa o'sha savol, keyin yana shu ekran; javob berilgani — qiymati bilan */}
         {optional.length ? (
           <section className="space-y-2" data-guide-optional>
-            <h2 className="text-lg font-bold">{t("easy.vguide.optional_title")}</h2>
-            <p className="text-sm text-muted-foreground">{t("easy.vguide.optional_hint")}</p>
-            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+            <h2 className="text-base font-bold">
+              {t("easy.vguide.optional_title")} <span className="font-normal text-muted-foreground">— {t("easy.vguide.optional_hint")}</span>
+            </h2>
+            <ul className="flex flex-wrap gap-2">
               {optional.map((s) => {
                 const v = extraValue(s);
                 return (
-                  <li key={s}>
+                  <li key={s} className="min-w-0 max-w-full">
                     <button
                       type="button"
                       onClick={open(s)}
-                      className="press flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-secondary/60"
+                      className={cn(
+                        "press inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold",
+                        v ? "border-primary/40 bg-primary-soft text-primary-ink" : "border-border bg-card hover:border-primary/60",
+                      )}
                       data-guide-optional-item={s}
                     >
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-base font-semibold">{extraLabel(s)}</span>
-                        {v ? <span className="block truncate text-sm text-muted-foreground">{v}</span> : null}
-                      </span>
-                      <span className={cn("shrink-0 text-sm font-bold", v ? "text-muted-foreground" : "text-primary-ink")}>
-                        {v ? t("easy.wizard.change") : t("easy.vguide.add")}
-                      </span>
+                      {v ? <Check className="size-4 shrink-0" aria-hidden /> : <Plus className="size-4 shrink-0 text-primary-ink" aria-hidden />}
+                      <span className="truncate">{v ? `${extraLabel(s)}: ${v}` : extraLabel(s)}</span>
                     </button>
                   </li>
                 );
@@ -941,11 +966,14 @@ export function VacancyGuide({
             title={draft.title.trim() || professionName}
             gender={draft.gender === "male" || draft.gender === "female" ? draft.gender : null}
             value={draft.image ?? null}
-            onChange={(image) => update({ image })}
+            onChange={(image) => (setImageFor(imageKey), update({ image }))}
+            auto={imageFor !== imageKey}
+            onAuto={() => setImageFor(imageKey)}
+            compact
           />
         ) : null}
         {/* 2026-11-18 (ega): raqam majburiy va hammaga ko'rinadi */}
-        <PhonePublicNote kind="vacancy" />
+        <PhonePublicNote kind="vacancy" compact />
         <FieldError message={error} />
         <Button
           type="button"

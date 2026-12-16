@@ -1,6 +1,7 @@
 import { normalizeText } from "@/features/search/understand";
 import { normalizePhone } from "@/lib/format/phone";
 import type { QuickOption } from "@/features/find/quick-types";
+import type { DraftImage } from "@/features/listing-image/components/listing-image-draft";
 import type { PostAnswers, PostChoice, PostExperience, PostForm } from "@/features/find/quick-post-types";
 import { WORKER_EXTRA_KEYS, parseWorkerAge, pickWorkerExtras, type WorkerExtraKey, type WorkerExtras, type WorkerGender } from "@/features/post/requirements";
 
@@ -49,6 +50,12 @@ export interface PostDraft {
   age: number | null;
   /** foydalanuvchining birinchi gapi (kasb keyin tanlansa ham undagi "mashinam bor" olinadi) */
   said: string;
+  /**
+   * E'lon rasmi — kartalar orasida saqlanadi («Qo'shimcha»dan keyin yangi karta chiqadi): rasm qayta yaratilmaydi, o'z rasmi
+   * va «Rasmsiz» yo'qolmaydi. imageTouched — rasm yaratila boshlagan yoki tanlangan (keyingi kartada o'zi boshlanmaydi)
+   */
+  image?: DraftImage | null;
+  imageTouched?: boolean;
 }
 
 /** Kasb tanlandi/o'zgardi: shu kasb savollariga gapdan tushunilgan javoblar (boshqa kasbniki tashlanadi) */

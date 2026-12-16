@@ -7,7 +7,6 @@ import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { AiPromptBox } from "@/features/find/components/ai-prompt-box";
-import type { DraftImage } from "@/features/listing-image/components/listing-image-draft";
 import { WORKER_NOTE_PRESETS } from "@/features/post/notes";
 import { VacancyDescription } from "@/features/jobs/components/vacancy-description";
 import { POST_EXPERIENCES } from "@/features/find/quick-post-types";
@@ -934,8 +933,11 @@ function PostPreviewCard({ part, chat, open }: { part: Extract<AiPart, { kind: "
   const { t } = useT();
   const p = part.preview;
   const imageEnabled = useContext(ImageEnabled);
-  /** joylashdan oldin yaratilgan AI rasm (ega, 2026-11-22: "ma'qul kelsa joylash") */
-  const [image, setImage] = useState<DraftImage | null>(null);
+  /**
+   * joylashdan oldin yaratilgan AI rasm (ega, 2026-11-22: "ma'qul kelsa joylash") — yig'ilayotgan e'londa saqlanadi:
+   * «Qo'shimcha»dan keyingi yangi kartada qayta yaratilmaydi (2026-12-16)
+   */
+  const image = chat.postDraft?.image ?? null;
   // ixtiyoriy qo'shimchalar (2026-12-16: majburiy — kasb, viloyat, telefon); bosilsa — o'sha savol, keyin yangi karta
   const more = open && chat.postDraft ? optionalPostAsks(chat.postDraft) : [];
   const moreLabel = (a: PostAskName) => {
@@ -986,7 +988,17 @@ function PostPreviewCard({ part, chat, open }: { part: Extract<AiPart, { kind: "
       ) : null}
       {open && imageEnabled && p.loggedIn ? (
         <Suspense fallback={<div className="h-24 animate-pulse rounded-2xl bg-secondary" aria-hidden />}>
-          <ListingImageDraft entity="worker" professionId={p.answers.professionId} title={p.profession} gender={p.answers.gender ?? null} value={image} onChange={setImage} />
+          <ListingImageDraft
+            entity="worker"
+            professionId={p.answers.professionId}
+            title={p.profession}
+            gender={p.answers.gender ?? null}
+            value={image}
+            onChange={chat.setPostImage}
+            auto={!chat.postDraft?.imageTouched}
+            onAuto={chat.markPostImageAuto}
+            compact
+          />
         </Suspense>
       ) : null}
       {open ? (

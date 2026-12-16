@@ -78,7 +78,7 @@ test("asosiy ekrandan (chat) kirish → bir gap → faqat tushunilmagani so'rala
   const done = page.locator("[data-guide-done]");
   await expect(done).toContainText("Qo'shimcha (ixtiyoriy)");
   await expect(more(page, "x_venue")).toContainText("Kafe");
-  await expect(more(page, "schedule")).toContainText("Qo'shish");
+  await expect(more(page, "schedule")).toHaveText("Ish jadvali");
   await more(page, "schedule").click();
   await expect(h1(page)).toHaveText("Ish grafigi qanday?");
   await choice(page, "5_2").click();
@@ -253,7 +253,7 @@ test("kasb aniq bo'lmasa — variantlar; «Qayerda va qancha?» bitta ekranda (v
   // e'lon matni — kasbga xos javob ✅ bilan
   await expect(done).toContainText("✅ Mototsiklda yetkazadi");
   // oxirgi ekrandan o'zgartirish: faqat shu savol qayta chiqadi, keyin yana tayyor ekran
-  await done.getByText("Kim e'lon beryapti?", { exact: true }).locator("xpath=../..").getByRole("button", { name: "O'zgartirish" }).click();
+  await page.locator("[data-guide-edit='employerType']").click();
   await expect(h1(page)).toHaveText("Kim ish beradi?");
   await choice(page, "company").click();
   await expect(h1(page)).toHaveText("Tashkilot nomi?");
@@ -421,8 +421,7 @@ test("nonvoy: gapda «nonvoyxona» aytilsa — «Qayerda ishlaydi?» so'ralmaydi
   await expect(page.locator("[data-guide-understood]")).toContainText("Nonvoyxona");
   await confirmPhone(page);
   // gapdan tushunilgani — qiymati bilan («O'zgartirish»), qayta so'ralmaydi
-  await expect(more(page, "x_venue")).toContainText("Nonvoyxona");
-  await expect(more(page, "x_venue")).toContainText("O'zgartirish");
+  await expect(more(page, "x_venue")).toHaveText("Joy turi: Nonvoyxona");
 });
 
 test("kasbga qarab savol (ega, 2026-11-24): gapdan guvohnoma, ish vaqti, jinsi va yosh tushuniladi — faqat qolgani so'raladi; bazada saqlanadi", async ({ page, context }) => {

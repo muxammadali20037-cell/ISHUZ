@@ -15,6 +15,7 @@ test.use({ serviceWorkers: "block" });
 
 test.afterEach(async () => {
   await sql("delete from public.guest_post_handoffs");
+  await sql("delete from public.rate_limits where key = $1", [`listing_images:user:${USERS.workerB}`]);
   await sql("delete from public.worker_listing_phones where worker_id in (select id from public.worker_profiles where profile_id = $1)", [USERS.workerB]);
   await sql("delete from public.worker_profiles where profile_id = $1", [USERS.workerB]);
   await sql("update public.profiles set first_name = 'Botir', last_name = 'Boboyev' where id = $1", [USERS.workerB]);
@@ -136,6 +137,10 @@ test("kirgan ish izlovchi: «o'zim haqimda e'lon» → kasb → viloyat → tele
   // rozilik yozuvi — tugma ostida
   expect((await consent.boundingBox())!.y).toBeGreaterThan((await preview.locator("[data-post-publish]").boundingBox())!.y);
   await expect(preview.locator("[data-post-login-note]")).toHaveCount(0);
+  // e'lon rasmi kartalar orasida saqlanadi: «Qo'shimcha»dan keyingi har yangi kartada qayta yaratilmaydi (xarajat va kunlik
+  // chegara — bir marta)
+  const [gen] = await sql<{ n: number }>("select coalesce(sum(count), 0)::int as n from public.rate_limits where key = $1", [`listing_images:user:${USERS.workerB}`]);
+  expect(gen!.n).toBeLessThanOrEqual(1);
 
   await preview.locator("[data-post-publish]").click();
   const done = page.locator("[data-guided-ai='post-done']");

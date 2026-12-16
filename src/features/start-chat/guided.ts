@@ -15,6 +15,7 @@ import { NO_FILTERS, type QuickForm, type QuickOption } from "@/features/find/qu
 import { answerPlace, chatStepName, draftFromForm, isAnyProfession, nextAsk, withPlace, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, type AiPart, type Ask, type Draft, type Msg, type Role } from "./guided-logic";
 import type { ChatProfession } from "./actions";
 import { isPostAsk, matchRegion, nextPostAsk, parseExperience, parseName, parsePhone, postAnswers, postDraftFromForm, postExtraKey, withProfession, type PostAsk, type PostDraft } from "./post-logic";
+import type { DraftImage } from "@/features/listing-image/components/listing-image-draft";
 import { WORKER_EXTRA_OPTIONS, parseWorkerAge, parseWorkerExtra, parseWorkerGender, type WorkerExtraKey, type WorkerGender } from "@/features/post/requirements";
 import { formatNotes } from "@/features/post/notes";
 import { CHANNEL_MOMENT_EVENT } from "./channel-moment";
@@ -488,6 +489,9 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
     setAwaiting(a);
     replace(mid, { kind: "post-ask", ask: a });
   };
+  /** e'lon rasmi — yig'ilayotgan e'lonning o'zida (kartalar orasida saqlanadi) */
+  const setPostImage = (image: DraftImage | null) => setPost((p) => (p ? { ...p, image, imageTouched: true } : p));
+  const markPostImageAuto = () => setPost((p) => (p ? { ...p, imageTouched: true } : p));
   /** "Davom etish" — belgilanganlar bilan */
   const pickPostNotes = () => {
     const notes = formatNotes("", notePicks);
@@ -815,6 +819,8 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
     pickPostExtra,
     pickPostGender,
     askPostMore,
+    setPostImage,
+    markPostImageAuto,
     publishPost,
     resumePost,
     /** yig'ilayotgan ishchi e'loni (kartadagi «Qo'shimcha» uchun) */
