@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import { Camera, ImageOff, ImagePlus, Loader2, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
@@ -77,6 +78,9 @@ export function ListingImageDraft({
   onChange,
   masterCategory = null,
   gender = null,
+  auto = true,
+  onAuto,
+  compact = false,
 }: {
   entity: "vacancy" | "worker" | "master";
   professionId: string | null;
@@ -90,6 +94,15 @@ export function ListingImageDraft({
    * talab. Berilmasa: ishchi/usta — profildagi jinsi (serverda), vakansiya — farqi yo'q.
    */
   gender?: "male" | "female" | null;
+  /**
+   * Ochilganda rasm o'zi qo'yilsin/yaratilsinmi. Ota komponent rasm holatini saqlasa (e'lon kartasi qayta chizilganda,
+   * tekshirish ekraniga qaytganda) — false: yaratish qayta boshlanmaydi, «Rasmsiz» va o'z rasmi saqlanadi (2026-12-16)
+   */
+  auto?: boolean;
+  /** rasm o'zi yaratila boshladi (bir marta) — ota komponent eslab qoladi va keyingi ochilishda auto=false beradi */
+  onAuto?: () => void;
+  /** ixcham ko'rinish (tekshirish ekrani, 2026-12-16: "qisqa, tushunarli"): kichik rasm yonida yozuv, tugmalar bir qatorda */
+  compact?: boolean;
 }) {
   const { t } = useT();
   const [phase, setPhase] = useState<Phase>({ step: "idle" });
@@ -158,11 +171,12 @@ export function ListingImageDraft({
   // O'zi tanlagan/yaratgan/yuklagan rasm almashtirilmaydi; «Rasmsiz» bosilgan kasbga qayta qo'yilmaydi
   useEffect(() => {
     const current = valueRef.current;
-    if (declined.current === autoKey) return;
+    if (!auto || declined.current === autoKey) return;
     if (current && (!current.preset || current.preset === sharedKey)) return;
     const startAuto = () => {
       if (autoStarted.current === autoKey || valueRef.current || declined.current === autoKey) return;
       autoStarted.current = autoKey;
+      onAuto?.();
       void create();
     };
     let alive = true;
@@ -276,7 +290,7 @@ export function ListingImageDraft({
       ) : null}
 
       {state === "preset" ? (
-        <div className="flex aspect-[3/2] w-full items-center justify-center rounded-lg bg-secondary motion-safe:animate-pulse" aria-busy>
+        <div className={cn("flex aspect-[3/2] items-center justify-center rounded-lg bg-secondary motion-safe:animate-pulse", compact ? "w-32" : "w-full")} aria-busy>
           <Loader2 className="size-7 animate-spin text-muted-foreground" aria-hidden />
           <span className="sr-only">{t("common.labels.loading")}</span>
         </div>
@@ -284,11 +298,15 @@ export function ListingImageDraft({
 
       {state === "busy" ? (
         <div className="space-y-3">
-          <div className="flex aspect-[3/2] w-full items-center justify-center rounded-lg bg-secondary motion-safe:animate-pulse">
-            <Loader2 className="size-8 animate-spin text-primary-ink" aria-hidden />
+          <div className={cn(compact && "flex items-center gap-3")}>
+            <div className={cn("flex aspect-[3/2] shrink-0 items-center justify-center rounded-lg bg-secondary motion-safe:animate-pulse", compact ? "w-32" : "w-full")}>
+              <Loader2 className="size-8 animate-spin text-primary-ink" aria-hidden />
+            </div>
+            <div className={cn("min-w-0", !compact && "mt-3 space-y-3")}>
+              <p className={cn("font-semibold", compact ? "text-sm" : "text-base")}>{t(uploading ? "easy.listing_image.upload_busy" : "easy.listing_image.busy")}</p>
+              <p className="text-sm text-muted-foreground">{t(uploading ? "easy.listing_image.upload_note" : "easy.listing_image.busy_auto_note")}</p>
+            </div>
           </div>
-          <p className="text-base font-semibold">{t(uploading ? "easy.listing_image.upload_busy" : "easy.listing_image.busy")}</p>
-          <p className="text-sm text-muted-foreground">{t(uploading ? "easy.listing_image.upload_note" : "easy.listing_image.busy_auto_note")}</p>
           {/* kutmasdan: o'z rasmi yoki rasmsiz (ega, 2026-12-16: "yonida rasmsiz, o'z rasmimni joylash") */}
           {uploading ? null : (
             <div className="grid grid-cols-2 gap-2">
@@ -303,7 +321,33 @@ export function ListingImageDraft({
         </div>
       ) : null}
 
-      {state === "ready" && value ? (
+      {state === "ready" && value && compact ? (
+        <div className="space-y-3">
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element -- ochiq bucket'dagi tayyor JPEG */}
+            <img src={value.url} alt={t("easy.listing_image.done_alt")} width={1536} height={1024} className="aspect-[3/2] w-32 shrink-0 rounded-lg border border-border object-cover" data-listing-image-preview />
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-sm font-semibold text-success">{t("easy.listing_image.ready")}</p>
+              {value.preset ? <p className="text-sm text-muted-foreground" data-listing-image-preset>{t("easy.listing_image.preset_note")}</p> : null}
+              {value.own ? <p className="text-sm text-muted-foreground" data-listing-image-own>{t("easy.listing_image.own_note")}</p> : null}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" className="h-11 px-3 text-sm" onClick={() => create({ unique: true })} data-listing-image-again>
+              <RefreshCw className="size-4" aria-hidden /> {t("easy.listing_image.again")}
+            </Button>
+            <Button type="button" variant="outline" className="h-11 px-3 text-sm" onClick={pick} data-listing-image-upload>
+              <Camera className="size-4" aria-hidden /> {t("easy.listing_image.upload_short")}
+            </Button>
+            <Button type="button" variant="ghost" className="h-11 px-3 text-sm" onClick={remove} data-listing-image-remove>
+              <ImageOff className="size-4" aria-hidden /> {t("easy.listing_image.remove")}
+            </Button>
+          </div>
+          {value.own ? null : <AiReportButton kind="listing_image" content={value.url} />}
+        </div>
+      ) : null}
+
+      {state === "ready" && value && !compact ? (
         <div className="space-y-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- ochiq bucket'dagi tayyor JPEG */}
           <img src={value.url} alt={t("easy.listing_image.done_alt")} width={1536} height={1024} className="aspect-[3/2] w-full rounded-lg border border-border object-cover" data-listing-image-preview />

@@ -15,6 +15,7 @@ import { NO_FILTERS, type QuickForm, type QuickOption } from "@/features/find/qu
 import { answerPlace, chatStepName, draftFromForm, isAnyProfession, nextAsk, withPlace, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, type AiPart, type Ask, type Draft, type Msg, type Role } from "./guided-logic";
 import type { ChatProfession } from "./actions";
 import { isPostAsk, matchRegion, nextPostAsk, parseExperience, parseName, parsePhone, postAnswers, postDraftFromForm, postExtraKey, withProfession, type PostAsk, type PostDraft } from "./post-logic";
+import type { DraftImage } from "@/features/listing-image/components/listing-image-draft";
 import { WORKER_EXTRA_OPTIONS, parseWorkerAge, parseWorkerExtra, parseWorkerGender, type WorkerExtraKey, type WorkerGender } from "@/features/post/requirements";
 import { formatNotes } from "@/features/post/notes";
 import { CHANNEL_MOMENT_EVENT } from "./channel-moment";
@@ -309,7 +310,7 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
   };
 
   // ---------------------------------------------------------------------------------------------------------------
-  // Chatda ishchi e'loni (3-bosqich): kasb → viloyat → ism → tajriba → telefon → karta va "Joylash"
+  // Chatda ishchi e'loni: kasb → viloyat → (ism, hisobda bo'lmasa) → telefon → karta va "Joylash"; qolgani — kartada ixtiyoriy
   // ---------------------------------------------------------------------------------------------------------------
 
   /** Keyingi savol (bittadan) yoki tayyor karta */
@@ -478,6 +479,19 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
   const pickPostExperience = (x: PostExperience, label: string) => pickPost({ experience: x }, label);
   /** izoh savolida tayyor variantni belgilash / olib tashlash */
   const toggleNotePick = (label: string) => setNotePicks((p) => (p.includes(label) ? p.filter((x) => x !== label) : [...p, label]));
+  /** kartadagi «Qo'shimcha» (ixtiyoriy): shu savol chatda ochiladi, javobdan keyin yana tayyor karta (2026-12-16) */
+  const askPostMore = (a: PostAsk, label: string) => {
+    if (pending || !post) return;
+    markAnswered();
+    const mid = id();
+    push(label, mid);
+    setNotePicks([]);
+    setAwaiting(a);
+    replace(mid, { kind: "post-ask", ask: a });
+  };
+  /** e'lon rasmi — yig'ilayotgan e'lonning o'zida (kartalar orasida saqlanadi) */
+  const setPostImage = (image: DraftImage | null) => setPost((p) => (p ? { ...p, image, imageTouched: true } : p));
+  const markPostImageAuto = () => setPost((p) => (p ? { ...p, imageTouched: true } : p));
   /** "Davom etish" — belgilanganlar bilan */
   const pickPostNotes = () => {
     const notes = formatNotes("", notePicks);
@@ -804,8 +818,13 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
     pickPostExperience,
     pickPostExtra,
     pickPostGender,
+    askPostMore,
+    setPostImage,
+    markPostImageAuto,
     publishPost,
     resumePost,
+    /** yig'ilayotgan ishchi e'loni (kartadagi «Qo'shimcha» uchun) */
+    postDraft: post,
     mode: role ?? "jobs",
   };
 }

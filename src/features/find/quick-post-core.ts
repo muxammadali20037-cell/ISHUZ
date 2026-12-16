@@ -194,7 +194,12 @@ export async function buildPreview(session: SessionContext | null, answers: Post
   const profession = name(node);
   const place = [name(region), district ? name(district) : null].filter(Boolean).join(", ");
   const kept = await keptAbout(session, node.id);
-  const own = kept ?? t("easy.post_ai.about", { profession, experience: t(`easy.post_ai.about_exp.${answers.experience}`), place });
+  // tajriba aytilmagan bo'lsa — matnda u haqida gap yo'q (o'ylab topilmaydi)
+  const own =
+    kept ??
+    (answers.experience
+      ? t("easy.post_ai.about", { profession, experience: t(`easy.post_ai.about_exp.${answers.experience}`), place })
+      : t("easy.post_ai.about_noexp", { profession, place }));
   // "Izoh" (ega, 2026-11-22: "obed, yo'lkira tekin…" — chiroyli taxlab) — matn oxirida ✅ bilan; yangisi eskisining o'rniga.
   // Kasbga xos javoblar (ega, 2026-11-24: "C toifa", "shaxsiy mashinam bor") — izohdan oldin; faqat shu kasb savollari
   const keys = (await workerExtraKeysById([node.id]).catch(() => new Map())).get(node.id) ?? [];

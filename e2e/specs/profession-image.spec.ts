@@ -42,18 +42,9 @@ async function workerPostToPreview(page: Page) {
   await page.goto("/chat");
   await chatSend(page, "Men oshpazman, o'zim haqimda e'lon bermoqchiman");
   await settled(page);
-  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-venue");
-  await lastAi(page).locator("[data-post-wx-venue='any']").click();
-  await settled(page);
+  // 2026-12-16: majburiy — kasb, viloyat, telefon (qolgani kartada ixtiyoriy)
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-region");
   await page.locator("[data-post-region]", { hasText: "Toshkent shahri" }).click();
-  await settled(page);
-  await lastAi(page).locator("[data-post-gender='male']").click();
-  await settled(page);
-  await chatSend(page, "30");
-  await settled(page);
-  await lastAi(page).locator("[data-post-exp='3plus']").click();
-  await settled(page);
-  await chatSend(page, "yo'q");
   await settled(page);
   await chatSend(page, "90 123 45 67");
   await settled(page);

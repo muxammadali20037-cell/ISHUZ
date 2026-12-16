@@ -1,8 +1,8 @@
 {
  "note": "node scripts/gen-client-i18n-keys.mjs — qo'lda o'zgartirilmaydi",
  "clientFiles": 695,
- "keys": 4169,
- "of": 6513,
+ "keys": 4186,
+ "of": 6530,
  "literals": [
   "ai.analyze",
   "ai.analyzing",
@@ -658,6 +658,8 @@
   "easy.guided.post_link",
   "easy.guided.post_login_note",
   "easy.guided.post_mine",
+  "easy.guided.post_more.",
+  "easy.guided.post_more_title",
   "easy.guided.post_new_you",
   "easy.guided.post_note_done",
   "easy.guided.post_note_skip",

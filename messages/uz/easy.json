@@ -1445,7 +1445,8 @@
       "x_el_group": "Elektr xavfsizligi guruhi kerakmi?",
       "x_vaxta": "Ish vaxta usulidami?",
       "x_sport_place": "Qayerda mashg'ulot o'tkazadi?",
-      "profession_which": "Qanday {name} kerak?"
+      "profession_which": "Qanday {name} kerak?",
+      "where": "Qayerda va qancha?"
     },
     "other_profession": "Boshqa kasb",
     "profession_input": "Kasb nomini yozing",
@@ -1781,7 +1782,17 @@
       }
     },
     "all_options": "Hammasi · {count} ta",
-    "fair_hint": "Ixtiyoriy. Faqat ish talab qilsa tanlang."
+    "fair_hint": "Ixtiyoriy. Faqat ish talab qilsa tanlang.",
+    "quick_title": "Yoki tez tanlang:",
+    "where_place": "Ish joyi",
+    "where_place_pick": "Viloyatni tanlang",
+    "employer_missing": "Kim ish berishini yozing",
+    "optional_title": "Qo'shimcha (ixtiyoriy)",
+    "optional_hint": "xohlasangiz qo'shing",
+    "add": "Qo'shish",
+    "notes_label": "Izoh",
+    "notes_none": "Yo'q",
+    "phone_confirm": "Profilingizdagi raqam. To'g'rimi?"
   },
   "quick": {
     "remote": "Masofaviy (internet orqali)",
@@ -1894,7 +1905,8 @@
     "remove_phone": "Qo'shimcha raqamni olib tashlash",
     "preview_phones": "Siz yozgan ikkala raqam e'loningizda bo'ladi — ish beruvchilar ularni ochib, qo'ng'iroq qiladi",
     "q_notes": "Qo'shimcha izoh",
-    "notes_placeholder": "O'zingiz yozing: o'z mashinam bor, tungi smenada ham ishlayman…"
+    "notes_placeholder": "O'zingiz yozing: o'z mashinam bor, tungi smenada ham ishlayman…",
+    "about_noexp": "{profession} sifatida ish qidiryapman. Hudud: {place}."
   },
   "channel_prompt": {
     "title": "Telegram kanalimizga qo'shiling",
@@ -2478,7 +2490,14 @@
     "ask_post_sport_place": "Qayerda mashg'ulot o'tkazmoqchisiz?",
     "placeholder_post_sport_place": "Masalan: sport zalda",
     "ask_post_term_pref": "Qanday ish qidiryapsiz?",
-    "placeholder_post_term_pref": "Masalan: doimiy"
+    "placeholder_post_term_pref": "Masalan: doimiy",
+    "post_more_title": "Qo'shimcha (ixtiyoriy) — xohlasangiz qo'shing:",
+    "post_more": {
+      "experience": "Tajribangiz",
+      "gender": "Jinsingiz",
+      "age": "Yoshingiz",
+      "note": "Izoh (masalan: o'z mashinam bor)"
+    }
   },
   "intro": {
     "title": "Ish topdim qanday ishlaydi",

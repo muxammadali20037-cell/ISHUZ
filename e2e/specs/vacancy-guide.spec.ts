@@ -5,13 +5,16 @@ import { USERS, asMode, homeSearch, loginAs, next, pickProfession, pickWholeRegi
  * "AI bilan oson joylash" (2026-11-16, ega: "ish beruvchi panelida ajralib tursin; menga shunaqa kerak desa — ekranda savol
  * chiqsin, tanlab-tanlab sen bergan variantni o'tkazsin, yozuvlar kam va tushunarli bo'lsin").
  * Stendda AI kaliti yo'q — gap lug'at bilan tushuniladi (prod'da AI qo'shimcha to'ldiradi); savollar va joylash bir xil.
+ * 2026-12-16 (ega: "vakansiya joylash qiyin… qisqartirish, soddalashtirish"; «3 qadam, telefon 100% so'ralsin»): majburiy —
+ * 1) kasb, 2) «Qayerda va qancha?» (joy + maosh bitta ekranda), 3) telefon (profildagisi ham tasdiqlanadi). Qolgani —
+ * tekshirish ekranidagi «Qo'shimcha (ixtiyoriy)»: bosilsa o'sha savol, javobdan keyin yana tekshirish ekrani.
  */
 
 test.beforeEach(async () => {
   await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
   // e'lon rasmlari (qoralamalar ham) va ularning kunlik hisoblagichi — har yugurish toza
   await sql("delete from public.listing_images where owner_profile_id = $1", [USERS.employer]);
-  await sql("delete from public.rate_limits where key like 'listing_images:%'");
+  await sql("delete from public.rate_limits where key like 'listing_images:%' or key like 'listing-image:%'");
 });
 test.afterAll(async () => {
   await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
@@ -20,6 +23,14 @@ test.afterAll(async () => {
 
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
 const choice = (page: Page, key: string) => page.locator(`[data-guide-choice="${key}"]`);
+/** tekshirish ekranidagi ixtiyoriy savol */
+const more = (page: Page, step: string) => page.locator(`[data-guide-optional-item="${step}"]`);
+/** 3-qadam: telefon — profildagi raqam oldindan qo'yilgan, faqat tasdiqlanadi */
+async function confirmPhone(page: Page) {
+  await expect(h1(page)).toHaveText("Bog'lanish uchun telefon");
+  await page.locator("[data-guide-next]").click();
+  await expect(h1(page)).toHaveText("Hammasi tayyor");
+}
 /** qoralama o'qildi va sahifa jonlandi — shundan keyin yoziladi (aks holda yozilgan matn jonlanishda o'chadi) */
 async function ready(page: Page) {
   await expect(page.locator("[data-vacancy-guide]")).toBeVisible();
@@ -49,30 +60,45 @@ test("asosiy ekrandan (chat) kirish → bir gap → faqat tushunilmagani so'rala
   await page.locator("[data-guide-sentence]").fill("Chilonzordagi kafemizga oshpaz kerak, oyligi 5 mln, ovqat bilan");
   await page.locator("[data-guide-start]").click();
 
-  // kasb, tuman, maosh va joy turi ("kafe") gapdan tushunildi — qayta so'ralmaydi; sanitar daftarcha so'ralmaydi
-  // (ega, 2026-11-27: "daftarchani nima keragi bor — olib tashla") — keyingisi ish grafigi
-  await expect(h1(page)).toHaveText("Ish grafigi qanday?");
+  // kasb, tuman, maosh va joy turi ("kafe") gapdan tushunildi — 1- va 2-qadam qayta so'ralmaydi; darhol telefon (profildagi
+  // raqam — faqat tasdiqlanadi). Sanitar daftarcha so'ralmaydi (ega, 2026-11-27)
+  await expect(h1(page)).toHaveText("Bog'lanish uchun telefon");
   const understood = page.locator("[data-guide-understood]");
   await expect(understood).toContainText("Oshpaz");
   await expect(understood).toContainText("Kafe");
   await expect(understood).toContainText("Chilonzor");
   await expect(understood).toContainText("5 mln");
-  // kasb, joy turi, tuman (ikkalasi), maosh — gapdan; ish beruvchi, ismi, telefon — profildan
-  await expect(page.locator("[data-guide-progress]")).toHaveText("8/15");
+  await expect(page.locator("[data-guide-progress]")).toHaveText("2/3");
+  await expect(page.locator("[data-guide-hint]")).toHaveText("Profilingizdagi raqam. To'g'rimi?");
   await expect(page.locator("main")).not.toContainText(/sanitar daftarcha/i);
+  await confirmPhone(page);
+  await expect(page.locator("[data-guide-progress]")).toHaveText("3/3");
+
+  // qolgani — «Qo'shimcha (ixtiyoriy)»: bosilsa o'sha savol, keyin yana shu ekran
+  const done = page.locator("[data-guide-done]");
+  await expect(done).toContainText("Qo'shimcha (ixtiyoriy)");
+  await expect(more(page, "x_venue")).toContainText("Kafe");
+  await expect(more(page, "schedule")).toHaveText("Ish jadvali");
+  await more(page, "schedule").click();
+  await expect(h1(page)).toHaveText("Ish grafigi qanday?");
   await choice(page, "5_2").click();
+  await expect(h1(page)).toHaveText("Hammasi tayyor");
+  await expect(more(page, "schedule")).toContainText("5/2");
 
   // ish vaqti (ega, 2026-11-24): tayyor oraliqlar yoki o'zi; jinsi; yoshi — aniq emas, chegaralar
+  await more(page, "hours").click();
   await expect(h1(page)).toHaveText("Soat nechadan nechagacha ishlaydi?");
   await choice(page, "other").click();
   await page.locator("[data-guide-time='from']").fill("08:30");
   await page.locator("[data-guide-time='to']").fill("17:30");
   await page.locator("[data-guide-next]").click();
+  await more(page, "gender").click();
   await expect(h1(page)).toHaveText("Erkak kerakmi yoki ayol?");
   // Mehnat kodeksi (ega, 2026-11-27): jinsi va yosh — ixtiyoriy, faqat ish talab qilsa; "Farqi yo'q" birinchi
   await expect(page.locator("[data-guide-hint]")).toHaveText("Ixtiyoriy. Faqat ish talab qilsa tanlang.");
   await expect(page.locator("[data-guide-choice]").first()).toHaveAttribute("data-guide-choice", "any");
   await choice(page, "female").click();
+  await more(page, "age").click();
   await expect(h1(page)).toHaveText("Yoshi qancha bo'lsin?");
   await expect(page.locator("[data-guide-hint]")).toHaveText("Ixtiyoriy. Faqat ish talab qilsa tanlang.");
   await expect(page.locator("[data-guide-choice]").first()).toHaveAttribute("data-guide-choice", "any");
@@ -84,41 +110,30 @@ test("asosiy ekrandan (chat) kirish → bir gap → faqat tushunilmagani so'rala
   await page.locator("[data-guide-age='from']").fill("20");
   await page.locator("[data-guide-age='to']").fill("40");
   await page.locator("[data-guide-next]").click();
-
-  await expect(h1(page)).toHaveText("Tajriba kerakmi?");
-  await choice(page, "0").click();
+  await expect(h1(page)).toHaveText("Hammasi tayyor");
 
   // izoh (ega, 2026-11-22: "obed, yo'lkira tekin shunga o'xshash narsalar — chiroyli e'lon qilib taxlash"): tayyor variant
   // tanlanadi va/yoki o'zi yoziladi; tanlamasdan va yozmasdan "Davom etish" bosilmaydi
+  await more(page, "notes").click();
   await expect(h1(page)).toHaveText("Qo'shimcha izoh bormi?");
   await expect(page.locator("[data-guide-next]")).toBeDisabled();
   await page.locator("[data-guide-note='dorm']").click();
   await expect(page.locator("[data-guide-note='dorm']")).toHaveAttribute("aria-pressed", "true");
   await page.locator("[data-guide-notes] [data-guide-input]").fill("obed, yo'lkira tekin. Tel: 90 123 45 67");
   await page.locator("[data-guide-next]").click();
-
-  // ish beruvchi, ism va telefon profildan — so'ralmaydi (oxirgi ekranda ko'rinadi, o'zgartirish mumkin);
-  // e'lon matni gap va tanlovlardan (o'ylab topilgan narsa yo'q); izoh — oxirida ✅ ro'yxat, raqamsiz
-  await expect(h1(page)).toHaveText("E'lon matni. Ma'qulmi?");
-  const desc = page.locator("[data-guide-description]");
-  await expect(desc).toContainText("Chilonzordagi kafemizga oshpaz kerak, oyligi 5 mln, ovqat bilan.");
-  await expect(desc).toContainText("Ish grafigi: 5/2.");
-  await expect(desc).toContainText("Tajriba shart emas.");
-  await expect(desc).toContainText("✅ Ish joyi: kafe");
-  await expect(desc).toContainText("✅ Yotoqxona bor");
-  await expect(desc).toContainText("✅ Obed tekin");
-  await expect(desc).toContainText("✅ Yo'lkira tekin");
-  await expect(desc).not.toContainText("123");
-  await choice(page, "ok").click();
-
   await expect(h1(page)).toHaveText("Hammasi tayyor");
-  const done = page.locator("[data-guide-done]");
+
+  // ish beruvchi va ismi — profildan (so'ralmaydi, o'zgartirish mumkin); e'lon matni o'zi tuziladi: gap va tanlovlardan
+  // (o'ylab topilgan narsa yo'q); izoh — oxirida ✅ ro'yxat, raqamsiz. Tajriba — sukut bo'yicha "shart emas"
   await expect(done).toContainText("Oshpaz");
   await expect(done).toContainText("Chilonzor");
   await expect(done).toContainText("Dilnoza");
   await expect(done).toContainText("08:30–17:30");
   await expect(done).toContainText("Ayol");
   await expect(done).toContainText("20–40 yosh");
+  for (const x of ["Chilonzordagi kafemizga oshpaz kerak, oyligi 5 mln, ovqat bilan.", "Ish grafigi: 5/2.", "Tajriba shart emas.", "✅ Ish joyi: kafe", "✅ Yotoqxona bor", "✅ Obed tekin", "✅ Yo'lkira tekin"])
+    await expect(done).toContainText(x);
+  await expect(done).not.toContainText("123 45");
   // e'lon rasmi — JOYLASHDAN OLDIN (ega, 2026-11-22: "ma'qul kelsa joylash kerak"); 2026-12-16 dan o'zi yaratiladi
   // ("ko'pchilik rasmsiz tashlayapti — avtomatik rasm yaratilsin"): ko'rish → boshqasi → joylash (stendda soxta OpenAI)
   const image = page.locator("[data-listing-image]");
@@ -179,7 +194,7 @@ test("asosiy ekrandan (chat) kirish → bir gap → faqat tushunilmagani so'rala
   await expect(main).toContainText("08:30–17:30");
 });
 
-test("kasb aniq bo'lmasa — variantlar; viloyat → tuman tugmalari, «Orqaga» — oldingi savol; kunlik haq; «Oddiy forma» javoblarni saqlaydi", async ({ page, context }) => {
+test("kasb aniq bo'lmasa — variantlar; «Qayerda va qancha?» bitta ekranda (viloyat, tuman, kunlik haq); «Orqaga» — oldingi qadam javobi bilan; «Oddiy forma» javoblarni saqlaydi", async ({ page, context }) => {
   // ish beruvchi turi va ismi profilda bor — so'ralmaydi (oxirgi ekranda "O'zgartirish" bilan almashtiriladi)
   await knownEmployer();
   await loginAs(context, USERS.employer);
@@ -192,52 +207,53 @@ test("kasb aniq bo'lmasa — variantlar; viloyat → tuman tugmalari, «Orqaga»
 
   // "kuryer" — bir nechta kasb: o'zi tanlab qo'ymaydi, variant beradi
   await expect(h1(page)).toHaveText("Qaysi biri?");
+  await expect(page.locator("[data-guide-progress]")).toHaveText("0/3");
   const opts = page.locator("[data-guide-choices] [data-guide-choice]");
   expect(await opts.count()).toBeGreaterThan(2);
   await expect(choice(page, "other")).toHaveText("Boshqa kasb");
-  // kuryer — kasbga xos savol: nimada yetkazadi (ega, 2026-11-24)
   await opts.filter({ hasText: /^Ekspress kuryer$/ }).click();
+
+  // 2-qadam: joy va maosh bitta ekranda; tanlagan zahoti o'tib ketmaydi — «Davom etish» bilan
+  await expect(h1(page)).toHaveText("Qayerda va qancha?");
+  await expect(page.locator("[data-guide-next]")).toBeDisabled();
+  await page.locator("[data-guide-region]").selectOption({ label: "Samarqand" });
+  await expect(page.locator("[data-guide-district]")).toBeVisible();
+  // adashdi — boshqa viloyat (tuman tozalanadi); tuman — ixtiyoriy
+  await page.locator("[data-guide-region]").selectOption({ label: "Toshkent shahri" });
+  await expect(page.locator("[data-guide-district]")).toHaveValue("");
+  await expect(page.getByText("Oylik qancha?")).toBeVisible();
+  await page.locator("[data-guide-pay-switch]").click();
+  await expect(page.getByText("Kunlik haq qancha?")).toBeVisible();
+  await choice(page, "200000").click();
+  await expect(choice(page, "200000")).toHaveAttribute("aria-pressed", "true");
+  await expect(h1(page)).toHaveText("Qayerda va qancha?");
+  await page.locator("[data-guide-next]").click();
+
+  // 3-qadam: telefon. «Orqaga» — oldingi qadam javoblari bilan qayta ochiladi
+  await expect(h1(page)).toHaveText("Bog'lanish uchun telefon");
+  await page.locator("[data-guide-back]").click();
+  await expect(h1(page)).toHaveText("Qayerda va qancha?");
+  await expect(page.locator("[data-guide-region]")).toHaveValue(/.+/);
+  await expect(choice(page, "200000")).toHaveAttribute("aria-pressed", "true");
+  await page.locator("[data-guide-next]").click();
+  await confirmPhone(page);
+
+  // kuryer — kasbga xos savol (ega, 2026-11-24): ixtiyoriy, «Qo'shimcha»da
+  await more(page, "x_transport").click();
   await expect(h1(page)).toHaveText("Kuryer nimada yetkazadi?");
   await choice(page, "moto").click();
-
-  await expect(h1(page)).toHaveText("Ish qayerda?");
-  await page.locator("[data-guide-choices]").getByRole("button", { name: "Samarqand", exact: true }).click();
-  await expect(h1(page)).toHaveText("Qaysi tuman?");
-  // adashdi — orqaga: viloyat savoli qaytadi
-  await page.locator("[data-guide-back]").click();
-  await expect(h1(page)).toHaveText("Ish qayerda?");
-  await page.locator("[data-guide-choices]").getByRole("button", { name: "Toshkent shahri", exact: true }).click();
-  await expect(h1(page)).toHaveText("Qaysi tuman?");
-  await choice(page, "whole").click();
-
-  await expect(h1(page)).toHaveText("Oylik qancha?");
-  await page.locator("[data-guide-pay-switch]").click();
-  await expect(h1(page)).toHaveText("Kunlik haq qancha?");
-  await choice(page, "200000").click();
-  await expect(h1(page)).toHaveText("Ish grafigi qanday?");
-  // smenali — ish vaqti so'ralmaydi
-  await choice(page, "shift").click();
-  await expect(h1(page)).toHaveText("Erkak kerakmi yoki ayol?");
-  await choice(page, "any").click();
-  await expect(h1(page)).toHaveText("Yoshi qancha bo'lsin?");
-  await choice(page, "any").click();
-  await expect(h1(page)).toHaveText("Tajriba kerakmi?");
-  await choice(page, "12").click();
-  // izohsiz ham bo'ladi
-  await expect(h1(page)).toHaveText("Qo'shimcha izoh bormi?");
-  await page.locator("[data-guide-notes-skip]").click();
-  await expect(h1(page)).toHaveText("E'lon matni. Ma'qulmi?");
-  // izoh yo'q — faqat kasbga xos javob ✅ bilan
-  await expect(page.locator("[data-guide-description]")).toContainText("✅ Mototsiklda yetkazadi");
-  await choice(page, "ok").click();
   await expect(h1(page)).toHaveText("Hammasi tayyor");
+  // smenali grafikda ish vaqti so'ralmaydi
+  await more(page, "schedule").click();
+  await choice(page, "shift").click();
+  await expect(more(page, "hours")).toHaveCount(0);
   const done = page.locator("[data-guide-done]");
   await expect(done).toContainText("Dilnoza");
   await expect(done).toContainText("Mototsikl");
-  // smenali grafikda ish vaqti qatori yo'q
-  await expect(done).not.toContainText("Ish vaqti");
+  // e'lon matni — kasbga xos javob ✅ bilan
+  await expect(done).toContainText("✅ Mototsiklda yetkazadi");
   // oxirgi ekrandan o'zgartirish: faqat shu savol qayta chiqadi, keyin yana tayyor ekran
-  await done.getByText("Kim e'lon beryapti?", { exact: true }).locator("xpath=../..").getByRole("button", { name: "O'zgartirish" }).click();
+  await page.locator("[data-guide-edit='employerType']").click();
   await expect(h1(page)).toHaveText("Kim ish beradi?");
   await choice(page, "company").click();
   await expect(h1(page)).toHaveText("Tashkilot nomi?");
@@ -339,21 +355,13 @@ test("«Boshqa kasb» — yozib topadi (xato bilan ham); oddiy formadagi 1-qadam
   await row.click();
   await expect(h1(page)).toHaveText("Qanday xodim kerak?");
   await ready(page);
-  // bosiladigan tayyor misol
-  await choice(page, "ex4").click();
-  // farrosh — kasbga xos savol: qayerda tozalaydi (ega, 2026-11-24: "hamma kasblardan aniq so'rash")
-  await expect(h1(page)).toHaveText("Qayerda tozalaydi?");
+  // yoki bitta bosish — ko'p so'raladigan kasb (2026-12-16)
+  await page.locator("[data-guide-quick]").getByRole("button", { name: "Farrosh", exact: true }).click();
+  await expect(h1(page)).toHaveText("Qayerda va qancha?");
   await expect(page.locator("[data-guide-understood]")).toContainText("Farrosh");
-  await choice(page, "office").click();
-  await expect(h1(page)).toHaveText("Ish doimiymi yoki bir martalik?");
-  await choice(page, "permanent").click();
-  await expect(h1(page)).toHaveText("Ish qayerda?");
-  // kasbni o'zgartirish: "Orqaga" — javoblar teskari tartibda bekor bo'ladi, oxiri misollar ekrani;
-  // yangi gap — kasb aytilmagan → kasb savoli tez variantlar bilan
+  // "Orqaga" — 1-qadamga (kasb), yana "Orqaga" — boshiga; yangi gap — kasb aytilmagan → kasb savoli tez variantlar bilan
   await page.locator("[data-guide-back]").click();
-  await expect(h1(page)).toHaveText("Ish doimiymi yoki bir martalik?");
-  await page.locator("[data-guide-back]").click();
-  await expect(h1(page)).toHaveText("Qayerda tozalaydi?");
+  await expect(page.locator("[data-guide-step]")).toHaveAttribute("data-guide-step", "profession");
   await page.locator("[data-guide-back]").click();
   await expect(h1(page)).toHaveText("Qanday xodim kerak?");
   await page.locator("[data-guide-sentence]").fill("Yunusobodda ishchi kerak");
@@ -363,15 +371,21 @@ test("«Boshqa kasb» — yozib topadi (xato bilan ham); oddiy formadagi 1-qadam
   await choice(page, "other").click();
   await page.locator("[data-guide-input]").fill("santexnk");
   await page.locator("[data-guide-next]").click();
-  // usta — kasbga xos savol: doimiy yoki bir martalik (ega, 2026-11-24: "usta kerak desa — shunga qarab ish vaqtini so'raydi")
-  await expect(h1(page)).toHaveText("Ish doimiymi yoki bir martalik?");
+  // joy gapdan (Yunusobod), maosh — yo'q: 2-qadam
+  await expect(h1(page)).toHaveText("Qayerda va qancha?");
   await expect(page.locator("[data-guide-understood]")).toContainText("Santexnik");
   await expect(page.locator("[data-guide-understood]")).toContainText("Yunusobod");
-  await choice(page, "once").click();
-  await expect(h1(page)).toHaveText("Oylik qancha?");
   await choice(page, "negotiable").click();
-  // bir martalik — ish grafigi ham, ish vaqti ham so'ralmaydi
-  await expect(h1(page)).toHaveText("Erkak kerakmi yoki ayol?");
+  await page.locator("[data-guide-next]").click();
+  await confirmPhone(page);
+  // usta — kasbga xos savol: doimiy yoki bir martalik (ixtiyoriy); bir martalik — ish grafigi ham, ish vaqti ham kerak emas
+  await more(page, "x_term").click();
+  await expect(h1(page)).toHaveText("Ish doimiymi yoki bir martalik?");
+  await choice(page, "once").click();
+  await expect(h1(page)).toHaveText("Hammasi tayyor");
+  await expect(more(page, "schedule")).toHaveCount(0);
+  await expect(more(page, "hours")).toHaveCount(0);
+  await expect(more(page, "gender")).toBeVisible();
 });
 
 test("nonvoy (ega, 2026-12-01): «Qayerda ishlaydi?» — «Nonvoyxona» birinchi; tanlansa e'lon matnida «Ish joyi: nonvoyxona»", async ({ page, context }) => {
@@ -382,13 +396,18 @@ test("nonvoy (ega, 2026-12-01): «Qayerda ishlaydi?» — «Nonvoyxona» birinch
   await ready(page);
   await page.locator("[data-guide-sentence]").fill("Yunusobodga nonvoy kerak, oyligi 4 mln");
   await page.locator("[data-guide-start]").click();
+  // joy va maosh gapda — darhol telefon; «Qayerda ishlaydi?» — ixtiyoriy, «Qo'shimcha»da
+  await confirmPhone(page);
+  await more(page, "x_venue").click();
   await expect(h1(page)).toHaveText("Qayerda ishlaydi?");
   const choices = page.locator("[data-guide-choice]");
   await expect(choices.first()).toHaveAttribute("data-guide-choice", "bakery");
   await expect(choices.first()).toHaveText("Nonvoyxona");
   await expect(choices).toHaveText(["Nonvoyxona", "Kafe", "Restoran", "Oshxona (stolovaya)", "Fast-food", "To'yxona"]);
   await choice(page, "bakery").click();
-  await expect(page.locator("[data-guide-understood]")).toContainText("Nonvoyxona");
+  await expect(h1(page)).toHaveText("Hammasi tayyor");
+  await expect(more(page, "x_venue")).toContainText("Nonvoyxona");
+  await expect(page.locator("[data-guide-done]")).toContainText("✅ Ish joyi: nonvoyxona");
 });
 
 test("nonvoy: gapda «nonvoyxona» aytilsa — «Qayerda ishlaydi?» so'ralmaydi", async ({ page, context }) => {
@@ -400,7 +419,9 @@ test("nonvoy: gapda «nonvoyxona» aytilsa — «Qayerda ishlaydi?» so'ralmaydi
   await page.locator("[data-guide-sentence]").fill("Chilonzordagi nonvoyxonamizga tandir nonvoy kerak, oyligi 5 mln");
   await page.locator("[data-guide-start]").click();
   await expect(page.locator("[data-guide-understood]")).toContainText("Nonvoyxona");
-  await expect(h1(page)).toHaveText("Ish grafigi qanday?");
+  await confirmPhone(page);
+  // gapdan tushunilgani — qiymati bilan («O'zgartirish»), qayta so'ralmaydi
+  await expect(more(page, "x_venue")).toHaveText("Joy turi: Nonvoyxona");
 });
 
 test("kasbga qarab savol (ega, 2026-11-24): gapdan guvohnoma, ish vaqti, jinsi va yosh tushuniladi — faqat qolgani so'raladi; bazada saqlanadi", async ({ page, context }) => {
@@ -412,28 +433,27 @@ test("kasbga qarab savol (ega, 2026-11-24): gapdan guvohnoma, ish vaqti, jinsi v
   await page.locator("[data-guide-sentence]").fill("Yunusobodga C toifa haydovchi kerak, yigitlar, 25-45 yosh, soat 8 dan 17 gacha");
   await page.locator("[data-guide-start]").click();
 
-  // haydovchi: guvohnoma toifasi gapda bor — so'ralmaydi; mashina kimniki — so'raladi (kasbdan keyin darhol)
-  await expect(h1(page)).toHaveText("Mashina kimniki bo'ladi?");
+  // haydovchi: guvohnoma toifasi, tuman, ish vaqti, jinsi, yosh — gapdan; maosh yo'q — 2-qadam
+  await expect(h1(page)).toHaveText("Qayerda va qancha?");
   const understood = page.locator("[data-guide-understood]");
   for (const x of ["Haydovchi", "Yunusobod", "C toifa", "08:00–17:00", "Erkak", "25–45 yosh"]) await expect(understood).toContainText(x);
-  await choice(page, "own").click();
-  await expect(h1(page)).toHaveText("Oylik qancha?");
   await choice(page, "6000000").click();
-  await expect(h1(page)).toHaveText("Ish grafigi qanday?");
+  await page.locator("[data-guide-next]").click();
+  await confirmPhone(page);
+  // gapdagilari qiymati bilan; mashina kimniki — ixtiyoriy savol
+  await expect(more(page, "x_license")).toContainText("C");
+  await expect(more(page, "hours")).toContainText("08:00–17:00");
+  await more(page, "x_car").click();
+  await expect(h1(page)).toHaveText("Mashina kimniki bo'ladi?");
+  await choice(page, "own").click();
+  await more(page, "schedule").click();
   await choice(page, "6_1").click();
-  // ish vaqti, jinsi va yosh — gapdan: qayta so'ralmaydi
+  await more(page, "experience").click();
   await expect(h1(page)).toHaveText("Tajriba kerakmi?");
   await choice(page, "36").click();
-  await expect(h1(page)).toHaveText("Qo'shimcha izoh bormi?");
-  await page.locator("[data-guide-notes-skip]").click();
-  await expect(h1(page)).toHaveText("E'lon matni. Ma'qulmi?");
-  const desc = page.locator("[data-guide-description]");
-  await expect(desc).toContainText("✅ Haydovchilik guvohnomasi: C toifa");
-  await expect(desc).toContainText("✅ O'z mashinasi bilan ishlaydi");
-  await choice(page, "ok").click();
   await expect(h1(page)).toHaveText("Hammasi tayyor");
   const done = page.locator("[data-guide-done]");
-  for (const x of ["C toifa", "O'z mashinasi bilan", "08:00–17:00", "Erkak", "25–45 yosh"]) await expect(done).toContainText(x);
+  for (const x of ["C toifa", "O'z mashinasi bilan", "08:00–17:00", "Erkak", "25–45 yosh", "✅ Haydovchilik guvohnomasi: C toifa", "✅ O'z mashinasi bilan ishlaydi"]) await expect(done).toContainText(x);
   await page.locator("[data-guide-publish]").click();
   await expect(h1(page)).toHaveText(/joylandi/i, { timeout: 20_000 });
 
@@ -454,15 +474,18 @@ test("IT: «masofadan» deyilgan — joy ham, «qayerda ishlaydi?» ham, ish vaq
   await ready(page);
   await page.locator("[data-guide-sentence]").fill("Frontend dasturchi kerak, masofadan");
   await page.locator("[data-guide-start]").click();
-  // IT: format "masofadan" — gapdan; daraja so'raladi
-  await expect(h1(page)).toHaveText("Qaysi darajadagi mutaxassis kerak?");
-  await choice(page, "middle").click();
-  await expect(h1(page)).toHaveText("Oylik qancha?");
+  // IT: format "masofadan" — gapdan (joy — masofaviy); maosh yo'q — 2-qadam
+  await expect(h1(page)).toHaveText("Qayerda va qancha?");
   await expect(page.locator("[data-guide-understood]")).toContainText("Masofadan");
+  await expect(page.locator("[data-guide-region]")).toHaveValue("remote");
+  await expect(page.locator("[data-guide-district]")).toHaveCount(0);
   await choice(page, "negotiable").click();
-  await expect(h1(page)).toHaveText("Ish grafigi qanday?");
-  await choice(page, "5_2").click();
-  await expect(h1(page)).toHaveText("Erkak kerakmi yoki ayol?");
+  await page.locator("[data-guide-next]").click();
+  await confirmPhone(page);
+  // «qayerda ishlaydi?» ham, ish vaqti ham kerak emas; daraja — ixtiyoriy
+  await expect(more(page, "x_format")).toHaveCount(0);
+  await expect(more(page, "hours")).toHaveCount(0);
+  await expect(more(page, "x_level")).toBeVisible();
 });
 
 test("audit (ega, 2026-11-24): asosiy «E'lon berish» — savollar bilan; oddiy formada ham kasbga xos savol, jinsi, yosh, ish vaqti", async ({ page, context }) => {

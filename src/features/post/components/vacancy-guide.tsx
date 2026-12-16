@@ -3,7 +3,7 @@
 import { ListingImageDraft } from "@/features/listing-image/components/listing-image-draft";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronLeft, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, Briefcase, Check, ChevronLeft, FileText, MapPin, Pencil, Phone, Plus, RotateCcw, Sparkles, UserRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { callAction } from "@/lib/action-call";
 import { formatMoneyShort, formatPhone } from "@/lib/format/core";
@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { track } from "@/features/analytics/client";
 import type { ProfessionOption } from "../chat-actions";
 import { vacancyGuideTurn, type GuideParse } from "../guide-actions";
-import { SALARY_PRESETS, composeDescription, extraKeyOf, guideProgress, guideRelevant, nextGuideStep, type GuideStep } from "../guide-logic";
+import { REQUIRED_STEPS, SALARY_PRESETS, composeDescription, extraKeyOf, guideProgress, guideRelevant, nextGuideStep, optionalSteps, type GuideStep } from "../guide-logic";
 import {
   AGE_MAX,
   AGE_MIN,
@@ -35,13 +35,14 @@ import {
   type ExtraKey,
   type ProfessionContext,
 } from "../requirements";
-import { VACANCY_NOTE_PRESETS, formatNotes, notesBlock, withNotes } from "../notes";
+import { VACANCY_NOTE_PRESETS, formatNotes, stripNotes, withNotes } from "../notes";
 import { parseMoney } from "../money";
 import { EMPTY_PLACE, SCHEDULES, SIMPLE_EMPLOYER_TYPES, VACANCY_EXPERIENCE, type PostViewer, type VacancyDraft } from "../types";
 import { MoneyInput, PhoneInput, bigInput } from "./inputs";
+import { Select } from "@/components/ui/select";
 import { PhonePublicNote } from "./phone-public-note";
 import { placeLabel } from "./region-picker";
-import { FieldError, ReviewRow } from "./wizard-frame";
+import { FieldError } from "./wizard-frame";
 
 /** Kasb variantlari uzun bo'lsa ("menejer" — 77 ta) birinchi ko'rinadigani; qolgani "Hammasi" tugmasi ortida */
 const OPTIONS_FIRST = 12;
@@ -110,6 +111,22 @@ export function VacancyGuide({
   /** "Boshqa yosh" / "Boshqa vaqt" — ikki maydon */
   const [pair, setPair] = useState<[string, string]>(["", ""]);
   const [thinking, start] = useTransition();
+  /**
+   * Tekshirish ekranidan (yoki "Orqaga" bilan) ochilgan savol — javobdan keyin yana navbatdagi majburiy savol yoki tekshirish
+   * ekrani (2026-12-16: 3 majburiy qadam, qolgani ixtiyoriy)
+   */
+  const [editing, setEditing] = useState<GuideStep | null>(null);
+  /** e'lon matnini o'zi tahrirlagan — avtomatik yangilanmaydi (faqat ✅ qatorlari) */
+  const [descEdited, setDescEdited] = useState(false);
+  /** AI bergan matn (bo'lsa) — avtomatik matn shu asosda */
+  const [aiDesc, setAiDesc] = useState("");
+  /** "Qayerda va qancha?" ekranida summa yozish maydoni */
+  const [amount, setAmount] = useState("");
+  /**
+   * Rasm qaysi kasb uchun boshlangan/tanlangan: tekshirish ekrani qayta ochilganda (qo'shimcha savoldan keyin) rasm qayta
+   * yaratilmaydi, «Rasmsiz» va o'z rasmi saqlanadi; kasb o'zgarsa — yangi kasbga qaytadan (2026-12-16)
+   */
+  const [imageFor, setImageFor] = useState<string | null>(null);
 
   /** kasb sohasi va nomlari → shu kasbga xos savollar (ega, 2026-11-24: "kasbga qarab nima kerak bo'lsa — shu so'ralsin") */
   const contextOf = (p: PickedProfession | null, custom = draft.custom): ProfessionContext => {
@@ -127,8 +144,9 @@ export function VacancyGuide({
     return { profession: p, custom: null, extras: { ...pickExtras(said, extraKeysFor(ctx)), ...extrasFromName(ctx) } };
   };
 
-  const step = started ? nextGuideStep(draft, asked, keys) : null;
-  const progress = guideProgress(draft, asked, keys);
+  const required = started ? nextGuideStep(draft, asked) : null;
+  const step = started ? (editing ?? required) : null;
+  const progress = guideProgress(draft, asked);
   // voronka (2026-12-12, ega: "soddalashtirish kerak"): 7 kunda 20 kishi vakansiya boshlagan, 2 tasi joylagan — qaysi
   // savolda to'xtashini bilish uchun har ko'rsatilgan savol bir marta yoziladi (step, nechanchi/jami). Shaxsiy ma'lumotsiz.
   const seenSteps = useRef(new Set<string>());
@@ -139,6 +157,7 @@ export function VacancyGuide({
     track("vacancy_step", { step: key, n: progress.done + 1, of: progress.total });
   }, [step, started, progress.done, progress.total]);
   const professionName = draft.profession ? name(draft.profession.trail.at(-1)!) : (draft.custom?.text ?? "");
+  const viewerName = [viewer.firstName, viewer.lastName].filter(Boolean).join(" ").trim();
   const region = regions.find((r) => r.id === draft.place.regionId) ?? null;
   const daily = draft.salaryType === "daily";
   const isPerson = draft.employerType === "person";
@@ -151,7 +170,11 @@ export function VacancyGuide({
 
   const mark = (s: GuideStep) => {
     setAsked((a) => new Set(a).add(s));
-    setHistory((h) => [...h, s]);
+    // "Orqaga" tarixi — faqat 3 majburiy qadam; tekshirish ekranidan ochilgan qo'shimcha savoldan keyin yana tekshirish ekrani
+    if ((REQUIRED_STEPS as readonly string[]).includes(s)) setHistory((h) => (h.includes(s) ? h : [...h, s]));
+    // kasb o'zgardi — AI yozgan matn eski kasb haqida, endi shablondan tuziladi
+    if (s === "profession" && editing) setAiDesc("");
+    setEditing(null);
     setTyping(null);
     setText("");
     setPair(["", ""]);
@@ -163,51 +186,26 @@ export function VacancyGuide({
     mark(s);
   };
 
-  /** javobni bekor qilish (shu savol qayta chiqadi) */
-  const undo = (s: GuideStep) => {
-    const patch: Partial<VacancyDraft> = {};
-    if (s === "profession") Object.assign(patch, { profession: null, custom: null, title: "", extras: undefined });
-    const x = extraKeyOf(s);
-    if (x) {
-      const rest = { ...draft.extras };
-      delete rest[x];
-      patch.extras = rest;
-      // "Masofadan" tanlangan bo'lsa — joy ham qayta so'raladi
-      if (x === "format" && draft.place.remote) patch.place = EMPTY_PLACE;
-    }
-    if (s === "hours") patch.hours = undefined;
-    if (s === "gender") patch.gender = undefined;
-    if (s === "age") patch.age = undefined;
-    if (s === "region") patch.place = EMPTY_PLACE;
-    if (s === "district") patch.place = { ...draft.place, districtId: null, districtChosen: false };
-    if (s === "salary") Object.assign(patch, { salaryFrom: "", salaryTo: "", negotiable: false });
-    if (s === "schedule") patch.schedule = "";
-    if (s === "employerType") patch.employerType = null;
-    if (s === "orgName") patch.orgName = "";
-    if (s === "phone") patch.phone = "+998 ";
-    if (s === "notes") Object.assign(patch, { notes: undefined, description: "" });
-    update(patch);
-    setAsked((a) => {
-      const n = new Set(a);
-      n.delete(s);
-      // matn yig'ilgan javoblardan tuziladi — kasb, joy, grafik yoki tajriba o'zgarsa, qayta ko'rsatiladi
-      if (["profession", "region", "district", "schedule", "experience", "notes"].includes(s) || extraKeyOf(s)) n.delete("description");
-      return n;
-    });
-    setHistory((h) => h.filter((x) => x !== s));
+  /**
+   * "Orqaga": oldingi majburiy qadam javobi bilan qayta ochiladi (o'chirilmaydi). Tekshirish ekranidan ochilgan qo'shimcha
+   * savoldan — tekshirish ekraniga; 1-qadamdan — boshiga
+   */
+  const back = () => {
     setTyping(null);
     setText("");
     setPair(["", ""]);
     setErr(null);
-  };
-
-  const back = () => {
-    const last = history.at(-1);
-    if (last) undo(last);
+    const at = editing ? history.indexOf(editing) : history.length;
+    if (editing && at === -1) {
+      setEditing(null);
+      return;
+    }
+    const prev = history[at - 1];
+    if (prev) setEditing(prev);
     else if (started) {
+      setEditing(null);
       setStarted(false);
       setOptions([]);
-      setTyping(null);
     }
   };
 
@@ -236,6 +234,8 @@ export function VacancyGuide({
         schedule: p.schedule ?? "",
         experienceMonths: p.experienceMonths ?? 0,
         description: p.description ?? "",
+        // ish beruvchi — sukut bo'yicha o'zi (ismi profildan); kompaniya bo'lsa tekshirish ekranida o'zgartiradi
+        ...(!draft.employerType && !p.employerType ? { employerType: "person" as const, ...(draft.orgName.trim().length < 2 ? { orgName: viewerName } : {}) } : {}),
         // jinsi, yosh, ish vaqti — gapda aytilgan bo'lsa qayta so'ralmaydi
         gender: p.gender,
         age: p.age,
@@ -246,12 +246,17 @@ export function VacancyGuide({
       });
       const known = new Set<GuideStep>();
       if (p.experienceMonths !== undefined) known.add("experience");
+      // joy va maosh gapda aytilgan — "Qayerda va qancha?" so'ralmaydi (tekshirish ekranida o'zgartiriladi)
+      if ((p.place?.remote || p.place?.regionId) && (p.negotiable || p.salaryFrom || p.salaryTo)) known.add("where");
       setAsked(known);
       setHistory([]);
       setOptions(p.professionOptions ?? []);
       setFamily(p.professionFamily ?? null);
       setAllOptions(false);
       setSentence(value);
+      setAiDesc(p.description ?? "");
+      setDescEdited(false);
+      setEditing(null);
       setTyping(null);
       setText("");
       setStarted(true);
@@ -276,6 +281,16 @@ export function VacancyGuide({
       if (!res.ok || !res.data?.profession) {
         setErr(errorText(res.ok ? "generic" : res.error));
         return;
+      }
+      // 1-qadamdagi tez kasb tugmasi — gapsiz boshlanadi (ish beruvchi — sukut bo'yicha o'zi)
+      if (!started) {
+        update({ ...(!draft.employerType ? { employerType: "person" as const, ...(draft.orgName.trim().length < 2 ? { orgName: viewerName } : {}) } : {}), source: "ai" });
+        setSentence("");
+        setAiDesc("");
+        setDescEdited(false);
+        setAsked(new Set());
+        setHistory([]);
+        setStarted(true);
       }
       answer("profession", professionPatch(res.data.profession, sentence));
     });
@@ -361,6 +376,27 @@ export function VacancyGuide({
     </form>
   );
 
+  // e'lon matni o'zi tuziladi (AI matni yoki shablon), kasbga xos javoblar va izoh oxirida ✅ bilan. O'zi tahrirlagan
+  // bo'lsa — uning matni qoladi, faqat ✅ qatorlari yangilanadi (2026-12-16: matn alohida savol emas)
+  const noteItems = [...extraLines(draft.extras, keys, t), ...(draft.notes ?? [])];
+  const autoBase =
+    aiDesc.trim().length >= 10
+      ? aiDesc
+      : composeDescription({
+          sentence,
+          need: t("easy.vguide.tpl.need", { profession: professionName }),
+          place: draft.place.regionId || draft.place.remote ? t("easy.vguide.tpl.place", { place: placeLabel(draft.place, regions, districts, name, t) }) : null,
+          schedule: draft.schedule ? t("easy.vguide.tpl.schedule", { schedule: tEnum("work_schedule", draft.schedule) }) : null,
+          experience: t(`easy.vguide.tpl.exp_${draft.experienceMonths}`),
+        });
+  const wantDesc = withNotes(stripNotes(descEdited ? draft.description : autoBase), noteItems);
+  const onReview = started && !step;
+  useEffect(() => {
+    if (!onReview || draft.description === wantDesc) return;
+    const id = setTimeout(() => update({ description: wantDesc }), 0);
+    return () => clearTimeout(id);
+  }, [onReview, wantDesc, draft.description, update]);
+
   let title = "";
   /** savol ostidagi qisqa izoh (bo'lsa) */
   let hint: string | null = null;
@@ -391,7 +427,13 @@ export function VacancyGuide({
             {!thinking ? <Sparkles className="size-5" aria-hidden /> : null} {thinking ? t("easy.vguide.thinking") : t("easy.vguide.start")}
           </Button>
         </form>
-        {choices(["1", "2", "3", "4"].map((k) => ({ key: `ex${k}`, label: t(`easy.vguide.examples.${k}`), run: () => (setText(t(`easy.vguide.examples.${k}`)), begin(t(`easy.vguide.examples.${k}`))) })))}
+        {/* yoki bitta bosish — ko'p so'raladigan kasb (2026-12-16: "qisqartirish, soddalashtirish") */}
+        {quick.length ? (
+          <div className="space-y-2" data-guide-quick>
+            <p className="text-sm font-semibold text-muted-foreground">{t("easy.vguide.quick_title")}</p>
+            {choices(quick.slice(0, 8).map((o) => ({ key: `q-${o.id}`, label: name(o), run: () => pickProfession(o) })))}
+          </div>
+        ) : null}
       </div>
     );
   } else if (step === "profession") {
@@ -427,6 +469,123 @@ export function VacancyGuide({
         run: () => answer(step, { extras: { ...draft.extras, [k]: v }, ...(k === "format" && v === "remote" ? { place: { regionId: null, districtId: null, districtChosen: true, remote: true } } : {}) }),
         wide: opts.length % 2 === 1 && i === opts.length - 1,
       })),
+    );
+  } else if (step === "where") {
+    // 2-qadam: joy va maosh bitta ekranda (ega, 2026-12-16 — "qayerda va qancha?"); tuman — ixtiyoriy
+    title = t("easy.vguide.q.where");
+    const pay = dailyAllowed ? { salaryType: daily ? ("daily" as const) : ("monthly" as const) } : {};
+    const regionDistricts = districts.filter((d) => d.region_id === draft.place.regionId);
+    const regionValue = draft.place.remote ? "remote" : (draft.place.regionId ?? "");
+    const typedAmount = parseMoney(amount);
+    const salaryOk = draft.negotiable || parseMoney(draft.salaryFrom) !== null || (typedAmount ?? 0) >= 10_000;
+    const placeOk = draft.place.remote || !!draft.place.regionId;
+    body = (
+      <form
+        className="space-y-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!placeOk || !salaryOk) return;
+          const patch: Partial<VacancyDraft> =
+            typedAmount && typedAmount >= 10_000 ? { salaryFrom: String(typedAmount), salaryTo: "", negotiable: false, ...pay } : {};
+          setAmount("");
+          answer("where", patch);
+        }}
+        data-guide-where
+      >
+        <div className="space-y-2">
+          <label htmlFor="guide-region" className="block text-lg font-bold">
+            {t("easy.vguide.where_place")}
+          </label>
+          <Select
+            id="guide-region"
+            value={regionValue}
+            onChange={(e) => {
+              const v = e.target.value;
+              update({
+                place:
+                  v === "remote"
+                    ? { regionId: null, districtId: null, districtChosen: true, remote: true }
+                    : { regionId: v || null, districtId: null, districtChosen: false, remote: false },
+              });
+            }}
+            options={[...regions.map((r) => ({ value: r.id, label: name(r) })), { value: "remote", label: t("easy.location.remote") }]}
+            placeholder={t("easy.vguide.where_place_pick")}
+            className={bigInput}
+            data-guide-region
+          />
+          {regionDistricts.length ? (
+            <Select
+              id="guide-district"
+              aria-label={t("easy.vguide.q.district")}
+              value={draft.place.districtId ?? ""}
+              onChange={(e) => update({ place: { ...draft.place, districtId: e.target.value || null, districtChosen: true } })}
+              options={[
+                { value: "", label: t(region && isCityRegion(region) ? "easy.location.whole_city" : "easy.location.whole_region") },
+                ...regionDistricts.map((d) => ({ value: d.id, label: name(d) })),
+              ]}
+              className={bigInput}
+              data-guide-district
+            />
+          ) : null}
+        </div>
+        <div className="space-y-2">
+          <p className="text-lg font-bold">{daily ? t("easy.vguide.q.salary_daily") : piece ? t("easy.vguide.q.salary_piece") : t("easy.vguide.q.salary")}</p>
+          <ul className="grid grid-cols-3 gap-2" data-guide-salary>
+            {[
+              ...SALARY_PRESETS[daily ? "daily" : "monthly"].map((n) => ({
+                key: String(n),
+                label: formatMoneyShort(n, locale),
+                on: !draft.negotiable && parseMoney(draft.salaryFrom) === n,
+                run: () => (setAmount(""), update({ salaryFrom: String(n), salaryTo: "", negotiable: false, ...pay })),
+              })),
+              {
+                key: "negotiable",
+                label: t("easy.vacancy.negotiable"),
+                on: draft.negotiable,
+                run: () => (setAmount(""), update({ salaryFrom: "", salaryTo: "", negotiable: true, ...pay })),
+              },
+            ].map((c) => (
+              <li key={c.key} className={cn("flex", c.key === "negotiable" && "col-span-3")}>
+                <button
+                  type="button"
+                  aria-pressed={c.on}
+                  onClick={c.run}
+                  data-guide-choice={c.key}
+                  className={cn(
+                    "press flex min-h-12 w-full items-center justify-center rounded-2xl border-2 px-2 text-base font-semibold",
+                    c.on ? "border-primary bg-primary-soft text-primary-ink" : "border-border bg-card hover:border-primary/60",
+                  )}
+                >
+                  {c.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <MoneyInput
+            id="guide-amount"
+            value={amount}
+            onChange={(v) => {
+              setAmount(v);
+              if (v.trim()) update({ salaryFrom: "", salaryTo: "", negotiable: false });
+            }}
+            placeholder={t("easy.vguide.other_amount")}
+            label={t("easy.vguide.amount_label")}
+          />
+          {dailyAllowed ? (
+            <button
+              type="button"
+              onClick={() => update({ salaryType: daily ? "monthly" : "daily", salaryFrom: "", salaryTo: "" })}
+              className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-primary-ink hover:underline"
+              data-guide-pay-switch
+            >
+              <RotateCcw className="size-4" aria-hidden /> {daily ? t("easy.vguide.pay_monthly") : t("easy.vguide.pay_daily")}
+            </button>
+          ) : null}
+        </div>
+        <Button type="submit" size="xl" fullWidth disabled={!placeOk || !salaryOk} data-guide-next>
+          {t("easy.vguide.next")} <ArrowRight className="size-5" aria-hidden />
+        </Button>
+      </form>
     );
   } else if (step === "region") {
     title = t("easy.vguide.q.region");
@@ -582,7 +741,12 @@ export function VacancyGuide({
         key: v,
         label: t(`easy.vacancy.types.${v}`),
         // o'zi uchun — ismi profildan taklif qilinadi (nomi so'ralganda tayyor turadi)
-        run: () => answer("employerType", { employerType: v, ...(v === "person" && draft.orgName.trim().length < 2 ? { orgName: [viewer.firstName, viewer.lastName].filter(Boolean).join(" ") } : {}) }),
+        run: () => {
+          const org = v === "person" && draft.orgName.trim().length < 2 ? viewerName : draft.orgName;
+          answer("employerType", { employerType: v, orgName: v === "person" ? org : draft.employerType === "person" ? "" : draft.orgName });
+          // kompaniya nomi (yoki ismi) — darhol keyingi savol
+          setEditing("orgName");
+        },
       })),
     );
   } else if (step === "orgName") {
@@ -598,6 +762,8 @@ export function VacancyGuide({
   } else if (step === "phone") {
     title = t("easy.vguide.q.phone");
     const value = typing === "phone" ? text : draft.phone;
+    // profildagi raqam oldindan qo'yilgan — faqat tasdiqlaydi (ega: "telefon 100% so'ralsin")
+    if (typing !== "phone" && normalizePhone(draft.phone)) hint = t("easy.vguide.phone_confirm");
     body = textStep({
       label: t("easy.vacancy.phone"),
       value,
@@ -632,37 +798,27 @@ export function VacancyGuide({
           })}
         </ul>
         <Textarea value={typing === "notes" ? text : ""} onChange={(e) => (setTyping("notes"), setText(e.target.value.slice(0, 300)))} placeholder={t("easy.vguide.notes_placeholder")} aria-label={t("easy.vguide.q.notes")} className="min-h-24 rounded-2xl text-lg" data-guide-input />
-        <Button type="button" size="xl" fullWidth disabled={!picks.length && !(typing === "notes" && text.trim())} onClick={() => answer("notes", { notes: formatNotes(typing === "notes" ? text : "", picks), description: "" })} data-guide-next>
+        <Button type="button" size="xl" fullWidth disabled={!picks.length && !(typing === "notes" && text.trim())} onClick={() => answer("notes", { notes: formatNotes(typing === "notes" ? text : "", picks) })} data-guide-next>
           {t("easy.vguide.next")} <ArrowRight className="size-5" aria-hidden />
         </Button>
-        <Button type="button" variant="ghost" size="lg" fullWidth className="text-base" onClick={() => answer("notes", { notes: [], description: "" })} data-guide-notes-skip>
+        <Button type="button" variant="ghost" size="lg" fullWidth className="text-base" onClick={() => answer("notes", { notes: [] })} data-guide-notes-skip>
           {t("easy.vguide.notes_skip")}
         </Button>
       </div>
     );
   } else if (step === "description") {
     title = t("easy.vguide.q.description");
-    const base =
-      draft.description.trim().length >= 10
-        ? draft.description
-        : composeDescription({
-            sentence,
-            need: t("easy.vguide.tpl.need", { profession: professionName }),
-            place: draft.place.regionId || draft.place.remote ? t("easy.vguide.tpl.place", { place: placeLabel(draft.place, regions, districts, name, t) }) : null,
-            schedule: draft.schedule ? t("easy.vguide.tpl.schedule", { schedule: tEnum("work_schedule", draft.schedule) }) : null,
-            experience: t(`easy.vguide.tpl.exp_${draft.experienceMonths}`),
-          });
-    // kasbga xos javoblar va izoh — matn oxirida, ✅ bilan (bir marta)
-    const items = [...extraLines(draft.extras, keys, t), ...(draft.notes ?? [])];
-    const block = notesBlock(items);
-    const proposed = block && !base.includes(block) ? withNotes(base, items) : base;
+    const proposed = wantDesc;
     body =
       typing === "description" ? (
         <form
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (text.trim().length >= 10) answer("description", { description: text.trim() });
+            if (text.trim().length >= 10) {
+              setDescEdited(true);
+              answer("description", { description: text.trim() });
+            }
           }}
         >
           <Textarea value={text} onChange={(e) => setText(e.target.value.slice(0, 4000))} aria-label={t("easy.vacancy.description")} autoFocus className="min-h-[160px] rounded-2xl text-lg" data-guide-input />
@@ -676,58 +832,158 @@ export function VacancyGuide({
             {proposed}
           </p>
           {choices([
-            { key: "ok", label: t("easy.vguide.desc_ok"), run: () => answer("description", { description: proposed }), on: true },
+            { key: "ok", label: t("easy.vguide.desc_ok"), run: () => (setDescEdited(true), answer("description", { description: proposed })), on: true },
             { key: "edit", label: t("easy.vguide.desc_edit"), run: () => (setTyping("description"), setText(proposed)) },
           ])}
         </div>
       );
   } else {
-    // hammasi tayyor: bir ekranda tekshirish va joylash
+    // hammasi tayyor: bir ekranda tekshirish va joylash. Majburiylari — tepada; ixtiyoriylari — «Qo'shimcha» (2026-12-16)
     title = t("easy.vguide.done_title");
-    const row = (s: GuideStep | GuideStep[], label: string, value: ReactNode) => (
-      <ReviewRow key={String(s)} label={label} onChange={() => (Array.isArray(s) ? s : [s]).forEach(undo)} changeLabel={t("easy.wizard.change")}>
-        {value}
-      </ReviewRow>
+    const open = (s: GuideStep) => () => {
+      setTyping(null);
+      setText("");
+      setErr(null);
+      if (s === "where") setAmount("");
+      setEditing(s);
+    };
+    /** ixcham qator: belgi, qiymat, qalamcha — butun qator bosilsa o'sha savol (2026-12-16, ega: "tekshirish juda uzun — qisqa qil") */
+    const line = (s: GuideStep, label: string, icon: ReactNode, value: ReactNode) => (
+      <li key={`${s}-${label}`}>
+        <button
+          type="button"
+          onClick={open(s)}
+          aria-label={`${label}: ${t("easy.wizard.change")}`}
+          className="press flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-secondary/60"
+          data-guide-edit={s}
+        >
+          <span className="shrink-0 text-muted-foreground" aria-hidden>
+            {icon}
+          </span>
+          <span className="min-w-0 flex-1 text-base leading-snug">{value}</span>
+          <Pencil className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        </button>
+      </li>
     );
     const salary = draft.negotiable
       ? t("easy.vacancy.negotiable")
       : `${formatMoneyShort(parseMoney(draft.salaryFrom), locale)}${parseMoney(draft.salaryTo) ? ` – ${formatMoneyShort(parseMoney(draft.salaryTo), locale)}` : ""} · ${daily ? t("easy.vacancy.pay_daily") : t("easy.vacancy.pay_monthly")}`;
+    const employerKnown = !!draft.employerType && draft.orgName.trim().length >= 2;
+    // ixtiyoriy qo'shimchalar: javob bo'lsa — qiymati, bo'lmasa — «Qo'shish»
+    const extraValue = (s: GuideStep): string | null => {
+      const x = extraKeyOf(s);
+      if (x) return draft.extras?.[x] ? extraOption(x, draft.extras[x]!) : null;
+      if (s === "schedule") return draft.schedule ? tEnum("work_schedule", draft.schedule) : asked.has("schedule") ? t("easy.vguide.any") : null;
+      if (s === "hours") return draft.hours !== undefined ? hoursText(draft.hours) : null;
+      if (s === "gender") return draft.gender ? genderText(draft.gender) : null;
+      if (s === "age") return draft.age ? ageText(draft.age) : null;
+      // tajriba — sukut bo'yicha "shart emas" (e'lon matnida ham shunday)
+      if (s === "experience") return t(`easy.vacancy.exp.${draft.experienceMonths}`);
+      if (s === "notes") return draft.notes?.length ? draft.notes.join(", ") : asked.has("notes") ? t("easy.vguide.notes_none") : null;
+      return null;
+    };
+    const extraLabel = (s: GuideStep): string => {
+      const x = extraKeyOf(s);
+      if (x) return t(`easy.vguide.x.${x}.label`);
+      const map: Record<string, string> = {
+        schedule: t("easy.vacancy.schedule"),
+        hours: t("easy.vguide.hours_label"),
+        gender: t("easy.vguide.gender_label"),
+        age: t("easy.vguide.age_label"),
+        experience: t("easy.vacancy.experience"),
+        notes: t("easy.vguide.notes_label"),
+      };
+      return map[s] ?? s;
+    };
+    const imageKey = draft.profession?.id ?? `own:${professionName}`;
+    const optional = optionalSteps(keys).filter((s) => s !== "employerType" && s !== "orgName" && guideRelevant(s, draft, keys));
     body = (
       <div className="space-y-4" data-guide-done>
-        <div className="rounded-2xl border border-border bg-card px-4">
-          {row("profession", t("easy.wizard.steps.specialist"), professionName)}
-          {keys.map((k) => {
-            const v = draft.extras?.[k];
-            const s = `x_${k}` as GuideStep;
-            // kasbga xos javoblar — kasbdan keyin (savollar tartibida)
-            return v ? row(s, t(`easy.vguide.x.${k}.label`), extraOption(k, v)) : null;
-          })}
-          {row(draft.place.remote ? "region" : "district", t("easy.wizard.steps.location"), placeLabel(draft.place, regions, districts, name, t))}
-          {row("salary", t("easy.aichat.salary"), salary)}
-          {guideRelevant("schedule", draft, keys) ? row("schedule", t("easy.vacancy.schedule"), draft.schedule ? tEnum("work_schedule", draft.schedule) : t("easy.vguide.any")) : null}
-          {guideRelevant("hours", draft, keys) ? row("hours", t("easy.vguide.hours_label"), <span className="tabular">{hoursText(draft.hours)}</span>) : null}
-          {draft.gender ? row("gender", t("easy.vguide.gender_label"), genderText(draft.gender)) : null}
-          {draft.age ? row("age", t("easy.vguide.age_label"), ageText(draft.age)) : null}
-          {row("experience", t("easy.vacancy.experience"), t(`easy.vacancy.exp.${draft.experienceMonths}`))}
-          {row(
-            ["employerType", "orgName"],
-            t("easy.vacancy.employer_type"),
+        {/* e'lon — bitta ixcham karta: kasb, joy va maosh, telefon, kim beradi, matn (2 qator) */}
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card" data-guide-summary>
+          {line("profession", t("easy.wizard.steps.specialist"), <Briefcase className="size-5" />, <span className="text-lg font-bold">{professionName}</span>)}
+          {line(
+            "where",
+            t("easy.wizard.steps.location"),
+            <MapPin className="size-5" />,
             <>
-              {draft.orgName}
-              {draft.employerType ? <span className="block text-base font-normal text-muted-foreground">{t(`easy.vacancy.types.${draft.employerType}`)}</span> : null}
+              {placeLabel(draft.place, regions, districts, name, t)} · <span className="font-semibold">{salary}</span>
             </>,
           )}
-          {row("phone", t("easy.vacancy.phone"), <span className="tabular">{formatPhone(normalizePhone(draft.phone))}</span>)}
-          {row("description", t("easy.vacancy.description"), <span className="whitespace-pre-line font-normal">{draft.description}</span>)}
-        </div>
-        {/* e'lon rasmi — joylashdan OLDIN (ega, 2026-11-22: "ma'qul kelsa joylash kerak") */}
+          {line("phone", t("easy.vacancy.phone"), <Phone className="size-5" />, <span className="tabular">{formatPhone(normalizePhone(draft.phone))}</span>)}
+          {line(
+            "employerType",
+            t("easy.vacancy.employer_type"),
+            <UserRound className="size-5" />,
+            employerKnown ? (
+              <>
+                {draft.orgName} <span className="text-muted-foreground">· {t(`easy.vacancy.types.${draft.employerType}`)}</span>
+              </>
+            ) : (
+              <span className="text-destructive" data-guide-employer-missing>
+                {t("easy.vguide.employer_missing")}
+              </span>
+            ),
+          )}
+          {line("description", t("easy.vacancy.description"), <FileText className="size-5" />, <span className="line-clamp-2 whitespace-pre-line text-muted-foreground" data-guide-desc-preview>{draft.description}</span>)}
+        </ul>
+
+        {/* ixtiyoriy: kichik tugmalar — bosilsa o'sha savol, keyin yana shu ekran; javob berilgani — qiymati bilan */}
+        {optional.length ? (
+          <section className="space-y-2" data-guide-optional>
+            <h2 className="text-base font-bold">
+              {t("easy.vguide.optional_title")} <span className="font-normal text-muted-foreground">— {t("easy.vguide.optional_hint")}</span>
+            </h2>
+            <ul className="flex flex-wrap gap-2">
+              {optional.map((s) => {
+                const v = extraValue(s);
+                return (
+                  <li key={s} className="min-w-0 max-w-full">
+                    <button
+                      type="button"
+                      onClick={open(s)}
+                      className={cn(
+                        "press inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold",
+                        v ? "border-primary/40 bg-primary-soft text-primary-ink" : "border-border bg-card hover:border-primary/60",
+                      )}
+                      data-guide-optional-item={s}
+                    >
+                      {v ? <Check className="size-4 shrink-0" aria-hidden /> : <Plus className="size-4 shrink-0 text-primary-ink" aria-hidden />}
+                      <span className="truncate">{v ? `${extraLabel(s)}: ${v}` : extraLabel(s)}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+
+        {/* e'lon rasmi — joylashdan OLDIN, o'zi yaratiladi (2026-12-16) */}
         {imageEnabled && viewer.loggedIn ? (
-          <ListingImageDraft entity="vacancy" professionId={draft.profession?.id ?? null} title={draft.title.trim() || professionName} value={draft.image ?? null} onChange={(image) => update({ image })} />
+          <ListingImageDraft
+            entity="vacancy"
+            professionId={draft.profession?.id ?? null}
+            title={draft.title.trim() || professionName}
+            gender={draft.gender === "male" || draft.gender === "female" ? draft.gender : null}
+            value={draft.image ?? null}
+            onChange={(image) => (setImageFor(imageKey), update({ image }))}
+            auto={imageFor !== imageKey}
+            onAuto={() => setImageFor(imageKey)}
+            compact
+          />
         ) : null}
         {/* 2026-11-18 (ega): raqam majburiy va hammaga ko'rinadi */}
-        <PhonePublicNote kind="vacancy" />
+        <PhonePublicNote kind="vacancy" compact />
         <FieldError message={error} />
-        <Button type="button" size="xl" fullWidth className="h-14 text-lg" loading={pending} onClick={onPublish} data-guide-publish>
+        <Button
+          type="button"
+          size="xl"
+          fullWidth
+          className="h-14 text-lg"
+          loading={pending}
+          onClick={() => (employerKnown ? onPublish() : open(draft.employerType ? "orgName" : "employerType")())}
+          data-guide-publish
+        >
           {!pending ? <Check className="size-5" aria-hidden /> : null} {viewer.loggedIn ? t("easy.wizard.publish") : t("easy.wizard.login_to_publish")}
         </Button>
       </div>

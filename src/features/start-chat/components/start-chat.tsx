@@ -7,7 +7,6 @@ import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { AiPromptBox } from "@/features/find/components/ai-prompt-box";
-import type { DraftImage } from "@/features/listing-image/components/listing-image-draft";
 import { WORKER_NOTE_PRESETS } from "@/features/post/notes";
 import { VacancyDescription } from "@/features/jobs/components/vacancy-description";
 import { POST_EXPERIENCES } from "@/features/find/quick-post-types";
@@ -26,7 +25,7 @@ import { nextPostAsk, postDraftFromForm } from "../post-logic";
 import type { HomeActions } from "./home-start";
 import type { HomeData } from "../home";
 import { WORKER_EXTRA_OPTIONS } from "@/features/post/requirements";
-import { postExtraKey } from "../post-logic";
+import { optionalPostAsks, postExtraKey, type PostAsk as PostAskName } from "../post-logic";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
 import { understandMasterQuery } from "@/features/masters/understand";
 
@@ -934,8 +933,17 @@ function PostPreviewCard({ part, chat, open }: { part: Extract<AiPart, { kind: "
   const { t } = useT();
   const p = part.preview;
   const imageEnabled = useContext(ImageEnabled);
-  /** joylashdan oldin yaratilgan AI rasm (ega, 2026-11-22: "ma'qul kelsa joylash") */
-  const [image, setImage] = useState<DraftImage | null>(null);
+  /**
+   * joylashdan oldin yaratilgan AI rasm (ega, 2026-11-22: "ma'qul kelsa joylash") — yig'ilayotgan e'londa saqlanadi:
+   * «Qo'shimcha»dan keyingi yangi kartada qayta yaratilmaydi (2026-12-16)
+   */
+  const image = chat.postDraft?.image ?? null;
+  // ixtiyoriy qo'shimchalar (2026-12-16: majburiy — kasb, viloyat, telefon); bosilsa — o'sha savol, keyin yangi karta
+  const more = open && chat.postDraft ? optionalPostAsks(chat.postDraft) : [];
+  const moreLabel = (a: PostAskName) => {
+    const xk = postExtraKey(a);
+    return xk ? t(`easy.guided.ask_post_${xk}`) : t(`easy.guided.post_more.${a.replace("post_", "")}`);
+  };
   return (
     <Ai kind="post-preview">
       <Say>{t("easy.guided.post_preview")}</Say>
@@ -954,9 +962,43 @@ function PostPreviewCard({ part, chat, open }: { part: Extract<AiPart, { kind: "
           {maskPhone(formatPhone(p.answers.phone))}
         </p>
       </article>
+      {more.length ? (
+        <section className="space-y-2" data-post-more-list>
+          <p className="px-1 text-sm font-semibold text-muted-foreground">{t("easy.guided.post_more_title")}</p>
+          <ul className="grid gap-2">
+            {more.map((a) => {
+              const label = moreLabel(a);
+              return (
+                <li key={a}>
+                  <button
+                    type="button"
+                    disabled={chat.pending}
+                    onClick={() => chat.askPostMore(a, label)}
+                    className="press flex min-h-12 w-full items-center gap-2.5 rounded-2xl border border-border bg-card px-4 py-2 text-left text-base font-semibold hover:border-primary/60"
+                    data-post-more={a}
+                  >
+                    <Plus className="size-4 shrink-0 text-primary-ink" aria-hidden />
+                    <span className="min-w-0 flex-1">{label}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
       {open && imageEnabled && p.loggedIn ? (
         <Suspense fallback={<div className="h-24 animate-pulse rounded-2xl bg-secondary" aria-hidden />}>
-          <ListingImageDraft entity="worker" professionId={p.answers.professionId} title={p.profession} gender={p.answers.gender ?? null} value={image} onChange={setImage} />
+          <ListingImageDraft
+            entity="worker"
+            professionId={p.answers.professionId}
+            title={p.profession}
+            gender={p.answers.gender ?? null}
+            value={image}
+            onChange={chat.setPostImage}
+            auto={!chat.postDraft?.imageTouched}
+            onAuto={chat.markPostImageAuto}
+            compact
+          />
         </Suspense>
       ) : null}
       {open ? (

@@ -23,7 +23,8 @@ export const workerListingSchema = z
   firstName: z.string().trim().min(2).max(60),
   lastName: z.string().trim().max(60),
   about: z.string().trim().min(10).max(1000),
-  experience: z.enum(["none", "lt1", "1_3", "3plus"]),
+  /** null — aytilmagan (chatdagi qisqa e'lon, 2026-12-16): avvalgi daraja saqlanadi, yangi e'londa — "none" (bazadagi sukut) */
+  experience: z.enum(["none", "lt1", "1_3", "3plus"]).nullable(),
   salary: z.number().int().min(0).max(1_000_000_000).nullable(),
   schedule: schedule.nullable(),
   showPhone: z.boolean(),

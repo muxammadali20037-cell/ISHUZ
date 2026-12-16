@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchRegion, nextPostAsk, parseExperience, parseName, parsePhone, postAnswers, postDraftFromForm, withProfession, type PostDraft } from "./post-logic";
+import { matchRegion, nextPostAsk, optionalPostAsks, parseExperience, parseName, parsePhone, postAnswers, postDraftFromForm, withProfession, type PostDraft } from "./post-logic";
 
 const full: PostDraft = {
   profession: { id: "11111111-1111-4111-8111-111111111111", name: "Oshpaz" },
@@ -17,50 +17,85 @@ const full: PostDraft = {
   age: 30,
 };
 
-describe("chatda e'lon: savollar bittadan, tartib bilan", () => {
-  it("kasb → viloyat → ism → tajriba → izoh (ixtiyoriy) → telefon → tayyor", () => {
+describe("chatda e'lon: 3 majburiy savol (2026-12-16), qolgani — kartada ixtiyoriy", () => {
+  it("kasb → viloyat → (ism, hisobda bo'lmasa) → telefon → tayyor", () => {
     expect(nextPostAsk({ ...full, profession: null, regionId: null })).toBe("post_profession");
     expect(nextPostAsk({ ...full, regionId: null })).toBe("post_region");
     expect(nextPostAsk({ ...full, firstName: "" })).toBe("post_name");
-    expect(nextPostAsk({ ...full, experience: null })).toBe("post_experience");
-    // 2026-11-22: izoh — tajribadan keyin; "Izohsiz" (bo'sh ro'yxat) ham javob
-    expect(nextPostAsk({ ...full, notes: null })).toBe("post_note");
-    expect(nextPostAsk({ ...full, notes: [], phone: null })).toBe("post_phone");
     expect(nextPostAsk({ ...full, phone: null })).toBe("post_phone");
     expect(nextPostAsk(full)).toBeNull();
+    // tajriba, izoh, jinsi, yosh — so'ralmaydi (ixtiyoriy)
+    expect(nextPostAsk({ ...full, experience: null, notes: null, gender: null, age: null })).toBeNull();
   });
-  it("kasbga xos savollar — kasbdan keyin darhol (ega, 2026-11-24); gapda aytilgani so'ralmaydi; javoblar e'longa", () => {
+  it("ixtiyoriylari: kasbga xoslari avval, keyin tajriba, jinsi, yosh, izoh; javob berilgani — ro'yxatda yo'q", () => {
+    const driver = { id: full.profession!.id, name: "Haydovchi", extraKeys: ["license", "car"] as ("license" | "car")[] };
+    const bare = { ...full, profession: driver, experience: null, notes: null, gender: null, age: null };
+    expect(optionalPostAsks(bare)).toEqual(["post_license", "post_car", "post_experience", "post_gender", "post_age", "post_note"]);
+    expect(optionalPostAsks({ ...bare, extras: { license: "C" }, experience: "1_3", notes: [] })).toEqual(["post_car", "post_gender", "post_age", "post_note"]);
+    expect(optionalPostAsks(full)).toEqual([]);
+    // kasbga xos savollar endi majburiy emas
+    expect(nextPostAsk({ ...full, profession: driver })).toBeNull();
+  });
+  it("kasbga xos javoblar gapdan va kasb nomidan olinadi (ega, 2026-11-24); e'longa yoziladi", () => {
     const driver = { id: full.profession!.id, name: "Haydovchi", extraKeys: ["license", "car"] as ("license" | "car")[] };
     const d = { ...full, profession: driver };
-    expect(nextPostAsk({ ...d, regionId: null })).toBe("post_license");
-    expect(nextPostAsk({ ...d, extras: { license: "C" } })).toBe("post_car");
-    expect(nextPostAsk({ ...d, extras: { license: "C", car: "no" } })).toBeNull();
-    // birinchi gapdan: "C toifa haydovchiman, mashinam bor" — ikkala savol ham o'tkaziladi
-    const form = { text: "C toifa haydovchiman, mashinam bor", profession: driver, regionId: null, districtId: null, regions: [], districts: {}, loggedIn: true, firstName: "Botir", lastName: "" };
+    const form = {
+      text: "C toifa haydovchiman, mashinam bor",
+      profession: driver,
+      regionId: null,
+      districtId: null,
+      regions: [],
+      districts: {},
+      loggedIn: true,
+      firstName: "Botir",
+      lastName: "",
+    };
     expect(postDraftFromForm(form).extras).toEqual({ license: "C", car: "yes" });
     expect(nextPostAsk(postDraftFromForm(form))).toBe("post_region");
     // kasb keyin o'zgarsa — boshqa kasbning javobi tashlanadi, gapdagisi qayta o'qiladi
     const courier = { id: full.profession!.id, name: "Kuryer", extraKeys: ["transport"] as "transport"[] };
     expect(withProfession({ ...postDraftFromForm(form), said: "velosipedim bor, kuryerman" }, courier).extras).toEqual({ transport: "bike" });
     expect(postAnswers({ ...d, extras: { license: "C", car: "no" } })?.extras).toEqual({ license: "C", car: "no" });
-    // kasb nomidan: "Piyoda kuryer" — transport so'ralmaydi (nomdagisi gapdagidan ustun)
+    // kasb nomidan: "Piyoda kuryer" — transport ixtiyoriylar ro'yxatida yo'q (nomdagisi gapdagidan ustun)
     const foot = { id: full.profession!.id, name: "Piyoda kuryer", extraKeys: ["transport"] as "transport"[] };
     expect(withProfession({ ...full, said: "velosipedim bor" }, foot).extras).toEqual({ transport: "foot" });
-    expect(nextPostAsk(withProfession(full, foot))).toBeNull();
+    expect(optionalPostAsks(withProfession(full, foot))).toEqual([]);
   });
-  it("ismdan keyin — jinsi va yoshi (ega, 2026-11-24: «kanalga jinsi, yoshi kelmayapti»); gapda «28 yoshli» bo'lsa — yosh so'ralmaydi", () => {
-    expect(nextPostAsk({ ...full, gender: null })).toBe("post_gender");
-    expect(nextPostAsk({ ...full, age: null })).toBe("post_age");
-    expect(nextPostAsk({ ...full, gender: null, experience: null })).toBe("post_gender");
-    const form = { text: "28 yoshli oshpazman", profession: { id: full.profession!.id, name: "Oshpaz" }, regionId: null, districtId: null, regions: [], districts: {}, loggedIn: true, firstName: "Botir", lastName: "" };
+  it("gapda «28 yoshli» bo'lsa — yosh olinadi", () => {
+    const form = {
+      text: "28 yoshli oshpazman",
+      profession: { id: full.profession!.id, name: "Oshpaz" },
+      regionId: null,
+      districtId: null,
+      regions: [],
+      districts: {},
+      loggedIn: true,
+      firstName: "Botir",
+      lastName: "",
+    };
     expect(postDraftFromForm(form).age).toBe(28);
     expect(postDraftFromForm({ ...form, text: "oshpazman, 5 yil tajriba" }).age).toBeNull();
   });
-  it("hisobdagi ism bo'lsa — ism so'ralmaydi", () => {
-    expect(nextPostAsk({ ...full, experience: null })).toBe("post_experience");
-  });
-  it("to'liq bo'lsa — javoblar; bo'lmasa — null", () => {
-    expect(postAnswers(full)).toEqual({ professionId: full.profession!.id, firstName: "Botir", lastName: "", regionId: full.regionId, districtId: null, experience: "1_3", phone: "+998901234567", phone2: null, notes: ["Obed tekin"], gender: "male", age: 30 });
+  it("to'liq bo'lsa — javoblar; tajribasiz ham bo'ladi; telefonsiz — null", () => {
+    expect(postAnswers(full)).toEqual({
+      professionId: full.profession!.id,
+      firstName: "Botir",
+      lastName: "",
+      regionId: full.regionId,
+      districtId: null,
+      experience: "1_3",
+      phone: "+998901234567",
+      phone2: null,
+      notes: ["Obed tekin"],
+      gender: "male",
+      age: 30,
+    });
+    expect(postAnswers({ ...full, experience: null, notes: null, gender: null, age: null })).toMatchObject({
+      experience: null,
+      notes: [],
+      gender: null,
+      age: null,
+    });
     expect(postAnswers({ ...full, phone: null })).toBeNull();
   });
 });
