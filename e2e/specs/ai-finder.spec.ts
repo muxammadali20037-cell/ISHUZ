@@ -194,7 +194,7 @@ test("suhbat saqlanadi: e'lon ochilib, orqaga qaytilganda oynada oldingi javob t
   await expect(dialogOf(page).locator("article")).toHaveCount(1);
 });
 
-test("ovoz yo'q (ega, 2026-11-15: «kerak emas»): brauzer qo'llasa ham mikrofon, «Ovoz bilan javob», «O'qib berish» chiqmaydi", async ({ page, context }) => {
+test("o'qib berish yo'q (ega, 2026-11-15: «kerak emas»): «Ovoz bilan javob», «O'qib berish» chiqmaydi; brauzer nutq tanishi ishlatilmaydi", async ({ page, context }) => {
   await vacancy("Buxgalter", "Buxgalter");
   // ovozli kiritish ham, o'qib berish ham "bor" brauzer — baribir tugmalar ko'rinmasligi kerak
   await context.addInitScript(() => {
@@ -212,7 +212,8 @@ test("ovoz yo'q (ega, 2026-11-15: «kerak emas»): brauzer qo'llasa ham mikrofon
   const dialog = dialogOf(page);
   const field = dialog.getByLabel("Nima qidiryapsiz?");
   await expect(field).toBeVisible();
-  await expect(dialog.getByRole("button", { name: /Ovoz bilan|Gapirib/ })).toHaveCount(0);
+  // ovoz bilan aytish (2026-12-16) — serverda (OpenAI), brauzerning nutq tanishi emas; ovoz bilan JAVOB — yo'q
+  await expect(dialog.getByRole("button", { name: /Ovoz bilan javob|Gapirib/ })).toHaveCount(0);
   await expect(dialog.getByRole("switch")).toHaveCount(0);
   await field.fill("Toshkent shahrida buxgalter");
   await dialog.getByRole("button", { name: "Topish" }).click();
@@ -220,7 +221,6 @@ test("ovoz yo'q (ega, 2026-11-15: «kerak emas»): brauzer qo'llasa ham mikrofon
   await quickSearch(page);
   await expect(dialog.locator("article")).toHaveCount(1);
   await expect(dialog.getByRole("button", { name: "O'qib berish" })).toHaveCount(0);
-  await expect(dialog.getByText(/mikrofon/i)).toHaveCount(0);
 });
 
 test("/ai sahifasi: suhbat sahifaning o'zida (oyna emas), natija shu yerda", async ({ page, context }) => {

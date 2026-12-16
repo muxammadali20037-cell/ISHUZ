@@ -207,6 +207,39 @@ function json(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
+/** multipart/form-data — hamma qismlar: [{ name, filename, type, data }] (soxta OpenAI ovoz → matn uchun) */
+function partsFromMultipart(body, contentType) {
+  const m = /boundary=(?:"([^"]+)"|([^;]+))/.exec(contentType || "");
+  if (!contentType?.startsWith("multipart/form-data") || !m) return [];
+  const sep = Buffer.from(`--${m[1] || m[2]}`);
+  const parts = [];
+  let i = body.indexOf(sep);
+  while (i !== -1) {
+    const n = body.indexOf(sep, i + sep.length);
+    if (n === -1) break;
+    const part = body.subarray(i + sep.length + 2, n - 2);
+    const headEnd = part.indexOf("\r\n\r\n");
+    if (headEnd !== -1) {
+      const head = part.subarray(0, headEnd).toString("utf8");
+      parts.push({
+        name: /name="([^"]*)"/.exec(head)?.[1] ?? "",
+        filename: /filename="([^"]*)"/.exec(head)?.[1] ?? null,
+        type: /content-type:\s*([^\r\n]+)/i.exec(head)?.[1]?.trim() ?? null,
+        data: part.subarray(headEnd + 4),
+      });
+    }
+    i = n;
+  }
+  return parts;
+}
+
+/**
+ * Soxta OpenAI ovoz → matn (ega, 2026-12-16: «Ovoz bilan aytish»): stendda haqiqiy nutq tanish yo'q — test keyingi javob
+ * matnini POST /openai/__e2e/transcript bilan qo'yadi; oxirgi so'rov (model, til ishoralari, fayl turi/hajmi) — GET bilan.
+ */
+let nextTranscript = "Chilonzordagi kafega oshpaz kerak, oyligi 5 mln";
+let lastTranscription = null;
+
 /** multipart/form-data dan fayl qismi (haqiqiy Storage kabi faqat fayl baytlari saqlanadi) */
 function fileFromMultipart(body, contentType) {
   const m = /boundary=(?:"([^"]+)"|([^;]+))/.exec(contentType || "");
@@ -248,6 +281,35 @@ async function handle(req, res) {
   if (url.startsWith("/openai/v1/images/generations") && req.method === "POST") {
     if (!(req.headers.authorization || "").startsWith("Bearer ")) return json(res, 401, { error: { code: "invalid_api_key" } });
     return json(res, 200, { created: Math.floor(Date.now() / 1000), data: [{ b64_json: MOCK_JPEG }] });
+  }
+  if (url.startsWith("/openai/__e2e/transcript") && req.method === "POST") {
+    return void readJson(req).then((body) => {
+      nextTranscript = typeof body.text === "string" ? body.text : nextTranscript;
+      json(res, 200, { ok: true });
+    });
+  }
+  if (url.startsWith("/openai/__e2e/transcription") && req.method === "GET") return json(res, 200, lastTranscription ?? {});
+  if (url.startsWith("/openai/v1/audio/transcriptions") && req.method === "POST") {
+    if (!(req.headers.authorization || "").startsWith("Bearer ")) return json(res, 401, { error: { code: "invalid_api_key" } });
+    const chunks = [];
+    req.on("data", (d) => chunks.push(d));
+    req.on("end", () => {
+      const parts = partsFromMultipart(Buffer.concat(chunks), req.headers["content-type"]);
+      const field = (n) => parts.filter((p) => p.name === n).map((p) => p.data.toString("utf8"));
+      const file = parts.find((p) => p.name === "file");
+      lastTranscription = {
+        model: field("model")[0] ?? null,
+        prompt: field("prompt")[0] ?? null,
+        languages: field("languages[]"),
+        keywords: field("keywords[]"),
+        filename: file?.filename ?? null,
+        type: file?.type ?? null,
+        bytes: file?.data.length ?? 0,
+      };
+      if (!file || file.data.length === 0) return json(res, 400, { error: { message: "file required" } });
+      json(res, 200, { text: nextTranscript, languages: nextTranscript ? [{ code: "uz" }] : [], usage: { type: "duration", seconds: 3 } });
+    });
+    return;
   }
   if (url.startsWith("/auth/v1/logout")) {
     res.writeHead(204);

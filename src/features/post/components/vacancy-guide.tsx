@@ -40,6 +40,7 @@ import { parseMoney } from "../money";
 import { EMPTY_PLACE, SCHEDULES, SIMPLE_EMPLOYER_TYPES, VACANCY_EXPERIENCE, type PostViewer, type VacancyDraft } from "../types";
 import { MoneyInput, PhoneInput, bigInput } from "./inputs";
 import { Select } from "@/components/ui/select";
+import { VoiceButton, voiceClock, type VoiceState } from "@/features/voice/voice-button";
 import { PhonePublicNote } from "./phone-public-note";
 import { placeLabel } from "./region-picker";
 import { FieldError } from "./wizard-frame";
@@ -120,6 +121,8 @@ export function VacancyGuide({
   const [descEdited, setDescEdited] = useState(false);
   /** AI bergan matn (bo'lsa) — avtomatik matn shu asosda */
   const [aiDesc, setAiDesc] = useState("");
+  /** 1-qadam: ovoz bilan aytish (2026-12-16) — ko'rsatma "Gapiring… 0:05" / "Tushunilmoqda…" */
+  const [voice, setVoice] = useState<{ state: VoiceState; seconds: number }>({ state: "idle", seconds: 0 });
   /** "Qayerda va qancha?" ekranida summa yozish maydoni */
   const [amount, setAmount] = useState("");
   /**
@@ -413,16 +416,37 @@ export function VacancyGuide({
             begin(text);
           }}
         >
-          <Textarea
-            value={text}
-            onChange={(e) => setText(e.target.value.slice(0, 800))}
-            placeholder={t("easy.vguide.intro_placeholder")}
-            aria-label={t("easy.vguide.intro_hint")}
-            autoFocus
-            rows={3}
-            className="min-h-[120px] rounded-2xl text-lg"
-            data-guide-sentence
-          />
+          <div className="relative">
+            <Textarea
+              value={text}
+              onChange={(e) => setText(e.target.value.slice(0, 800))}
+              placeholder={
+                voice.state === "recording"
+                  ? t("easy.voice.listening", { time: voiceClock(voice.seconds) })
+                  : voice.state === "busy"
+                    ? t("easy.voice.busy")
+                    : t("easy.vguide.intro_placeholder")
+              }
+              aria-label={t("easy.vguide.intro_hint")}
+              autoFocus
+              rows={3}
+              className="min-h-[120px] rounded-2xl pr-16 text-lg"
+              data-guide-sentence
+            />
+            {/* ovoz bilan: aytgan gapi matnga aylanib o'zi boshlanadi (ega, 2026-12-16) */}
+            {!text.trim() ? (
+              <VoiceButton
+                attr="guide"
+                className="absolute bottom-3 right-3"
+                disabled={thinking}
+                onState={(state, seconds) => setVoice({ state, seconds })}
+                onText={(v) => {
+                  setText(v);
+                  begin(v);
+                }}
+              />
+            ) : null}
+          </div>
           <Button type="submit" size="xl" fullWidth loading={thinking} disabled={text.trim().length < 2} data-guide-start>
             {!thinking ? <Sparkles className="size-5" aria-hidden /> : null} {thinking ? t("easy.vguide.thinking") : t("easy.vguide.start")}
           </Button>

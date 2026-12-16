@@ -6,14 +6,15 @@ import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { MESSAGE_MAX_CHARS } from "@/features/assistant/types";
 import type { FinderMode } from "../ai-chat-model";
+import { VoiceButton, voiceClock, type VoiceState } from "@/features/voice/voice-button";
 
 const noopSubscribe = () => () => {};
 
 /**
  * Yozish maydoni. Asosiy tugma holatga qarab almashadi (messenjerlardagi kabi):
- *  - maydon bo'sh va brauzer ovozni qo'llaydi → katta MIKROFON; tinglayotganda → "To'xtatish" (qizil, pulsli);
+ *  - maydon bo'sh → MIKROFON ham (2026-12-16, ega: "gapirsa matnga tushunib yo'naltirib bersin, 3 tilda"): aytilgan gap
+ *    matnga aylanib o'zi yuboriladi (suhbatda "Siz: …" bo'lib ko'rinadi); tinglayotganda — qizil "To'xtatish";
  *  - matn bor → "Yuborish"; javob kelayotganda → "Javobni to'xtatish".
- * Aytilgan gap maydonga yoziladi — foydalanuvchi tekshiradi, kerak bo'lsa tuzatadi va o'zi yuboradi (o'zi yuborilmaydi).
  * Mikrofon faqat tugma bosilganda va brauzer ruxsati bilan ishlaydi; ovoz saqlanmaydi.
  */
 /** Yozish maydoni nimaga yuboradi: oddiy qidiruv (useAiChat) yoki asosiy ekrandagi chat (start-chat/guided) */
@@ -56,6 +57,8 @@ export function AiPromptBox({
 }) {
   const { t } = useT();
   const [text, setText] = useState("");
+  /** ovoz bilan yozish holati — maydon ko'rsatmasi "Gapiring… 0:05" / "Tushunilmoqda…" bo'ladi */
+  const [voice, setVoice] = useState<{ state: VoiceState; seconds: number }>({ state: "idle", seconds: 0 });
   const ownRef = useRef<HTMLTextAreaElement>(null);
   const ref = inputRef ?? ownRef;
   // sahifa skriptlari yuklandi (testlar va sekin telefon: shundan keyin yozish maydoni ishlaydi)
@@ -138,10 +141,20 @@ export function AiPromptBox({
           maxLength={MESSAGE_MAX_CHARS}
           enterKeyHint="send"
           inputMode={inputMode}
-          placeholder={placeholder ?? (chat.mode === "workers" ? t("easy.finder.composer_placeholder_workers") : t("easy.finder.composer_placeholder_jobs"))}
+          placeholder={
+            voice.state === "recording"
+              ? t("easy.voice.listening", { time: voiceClock(voice.seconds) })
+              : voice.state === "busy"
+                ? t("easy.voice.busy")
+                : (placeholder ?? (chat.mode === "workers" ? t("easy.finder.composer_placeholder_workers") : t("easy.finder.composer_placeholder_jobs")))
+          }
           // fokus halqasi butun yozish qutisida (focus-within) — ichidagi maydonda ikkinchi halqa chizilmaydi
           className="min-h-11 min-w-0 flex-1 resize-none overflow-hidden bg-transparent px-2.5 py-2.5 text-base leading-6 text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
         />
+        {/* ovoz bilan: maydon bo'sh paytda (yozilgan matn bo'lsa — faqat "Yuborish") */}
+        {empty && !chat.pending ? (
+          <VoiceButton attr="chat" onText={(v) => send(v)} onState={(state, seconds) => setVoice({ state, seconds })} disabled={!ready} />
+        ) : null}
         {/* har holatning o'z tugmasi (key): "To'xtatish" bosilganda o'sha tugma "Yuborish"ga aylanib qolmasin */}
         {chat.pending ? (
           <button key="stop" type="button" onPointerDown={keepFocus} onMouseDown={keepFocus} onClick={chat.stop} aria-label={t("easy.finder.stop_answer")} className={cn(round, "border border-border bg-card text-foreground hover:bg-secondary")}>
