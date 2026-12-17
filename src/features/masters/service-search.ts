@@ -130,7 +130,8 @@ async function aiParse(q: string, services: readonly CatalogService[], categorie
   try {
     value = await aiJson(aiSchema, `${SYSTEM}\n\n${catalogText(services, categories)}`, q.slice(0, 300), {
       feature: "search_parse",
-      timeoutMs: 4_000,
+      // katalog (≈3 ming token) birinchi chaqiruvda keshga yoziladi — 4 s yetmaydi; qayta urinishsiz eng ko'pi 7 s
+      timeoutMs: 7_000,
       maxOutputTokens: 400,
       fast: true,
     });

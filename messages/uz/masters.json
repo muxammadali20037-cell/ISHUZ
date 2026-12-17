@@ -370,6 +370,7 @@
     "freq_monthly": "Oylik",
     "freq_few_per_year": "Yiliga bir necha marta",
     "freq_once": "Bir martalik",
-    "freq_on_demand": "Kerak bo'lganda"
+    "freq_on_demand": "Kerak bo'lganda",
+    "searching": "Qidirilmoqda…"
   }
 }

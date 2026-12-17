@@ -370,6 +370,7 @@
     "freq_monthly": "Ойлик",
     "freq_few_per_year": "Йилига бир неча марта",
     "freq_once": "Бир марталик",
-    "freq_on_demand": "Керак бўлганда"
+    "freq_on_demand": "Керак бўлганда",
+    "searching": "Қидирилмоқда…"
   }
 }
