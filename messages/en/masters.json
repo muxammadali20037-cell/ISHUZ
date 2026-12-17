@@ -370,6 +370,7 @@
     "freq_monthly": "Monthly",
     "freq_few_per_year": "A few times a year",
     "freq_once": "One-off",
-    "freq_on_demand": "On demand"
+    "freq_on_demand": "On demand",
+    "searching": "Searching…"
   }
 }

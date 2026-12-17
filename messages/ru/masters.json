@@ -370,6 +370,7 @@
     "freq_monthly": "Ежемесячно",
     "freq_few_per_year": "Несколько раз в год",
     "freq_once": "Разово",
-    "freq_on_demand": "По необходимости"
+    "freq_on_demand": "По необходимости",
+    "searching": "Ищем…"
   }
 }

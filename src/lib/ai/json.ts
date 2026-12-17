@@ -141,7 +141,8 @@ async function claudeJson<T extends z.ZodType>(client: Anthropic, schema: T, sys
           },
         ],
       },
-      { timeout: opts.timeoutMs ?? 90_000 },
+      // tezkor (foydalanuvchi kutib turgan) chaqiruvda qayta urinish yo'q: aks holda 4 s chegarasi 8 s+ bo'lib ketadi
+      { timeout: opts.timeoutMs ?? 90_000, ...(opts.fast ? { maxRetries: 0 } : {}) },
     );
     const parsed = response.stop_reason === "refusal" ? null : ((response.parsed_output as z.infer<T> | null) ?? null);
     await logAiUsage({
