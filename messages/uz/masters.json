@@ -63,7 +63,9 @@
     "clear": "Tozalash",
     "prev": "Oldingi",
     "next": "Keyingi",
-    "page": "{page}-sahifa"
+    "page": "{page}-sahifa",
+    "sort_best": "Eng mos",
+    "sort_price": "Arzonroq"
   },
   "detail": {
     "services": "Xizmatlar",
@@ -298,215 +300,60 @@
     "step_names": "Xizmat turi|Qanday ishlar|Ismingiz|Joy va telefon|Rasm va joylash",
     "none_found": "Hech narsa topilmadi — yozganingiz bilan joylashingiz mumkin."
   },
-  "svc": {
-    "ac": {
-      "install": "Konditsioner o'rnatish",
-      "clean": "Tozalash va servis",
-      "freon": "Freon to'ldirish",
-      "repair": "Ta'mirlash",
-      "dismantle": "Demontaj (yechish)"
-    },
-    "plumber": {
-      "pipes": "Quvur o'tkazish",
-      "taps": "Kran va smesitel",
-      "toilet": "Unitaz va rakovina o'rnatish",
-      "sewer": "Kanalizatsiya tozalash",
-      "heater": "Suv isitgich o'rnatish",
-      "leak": "Oqishni tuzatish"
-    },
-    "electric": {
-      "wiring": "Elektr sim tortish",
-      "sockets": "Rozetka va viklyuchatel",
-      "lights": "Lyustra va chiroq o'rnatish",
-      "panel": "Elektr shchit (avtomatlar)",
-      "fault": "Nosozlikni topish"
-    },
-    "appliance": {
-      "washer": "Kir yuvish mashinasi",
-      "fridge": "Muzlatgich",
-      "stove": "Gaz plita va pech",
-      "tv": "Televizor",
-      "small": "Changyutgich va mayda texnika"
-    },
-    "repair": {
-      "flat": "Kvartira ta'miri",
-      "tiles": "Kafel yotqizish",
-      "drywall": "Gipsokarton",
-      "plaster": "Shpaklyovka va suvoq",
-      "floor": "Pol (laminat, linoleum)",
-      "doors": "Eshik va deraza o'rnatish"
-    },
-    "painter": {
-      "walls": "Devor bo'yash",
-      "ceiling": "Shift bo'yash",
-      "facade": "Fasad bo'yash",
-      "wallpaper": "Gulqog'oz yopishtirish"
-    },
-    "builder": {
-      "brick": "G'isht terish",
-      "concrete": "Beton quyish",
-      "roof": "Tom yopish",
-      "foundation": "Poydevor",
-      "small": "Kichik qurilish ishlari"
-    },
-    "welder": {
-      "gates": "Darvoza va panjara",
-      "frames": "Metall konstruksiya",
-      "canopy": "Ayvon va naves",
-      "welding": "Payvandlash ishlari"
-    },
-    "locksmith": {
-      "open": "Qulf ochish",
-      "replace": "Qulf almashtirish",
-      "install": "Eshikka qulf o'rnatish",
-      "keys": "Kalit yasash"
-    },
-    "moving": {
-      "flat": "Kvartira ko'chirish",
-      "office": "Ofis ko'chirish",
-      "city": "Shahar ichida yuk tashish",
-      "intercity": "Viloyatlararo yuk tashish",
-      "loaders": "Yuk ko'taruvchilar"
-    },
-    "furniture": {
-      "assembly": "Mebel yig'ish",
-      "disassembly": "Mebelni qismlarga ajratish",
-      "kitchen": "Oshxona mebeli o'rnatish",
-      "wardrobe": "Shkaf-kupe yig'ish",
-      "repair": "Mebel ta'miri"
-    },
-    "computer": {
-      "printer": "Printer ta'miri",
-      "cartridge": "Kartridj zapravka",
-      "pc": "Kompyuter ta'miri",
-      "laptop": "Noutbuk ta'miri",
-      "phone": "Telefon ta'miri",
-      "windows": "Windows o'rnatish va sozlash",
-      "network": "Internet va Wi-Fi sozlash",
-      "cctv": "Videokuzatuv kamerasi o'rnatish"
-    },
-    "cleaning": {
-      "flat": "Kvartira tozalash",
-      "office": "Ofis tozalash",
-      "after_repair": "Ta'mirdan keyin tozalash",
-      "carpet": "Gilam yuvish",
-      "sofa": "Divan va mebel yuvish",
-      "windows": "Deraza yuvish",
-      "disinfection": "Dezinfeksiya"
-    },
-    "catering": {
-      "plov": "To'yga osh damlash",
-      "buffet": "Furshet va banket",
-      "home_cook": "Uyga oshpaz",
-      "cakes": "Tort va shirinliklar",
-      "lunch": "Ofisga tushlik yetkazish",
-      "national": "Somsa va milliy taomlar"
-    },
-    "events": {
-      "host": "Tamada (boshlovchi)",
-      "decor": "Zal bezatish",
-      "music": "Xonanda va muzikantlar",
-      "dj": "DJ va ovoz uskunasi",
-      "karnay": "Karnay-surnay",
-      "kids": "Bolalar bayrami",
-      "rent": "Stol-stul va idish ijarasi"
-    },
-    "photo": {
-      "wedding": "To'y foto va videosi",
-      "session": "Fotosessiya",
-      "product": "Mahsulot suratga olish",
-      "edit": "Video montaj",
-      "drone": "Dron bilan suratga olish",
-      "reels": "Reels va reklama video"
-    },
-    "beauty": {
-      "hair": "Soch turmagi va bo'yash",
-      "barber": "Sartarosh (erkaklar)",
-      "makeup": "Makiyaj (vizajist)",
-      "nails": "Manikyur va pedikyur",
-      "brows": "Qosh va kiprik",
-      "massage": "Massaj",
-      "bride": "Kelin bezagi"
-    },
-    "tutor": {
-      "english": "Ingliz tili",
-      "russian": "Rus tili",
-      "math": "Matematika",
-      "school": "Maktab fanlari",
-      "exams": "IELTS, SAT va test tayyorlov",
-      "coding": "Kompyuter va dasturlash kursi",
-      "music": "Musiqa darslari",
-      "sport": "Sport murabbiy"
-    },
-    "auto": {
-      "mechanic": "Avtomexanik",
-      "electric": "Avtoelektrik",
-      "tires": "Vulkanizatsiya (shina)",
-      "diagnostics": "Kompyuter diagnostika",
-      "body": "Kuzov va bo'yoq",
-      "wash": "Avtomoyka (chiqib)",
-      "gas": "Metan/propan uskunasi",
-      "tow": "Evakuator"
-    },
-    "transport": {
-      "taxi": "Taksi",
-      "driver": "Shaxsiy haydovchi",
-      "airport": "Aeroport va vokzalga",
-      "intercity": "Shaharlararo yo'lovchi",
-      "school": "Bolalarni maktabga olib borish",
-      "wedding": "To'y mashinasi"
-    },
-    "tailor": {
-      "sew": "Kiyim tikish",
-      "alter": "Kiyim ta'miri va qisqartirish",
-      "national": "Milliy kiyim tikish",
-      "curtains": "Parda tikish",
-      "shoes": "Poyabzal ta'miri"
-    },
-    "garden": {
-      "lawn": "Maysa o'rish",
-      "trees": "Daraxt kesish va butash",
-      "planting": "Ko'chat ekish",
-      "irrigation": "Sug'orish tizimi",
-      "yard": "Hovli tozalash",
-      "landscape": "Landshaft dizayn"
-    },
-    "care": {
-      "nanny": "Enaga (bola qarash)",
-      "elderly": "Keksalarga qarash",
-      "nurse": "Uyga hamshira",
-      "patient": "Bemorga qarash",
-      "housekeeper": "Uy yordamchisi",
-      "pets": "Uy hayvonlariga qarash"
-    },
-    "digital": {
-      "site": "Sayt yaratish",
-      "logo": "Logotip va dizayn",
-      "smm": "SMM (Instagram, Telegram)",
-      "target": "Target reklama",
-      "bot": "Telegram bot",
-      "apps": "Mobil ilova",
-      "copy": "Matn va kopirayting"
-    },
-    "business": {
-      "accounting": "Buxgalteriya va soliq hisoboti",
-      "legal": "Yuridik maslahat",
-      "docs": "Hujjat rasmiylashtirish",
-      "translate": "Tarjima",
-      "notary": "Notarial tarjima",
-      "realty": "Rieltor (uy-joy)",
-      "plan": "Biznes-reja"
-    }
-  },
-  "groups": {
-    "build": "Ta'mir va qurilish",
-    "tech": "Texnika va avto",
-    "home": "Uy xizmatlari",
-    "move": "Transport va yuk",
-    "events": "Ovqat, to'y va tadbirlar",
-    "beauty": "Go'zallik va ta'lim",
-    "pro": "Biznes, IT va dizayn",
-    "other": "Boshqa"
-  },
-  "hero_post": "Xizmatimni joylash"
+  "hero_post": "Xizmatimni joylash",
+  "catalog": {
+    "hero_title": "Qanday xizmat kerak?",
+    "hero_sub": "Muammoingizni oddiy so'z bilan yozing yoki ayting — mos ustani topamiz",
+    "placeholder": "Masalan: uyimni tozalash kerak, printerim buzildi...",
+    "examples_label": "Masalan",
+    "ex1": "Kranimdan suv oqyapti",
+    "ex2": "Konditsioner tozalash",
+    "ex3": "To'yga osh damlash",
+    "ex4": "Ingliz tili repetitor",
+    "groups_title": "Bo'limlar",
+    "group_count": "{count} ta e'lon",
+    "group_none": "Hali e'lon yo'q",
+    "popular_title": "Ko'p qidirilayotgan xizmatlar",
+    "latest_title": "Yangi e'lonlar",
+    "provider_title": "Usta yoki xizmat ko'rsatuvchimisiz?",
+    "provider_desc": "Xizmatingizni bepul joylang — mijozlar sizni qidiruv orqali topadi.",
+    "provider_cta": "Xizmatimni joylash",
+    "group_back": "Barcha bo'limlar",
+    "group_all": "Barchasini ko'rish",
+    "group_meta": "{group} — xizmatlar",
+    "understood": "Tushundim:",
+    "understood_ai": "AI yordamida tushunildi",
+    "change": "O'zgartirish",
+    "when_now": "Hozir",
+    "when_today": "Bugun",
+    "when_tomorrow": "Ertaga",
+    "when_week": "Shu hafta",
+    "urgent": "Shoshilinch",
+    "requirements": "Talablaringiz: {list}",
+    "requirements_hint": "Ustaning e'lonida bu talablar borligini tekshiring.",
+    "clarify_hint": "Bittasini tanlang — aniqroq topamiz",
+    "results_count": "{count} ta e'lon",
+    "none_title": "Hozircha bu xizmat bo'yicha e'lon yo'q",
+    "none_desc": "Hududni o'zgartirib ko'ring yoki boshqa bo'limni tanlang. Usta bo'lsangiz — birinchi bo'lib e'lon joylang.",
+    "none_all_regions": "Barcha hududlarda qidirish",
+    "none_groups": "Bo'limlarni ko'rish",
+    "unknown_title": "Nima kerakligini aniq tushunolmadim",
+    "unknown_desc": "Bo'limni tanlang yoki boshqacha yozib ko'ring: masalan, «santexnik kerak» yoki «printer ta'mirlash».",
+    "district": "Tuman",
+    "all_districts": "Barcha tumanlar",
+    "price": "Narx (eng ko'pi)",
+    "price_any": "Istalgan",
+    "price_upto": "{amount} so'mgacha",
+    "rating": "Reyting",
+    "rating_any": "Istalgan",
+    "rating_4": "4 va undan yuqori",
+    "license_badge": "Malakasi tekshirilmagan",
+    "license_note": "Tibbiy xizmat: mutaxassisning malakasi va hujjatlari platforma tomonidan tekshirilmagan. Xizmatdan oldin diplom yoki litsenziyasini so'rang. Shoshilinch holatda 103 ga qo'ng'iroq qiling.",
+    "freq_daily": "Har kuni",
+    "freq_weekly": "Haftalik",
+    "freq_monthly": "Oylik",
+    "freq_few_per_year": "Yiliga bir necha marta",
+    "freq_once": "Bir martalik",
+    "freq_on_demand": "Kerak bo'lganda"
+  }
 }

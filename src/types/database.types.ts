@@ -1901,6 +1901,58 @@ export type Database = {
       };
       master_categories: {
         Row: {
+          group_id: string | null;
+          icon: string;
+          id: string;
+          is_active: boolean;
+          licensed: boolean;
+          name_en: string;
+          name_oz: string;
+          name_ru: string;
+          name_uz: string;
+          slug: string;
+          sort_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          group_id?: string | null;
+          icon?: string;
+          id?: string;
+          is_active?: boolean;
+          licensed?: boolean;
+          name_en: string;
+          name_oz: string;
+          name_ru: string;
+          name_uz: string;
+          slug: string;
+          sort_order?: number;
+        };
+        Update: {
+          group_id?: string | null;
+          icon?: string;
+          id?: string;
+          is_active?: boolean;
+          licensed?: boolean;
+          name_en?: string;
+          name_oz?: string;
+          name_ru?: string;
+          name_uz?: string;
+          slug?: string;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "master_categories_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "master_groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      master_groups: {
+        Row: {
+          created_at: string;
           icon: string;
           id: string;
           is_active: boolean;
@@ -1913,6 +1965,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          created_at?: string;
           icon?: string;
           id?: string;
           is_active?: boolean;
@@ -1924,6 +1977,7 @@ export type Database = {
           sort_order?: number;
         };
         Update: {
+          created_at?: string;
           icon?: string;
           id?: string;
           is_active?: boolean;
@@ -2156,6 +2210,164 @@ export type Database = {
             columns: ["listing_id"];
             isOneToOne: false;
             referencedRelation: "master_listings";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      master_search_logs: {
+        Row: {
+          category_id: string | null;
+          clarify: boolean;
+          corrected_at: string | null;
+          corrected_by: string | null;
+          corrected_category_id: string | null;
+          corrected_service_id: string | null;
+          created_at: string;
+          details: NonNullable<Json>;
+          id: number;
+          locale: string;
+          query: string;
+          region_id: string | null;
+          result_count: number;
+          service_id: string | null;
+          source: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id?: string | null;
+          clarify?: boolean;
+          corrected_at?: string | null;
+          corrected_by?: string | null;
+          corrected_category_id?: string | null;
+          corrected_service_id?: string | null;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          id?: never;
+          locale?: string;
+          query: string;
+          region_id?: string | null;
+          result_count?: number;
+          service_id?: string | null;
+          source: string;
+        };
+        Update: {
+          category_id?: string | null;
+          clarify?: boolean;
+          corrected_at?: string | null;
+          corrected_by?: string | null;
+          corrected_category_id?: string | null;
+          corrected_service_id?: string | null;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          id?: never;
+          locale?: string;
+          query?: string;
+          region_id?: string | null;
+          result_count?: number;
+          service_id?: string | null;
+          source?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "master_search_logs_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "master_categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "master_search_logs_corrected_by_fkey";
+            columns: ["corrected_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "master_search_logs_corrected_category_id_fkey";
+            columns: ["corrected_category_id"];
+            isOneToOne: false;
+            referencedRelation: "master_categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "master_search_logs_corrected_service_id_fkey";
+            columns: ["corrected_service_id"];
+            isOneToOne: false;
+            referencedRelation: "master_services";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "master_search_logs_region_id_fkey";
+            columns: ["region_id"];
+            isOneToOne: false;
+            referencedRelation: "regions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "master_search_logs_service_id_fkey";
+            columns: ["service_id"];
+            isOneToOne: false;
+            referencedRelation: "master_services";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      master_services: {
+        Row: {
+          category_id: string;
+          created_at: string;
+          frequency: Database["public"]["Enums"]["service_frequency"];
+          id: string;
+          is_active: boolean;
+          licensed: boolean;
+          name_en: string;
+          name_oz: string;
+          name_ru: string;
+          name_uz: string;
+          slug: string;
+          sort_order: number;
+          synonyms: string[];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id: string;
+          created_at?: string;
+          frequency?: Database["public"]["Enums"]["service_frequency"];
+          id?: string;
+          is_active?: boolean;
+          licensed?: boolean;
+          name_en: string;
+          name_oz: string;
+          name_ru: string;
+          name_uz: string;
+          slug: string;
+          sort_order?: number;
+          synonyms?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          category_id?: string;
+          created_at?: string;
+          frequency?: Database["public"]["Enums"]["service_frequency"];
+          id?: string;
+          is_active?: boolean;
+          licensed?: boolean;
+          name_en?: string;
+          name_oz?: string;
+          name_ru?: string;
+          name_uz?: string;
+          slug?: string;
+          sort_order?: number;
+          synonyms?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "master_services_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "master_categories";
             referencedColumns: ["id"];
           },
         ];
@@ -5808,6 +6020,13 @@ export type Database = {
         Args: { p_owner: string; p_photos: string[] };
         Returns: boolean;
       };
+      master_popular_services: {
+        Args: { p_days?: number; p_limit?: number };
+        Returns: {
+          searches: number;
+          service_id: string;
+        }[];
+      };
       master_privileged: { Args: Record<PropertyKey, never>; Returns: boolean };
       master_request_create: {
         Args: {
@@ -7091,6 +7310,53 @@ export type Database = {
       slug_translit: { Args: { input: string }; Returns: string };
       vacancy_slug_redirect: { Args: { p_slug: string }; Returns: string | null };
       company_slug_redirect: { Args: { p_slug: string }; Returns: string | null };
+      master_search: {
+        Args: {
+          p_category?: string;
+          p_district?: string;
+          p_limit?: number;
+          p_min_experience?: number;
+          p_min_rating?: number;
+          p_offset?: number;
+          p_price_max?: number;
+          p_query?: string;
+          p_region?: string;
+          p_sort?: string;
+          p_terms?: string[];
+        };
+        Returns: {
+          avatar_url: string;
+          category_id: string;
+          category_slug: string;
+          display_name: string;
+          district_id: string;
+          experience_years: number;
+          id: string;
+          is_demo: boolean;
+          licensed: boolean;
+          phone_public: boolean;
+          photos: string[];
+          price_from: number;
+          price_negotiable: boolean;
+          price_to: number;
+          published_at: string;
+          rating_avg: number;
+          rating_count: number;
+          region_id: string;
+          score: number;
+          service_area: string;
+          services: string[];
+          slug: string;
+          title: string;
+          total_count: number;
+          work_from: string;
+          work_to: string;
+        }[];
+      };
+      master_search_log_correct: {
+        Args: { p_category?: string; p_log: number; p_service?: string };
+        Returns: undefined;
+      };
       master_slug_redirect: { Args: { p_slug: string }; Returns: string | null };
       stale_raw_media: {
         Args: { p_limit?: number };
@@ -7383,6 +7649,7 @@ export type Database = {
       report_target: "profile" | "vacancy" | "company" | "message" | "review" | "ai_content";
       review_status: "pending" | "approved" | "rejected";
       salary_type: "monthly" | "daily" | "hourly" | "piecework" | "negotiable";
+      service_frequency: "daily" | "weekly" | "monthly" | "few_per_year" | "once" | "on_demand";
       skill_level: "beginner" | "intermediate" | "good" | "professional";
       vacancy_status:
         | "draft"
@@ -7667,6 +7934,7 @@ export const Constants = {
       report_target: ["profile", "vacancy", "company", "message", "review", "ai_content"],
       review_status: ["pending", "approved", "rejected"],
       salary_type: ["monthly", "daily", "hourly", "piecework", "negotiable"],
+      service_frequency: ["daily", "weekly", "monthly", "few_per_year", "once", "on_demand"],
       skill_level: ["beginner", "intermediate", "good", "professional"],
       vacancy_status: [
         "draft",

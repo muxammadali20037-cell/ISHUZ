@@ -67,6 +67,9 @@ const PAGES: { name: string; url: () => Promise<string>; user?: string; mode?: "
   // "Universal ustalar" (turkuaz mavzu): katalog, qidiruv, usta sahifasi (demo), e'lon formasi, kabinet
   { name: "masters-home", url: async () => "/ustalar" },
   { name: "masters-search", url: async () => "/ustalar/qidiruv?k=ac" },
+  // 0111: bo'lim sahifasi (tibbiy — ogohlantirish bilan) va yozilgan gapdan tanilgan xizmat
+  { name: "masters-group", url: async () => "/ustalar/bolim/health" },
+  { name: "masters-understood", url: async () => `/ustalar/qidiruv?q=${encodeURIComponent("Kranimdan suv oqyapti")}` },
   { name: "masters-detail", url: async () => "/ustalar/demo-ac-1" },
   { name: "masters-form", url: async () => "/ustalar/elon", user: USERS.workerA },
   { name: "masters-cabinet", url: async () => "/ustalar/kabinet", user: USERS.workerA },
