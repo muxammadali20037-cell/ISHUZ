@@ -10,9 +10,8 @@ import { cn } from "@/lib/utils";
 import {
   deleteMasterListing,
   setMasterListingStatus,
-  setMasterRequestStatus,
 } from "../actions";
-import type { MasterListingStatus, MasterRequestStatus } from "../types";
+import type { MasterListingStatus } from "../types";
 
 const btn =
   "press inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-sm font-semibold hover:border-primary/50 disabled:opacity-50";
@@ -126,44 +125,3 @@ export function ListingActions({
   );
 }
 
-/** Mijoz so'rovi holati: yangi → ko'rildi → bajarildi */
-export function RequestStatusButtons({
-  id,
-  status,
-}: {
-  id: string;
-  status: MasterRequestStatus;
-}) {
-  const { t } = useT();
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const set = (s: MasterRequestStatus) =>
-    start(async () => {
-      await callAction(() => setMasterRequestStatus({ id, status: s }));
-      router.refresh();
-    });
-  return (
-    <div className="flex flex-wrap gap-2">
-      {status === "new" ? (
-        <button
-          type="button"
-          className={btn}
-          disabled={pending}
-          onClick={() => set("seen")}
-        >
-          {t("masters.cab.mark_seen")}
-        </button>
-      ) : null}
-      {status !== "done" ? (
-        <button
-          type="button"
-          className={btn}
-          disabled={pending}
-          onClick={() => set("done")}
-        >
-          {t("masters.cab.mark_done")}
-        </button>
-      ) : null}
-    </div>
-  );
-}

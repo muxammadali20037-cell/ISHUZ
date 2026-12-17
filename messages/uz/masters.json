@@ -35,10 +35,8 @@
     "rating": "{rating} ({count} baho)",
     "no_rating": "Hali baho yo'q",
     "call": "Qo'ng'iroq",
-    "request": "So'rov yuborish",
     "open": "E'lonni ochish",
-    "contact_phone": "Qo'ng'iroq qilish mumkin",
-    "contact_request": "Bog'lanish — so'rov orqali"
+    "contact_phone": "Qo'ng'iroq qilish mumkin"
   },
   "results": {
     "title": "Xizmatlar",
@@ -82,25 +80,13 @@
     "views": "{count} marta ko'rildi",
     "not_found": "E'lon topilmadi yoki hali tasdiqlanmagan.",
     "phone_note": "Telefon raqami egasining roziligi bilan ko'rsatilmoqda.",
-    "phone_hidden": "Usta telefonini ochiq ko'rsatmagan — so'rov yuboring, u siz bilan bog'lanadi.",
-    "request_title": "Ustaga so'rov yuborish",
-    "request_desc": "Ismingiz va telefoningizni qoldiring — usta siz bilan bog'lanadi.",
+    "phone_hidden": "Usta telefon raqamini ko'rsatmagan.",
     "demo_contact": "Bu demo e'lon — bog'lanish imkoni yo'q.",
     "other_in_category": "Shu yo'nalishdagi boshqa xizmatlar",
     "whole_country": "Butun O'zbekiston"
   },
   "request": {
-    "name": "Ismingiz",
-    "phone": "Telefon raqamingiz",
-    "message": "Xabar (ixtiyoriy)",
-    "send": "Yuborish",
-    "sending": "Yuborilmoqda…",
-    "sent_title": "So'rov yuborildi",
-    "sent_desc": "Usta so'rovingizni kabinetida ko'radi va siz bilan bog'lanadi.",
-    "error": "Yuborib bo'lmadi. Qayta urinib ko'ring.",
-    "own": "Bu sizning e'loningiz.",
-    "limit": "Juda ko'p so'rov. Birozdan keyin urinib ko'ring.",
-    "prohibited": "Xabarda taqiqlangan mazmun bor — yuborilmadi."
+    "own": "Bu sizning e'loningiz."
   },
   "review": {
     "title": "Sharh qoldirish",
@@ -130,8 +116,6 @@
     "service_area": "Aniqroq (ixtiyoriy)",
     "service_area_ph": "Masalan: Chilonzor, Yunusobod, Sergeli",
     "phone": "Telefon raqami",
-    "phone_public": "Telefonni e'londa ochiq ko'rsatish",
-    "phone_public_desc": "Belgilanmasa mijozlar faqat so'rov yuboradi — raqam ko'rinmaydi.",
     "price": "Narx",
     "price_negotiable": "Kelishiladi",
     "price_from": "dan",
@@ -179,7 +163,6 @@
     "empty_desc": "Birinchi e'lonni joylang — tekshiruvdan keyin katalogda chiqadi.",
     "views": "Ko'rishlar",
     "phone_clicks": "Telefon bosishlar",
-    "requests": "So'rovlar",
     "rating": "Reyting",
     "edit": "Tahrirlash",
     "hide": "Yashirish",
@@ -188,16 +171,7 @@
     "delete_confirm": "E'lon va unga kelgan so'rovlar o'chiriladi. Davom etasizmi?",
     "submit": "Moderatsiyaga yuborish",
     "reject_reason": "Rad etish sababi: {reason}",
-    "reject_hint": "Tuzating va qayta yuboring — avtomatik moderatsiyaga tushadi.",
-    "requests_title": "Mijoz so'rovlari",
-    "requests_empty": "Hali so'rov yo'q.",
-    "request_new": "Yangi",
-    "request_seen": "Ko'rildi",
-    "request_done": "Bajarildi",
-    "mark_seen": "Ko'rildi deb belgilash",
-    "mark_done": "Bajarildi",
-    "from": "{name} · {phone}",
-    "listing_of": "E'lon: {title}"
+    "reject_hint": "Tuzating va qayta yuboring — avtomatik moderatsiyaga tushadi."
   },
   "admin": {
     "title": "Xizmatlar — moderatsiya",

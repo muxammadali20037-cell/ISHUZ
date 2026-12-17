@@ -3,7 +3,6 @@ import {
   BadgeCheck,
   Clock,
   MapPin,
-  MessageSquare,
   Phone,
   ShieldAlert,
   Star,
@@ -174,20 +173,10 @@ export async function MasterCard({
             />{" "}
             {priceText(t, locale, m)}
           </li>
-          {/* bog'lanish usuli: raqamning o'zi kartada yo'q (ommaviy yig'ib olishdan himoya) — e'lon sahifasida, egasi rozi bo'lsa */}
-          {!m.is_demo ? (
-            <li
-              className="flex items-center gap-1.5 font-semibold text-primary-ink"
-              data-master-contact={m.phone_public ? "phone" : "request"}
-            >
-              {m.phone_public ? (
-                <Phone className="size-4 shrink-0" aria-hidden />
-              ) : (
-                <MessageSquare className="size-4 shrink-0" aria-hidden />
-              )}{" "}
-              {m.phone_public
-                ? t("masters.card.contact_phone")
-                : t("masters.card.contact_request")}
+          {/* bog'lanish — faqat telefon (ega, 2026-12-17); raqamning o'zi kartada yo'q (ommaviy yig'ib olishdan himoya) */}
+          {!m.is_demo && m.phone_public ? (
+            <li className="flex items-center gap-1.5 font-semibold text-primary-ink" data-master-contact="phone">
+              <Phone className="size-4 shrink-0" aria-hidden /> {t("masters.card.contact_phone")}
             </li>
           ) : null}
         </ul>

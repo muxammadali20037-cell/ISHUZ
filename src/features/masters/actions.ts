@@ -25,11 +25,10 @@ import { checkMasterText } from "./content-check";
 import { banIfRuleBlock } from "@/features/moderation/enforce";
 import {
   masterListingSchema,
-  masterRequestSchema,
   masterReviewSchema,
   type MasterListingInput,
 } from "./schema";
-import { MASTER_PHOTOS_MAX, MASTER_SERVICES_MAX, type MasterListingStatus, type MasterRequestStatus } from "./types";
+import { MASTER_PHOTOS_MAX, MASTER_SERVICES_MAX, type MasterListingStatus } from "./types";
 import { getMasterCategories } from "./queries";
 import { getT } from "@/lib/i18n/server";
 import { getDistricts, getRegions } from "@/lib/reference";
@@ -107,7 +106,8 @@ export async function saveMasterListing(
     district_id: v.districtId,
     service_area: v.serviceArea,
     phone: v.phone,
-    phone_public: v.phonePublic,
+    // bog'lanish — faqat telefon (ega, 2026-12-17): raqam e'londa doim ko'rinadi
+    phone_public: true,
     price_negotiable: v.priceNegotiable,
     price_from: v.priceNegotiable ? null : v.priceFrom,
     price_to: v.priceNegotiable ? null : v.priceTo,
@@ -308,52 +308,6 @@ export async function deleteMasterListing(
   const { error } = await supabase.rpc("delete_my_listing", { p_kind: "master", p_id: parsed.data.id });
   if (error) return { ok: false, error: errorCode(error) };
   revalidateMasters();
-  return { ok: true };
-}
-
-/**
- * Mijoz so'rovi (mehmon ham): IP bo'yicha soatiga 10 ta; kirgan — 20 ta. Bazadagi funksiya faqat server kaliti bilan
- * chaqiriladi (brauzerdan to'g'ridan-to'g'ri chaqirib ustani so'rovlar bilan to'ldirib bo'lmaydi) — limit shu yerda.
- */
-export async function createMasterRequest(input: unknown): Promise<ActionResult<{ id: string }>> {
-  const parsed = masterRequestSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "validation" };
-  const session = await getSession();
-  if (session?.profile.is_blocked) return { ok: false, error: "blocked" };
-  const verdict = checkMasterText({ name: parsed.data.name, message: parsed.data.message });
-  if (verdict.blocked) {
-    if (await banIfRuleBlock(session?.userId, verdictBlock(verdict), "master_request")) return { ok: false, error: "blocked" };
-    return { ok: false, error: "prohibited" };
-  }
-  const key = session ? `masters_req:${session.userId}` : `masters_req_ip:${await ipKey()}`;
-  if (!(await allowRate(key, session ? 20 : 10, 3600))) return { ok: false, error: "rate_limited" };
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return { ok: false, error: "unavailable" };
-  const { data, error } = await createAdminClient().rpc("master_request_create", {
-    p_listing: parsed.data.listingId,
-    p_name: parsed.data.name,
-    p_phone: parsed.data.phone,
-    p_message: parsed.data.message || undefined,
-    p_client: session?.userId,
-  });
-  if (error) return { ok: false, error: error.message.includes("master_request_own") ? "own" : error.message.includes("not_found") ? "not_found" : errorCode(error) };
-  return { ok: true, data: { id: data } };
-}
-
-export async function setMasterRequestStatus(
-  input: unknown,
-): Promise<ActionResult> {
-  const parsed = z
-    .object({ id: z.uuid(), status: z.enum(["new", "seen", "done"]) })
-    .safeParse(input);
-  if (!parsed.success) return { ok: false, error: "validation" };
-  const session = await getSession();
-  if (!session) return { ok: false, error: "not_authenticated" };
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("master_requests")
-    .update({ status: parsed.data.status as MasterRequestStatus })
-    .eq("id", parsed.data.id);
-  if (error) return { ok: false, error: errorCode(error) };
   return { ok: true };
 }
 

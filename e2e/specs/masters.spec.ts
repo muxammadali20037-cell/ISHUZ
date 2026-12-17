@@ -7,8 +7,8 @@ import { USERS, snapshotUser, asGuest, asMode, loginAs, sql } from "../support";
  *  - kirish: sayt menyusi va bosh sahifadagi turkuaz tugma → /ustalar (o'z sarlavhasi, qidiruvi, katalogi; orqaga — Ish topdim);
  *  - katalog: 18 kategoriya (0109 dan), har birida 4 ta demo e'lon ("Demo" belgisi, telefon va reyting yo'q, bog'lanib bo'lmaydi);
  *  - usta: e'lon joylaydi (rasm bilan) → "Moderatsiyada" → ommaga ko'rinmaydi → admin tasdiqlaydi → katalogda birinchi (demodan avval);
- *  - telefon: rozilik berilmagan — ko'rinmaydi, faqat so'rov; rozilik berilgach — ko'rinadi, bosish hisoblanadi;
- *  - mijoz: so'rov yuboradi → usta kabinetida ko'radi, holatini belgilaydi; sharh → reyting faqat shundan;
+ *  - bog'lanish — faqat telefon (ega, 2026-12-17: "so'rov, ariza, xat kerak emas"): raqam e'lon sahifasida, pastda
+ *    «Bog'lanish», bosish hisoblanadi; kartada raqamning o'zi yo'q; sharh → reyting faqat shundan;
  *  - egasi: tahrirlasa — qayta moderatsiya; admin rad etsa — sabab ko'rinadi; yashirish/qaytarish; o'chirish;
  *  - admin: demo e'lonlarni bir bosishda olib tashlaydi va qaytaradi (haqiqiy e'longa tegmaydi).
  */
@@ -341,7 +341,7 @@ test("usta e'loni rasmi (AI, soxta OpenAI): oxirgi oynada rasm o'zi yaratiladi �
   await expect(page.locator("[data-masters-photos]")).toHaveCount(0);
 });
 
-test("usta e'lon joylaydi → moderatsiya → admin tasdiqlaydi → katalogda; telefon faqat rozilik bilan; so'rov, sharh, statistika", async ({ page, context, browser }) => {
+test("usta e'lon joylaydi → moderatsiya → admin tasdiqlaydi → katalogda; bog'lanish — faqat telefon; sharh, statistika", async ({ page, context, browser }) => {
   test.setTimeout(180_000);
   // 1) usta: e'lon (rasm bilan — stendda rasm AI bilan tekshirilmaydi, shuning uchun admin navbatiga)
   await loginAs(context, USERS.workerA);
@@ -358,11 +358,10 @@ test("usta e'lon joylaydi → moderatsiya → admin tasdiqlaydi → katalogda; t
   expect(row!.description).toBe(`Konditsioner ustasi: ${TITLE}. Hudud: Toshkent shahri.`);
   expect(row!.price_negotiable).toBe(true);
   expect(row!.phone_public).toBe(true);
-  // tahrirlash formasida telefonni yopish (rozilik olib tashlanadi) — keyingi qadamlar "faqat so'rov" holatini tekshiradi
+  // tahrirlash formasida telefonni yashirish imkoni yo'q — mijoz faqat qo'ng'iroq qiladi
   await page.goto(`/ustalar/elon/${row!.id}`);
-  await page.locator("[data-masters-phone-consent]").uncheck();
-  await page.locator("[data-masters-submit]").click();
-  await expect(page.locator("[data-masters-form-sent='pending_review']")).toBeVisible();
+  await expect(page.locator("[data-masters-phone-consent]")).toHaveCount(0);
+  await expect(page.locator("[data-masters-phone-note]")).toHaveText("Mijozlar shu raqamga qo'ng'iroq qiladi.");
   // rasm: tekshirilgan, qayta kodlangan (v-<sha256>.webp)
   expect(row!.photos[0]).toMatch(new RegExp(`^${USERS.workerA}/v-[0-9a-f]{64}\\.webp$`));
 
@@ -384,64 +383,39 @@ test("usta e'lon joylaydi → moderatsiya → admin tasdiqlaydi → katalogda; t
   await asGuest(adminCtx);
   const admin = await adminCtx.newPage();
   const item = await approveAsAdmin(admin, adminCtx);
-  await expect(item).toContainText("telefon yopiq");
+  await expect(item).toContainText("telefon ochiq");
   await item.getByRole("button", { name: "Tasdiqlash" }).click();
   await expect.poll(async () => (await sql<{ status: string }>("select status::text from public.master_listings where slug = $1", [row!.slug]))[0]?.status).toBe("active");
 
-  // 4) katalogda: haqiqiy e'lon demodan avval; telefon ko'rinmaydi — faqat so'rov
+  // 4) katalogda: haqiqiy e'lon demodan avval; kartada — "Qo'ng'iroq qilish mumkin", raqamning o'zi yo'q
   await guest.goto("/ustalar/qidiruv?k=ac");
   const cards = guest.locator("[data-masters-results] [data-master-card]");
   await expect(cards).toHaveCount(5);
   await expect(cards.first()).toContainText(TITLE);
   await expect(cards.first()).not.toContainText("Demo");
   await expect(cards.first().locator("img")).toHaveCount(1);
-  // kartada bog'lanish usuli ko'rinadi (raqamning o'zi emas): rozilik yo'q — faqat so'rov; demo kartada bu qator yo'q
-  await expect(cards.first().locator("[data-master-contact='request']")).toHaveText("Bog'lanish — so'rov orqali");
+  await expect(cards.first().locator("[data-master-contact='phone']")).toHaveText("Qo'ng'iroq qilish mumkin");
   await expect(guest.locator("[data-masters-results] [data-demo] [data-master-contact]")).toHaveCount(0);
-  await expect(guest.locator("[data-masters-results]")).not.toContainText("+998");
+  await expect(guest.locator("[data-masters-results]")).not.toContainText("765 43 21");
   await cards.first().locator("h3 a").click();
   await expect(guest.locator("[data-masters-detail]")).toBeVisible();
-  await expect(guest.locator("[data-masters-phone]")).toHaveCount(0);
-  await expect(guest.locator("main")).not.toContainText("765 43 21");
-  await expect(guest.locator("[data-masters-contact]")).toContainText("telefonini ochiq ko'rsatmagan");
 
-  // 5) mijoz so'rovi (mehmon)
-  const req = guest.locator("[data-masters-request]");
-  await req.getByLabel("Ismingiz").fill("Sardor");
-  await req.getByLabel("Telefon raqamingiz").fill("+998 93 111 22 33");
-  await req.getByLabel("Xabar (ixtiyoriy)").fill("Ertaga soat 10 da kela olasizmi?");
-  await req.getByRole("button", { name: "Yuborish" }).click();
-  await expect(guest.locator("[data-masters-request-sent]")).toContainText("So'rov yuborildi");
+  // 5) e'lon sahifasi: so'rov/xat formasi yo'q — faqat «Bog'lanish» (telefon); telefonda pastda ham doim ko'rinadi
+  await expect(guest.locator("[data-masters-request]")).toHaveCount(0);
+  await expect(guest.locator("[data-masters-contact] [data-masters-phone]")).toContainText("Bog'lanish");
+  const bar = guest.locator("[data-masters-call-bar] [data-masters-phone]");
+  await expect(bar).toBeVisible();
+  await expect(bar).toHaveAttribute("href", "tel:+998907654321");
+  await expect(bar).toContainText("+998 90 765 43 21");
+  await bar.evaluate((a: HTMLAnchorElement) => a.addEventListener("click", (e) => e.preventDefault()));
+  await bar.click();
+  await expect.poll(async () => (await sql<{ c: number }>("select phone_clicks_count as c from public.master_listings where slug = $1", [row!.slug]))[0]?.c).toBe(1);
 
-  // 6) usta kabineti: so'rov, ko'rishlar; telefon ochiq qilish (rozilik) — moderatsiyasiz
+  // 6) usta kabineti: holat va ko'rishlar; so'rovlar bo'limi yo'q
   await page.goto("/ustalar/kabinet");
-  const reqs = page.locator("[data-masters-requests]");
-  await expect(reqs).toContainText("Sardor · +998 93 111 22 33");
-  await expect(reqs).toContainText("Ertaga soat 10 da kela olasizmi?");
-  await reqs.getByRole("button", { name: "Ko'rildi deb belgilash" }).click();
-  await expect(reqs).toContainText("Ko'rildi");
+  await expect(page.locator("[data-masters-requests]")).toHaveCount(0);
   await expect(mine.locator("[data-masters-status]")).toHaveText("Faol");
   await expect.poll(async () => (await sql<{ v: number }>("select views_count as v from public.master_listings where slug = $1", [row!.slug]))[0]?.v).toBeGreaterThanOrEqual(1);
-
-  await mine.getByRole("link", { name: "Tahrirlash" }).click();
-  await page.locator("[data-masters-phone-consent]").check();
-  await page.locator("[data-masters-submit]").click();
-  // faol e'londa faqat rozilik o'zgardi — moderatsiyasiz saqlanadi
-  await expect(page.locator("[data-masters-form-sent='active']")).toContainText("O'zgarishlar saqlandi");
-  const [after] = await sql<{ status: string; phone_public: boolean }>("select status::text, phone_public from public.master_listings where slug = $1", [row!.slug]);
-  expect(after).toEqual({ status: "active", phone_public: true });
-
-  // 7) endi telefon ko'rinadi (rozilik bilan), bosish hisoblanadi. Kartada — "qo'ng'iroq qilish mumkin", raqamning o'zi yo'q
-  await guest.goto("/ustalar/qidiruv?k=ac");
-  await expect(guest.locator("[data-masters-results] [data-master-card]").first().locator("[data-master-contact='phone']")).toHaveText("Qo'ng'iroq qilish mumkin");
-  await expect(guest.locator("[data-masters-results]")).not.toContainText("765 43 21");
-  await guest.goto(`/ustalar/${row!.slug}`);
-  const call = guest.locator("[data-masters-phone]");
-  await expect(call).toHaveAttribute("href", "tel:+998907654321");
-  await expect(call).toContainText("+998 90 765 43 21");
-  await call.evaluate((a: HTMLAnchorElement) => a.addEventListener("click", (e) => e.preventDefault()));
-  await call.click();
-  await expect.poll(async () => (await sql<{ c: number }>("select phone_clicks_count as c from public.master_listings where slug = $1", [row!.slug]))[0]?.c).toBe(1);
 
   // 8) sharh: mehmon yoza olmaydi; kirgan foydalanuvchi — ha; reyting faqat shundan
   await expect(guest.locator("[data-masters-review]")).toHaveCount(0);

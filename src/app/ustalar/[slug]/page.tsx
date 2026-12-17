@@ -6,6 +6,7 @@ import { getT } from "@/lib/i18n/server";
 import { getRegions, getDistricts } from "@/lib/reference";
 import { initials, formatRelative } from "@/lib/format/core";
 import { getSession } from "@/features/auth/session";
+import { cn } from "@/lib/utils";
 import { vacancyPhotoUrl } from "@/features/post/photo";
 import { MastersShell } from "@/features/masters/components/masters-shell";
 import { ListingPhoto } from "@/features/listing-image/components/listing-photo";
@@ -18,8 +19,8 @@ import {
   priceText,
 } from "@/features/masters/components/master-card";
 import {
+  MobileCallBar,
   PhoneButton,
-  RequestForm,
   ReviewForm,
   ViewCounter,
 } from "@/features/masters/components/detail-client";
@@ -110,7 +111,11 @@ export default async function MasterDetailPage({ params }: { params: Params }) {
     <MastersShell>
       {!m.is_demo ? <ViewCounter id={m.id} /> : null}
       <article
-        className="container-app grid gap-6 py-4 sm:py-6 lg:grid-cols-[minmax(0,1fr)_360px]"
+        className={cn(
+          "container-app grid gap-6 py-4 sm:py-6 lg:grid-cols-[minmax(0,1fr)_360px]",
+          // pastdagi «Bog'lanish» paneli matnni yopmasin
+          m.phone && !m.is_demo && !own && "pb-24 lg:pb-6",
+        )}
         data-masters-detail
         data-demo={m.is_demo || undefined}
       >
@@ -351,6 +356,7 @@ export default async function MasterDetailPage({ params }: { params: Params }) {
               </p>
             ) : (
               <>
+                {/* bog'lanish — faqat telefon (ega, 2026-12-17: "so'rov, ariza, xat kerak emas") */}
                 {m.phone ? (
                   <div className="mt-3 grid gap-2">
                     <PhoneButton id={m.id} phone={m.phone} />
@@ -363,16 +369,6 @@ export default async function MasterDetailPage({ params }: { params: Params }) {
                     {t("masters.detail.phone_hidden")}
                   </p>
                 )}
-                <h3 className="mt-5 text-base font-bold">
-                  {t("masters.detail.request_title")}
-                </h3>
-                <p className="mb-3 mt-1 text-sm text-muted-foreground">
-                  {t("masters.detail.request_desc")}
-                </p>
-                <RequestForm
-                  listingId={m.id}
-                  defaultName={session?.profile.first_name ?? undefined}
-                />
               </>
             )}
           </div>
@@ -393,6 +389,7 @@ export default async function MasterDetailPage({ params }: { params: Params }) {
           </ul>
         </aside>
       </article>
+      {m.phone && !m.is_demo && !own ? <MobileCallBar id={m.id} phone={m.phone} /> : null}
 
       {related.length ? (
         <section className="container-app pb-8" aria-labelledby="m-related">
