@@ -45,6 +45,8 @@ export function resetClaudeCircuit(): void {
 const AI_DAILY_BUDGET: Record<string, number> = {
   draft_vacancy: 3000,
   draft_worker: 3000,
+  // usta e'loni (AI bilan tayyorlash va «Qayta yozish»)
+  draft_master: 2000,
   search_parse: 8000,
   verification_review: 500,
   // AI yordamchi (suhbat): bitta javob 1–3 model chaqiruvi; chegaradan oshsa yordamchi lug'at va shablon bilan javob beradi
