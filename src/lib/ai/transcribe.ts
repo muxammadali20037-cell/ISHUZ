@@ -10,7 +10,11 @@ import { logAiUsage } from "./usage";
  * Ovoz bizda saqlanmaydi: faqat shu so'rovda OpenAI'ga uzatiladi. Boshqa model: Vercel'da OPENAI_TRANSCRIBE_MODEL.
  */
 export const TRANSCRIBE_DEFAULT_MODEL = "gpt-transcribe";
-export const VOICE_LANGUAGES = ["uz", "ru", "en"] as const;
+/**
+ * 2026-12-17 tekshiruvi: OpenAI'ning ikkala modeli ham "languages" ishorasida 'uz'ni rad etadi (400) — til ishorasi
+ * yuborilmaydi (til o'zi aniqlanadi), o'zbekcha kontekst va kalit so'zlar yetarli.
+ */
+export const VOICE_LANGUAGES = [] as readonly string[];
 
 /** Tez-tez aytiladigan joy va kasb nomlari — faqat ishora (aytilmagan so'z matnga qo'shilmaydi) */
 const KEYWORDS = [
@@ -69,6 +73,20 @@ export function cleanTranscript(text: string): string {
     .slice(0, 500);
 }
 
+/** So'rov shakli (tekshiruv ham aynan shuni yuboradi) */
+export function transcribeForm(audio: Blob, filename: string, locale: string, model: string, hints = true): FormData {
+  const form = new FormData();
+  form.set("file", audio, filename);
+  form.set("model", model);
+  form.set("prompt", voicePrompt(locale));
+  form.set("response_format", "json");
+  if (hints) {
+    for (const l of VOICE_LANGUAGES) form.append("languages[]", l);
+    for (const k of KEYWORDS) form.append("keywords[]", k);
+  }
+  return form;
+}
+
 export type TranscribeResult = { ok: true; text: string; language: string | null } | { ok: false; error: "not_configured" | "empty" | "failed" };
 
 export async function transcribeAudio(audio: Blob, filename: string, locale: string): Promise<TranscribeResult> {
@@ -79,15 +97,7 @@ export async function transcribeAudio(audio: Blob, filename: string, locale: str
   const started = Date.now();
 
   const send = async (hints: boolean) => {
-    const form = new FormData();
-    form.set("file", audio, filename);
-    form.set("model", model);
-    form.set("prompt", voicePrompt(locale));
-    form.set("response_format", "json");
-    if (hints) {
-      for (const l of VOICE_LANGUAGES) form.append("languages[]", l);
-      for (const k of KEYWORDS) form.append("keywords[]", k);
-    }
+    const form = transcribeForm(audio, filename, locale, model, hints);
     return fetch(`${base}/v1/audio/transcriptions`, {
       method: "POST",
       headers: { authorization: `Bearer ${env.OPENAI_API_KEY}` },
@@ -99,8 +109,11 @@ export async function transcribeAudio(audio: Blob, filename: string, locale: str
   let error: string | null = null;
   try {
     let res = await send(true);
-    // til va kalit so'z ishoralari (gpt-transcribe) boshqa modelda qabul qilinmasa — ularsiz bir marta
-    if (res.status === 400) res = await send(false);
+    // kalit so'z ishoralari qabul qilinmasa — ularsiz bir marta (jurnalda ko'rinadi)
+    if (res.status === 400) {
+      console.warn(`[voice] hints rejected: ${(await res.text().catch(() => "")).slice(0, 200)}`);
+      res = await send(false);
+    }
     if (!res.ok) {
       error = `http_${res.status}`;
       return { ok: false, error: "failed" };

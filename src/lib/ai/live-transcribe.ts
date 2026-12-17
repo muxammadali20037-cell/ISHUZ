@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getServerEnv } from "@/lib/env";
-import { VOICE_LANGUAGES, voiceKeywords, voicePrompt } from "./transcribe";
+import { transcribeForm, voiceKeywords, voicePrompt } from "./transcribe";
 
 /** 1 soniyalik jimlik (WAV, 16 kHz) — tekshiruvda ovoz → matn til ishoralarini sinash uchun */
 function silentWav(): Blob {
@@ -119,11 +119,8 @@ export async function probeLive(sdp: string | null): Promise<Record<string, unkn
     const body = await secret.text();
     out.session = { status: secret.status, error: secret.ok ? null : body.slice(0, 400) };
   } else out.session = { error: secret instanceof Error ? secret.message : "network" };
-  // ovoz → matn (gpt-transcribe): 'uz' til ishorasi qabul qilinadimi
-  const form = new FormData();
-  form.set("file", silentWav(), "probe.wav");
-  form.set("model", process.env.OPENAI_TRANSCRIBE_MODEL?.trim() || "gpt-transcribe");
-  for (const l of VOICE_LANGUAGES) form.append("languages[]", l);
+  // ovoz → matn (gpt-transcribe): saytdagi so'rovning aynan o'zi qabul qilinadimi
+  const form = transcribeForm(silentWav(), "probe.wav", "uz", process.env.OPENAI_TRANSCRIBE_MODEL?.trim() || "gpt-transcribe");
   const batch = await fetch(`${cfg.base}/v1/audio/transcriptions`, { method: "POST", headers: { authorization: `Bearer ${cfg.key}` }, body: form, signal: AbortSignal.timeout(20_000) }).catch(
     (e: unknown) => e,
   );

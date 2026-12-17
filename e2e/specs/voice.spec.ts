@@ -43,7 +43,7 @@ test.beforeEach(async () => {
   await sql("delete from public.rate_limits where key like 'voice%'");
 });
 
-test("bosh sahifa: gapirdi → ↑ → matnga aylandi va o'zi qidirildi (zaxira yo'l); OpenAI'ga — gpt-transcribe, 3 til; jonli qo'ng'iroq sozlamasi", async ({ page, context }) => {
+test("bosh sahifa: gapirdi → ↑ → matnga aylandi va o'zi qidirildi (zaxira yo'l); OpenAI'ga — gpt-transcribe, kontekst; jonli qo'ng'iroq sozlamasi", async ({ page, context }) => {
   await asGuest(context);
   await asMode(context, "worker");
   await context.clearCookies({ name: "ib_place" });
@@ -59,7 +59,8 @@ test("bosh sahifa: gapirdi → ↑ → matnga aylandi va o'zi qidirildi (zaxira 
 
   const req = await lastRequest(page);
   expect(req.model).toBe("gpt-transcribe");
-  expect(req.languages).toEqual(["uz", "ru", "en"]);
+  // til ishorasi yo'q: OpenAI 'uz'ni rad etadi (2026-12-17 tekshiruvi) — til o'zi aniqlanadi
+  expect(req.languages).toEqual([]);
   expect(req.prompt).toContain("Ish topdim");
   expect(req.type).toMatch(/^audio\/(webm|ogg|mp4)/);
   expect(req.bytes).toBeGreaterThan(500);
