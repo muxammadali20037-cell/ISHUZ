@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { masterListingSchema, masterRequestSchema, masterReviewSchema, masterSearchHref, parseMasterSearch, parseServices } from "./schema";
+import { masterListingSchema, masterReviewSchema, masterSearchHref, parseMasterSearch, parseServices } from "./schema";
 
 const OWNER = "7e2e0000-0000-4000-8000-000000000001";
 const base = {
@@ -59,14 +59,6 @@ describe("usta e'loni sxemasi", () => {
 });
 
 describe("so'rov va sharh", () => {
-  it("so'rov: ism va O'zbekiston raqami shart; xabar ixtiyoriy va cheklangan", () => {
-    const listingId = "22222222-2222-4222-8222-222222222222";
-    expect(masterRequestSchema.safeParse({ listingId, name: "Ali", phone: "+998931112233" }).success).toBe(true);
-    expect(masterRequestSchema.safeParse({ listingId, name: "A", phone: "+998931112233" }).success).toBe(false);
-    expect(masterRequestSchema.safeParse({ listingId, name: "Ali", phone: "931112233" }).success).toBe(false);
-    expect(masterRequestSchema.safeParse({ listingId, name: "Ali", phone: "+998931112233", message: "x".repeat(1001) }).success).toBe(false);
-  });
-
   it("sharh: baho 1–5 butun son", () => {
     const listingId = "22222222-2222-4222-8222-222222222222";
     expect(masterReviewSchema.safeParse({ listingId, rating: 5 }).success).toBe(true);

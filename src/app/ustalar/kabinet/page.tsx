@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Eye, Inbox, Pencil, PhoneCall, Plus, Star } from "lucide-react";
+import { Eye, Pencil, PhoneCall, Plus, Star } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
-import { formatPhone, formatRelative } from "@/lib/format/core";
+import { formatRelative } from "@/lib/format/core";
 import { requireSession } from "@/features/auth/session";
 import { MastersShell } from "@/features/masters/components/masters-shell";
 import { CategoryIcon } from "@/features/masters/components/category-icon";
 import {
   ListingActions,
-  RequestStatusButtons,
 } from "@/features/masters/components/cabinet-client";
 import {
   getMasterCategories,
   getMyMasterListings,
-  getMyMasterRequests,
 } from "@/features/masters/queries";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -37,19 +35,15 @@ const TONE: Record<MasterListingStatus, string> = {
 
 /**
  * /ustalar/kabinet — usta kabineti: e'lonlar (holat, rad sababi, ko'rishlar, telefon bosishlar, so'rovlar, reyting — hammasi
- * bazadagi hisoblagichlar), amallar (tahrirlash, yashirish/qaytarish, yuborish, o'chirish) va mijoz so'rovlari.
+ * bazadagi hisoblagichlar), amallar (tahrirlash, yashirish/qaytarish, yuborish, o'chirish) va bog'lanish — faqat telefon.
  */
 export default async function MasterCabinetPage() {
   const session = await requireSession("/ustalar/kabinet");
-  const [{ t, name, locale }, listings, requests, categories] =
-    await Promise.all([
-      getT(),
-      getMyMasterListings(session.userId),
-      getMyMasterRequests(session.userId),
-      getMasterCategories(),
-    ]);
-  const reqCount = (id: string) =>
-    requests.filter((r) => r.listing_id === id).length;
+  const [{ t, name, locale }, listings, categories] = await Promise.all([
+    getT(),
+    getMyMasterListings(session.userId),
+    getMasterCategories(),
+  ]);
 
   return (
     <MastersShell search={false}>
@@ -113,7 +107,7 @@ export default async function MasterCabinetPage() {
                       {t("masters.cab.reject_hint")}
                     </p>
                   ) : null}
-                  <dl className="grid grid-cols-4 gap-2 text-center">
+                  <dl className="grid grid-cols-3 gap-2 text-center">
                     {[
                       [Eye, t("masters.cab.views"), l.views_count],
                       [
@@ -121,7 +115,6 @@ export default async function MasterCabinetPage() {
                         t("masters.cab.phone_clicks"),
                         l.phone_clicks_count,
                       ],
-                      [Inbox, t("masters.cab.requests"), reqCount(l.id)],
                       [
                         Star,
                         t("masters.cab.rating"),
@@ -179,69 +172,6 @@ export default async function MasterCabinetPage() {
           </div>
         )}
 
-        <section aria-labelledby="m-requests" data-masters-requests>
-          <h2 id="m-requests" className="text-xl font-bold">
-            {t("masters.cab.requests_title")}
-          </h2>
-          {requests.length ? (
-            <ul className="mt-3 space-y-2">
-              {requests.map((r) => (
-                <li
-                  key={r.id}
-                  className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-border bg-card p-4"
-                >
-                  <div className="min-w-0">
-                    <p className="font-bold">
-                      {t("masters.cab.from", {
-                        name: r.client_name,
-                        phone: formatPhone(r.client_phone),
-                      })}{" "}
-                      <span
-                        className={cn(
-                          "ml-1 rounded-full px-2 py-0.5 text-xs font-bold",
-                          r.status === "new"
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-secondary text-muted-foreground",
-                        )}
-                      >
-                        {t(`masters.cab.request_${r.status}`)}
-                      </span>
-                    </p>
-                    {r.listing ? (
-                      <p className="text-sm text-muted-foreground">
-                        {t("masters.cab.listing_of", {
-                          title: r.listing.title,
-                        })}
-                      </p>
-                    ) : null}
-                    {r.message ? (
-                      <p className="mt-1 whitespace-pre-wrap text-base">
-                        {r.message}
-                      </p>
-                    ) : null}
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {formatRelative(r.created_at, locale)}
-                    </p>
-                  </div>
-                  <div className="flex flex-col items-end gap-2">
-                    <a
-                      href={`tel:${r.client_phone}`}
-                      className="press inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-bold text-primary-foreground hover:bg-primary-hover"
-                    >
-                      <PhoneCall className="size-4" aria-hidden />{" "}
-                      {t("masters.card.call")}
-                    </a>
-                    <RequestStatusButtons id={r.id} status={r.status} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-muted-foreground">
-              {t("masters.cab.requests_empty")}
-            </p>
-          )}
-        </section>
       </div>
     </MastersShell>
   );

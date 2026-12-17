@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Phone } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { normalizePhone, phoneInputChange, phoneInputValue } from "@/lib/format/phone";
 import { callAction } from "@/lib/action-call";
@@ -108,9 +108,6 @@ export function ListingForm({
   const [phone, setPhone] = useState(
     (initial?.phone ?? defaults.phone) ? phoneInputValue(initial?.phone ?? defaults.phone ?? "") : "",
   );
-  const [phonePublic, setPhonePublic] = useState(
-    initial?.phone_public ?? false,
-  );
   const [negotiable, setNegotiable] = useState(
     initial?.price_negotiable ?? true,
   );
@@ -181,7 +178,7 @@ export function ListingForm({
         districtId: districtId || null,
         serviceArea: serviceArea.trim() || null,
         phone: normalizePhone(phone),
-        phonePublic,
+        phonePublic: true,
         priceNegotiable: negotiable,
         priceFrom: negotiable ? null : num(priceFrom),
         priceTo: negotiable ? null : num(priceTo),
@@ -412,23 +409,10 @@ export function ListingForm({
             className={field}
           />
         </Field>
-        <label className="flex min-h-11 cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            checked={phonePublic}
-            onChange={(e) => setPhonePublic(e.target.checked)}
-            className="mt-1 size-5 accent-[var(--primary)]"
-            data-masters-phone-consent
-          />
-          <span>
-            <span className="block text-base font-semibold">
-              {t("masters.form.phone_public")}
-            </span>
-            <span className="block text-sm text-muted-foreground">
-              {t("masters.form.phone_public_desc")}
-            </span>
-          </span>
-        </label>
+        {/* telefon — e'londa ko'rinadi: mijoz faqat qo'ng'iroq qiladi (ega, 2026-12-17: "so'rov, ariza kerak emas") */}
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground" data-masters-phone-note>
+          <Phone className="size-4 shrink-0" aria-hidden /> {t("masters.wizard.phone_note")}
+        </p>
       </div>
 
       <fieldset className="grid gap-3">

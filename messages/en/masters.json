@@ -35,10 +35,8 @@
     "rating": "{rating} ({count} ratings)",
     "no_rating": "No ratings yet",
     "call": "Call",
-    "request": "Send a request",
     "open": "Open listing",
-    "contact_phone": "You can call",
-    "contact_request": "Contact via request"
+    "contact_phone": "You can call"
   },
   "results": {
     "title": "Services",
@@ -82,25 +80,13 @@
     "views": "{count} views",
     "not_found": "Listing not found or not yet approved.",
     "phone_note": "The phone number is shown with the owner's consent.",
-    "phone_hidden": "The master keeps the phone private — send a request and they will contact you.",
-    "request_title": "Send a request to the master",
-    "request_desc": "Leave your name and phone — the master will contact you.",
+    "phone_hidden": "The provider hasn't shown a phone number.",
     "demo_contact": "This is a demo listing — it cannot be contacted.",
     "other_in_category": "Other services in this area",
     "whole_country": "All of Uzbekistan"
   },
   "request": {
-    "name": "Your name",
-    "phone": "Your phone",
-    "message": "Message (optional)",
-    "send": "Send",
-    "sending": "Sending…",
-    "sent_title": "Request sent",
-    "sent_desc": "The master will see your request in their cabinet and contact you.",
-    "error": "Could not send. Please try again.",
-    "own": "This is your listing.",
-    "limit": "Too many requests. Please try again later.",
-    "prohibited": "The message contains prohibited content — not sent."
+    "own": "This is your listing."
   },
   "review": {
     "title": "Leave a review",
@@ -130,8 +116,6 @@
     "service_area": "More precisely (optional)",
     "service_area_ph": "For example: Chilanzar, Yunusabad, Sergeli",
     "phone": "Phone number",
-    "phone_public": "Show the phone in the listing",
-    "phone_public_desc": "If unchecked, clients can only send a request — the number is hidden.",
     "price": "Price",
     "price_negotiable": "Negotiable",
     "price_from": "from",
@@ -179,7 +163,6 @@
     "empty_desc": "Post your first listing — after review it appears in the catalog.",
     "views": "Views",
     "phone_clicks": "Phone taps",
-    "requests": "Requests",
     "rating": "Rating",
     "edit": "Edit",
     "hide": "Hide",
@@ -188,16 +171,7 @@
     "delete_confirm": "The listing and its requests will be deleted. Continue?",
     "submit": "Submit for review",
     "reject_reason": "Rejection reason: {reason}",
-    "reject_hint": "Fix it and submit again — it goes to review automatically.",
-    "requests_title": "Client requests",
-    "requests_empty": "No requests yet.",
-    "request_new": "New",
-    "request_seen": "Seen",
-    "request_done": "Done",
-    "mark_seen": "Mark as seen",
-    "mark_done": "Done",
-    "from": "{name} · {phone}",
-    "listing_of": "Listing: {title}"
+    "reject_hint": "Fix it and submit again — it goes to review automatically."
   },
   "admin": {
     "title": "Services — moderation",

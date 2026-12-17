@@ -56,13 +56,6 @@ export const masterListingSchema = z
   });
 export type MasterListingInput = z.infer<typeof masterListingSchema>;
 
-export const masterRequestSchema = z.object({
-  listingId: z.uuid(),
-  name: z.string().transform(clean).pipe(z.string().min(2).max(80)),
-  phone,
-  message: z.string().trim().max(1000).optional(),
-});
-
 export const masterReviewSchema = z.object({
   listingId: z.uuid(),
   rating: z.number().int().min(1).max(5),

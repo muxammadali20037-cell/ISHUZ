@@ -15,7 +15,6 @@ import {
   type MasterCategory,
   type MasterDetail,
   type MasterPublic,
-  type MasterRequest,
   type MyMasterListing,
   type PublicMasterReview,
 } from "./types";
@@ -271,30 +270,6 @@ export async function getMyMasterListing(
   return data ?? null;
 }
 
-/** Egasining e'lonlariga kelgan so'rovlar (yangisi birinchi); o'zi mijoz sifatida yuborganlari bu yerga kirmaydi */
-export async function getMyMasterRequests(
-  userId: string,
-  limit = 50,
-): Promise<
-  Array<MasterRequest & { listing: { id: string; title: string } | null }>
-> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("master_requests")
-    .select("*, listing:master_listings!inner(id, title, owner_profile_id)")
-    .eq("listing.owner_profile_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  if (error) {
-    console.error("[masters] requests", error.message);
-    return [];
-  }
-  return (data ?? []) as Array<
-    MasterRequest & { listing: { id: string; title: string } | null }
-  >;
-}
-
-/** Admin: moderatsiya navbati va umumiy holat */
 export async function getMasterModerationQueue(
   all = false,
 ): Promise<
