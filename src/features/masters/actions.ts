@@ -169,6 +169,15 @@ const quickSchema = z.object({
   photos: z.array(z.string().max(200)).max(MASTER_PHOTOS_MAX),
   /** oxirgi oynada yaratilgan AI rasm qoralamasi (0089) — joylanganda e'longa biriktiriladi */
   imageDraft: z.uuid().nullable().optional(),
+  /** AI bilan tayyorlangan (usta ko'rib, tahrirlagan) matn va faktlar — bo'lmasa sarlavha/tavsif tanlanganlardan */
+  title: z.string().transform((s) => s.replace(/\s+/g, " ").trim()).pipe(z.string().min(3).max(120)).nullable().optional(),
+  description: z.string().transform((s) => s.replace(/[ \t]+/g, " ").trim()).pipe(z.string().min(10).max(3000)).nullable().optional(),
+  experienceYears: z.number().int().min(0).max(60).nullable().optional(),
+  priceFrom: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
+  priceTo: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
+  workFrom: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable().optional(),
+  workTo: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable().optional(),
+  serviceArea: z.string().transform((s) => s.replace(/\s+/g, " ").trim()).pipe(z.string().max(120)).nullable().optional(),
 });
 
 /**
@@ -197,11 +206,14 @@ export async function publishMasterQuick(
   if (!category || !region || (v.districtId && !district)) return { ok: false, error: "validation" };
   const services = [...new Set(v.services)];
   const displayName = [v.firstName, v.lastName].filter(Boolean).join(" ").slice(0, 60);
-  const title = (services.length === 1 ? services[0]! : name(category)).slice(0, 120);
+  const title = (v.title || (services.length === 1 ? services[0]! : name(category))).slice(0, 120);
   const place = [name(region), district ? name(district) : null].filter(Boolean).join(", ");
-  const description = t("masters.wizard.description", { category: name(category), services: services.join(", "), place }).slice(0, 3000);
+  const description = (v.description || t("masters.wizard.description", { category: name(category), services: services.join(", "), place })).slice(0, 3000);
+  const priceFrom = v.priceFrom ?? null;
+  const priceTo = v.priceTo !== null && v.priceTo !== undefined && (priceFrom === null || v.priceTo >= priceFrom) ? v.priceTo : null;
+  const serviceArea = v.serviceArea || null;
 
-  const verdict = checkMasterText({ displayName, title, description, services });
+  const verdict = checkMasterText({ displayName, title, description, services, serviceArea });
   if (verdict.blocked) {
     if (await banIfRuleBlock(session.userId, verdictBlock(verdict), "master_listing")) return { ok: false, error: "blocked" };
     return { ok: false, error: "prohibited" };
@@ -220,19 +232,20 @@ export async function publishMasterQuick(
     display_name: displayName,
     title,
     description,
-    experience_years: 0,
+    experience_years: v.experienceYears ?? 0,
     services,
     region_id: region.id,
     district_id: district?.id ?? null,
-    service_area: null,
+    service_area: serviceArea,
     phone: v.phone,
     // ega: mijozlar qo'ng'iroq qilsin — telefon e'londa ko'rinadi (oynada aytiladi)
     phone_public: true,
-    price_negotiable: true,
-    price_from: null,
-    price_to: null,
-    work_from: null,
-    work_to: null,
+    // narx aytilmagan bo'lsa — "Kelishiladi"
+    price_negotiable: priceFrom === null && priceTo === null,
+    price_from: priceFrom,
+    price_to: priceTo,
+    work_from: v.workFrom && v.workTo ? v.workFrom : null,
+    work_to: v.workFrom && v.workTo ? v.workTo : null,
     photos: v.photos,
   });
   if (error) return { ok: false, error: errorCode(error) };
