@@ -2566,13 +2566,15 @@
   },
   "voice": {
     "start": "Say it",
-    "stop": "Stop and send",
+    "stop": "Stop",
     "busy": "Recognizing…",
-    "listening": "Speak… {time} — then tap ■",
     "denied": "No microphone access. Allow it in your browser settings.",
     "empty": "No voice heard. Please say it again, more clearly.",
     "failed": "Couldn't recognize your voice. Try again or type.",
     "limited": "Too many tries. Try again later or type.",
-    "short": "Too short. Tap the mic, speak, then tap again."
+    "short": "Too short. Tap the mic, speak, then tap again.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "speak": "Speak…"
   }
 }
