@@ -70,14 +70,16 @@ test("bosh sahifa: gapirdi → ↑ → matnga aylandi va o'zi qidirildi (zaxira 
     safety: string;
   };
   expect(live.session.type).toBe("transcription");
-  expect(live.session.audio.input.transcription).toMatchObject({ model: "gpt-live-transcribe", languages: ["uz", "ru", "en"], delay: "low" });
+  expect(live.session.audio.input.transcription).toMatchObject({ model: "gpt-live-transcribe", delay: "low" });
+  // gpt-live-transcribe 'uz' til ishorasini rad etadi (2026-12-17 tekshiruvi) — til o'zi aniqlanadi
+  expect(live.session.audio.input.transcription).not.toHaveProperty("languages");
   expect(live.sdpBytes).toBeGreaterThan(50);
   expect(live.safety).toMatch(/^[0-9a-f]{16,}$/);
   // xarajat chegaralari hisoblanadi
   expect(await sql("select key from public.rate_limits where key in ('voice:day', 'voice-live:day')")).toHaveLength(2);
 });
 
-test("jonli: gapirayotganda so'zlar shu zahoti chiqib turadi; ↑ — yakuniy matn bilan (zaxiraga ketmaydi)", async ({ page, context }) => {
+test("jonli: gapirayotganda so'zlar shu zahoti chiqib turadi; ↑ — yakuniy matn aniq yo'ldan; u ishlamasa — jonli matn", async ({ page, context }) => {
   // brauzerdagi WebRTC — soxta: OpenAI Realtime kabi delta va yakuniy matnni yuboradi
   await context.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
@@ -118,11 +120,14 @@ test("jonli: gapirayotganda so'zlar shu zahoti chiqib turadi; ↑ — yakuniy ma
     w.RTCPeerConnection = FakePeer;
   });
   let batchCalls = 0;
+  let batchDown = false;
   await page.route("**/api/voice/live", (r) => r.fulfill({ status: 200, contentType: "application/sdp", body: "v=0\r\nfake-answer" }));
   await page.route("**/api/voice", (r) => {
     batchCalls++;
-    return r.continue();
+    return batchDown ? r.fulfill({ status: 502, contentType: "application/json", body: '{"ok":false,"error":"failed"}' }) : r.continue();
   });
+  // aniq yo'l (gpt-transcribe) — nuqtasiz; jonli yakuniy — nuqta bilan: qaysi biri yuborilgani ko'rinadi
+  await nextSaid(page, "Toshkentdan oshpaz ishi kerak");
   await asGuest(context);
   await asMode(context, "worker");
   await context.clearCookies({ name: "ib_place" });
@@ -134,9 +139,20 @@ test("jonli: gapirayotganda so'zlar shu zahoti chiqib turadi; ↑ — yakuniy ma
   await expect(live).toHaveText("Toshkentdan oshpaz");
   await expect(live).toHaveText("Toshkentdan oshpaz ishi kerak");
   await panel.locator("[data-dictation-send]").click();
-  await expect(page.locator("[data-ai-you]").last()).toHaveText("Siz: Toshkentdan oshpaz ishi kerak.", { timeout: 20_000 });
+  await expect(page.locator("[data-ai-you]").last()).toHaveText("Siz: Toshkentdan oshpaz ishi kerak", { timeout: 20_000 });
   expect(await page.evaluate(() => (window as unknown as { __commits: number }).__commits)).toBe(1);
-  expect(batchCalls).toBe(0);
+  expect(batchCalls).toBe(1);
+
+  // aniq yo'l ishlamadi — gapirayotganda ko'ringan (jonli) matn yuboriladi, xato chiqmaydi
+  batchDown = true;
+  await settled(page);
+  await page.goto("/");
+  await expect(page.locator("form[data-home-search][data-hydrated]")).toBeVisible();
+  const again = await startSpeaking(page, "home");
+  await expect(again.locator("[data-dictation-text]")).toHaveText("Toshkentdan oshpaz ishi kerak");
+  await again.locator("[data-dictation-send]").click();
+  await expect(page.locator("[data-ai-you]").last()).toHaveText("Siz: Toshkentdan oshpaz ishi kerak.", { timeout: 20_000 });
+  await expect(page.getByText("Ovozni matnga aylantirib bo'lmadi")).toHaveCount(0);
 });
 
 test("chatda: ■ — matn maydonda qoladi (tuzatib yuboriladi); ✕ — hech narsa yuborilmaydi", async ({ page, context }) => {

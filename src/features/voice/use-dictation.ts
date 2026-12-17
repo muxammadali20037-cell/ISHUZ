@@ -176,21 +176,22 @@ export function useDictation(opts: { onAutoStop?: (text: string) => void } = {})
     void connect(stream);
   };
 
-  /** zaxira: yozib olingan ovoz → /api/voice (jonli matn kelmagan bo'lsa) */
-  const batch = async (blob: Blob): Promise<string> => {
+  /**
+   * Yakuniy matn: yozib olingan ovoz → /api/voice (gpt-transcribe — aniqroq, o'zbekchani yaxshi taniydi). Jonli matn —
+   * gapirayotganda ko'rinib turishi va zaxira (bu yo'l ishlamasa). Xato — faqat jonli matn ham bo'lmasa aytiladi.
+   */
+  const batch = async (blob: Blob): Promise<{ text: string; code: string }> => {
     const form = new FormData();
     form.set("file", blob, "voice");
     form.set("locale", locale);
     try {
       const res = await fetch("/api/voice", { method: "POST", body: form });
       const data = (await res.json().catch(() => null)) as { ok?: boolean; text?: string; error?: string } | null;
-      if (data?.ok && data.text) return data.text;
-      const code = data?.error ?? "failed";
-      toast.error(t(code === "empty" ? "easy.voice.empty" : code === "rate_limited" ? "easy.voice.limited" : "easy.voice.failed"));
+      if (data?.ok && data.text) return { text: data.text, code: "" };
+      return { text: "", code: data?.error ?? "failed" };
     } catch {
-      toast.error(t("easy.voice.failed"));
+      return { text: "", code: "failed" };
     }
-    return "";
   };
 
   /** To'xtatish: yakuniy matn (bo'sh — hech narsa tushunilmadi yoki juda qisqa) */
@@ -212,7 +213,7 @@ export function useDictation(opts: { onAutoStop?: (text: string) => void } = {})
         r.onstop = () => resolve(new Blob(chunks.current, { type: mime?.split(";")[0] }));
         r.stop();
       });
-      // jonli: aytilganini yakunlash va yakuniy matnni kutish (ko'pi bilan 3 soniya)
+      // jonli: aytilganini yakunlash (zaxira matn uchun; yakuniy — aniqroq yo'ldan)
       const channel = dc.current;
       if (channel && channel.readyState === "open" && !live.current.failed) {
         try {
@@ -220,15 +221,20 @@ export function useDictation(opts: { onAutoStop?: (text: string) => void } = {})
         } catch {
           // ulanish uzilgan
         }
-        for (let i = 0; i < 30 && !liveDone(live.current) && !live.current.failed; i++) await sleep(100);
       }
       const blob = await recorded;
       if (gen.current !== my) return "";
-      let final = liveText(live.current);
+      const short = took < 0.6 || blob.size < 500;
+      // aniq matn so'raladi; shu orada jonli yakuniy matn ham kelib qolishi mumkin (zaxira uchun)
+      const accurate = short ? Promise.resolve({ text: "", code: "short" }) : batch(blob);
+      for (let i = 0; i < 15 && channel && !liveDone(live.current) && !live.current.failed; i++) await sleep(100);
+      const shown = liveText(live.current);
       cleanup();
+      const got = await accurate;
+      const final = got.text || shown;
       if (!final) {
-        if (took < 0.6 || blob.size < 500) toast.info(t("easy.voice.short"));
-        else final = await batch(blob);
+        if (got.code === "short") toast.info(t("easy.voice.short"));
+        else toast.error(t(got.code === "empty" ? "easy.voice.empty" : got.code === "rate_limited" ? "easy.voice.limited" : "easy.voice.failed"));
       }
       if (gen.current !== my) return "";
       setText(final);

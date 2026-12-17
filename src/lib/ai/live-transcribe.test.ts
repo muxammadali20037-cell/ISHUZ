@@ -10,10 +10,11 @@ const { createLiveCall, liveSession } = await import("./live-transcribe");
 afterEach(() => vi.unstubAllGlobals());
 
 describe("live-transcribe", () => {
-  it("sessiya: gpt-live-transcribe, uz/ru/en, kontekst, kalit so'zlar, kechikish — low", () => {
+  it("sessiya: gpt-live-transcribe, kontekst, kalit so'zlar, kechikish — low; til ishorasi yo'q ('uz' rad etiladi, 2026-12-17)", () => {
     const s = liveSession("uz");
     expect(s.type).toBe("transcription");
-    expect(s.audio.input.transcription).toMatchObject({ model: "gpt-live-transcribe", languages: ["uz", "ru", "en"], delay: "low" });
+    expect(s.audio.input.transcription).toMatchObject({ model: "gpt-live-transcribe", delay: "low" });
+    expect(s.audio.input.transcription).not.toHaveProperty("languages");
     expect(s.audio.input.transcription.prompt).toContain("Ish topdim");
     expect(s.audio.input.transcription.keywords).toContain("Chilonzor");
     // kalit so'zlar — bir qatorli, <> siz (aks holda sessiya rad etiladi)

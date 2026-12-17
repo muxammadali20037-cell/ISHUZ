@@ -3,6 +3,26 @@ import "server-only";
 import { getServerEnv } from "@/lib/env";
 import { VOICE_LANGUAGES, voiceKeywords, voicePrompt } from "./transcribe";
 
+/** 1 soniyalik jimlik (WAV, 16 kHz) — tekshiruvda ovoz → matn til ishoralarini sinash uchun */
+function silentWav(): Blob {
+  const rate = 16000;
+  const n = rate;
+  const buf = Buffer.alloc(44 + n * 2);
+  buf.write("RIFF", 0);
+  buf.writeUInt32LE(36 + n * 2, 4);
+  buf.write("WAVEfmt ", 8);
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(rate, 24);
+  buf.writeUInt32LE(rate * 2, 28);
+  buf.writeUInt16LE(2, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write("data", 36);
+  buf.writeUInt32LE(n * 2, 40);
+  return new Blob([new Uint8Array(buf)], { type: "audio/wav" });
+}
+
 /**
  * Jonli ovoz → matn (ega, 2026-12-16, video bilan: "gapirayotganda tepasida yozuv chiqib tursin — Claude'dagidek").
  * OpenAI Realtime, `gpt-live-transcribe` ($0.017 / daqiqa; 15 soniya ≈ $0.004): brauzer mikrofoni WebRTC bilan to'g'ridan-
@@ -24,7 +44,11 @@ function config() {
   };
 }
 
-/** Transkripsiya sessiyasi: 3 til ishorasi, kontekst, kalit so'zlar; kechikish — "low" (so'z tez chiqsin) */
+/**
+ * Transkripsiya sessiyasi: kontekst, kalit so'zlar; kechikish — "low" (so'z tez chiqsin). Til ishorasi YO'Q: 2026-12-17
+ * tekshiruvida gpt-live-transcribe "languages"da 'uz'ni rad etdi (400) — til o'zi aniqlanadi, kontekst o'zbekcha. Yakuniy
+ * matn baribir aniqroq gpt-transcribe'dan (yozib olingan ovoz) — jonli matn faqat gapirayotganda ko'rinib turish uchun.
+ */
 export function liveSession(locale: string, model = LIVE_DEFAULT_MODEL) {
   return {
     type: "transcription",
@@ -32,7 +56,6 @@ export function liveSession(locale: string, model = LIVE_DEFAULT_MODEL) {
       input: {
         transcription: {
           model,
-          languages: [...VOICE_LANGUAGES],
           prompt: voicePrompt(locale),
           keywords: voiceKeywords(),
           delay: "low",
@@ -96,6 +119,15 @@ export async function probeLive(sdp: string | null): Promise<Record<string, unkn
     const body = await secret.text();
     out.session = { status: secret.status, error: secret.ok ? null : body.slice(0, 400) };
   } else out.session = { error: secret instanceof Error ? secret.message : "network" };
+  // ovoz → matn (gpt-transcribe): 'uz' til ishorasi qabul qilinadimi
+  const form = new FormData();
+  form.set("file", silentWav(), "probe.wav");
+  form.set("model", process.env.OPENAI_TRANSCRIBE_MODEL?.trim() || "gpt-transcribe");
+  for (const l of VOICE_LANGUAGES) form.append("languages[]", l);
+  const batch = await fetch(`${cfg.base}/v1/audio/transcriptions`, { method: "POST", headers: { authorization: `Bearer ${cfg.key}` }, body: form, signal: AbortSignal.timeout(20_000) }).catch(
+    (e: unknown) => e,
+  );
+  out.batch = batch instanceof Response ? { status: batch.status, error: batch.ok ? null : (await batch.text()).slice(0, 300) } : { error: String(batch) };
   if (sdp) {
     const call = await createLiveCall(sdp, "uz", "probe");
     out.call = call.ok ? { ok: true, callId: !!call.callId, answerBytes: call.answer.length } : { ok: false, status: call.status, detail: call.detail };
