@@ -63,7 +63,9 @@
     "clear": "Clear",
     "prev": "Previous",
     "next": "Next",
-    "page": "Page {page}"
+    "page": "Page {page}",
+    "sort_best": "Best match",
+    "sort_price": "Cheaper first"
   },
   "detail": {
     "services": "Services",
@@ -298,215 +300,60 @@
     "step_names": "Service type|What you do|Your name|Area and phone|Photo and post",
     "none_found": "Nothing found — you can post with your own name."
   },
-  "svc": {
-    "ac": {
-      "install": "AC installation",
-      "clean": "Cleaning and service",
-      "freon": "Freon refill",
-      "repair": "Repair",
-      "dismantle": "Dismantling"
-    },
-    "plumber": {
-      "pipes": "Pipe laying",
-      "taps": "Taps and mixers",
-      "toilet": "Toilet and sink installation",
-      "sewer": "Drain cleaning",
-      "heater": "Water heater installation",
-      "leak": "Leak repair"
-    },
-    "electric": {
-      "wiring": "Wiring",
-      "sockets": "Sockets and switches",
-      "lights": "Chandelier and light installation",
-      "panel": "Electrical panel (breakers)",
-      "fault": "Fault finding"
-    },
-    "appliance": {
-      "washer": "Washing machines",
-      "fridge": "Fridges",
-      "stove": "Gas stoves and ovens",
-      "tv": "TVs",
-      "small": "Vacuum cleaners and small appliances"
-    },
-    "repair": {
-      "flat": "Flat renovation",
-      "tiles": "Tiling",
-      "drywall": "Drywall",
-      "plaster": "Plastering",
-      "floor": "Flooring (laminate, linoleum)",
-      "doors": "Door and window installation"
-    },
-    "painter": {
-      "walls": "Wall painting",
-      "ceiling": "Ceiling painting",
-      "facade": "Facade painting",
-      "wallpaper": "Wallpapering"
-    },
-    "builder": {
-      "brick": "Bricklaying",
-      "concrete": "Concrete work",
-      "roof": "Roofing",
-      "foundation": "Foundations",
-      "small": "Small construction jobs"
-    },
-    "welder": {
-      "gates": "Gates and grilles",
-      "frames": "Metal structures",
-      "canopy": "Canopies",
-      "welding": "Welding work"
-    },
-    "locksmith": {
-      "open": "Lock opening",
-      "replace": "Lock replacement",
-      "install": "Lock installation",
-      "keys": "Key cutting"
-    },
-    "moving": {
-      "flat": "Home moving",
-      "office": "Office moving",
-      "city": "City freight",
-      "intercity": "Intercity freight",
-      "loaders": "Loaders"
-    },
-    "furniture": {
-      "assembly": "Furniture assembly",
-      "disassembly": "Furniture disassembly",
-      "kitchen": "Kitchen installation",
-      "wardrobe": "Wardrobe assembly",
-      "repair": "Furniture repair"
-    },
-    "computer": {
-      "printer": "Printer repair",
-      "cartridge": "Cartridge refill",
-      "pc": "Computer repair",
-      "laptop": "Laptop repair",
-      "phone": "Phone repair",
-      "windows": "Windows setup",
-      "network": "Internet and Wi-Fi setup",
-      "cctv": "CCTV installation"
-    },
-    "cleaning": {
-      "flat": "Apartment cleaning",
-      "office": "Office cleaning",
-      "after_repair": "Post-renovation cleaning",
-      "carpet": "Carpet washing",
-      "sofa": "Upholstery cleaning",
-      "windows": "Window washing",
-      "disinfection": "Disinfection"
-    },
-    "catering": {
-      "plov": "Wedding plov",
-      "buffet": "Buffet and banquet",
-      "home_cook": "Home cook",
-      "cakes": "Cakes and sweets",
-      "lunch": "Office lunches",
-      "national": "Samsa and national dishes"
-    },
-    "events": {
-      "host": "Host (MC)",
-      "decor": "Venue decoration",
-      "music": "Singers and musicians",
-      "dj": "DJ and sound",
-      "karnay": "Karnay-surnay",
-      "kids": "Kids' parties",
-      "rent": "Furniture and tableware rental"
-    },
-    "photo": {
-      "wedding": "Wedding photo and video",
-      "session": "Photo session",
-      "product": "Product photography",
-      "edit": "Video editing",
-      "drone": "Drone filming",
-      "reels": "Reels and ad videos"
-    },
-    "beauty": {
-      "hair": "Haircut and coloring",
-      "barber": "Barber",
-      "makeup": "Makeup artist",
-      "nails": "Manicure and pedicure",
-      "brows": "Brows and lashes",
-      "massage": "Massage",
-      "bride": "Bridal styling"
-    },
-    "tutor": {
-      "english": "English",
-      "russian": "Russian",
-      "math": "Math",
-      "school": "School subjects",
-      "exams": "IELTS, SAT and test prep",
-      "coding": "Computer and coding lessons",
-      "music": "Music lessons",
-      "sport": "Sports coach"
-    },
-    "auto": {
-      "mechanic": "Car mechanic",
-      "electric": "Auto electrician",
-      "tires": "Tire service",
-      "diagnostics": "Car diagnostics",
-      "body": "Body work and paint",
-      "wash": "Mobile car wash",
-      "gas": "CNG/LPG equipment",
-      "tow": "Tow truck"
-    },
-    "transport": {
-      "taxi": "Taxi",
-      "driver": "Personal driver",
-      "airport": "Airport and station transfer",
-      "intercity": "Intercity rides",
-      "school": "School runs",
-      "wedding": "Wedding car"
-    },
-    "tailor": {
-      "sew": "Tailoring",
-      "alter": "Alterations",
-      "national": "National clothing",
-      "curtains": "Curtains",
-      "shoes": "Shoe repair"
-    },
-    "garden": {
-      "lawn": "Lawn mowing",
-      "trees": "Tree trimming",
-      "planting": "Planting",
-      "irrigation": "Irrigation systems",
-      "yard": "Yard cleanup",
-      "landscape": "Landscape design"
-    },
-    "care": {
-      "nanny": "Nanny",
-      "elderly": "Elderly care",
-      "nurse": "Home nurse",
-      "patient": "Patient care",
-      "housekeeper": "Housekeeper",
-      "pets": "Pet care"
-    },
-    "digital": {
-      "site": "Websites",
-      "logo": "Logo and design",
-      "smm": "SMM (Instagram, Telegram)",
-      "target": "Targeted ads",
-      "bot": "Telegram bot",
-      "apps": "Mobile apps",
-      "copy": "Copywriting"
-    },
-    "business": {
-      "accounting": "Accounting and tax reports",
-      "legal": "Legal advice",
-      "docs": "Paperwork",
-      "translate": "Translation",
-      "notary": "Notarized translation",
-      "realty": "Real estate agent",
-      "plan": "Business plan"
-    }
-  },
-  "groups": {
-    "build": "Repair and construction",
-    "tech": "Appliances and cars",
-    "home": "Home services",
-    "move": "Transport and moving",
-    "events": "Food, weddings and events",
-    "beauty": "Beauty and lessons",
-    "pro": "Business, IT and design",
-    "other": "Other"
-  },
-  "hero_post": "Post my service"
+  "hero_post": "Post my service",
+  "catalog": {
+    "hero_title": "What service do you need?",
+    "hero_sub": "Describe the problem in plain words or say it — we'll find the right provider",
+    "placeholder": "E.g.: I need my flat cleaned, my printer is broken...",
+    "examples_label": "For example",
+    "ex1": "My tap is leaking",
+    "ex2": "AC cleaning",
+    "ex3": "Wedding plov",
+    "ex4": "English tutor",
+    "groups_title": "Sections",
+    "group_count": "{count} listings",
+    "group_none": "No listings yet",
+    "popular_title": "Popular searches",
+    "latest_title": "New listings",
+    "provider_title": "Do you provide a service?",
+    "provider_desc": "List your service for free — customers will find you through search.",
+    "provider_cta": "List my service",
+    "group_back": "All sections",
+    "group_all": "See all",
+    "group_meta": "{group} — services",
+    "understood": "We understood:",
+    "understood_ai": "Understood with AI",
+    "change": "Change",
+    "when_now": "Now",
+    "when_today": "Today",
+    "when_tomorrow": "Tomorrow",
+    "when_week": "This week",
+    "urgent": "Urgent",
+    "requirements": "Your requirements: {list}",
+    "requirements_hint": "Check that the provider's listing mentions them.",
+    "clarify_hint": "Pick one so we can search more precisely",
+    "results_count": "{count} listings",
+    "none_title": "No listings for this service yet",
+    "none_desc": "Try another region or section. If you are a provider, be the first to list.",
+    "none_all_regions": "Search all regions",
+    "none_groups": "Browse sections",
+    "unknown_title": "We couldn't tell exactly what you need",
+    "unknown_desc": "Pick a section or try other words: for example, \"plumber\" or \"printer repair\".",
+    "district": "District",
+    "all_districts": "All districts",
+    "price": "Price (max)",
+    "price_any": "Any",
+    "price_upto": "up to {amount} UZS",
+    "rating": "Rating",
+    "rating_any": "Any",
+    "rating_4": "4 and above",
+    "license_badge": "Qualification not verified",
+    "license_note": "Medical service: the specialist's qualification and documents are not verified by the platform. Ask for a diploma or licence before the service. In an emergency call 103.",
+    "freq_daily": "Daily",
+    "freq_weekly": "Weekly",
+    "freq_monthly": "Monthly",
+    "freq_few_per_year": "A few times a year",
+    "freq_once": "One-off",
+    "freq_on_demand": "On demand"
+  }
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { BadgeCheck, Clock, Eye, MapPin, Star } from "lucide-react";
+import { BadgeCheck, Clock, Eye, MapPin, ShieldAlert, Star } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { getRegions, getDistricts } from "@/lib/reference";
 import { initials, formatRelative } from "@/lib/format/core";
@@ -10,6 +10,8 @@ import { vacancyPhotoUrl } from "@/features/post/photo";
 import { MastersShell } from "@/features/masters/components/masters-shell";
 import { ListingPhoto } from "@/features/listing-image/components/listing-photo";
 import { CategoryIcon } from "@/features/masters/components/category-icon";
+import { getServiceCatalog } from "@/features/masters/service-search";
+import { needsLicense } from "@/features/masters/catalog";
 import {
   MasterCard,
   hm,
@@ -73,6 +75,7 @@ export default async function MasterDetailPage({ params }: { params: Params }) {
     regions,
     districts,
     reviews,
+    catalog,
   ] = await Promise.all([
     getT(),
     getSession(),
@@ -80,6 +83,7 @@ export default async function MasterDetailPage({ params }: { params: Params }) {
     getRegions(),
     getDistricts(),
     getMasterReviews(m.id),
+    getServiceCatalog(),
   ]);
   const category = categories.find((c) => c.id === m.category_id) ?? null;
   const region = m.region_id
@@ -89,6 +93,8 @@ export default async function MasterDetailPage({ params }: { params: Params }) {
     ? (districts.find((d) => d.id === m.district_id) ?? null)
     : null;
   const own = !!session && session.userId === m.owner_profile_id;
+  // tibbiy / litsenziyali xizmat — «Malakasi tekshirilmagan» (ega, 2026-12-17: "Darhol, ogohlantirish bilan")
+  const licensed = needsLicense(category, m.services, catalog.services);
   const others = category
     ? await searchMasters({ category: category.slug, limit: 5 })
     : null;
@@ -187,6 +193,15 @@ export default async function MasterDetailPage({ params }: { params: Params }) {
               </p>
             </div>
           </header>
+
+          {licensed ? (
+            <p className="flex gap-2 rounded-2xl bg-warning-soft p-3 text-sm text-foreground" data-license-note>
+              <ShieldAlert className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
+              <span>
+                <strong className="font-bold">{t("masters.catalog.license_badge")}.</strong> {t("masters.catalog.license_note")}
+              </span>
+            </p>
+          ) : null}
 
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[

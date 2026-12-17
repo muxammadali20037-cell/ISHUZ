@@ -6,6 +6,7 @@ import { getPostViewer } from "@/features/post/queries";
 import { MastersShell } from "@/features/masters/components/masters-shell";
 import { MasterWizard } from "@/features/masters/components/master-wizard";
 import { getMasterCategories } from "@/features/masters/queries";
+import { getServiceCatalog } from "@/features/masters/service-search";
 import { listingImageEnabled } from "@/features/listing-image/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +27,7 @@ export default async function MasterNewListingPage({
   searchParams: Promise<{ k?: string }>;
 }) {
   const session = await requireSession("/ustalar/elon");
-  const [{ t }, categories, regions, districts, viewer, sp] = await Promise.all(
+  const [{ t }, categories, regions, districts, viewer, sp, catalog] = await Promise.all(
     [
       getT(),
       getMasterCategories(),
@@ -34,6 +35,7 @@ export default async function MasterNewListingPage({
       getDistricts(),
       getPostViewer(session),
       searchParams,
+      getServiceCatalog(),
     ],
   );
   return (
@@ -43,6 +45,8 @@ export default async function MasterNewListingPage({
           <MasterWizard
             userId={session.userId}
             categories={categories}
+            groups={catalog.groups}
+            catalog={catalog.services.map((s) => ({ ...s, synonyms: [] }))}
             regions={regions}
             districts={districts}
             defaults={{

@@ -77,14 +77,27 @@ describe("so'rov va sharh", () => {
 describe("qidiruv parametrlari", () => {
   it("noto'g'ri qiymatlar standartga qaytadi; uzun so'rov kesiladi", () => {
     const p = parseMasterSearch({ q: `  santexnik   ${"x".repeat(200)}`, k: "Bad Slug!", region: "../etc", exp: "7", sort: "drop table", page: "-5" });
-    expect(p).toMatchObject({ category: "", region: "", exp: 0, sort: "new", page: 1 });
+    expect(p).toMatchObject({ category: "", service: "", region: "", district: "", price: 0, rating: 0, exp: 0, sort: "best", exact: false, page: 1 });
     expect(p.q.length).toBe(80);
     expect(parseMasterSearch({ k: ["ac", "plumber"], exp: "3", sort: "rating", page: "999" })).toMatchObject({ category: "ac", exp: 3, sort: "rating", page: 200 });
   });
 
+  it("xizmat, tuman, narx, reyting, aniq: faqat to'g'ri qiymatlar", () => {
+    const d = "3f0a3c1e-1111-4111-8111-111111111111";
+    expect(parseMasterSearch({ x: "plumber.taps", region: "tashkent_city", d, narx: "300000", reyting: "4", aniq: "1", sort: "price" })).toMatchObject({
+      service: "plumber.taps", district: d, price: 300000, rating: 4, exact: true, sort: "price",
+    });
+    // tuman hududsiz ma'nosiz; narx — faqat belgilangan qadamlar; xizmat kaliti — tur.xizmat
+    expect(parseMasterSearch({ x: "plumber", d, narx: "123", reyting: "5" })).toMatchObject({ service: "", district: "", price: 0, rating: 0 });
+    expect(masterSearchHref({ service: "plumber.taps", region: "tashkent_city", district: d, price: 300000, rating: 4, exact: true })).toBe(
+      `/ustalar/qidiruv?x=plumber.taps&region=tashkent_city&d=${d}&narx=300000&reyting=4&aniq=1`,
+    );
+  });
+
   it("havola: faqat standartdan farq qiladigan parametrlar", () => {
     expect(masterSearchHref({})).toBe("/ustalar/qidiruv");
-    expect(masterSearchHref({ category: "ac", sort: "new", page: 1 })).toBe("/ustalar/qidiruv?k=ac");
+    expect(masterSearchHref({ category: "ac", sort: "best", page: 1 })).toBe("/ustalar/qidiruv?k=ac");
+    expect(masterSearchHref({ category: "ac", sort: "new" })).toBe("/ustalar/qidiruv?k=ac&sort=new");
     expect(masterSearchHref({ q: "kran ta'miri", category: "plumber", region: "tashkent_city", exp: 5, sort: "experience", page: 2 })).toBe(
       "/ustalar/qidiruv?q=kran+ta%27miri&k=plumber&region=tashkent_city&exp=5&sort=experience&page=2",
     );

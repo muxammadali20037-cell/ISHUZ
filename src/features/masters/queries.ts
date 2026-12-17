@@ -7,6 +7,8 @@ import { createPublicClient, REFERENCE_CACHE } from "@/lib/supabase/public";
 import { getRegions } from "@/lib/reference";
 import type { MasterSearchParams } from "./schema";
 import { understandMasterQuery } from "./understand";
+import { serviceTerms, type CatalogService } from "./catalog";
+import { getServiceCatalog, type ServiceResolution } from "./service-search";
 import { normalizeMasterSlug } from "./slug";
 import {
   MASTER_PAGE_SIZE,
@@ -78,76 +80,120 @@ export async function getMasterCategoryCounts(): Promise<Record<
   }
 }
 
+/** Ko'p qidirilgan xizmatlar (0111: oxirgi 30 kun, kamida 3 marta) — 10 daqiqa kesh; bo'lmasa — bo'sh (bo'lim yashiriladi) */
+const loadPopular = unstable_cache(
+  async (): Promise<string[]> => {
+    const { data, error } = await createPublicClient().rpc("master_popular_services", { p_days: 30, p_limit: 8 });
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((r) => r.service_id);
+  },
+  ["masters-popular-services-v1"],
+  { revalidate: 600, tags: [MASTERS_TAG] },
+);
+export async function getPopularServiceIds(): Promise<string[]> {
+  try {
+    return COUNTS_CACHED ? await loadPopular() : (await createPublicClient().rpc("master_popular_services", { p_days: 30, p_limit: 8 })).data?.map((r) => r.service_id) ?? [];
+  } catch (e) {
+    console.error("[masters] popular", e instanceof Error ? e.message : e);
+    return [];
+  }
+}
+
 export interface MasterSearchResult {
   items: MasterPublic[];
   total: number;
   /** so'rovdan tanib olingan kategoriya ("santexnik kerak" → plumber), kategoriya alohida tanlanmagan bo'lsa */
   understood?: string | null;
+  /** qidirilgan aniq xizmat (URL'da tanlangan yoki so'rovdan tanilgan) */
+  service?: CatalogService | null;
+  /** qo'llangan tuman (so'rovdan tanilgan bo'lsa ham) */
+  districtId?: string | null;
+  regionSlug?: string | null;
 }
 
 /**
- * Ommaviy qidiruv (telefonsiz). Xato — null (sahifa halol "vaqtincha ochilmadi" deydi).
- * Yozilgan so'z (ega, 2026-11-23: "ustalar bo'limida qidirsam bo'lmadi"): avval kategoriya tanib olinadi ("konditsioner ustasi
- * kerak", "сантехник", "santexnk") — natija o'sha kategoriyadan; qolgan ma'noli so'zlar sarlavha/tavsifda qidiriladi, ular bilan
- * hech narsa chiqmasa — kategoriyaning o'zi. Kategoriya tanilmasa — so'zlar bo'yicha (butun gap, keyin har so'z alohida).
+ * Ommaviy qidiruv (telefonsiz, reyting bilan — 0111 master_search). Xato — null (sahifa halol "vaqtincha ochilmadi" deydi).
+ * URL'da tanlangan tur/xizmat/hudud — ustun; aks holda so'rovdan tanilgani (resolution: lug'at yoki AI). Aniq xizmat bo'lsa —
+ * uning nomlari va sinonimlari bo'yicha mos e'lonlar yuqorida. Hech narsa tanilmasa — so'zlar bo'yicha (butun gap, keyin har so'z).
  */
 export async function searchMasters(
   p: Partial<MasterSearchParams> & { limit?: number },
+  opts: { resolution?: ServiceResolution | null } = {},
 ): Promise<MasterSearchResult | null> {
-  const [categories, regions] = await Promise.all([
+  const [categories, regions, catalog] = await Promise.all([
     getMasterCategories(),
     getRegions(),
+    getServiceCatalog(),
   ]);
-  const region = p.region
-    ? (regions.find((r) => r.slug === p.region) ?? null)
-    : null;
-  if ((p.category && !categories.some((c) => c.slug === p.category)) || (p.region && !region))
-    return { items: [], total: 0 };
-  const text = p.q?.trim() ?? "";
-  const understood = text && !p.category ? understandMasterQuery(text, categories.map((c) => c.slug)) : null;
-  const slug = p.category || understood?.category || null;
-  const category = slug ? (categories.find((c) => c.slug === slug) ?? null) : null;
+  const empty: MasterSearchResult = { items: [], total: 0 };
+  const r = opts.resolution ?? null;
+  let category = p.category ? (categories.find((c) => c.slug === p.category) ?? null) : null;
+  if (p.category && !category) return empty;
+  let service: CatalogService | null = null;
+  if (p.service) {
+    const [cs, ss] = p.service.split(".");
+    const c = categories.find((x) => x.slug === cs) ?? null;
+    service = c ? (catalog.services.find((s) => s.category_id === c.id && s.slug === ss) ?? null) : null;
+    if (!c || !service || (category && category.id !== c.id)) return empty;
+    category = c;
+  }
+  // URL'da tanlanmagan — so'rovdan tanilgani
+  const understood = !category && r?.category ? (categories.find((c) => c.slug === r.category) ?? null) : null;
+  if (understood) {
+    category = understood;
+    service = r?.service && r.service.category_id === understood.id ? r.service : null;
+  }
+  const regionSlug = p.region || r?.regionSlug || "";
+  const region = regionSlug ? (regions.find((x) => x.slug === regionSlug) ?? null) : null;
+  if (p.region && !region) return empty;
+  // tuman: URL'dagisi (hudud bilan), yoki hudud ham so'rovdan tanilgan bo'lsa — so'rovdagisi
+  const districtId = p.region ? p.district || null : region ? (r?.districtId ?? null) : null;
+  const sort = p.sort && p.sort !== "best" ? p.sort : r?.cheap ? "price" : "best";
   const limit = p.limit ?? MASTER_PAGE_SIZE;
+  const text = p.q?.trim() ?? "";
+  const rest = text && category && !service ? understandMasterQuery(text, [category.slug]).rest : [];
+  const terms = service ? serviceTerms(service) : rest.length ? rest : null;
   const run = async (query: string | null): Promise<MasterSearchResult | null> => {
-    const { data, error } = await createPublicClient().rpc(
-      "master_listings_public",
-      {
-        p_category: category?.id ?? undefined,
-        p_region: region?.id ?? undefined,
-        p_query: query || undefined,
-        p_min_experience: p.exp || undefined,
-        p_sort: p.sort ?? "new",
-        p_limit: limit,
-        p_offset: ((p.page ?? 1) - 1) * limit,
-      },
-    );
+    const { data, error } = await createPublicClient().rpc("master_search", {
+      p_category: category?.id ?? undefined,
+      p_terms: terms ?? undefined,
+      p_region: region?.id ?? undefined,
+      p_district: districtId ?? undefined,
+      p_query: query || undefined,
+      p_min_experience: p.exp || undefined,
+      p_price_max: p.price || undefined,
+      p_min_rating: p.rating || undefined,
+      p_sort: sort,
+      p_limit: limit,
+      p_offset: ((p.page ?? 1) - 1) * limit,
+    });
     if (error) {
       console.error("[masters] search", error.code, error.message);
       return null;
     }
     const items = data ?? [];
-    return { items, total: Number(items[0]?.total_count ?? 0), understood: understood?.category ?? null };
+    return {
+      items,
+      total: Number(items[0]?.total_count ?? 0),
+      understood: understood?.slug ?? null,
+      service,
+      districtId,
+      regionSlug: region?.slug ?? null,
+    };
   };
-  // kategoriya alohida tanlangan — avvalgidek (yozilgani — sarlavha/tavsifda)
-  if (!understood) return run(text || null);
-  const words = understood.rest;
-  if (understood.category) {
-    if (!words.length) return run(null);
-    const narrow = await run(words.join(" "));
-    return narrow && narrow.total === 0 ? run(null) : narrow;
-  }
-  // kategoriya tanilmadi: avval butun gap, keyin har so'z (uzunidan boshlab) — birinchi natija bergani
+  // tur/xizmat bor (tanlangan yoki tanilgan) — yozilgan gap filtr emas, faqat tartib uchun
+  if (category || !text) return run(null);
+  // hech narsa tanilmadi: avval butun gap, keyin har so'z (uzunidan boshlab) — birinchi natija bergani
   const first = await run(text);
   if (!first || first.total > 0) return first;
-  for (const w of [...words].sort((a, b) => b.length - a.length).slice(0, 4)) {
-    const r = await run(w);
-    if (!r || r.total > 0) return r;
+  const words = understandMasterQuery(text).rest;
+  for (const w of [...words].sort((a, b) => b.length - a.length).slice(0, 3)) {
+    const res = await run(w);
+    if (!res || res.total > 0) return res;
   }
   return first;
 }
 
-/** Bitta e'lon (faqat faol); topilmasa null */
-/** Eski usta e'loni manzili → hozirgi (0101: kirill → lotin, sarlavha tahrirlanganda ham); faol bo'lmasa — null */
 export const getMasterSlugRedirect = cache(async (rawSlug: string): Promise<string | null> => {
   const slug = normalizeMasterSlug(rawSlug);
   if (!slug) return null;

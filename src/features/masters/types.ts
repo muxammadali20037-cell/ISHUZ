@@ -8,9 +8,9 @@ export type MasterCategory = Tables<"master_categories">;
 export type MasterListingStatus = Enums<"master_listing_status">;
 export type MasterRequestStatus = Enums<"master_request_status">;
 
-/** Ro'yxat qatori (telefonsiz) */
+/** Ro'yxat qatori (telefonsiz; 0111 master_search — reyting balli va tibbiy belgisi bilan) */
 export type MasterPublic =
-  Database["public"]["Functions"]["master_listings_public"]["Returns"][number];
+  Database["public"]["Functions"]["master_search"]["Returns"][number];
 /** E'lon sahifasi (telefon — faqat phone_public bo'lsa) */
 export type MasterDetail =
   Database["public"]["Functions"]["master_listing_public"]["Returns"][number];

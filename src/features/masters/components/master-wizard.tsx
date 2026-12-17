@@ -13,10 +13,9 @@ import { Select } from "@/components/ui/select";
 import type { District, Region } from "@/lib/reference";
 import { PhoneInput } from "@/features/post/components/inputs";
 import { publishMasterQuick } from "../actions";
-import { masterServiceKeys } from "../services";
 import { understandMasterQuery } from "../understand";
 import { suggestServices, type Suggestion } from "../suggest";
-import { groupCategories } from "../groups";
+import { groupByCatalog, type CatalogGroup, type CatalogService } from "../catalog";
 import { MASTER_SERVICES_MAX, type MasterCategory } from "../types";
 import { CategoryIcon } from "./category-icon";
 import { PhotosUpload } from "./photos-upload";
@@ -40,6 +39,8 @@ type Errors = Partial<Record<"category" | "services" | "firstName" | "region" | 
 export function MasterWizard({
   userId,
   categories,
+  groups,
+  catalog: serviceCatalog,
   regions,
   districts,
   defaults,
@@ -47,6 +48,9 @@ export function MasterWizard({
 }: {
   userId: string;
   categories: MasterCategory[];
+  /** 0111: bo'limlar va aniq xizmatlar (bazadan — admin o'zgartiradi) */
+  groups: CatalogGroup[];
+  catalog: CatalogService[];
   regions: Region[];
   districts: District[];
   defaults: {
@@ -79,7 +83,10 @@ export function MasterWizard({
   const [typed, setTyped] = useState("");
 
   const category = categories.find((c) => c.id === categoryId) ?? null;
-  const servicesOf = (slug: string) => masterServiceKeys(slug).map((k) => t(`masters.svc.${slug}.${k}`));
+  const servicesOf = (slug: string) => {
+    const c = categories.find((x) => x.slug === slug);
+    return c ? serviceCatalog.filter((s) => s.category_id === c.id).map((s) => name(s)) : [];
+  };
   const catalog = category ? servicesOf(category.slug) : [];
   // ro'yxatda yo'q, o'zi yozgan xizmatlar ham tanlanganlar qatorida ko'rinadi
   const shown = [...catalog, ...services.filter((s) => !catalog.includes(s))];
@@ -333,9 +340,9 @@ export function MasterWizard({
         ) : (
           <section className="space-y-4" aria-label={titles[1]} data-master-wizard-categories>
             <p className="text-sm font-semibold text-muted-foreground">{t("masters.wizard.browse_title")}</p>
-            {groupCategories(categories).map((g) => (
-              <div key={g.key} className="space-y-2" data-master-group={g.key}>
-                <h2 className="px-1 text-base font-extrabold">{t(`masters.groups.${g.key}`)}</h2>
+            {groupByCatalog(groups, categories).map((g) => (
+              <div key={g.group.id} className="space-y-2" data-master-group={g.group.slug}>
+                <h2 className="px-1 text-base font-extrabold">{name(g.group)}</h2>
                 <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
                   {g.items.map((c) => (
                     <li key={c.id}>

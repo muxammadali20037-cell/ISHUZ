@@ -5,6 +5,7 @@ import {
   MapPin,
   MessageSquare,
   Phone,
+  ShieldAlert,
   Star,
 } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
@@ -120,6 +121,12 @@ export async function MasterCard({
             <span className="font-semibold text-muted-foreground">
               ({m.rating_count})
             </span>
+          </span>
+        ) : null}
+        {/* tibbiy / litsenziyali xizmat (ega, 2026-12-17: "Darhol, ogohlantirish bilan") */}
+        {m.licensed ? (
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-bold text-foreground" data-license-badge>
+            <ShieldAlert className="size-3.5 text-warning" aria-hidden /> {t("masters.catalog.license_badge")}
           </span>
         ) : null}
         {m.experience_years > 0 ? (

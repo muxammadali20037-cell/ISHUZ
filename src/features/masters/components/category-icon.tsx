@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import {
   Armchair,
+  Baby,
   BookOpen,
   BrickWall,
   Briefcase,
@@ -9,19 +10,28 @@ import {
   CarTaxiFront,
   ChefHat,
   Code,
+  Cpu,
   Droplets,
   Flame,
+  GraduationCap,
   Hammer,
   HeartHandshake,
+  HeartPulse,
+  House,
   KeyRound,
   LayoutGrid,
   Monitor,
+  Package,
   PaintRoller,
   PartyPopper,
+  PawPrint,
   Scissors,
+  Shield,
   Shirt,
   Snowflake,
   Sparkles,
+  Stethoscope,
+  Tag,
   Trees,
   Truck,
   WashingMachine,
@@ -62,7 +72,21 @@ const ICONS: Record<string, LucideIcon> = {
   camera: Camera,
   code: Code,
   briefcase: Briefcase,
+  // 0111 — bo'limlar va yangi turlar
+  house: House,
+  cpu: Cpu,
+  "heart-pulse": HeartPulse,
+  baby: Baby,
+  "graduation-cap": GraduationCap,
+  package: Package,
+  paw: PawPrint,
+  tag: Tag,
+  shield: Shield,
+  stethoscope: Stethoscope,
 };
+
+/** admin: tanlash mumkin bo'lgan belgilar */
+export const MASTER_ICON_KEYS = Object.keys(ICONS);
 
 export function CategoryIcon({
   icon,

@@ -87,6 +87,9 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/categories", key: "categories", icon: "categories", perm: "categories.manage" },
       { href: "/admin/professions", key: "professions", icon: "professions", perm: "categories.manage" },
+      // 0111 — xizmatlar katalogi va qidiruv statistikasi (AI xatosini tuzatish)
+      { href: "/admin/xizmatlar", key: "services_catalog", icon: "masters", perm: "categories.manage", exact: true },
+      { href: "/admin/xizmatlar/qidiruv", key: "services_search", icon: "search", perm: "categories.manage" },
       { href: "/admin/skills", key: "skills", icon: "skills", perm: "skills.manage" },
       { href: "/admin/regions", key: "regions", icon: "regions", perm: "regions.manage" },
       { href: "/admin/search", key: "search", icon: "search", perm: "analytics.view" },
