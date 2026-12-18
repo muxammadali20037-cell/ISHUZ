@@ -66,14 +66,14 @@ test("ru, 360 px: chat sarlavhasi to'liq ko'rinadi (kesilmaydi); <html lang> —
   await page.goto("/");
   // 2026-11-21: bosh sahifa — chat (rejim almashtirgichi yo'q)
   const h1 = page.getByRole("heading", { level: 1 });
-  await expect(h1).toHaveText("Нужна работа или работник?");
+  await expect(h1).toHaveText("Что вам нужно?");
   expect(await fits(h1), "sarlavha").toBe(true);
   // bosh ekran (2026-11-23): qidiruv qatori va tugmalar ham ruscha
   await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", /^Например: /);
-  // 2026-12-15: ikki yo'nalish kartasi va ularning e'lon berish tugmalari — ruscha
+  // 2026-12-18: uchta plitka va bitta «E'lon berish» — ruscha
   await expect(page.locator("[data-guided-start='jobs']")).toContainText("Ищу работу");
-  await expect(page.locator("[data-guided-start='workers']")).toContainText("Мне нужен работник");
-  await expect(page.locator("[data-role-post]")).toHaveText(["Разместить", "Разместить вакансию"]);
+  await expect(page.locator("[data-guided-start='workers']")).toContainText("Нужен работник");
+  await expect(page.locator("main [data-home-post]")).toHaveText("Разместить объявление");
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   // suhbat maydoni — "Qidiruv" (/chat) da (2026-11-23: "/" — Bosh sahifa)
   await page.goto("/chat");

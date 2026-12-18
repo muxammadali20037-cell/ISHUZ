@@ -432,5 +432,15 @@
     "card_label": "In the list it looks like this:",
     "card_label_later": "Once published, it will look like this in the list:",
     "open_preview": "Open the full job as a job seeker"
+  },
+  "share": {
+    "button": "Share",
+    "title": "Share this job",
+    "desc": "Send the link to Telegram groups and friends — more people will see it.",
+    "telegram": "Send via Telegram",
+    "other": "Another app",
+    "copy": "Copy link",
+    "text": "Job: {title}",
+    "text_company": "Job: {title} — {company}"
   }
 }

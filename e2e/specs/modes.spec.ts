@@ -14,7 +14,7 @@ test("mehmon (rejim tanlanmagan): bosh sahifa — chat; rejim almashtirgich yo'q
   await asGuest(context);
   await page.goto("/");
   // 2026-11-21 (ega): bosh sahifa — chat; ikki yo'l kartalari va rejim almashtirgichi yo'q — AI maqsadni o'zi aniqlaydi
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ish yoki ishchi kerakmi?");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga nima kerak?");
   await expect(page.getByRole("radiogroup", { name: "Rejim" })).toHaveCount(0);
   // ko'rish rejim tanlovini o'zi yozmaydi
   expect((await context.cookies()).find((c) => c.name === "ib_mode")).toBeUndefined();
@@ -59,7 +59,7 @@ test("kirgan foydalanuvchi: almashtirgich yo'q (rol kirishda tanlangan); rol —
     // 2026-11-23: kirgan foydalanuvchining asosiy ekrani — Bosh sahifa ("/")
     await page.goto("/");
     // bosh ekran: AI qidiruv maydoni — ish izlovchi misoli bilan
-    await expect(page.getByRole("searchbox", { name: "AI yordamchiga yozing" })).toHaveAttribute("placeholder", /oshpaz ishi/);
+    await expect(page.getByRole("searchbox", { name: "AI yordamchisidan so'rang" })).toHaveAttribute("placeholder", /oshpaz ishi/);
     await expect(page.getByRole("radiogroup", { name: "Rejim" })).toHaveCount(0);
 
     await page.goto("/cabinet");
@@ -73,7 +73,7 @@ test("kirgan foydalanuvchi: almashtirgich yo'q (rol kirishda tanlangan); rol —
     await expect(splash).toHaveText("Siz ish beruvchi paneliga o'tdingiz");
     // 2026-11-23: Bosh sahifa ("/") endi ishchilar qidiruvi bilan ochiladi (ish beruvchi rejimi)
     await page.waitForURL((u) => new URL(u).pathname === "/");
-    await expect(page.getByRole("searchbox", { name: "AI yordamchiga yozing" })).toHaveAttribute("placeholder", /haydovchi kerak/);
+    await expect(page.getByRole("searchbox", { name: "AI yordamchisidan so'rang" })).toHaveAttribute("placeholder", /haydovchi kerak/);
     await expect(splash).toHaveCount(0, { timeout: 6_000 });
     // ish beruvchi paneli — o'z rangida (to'q ko'k, K1; avval binafsha)
     await expect(page.locator("html")).toHaveAttribute("data-panel", "employer");
@@ -129,9 +129,9 @@ test("chat: rejim tanlangan bo'lsa — rol qayta so'ralmaydi, shu rejim ichida q
   await asGuest(context);
   await asMode(context, "employer");
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ish yoki ishchi kerakmi?");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga nima kerak?");
   // bosh ekrandagi AI qidiruv maydoni — ishchilar misoli bilan
-  await expect(page.getByRole("searchbox", { name: "AI yordamchiga yozing" })).toHaveAttribute("placeholder", /haydovchi kerak/);
+  await expect(page.getByRole("searchbox", { name: "AI yordamchisidan so'rang" })).toHaveAttribute("placeholder", /haydovchi kerak/);
   await homeSearch(page, "oshpaz");
   const res = page.locator("[data-guided-ai]").last();
   await expect(res).toHaveAttribute("data-guided-ai", /^(results|none)$/, { timeout: 20_000 });

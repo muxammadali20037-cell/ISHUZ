@@ -61,6 +61,8 @@ export const CLIENT_EVENTS = [
   "alert_login",
   // bo'sh natijada (/search) kirgan foydalanuvchi «Xabar olish» — qidiruv saqlandi (to: saved) — 2026-12-18
   "search_alert",
+  // vakansiyani ulashish oynasida tanlangan yo'l (to: telegram | native | copy; where: list | manage | detail) — 2026-12-18
+  "vacancy_share",
   // vakansiya yordamchisida ko'rsatilgan savol (step, n, of) — qaysi savolda to'xtashini ko'rish uchun, 2026-12-12
   "vacancy_step",
   // haqiqiy telefonlardagi tezlik va brauzer xatolari (early-boot.ts, <head> skripti; 2026-12-15, ega: «qotmasin»)

@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUp, BriefcaseBusiness, Check, ChevronRight, Loader2, Plus, Sparkles, UsersRound, Wrench, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, Loader2, Plus, Search, Sparkles, UsersRound, Wrench, type LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import type { QuickMode, QuickOption } from "@/features/find/quick-types";
@@ -12,6 +12,7 @@ import { ChatIntro } from "./chat-intro";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
 import { DictationPanel, MicButton } from "@/features/voice/voice-button";
 import { useDictation } from "@/features/voice/use-dictation";
+import { Button } from "@/components/ui/button";
 
 const noopSubscribe = () => () => {};
 
@@ -31,13 +32,20 @@ export interface HomeActions {
   postFor?: (role: "jobs" | "workers") => void;
 }
 
+/** ovoz bilan aytilgani: maydonda matn bo'lsa — davomiga qo'shiladi (120 belgigacha) */
+function withSpoken(prev: string, spoken: string): string {
+  const a = prev.trim();
+  const b = spoken.trim();
+  return (a && b ? `${a} ${b}` : a || b).slice(0, 120);
+}
+
 /**
- * Bosh sahifa (ega, 2026-12-15, «Final UX redesign»): «Foydalanuvchi birinchi kirishidayoq qayerga bosishini bilsin».
- * Tartib: brend sarlavhasi (ilova yuqori paneli) → katta sarlavha → «Ish qidiryapman» (och ko'k karta) → «Menga ishchi kerak»
- * (to'q ko'k karta) → AI qidiruv maydoni → yangi mos e'lonlar → pastki menyu. Takror elementlar olib tashlandi: tezkor
- * bo'limlar, alohida sariq «E'lon berish» (endi — har kartaning ichida, o'sha yo'nalishda), hudud tanlash (AI matndan o'zi
- * tushunadi, kerak bo'lsa so'raydi). Qidiruv — bitta tizim: maydonga yozilgan gap «Qidiruv» (/chat) suhbatini ochadi.
- * Avvalgi ko'rinish: 2026-11-23 «C — qidiruv qatori» (sarlavha, qidiruv qatori, uchta tugma, tezkor bo'limlar).
+ * Bosh sahifa (ega, 2026-12-18: «Bosh ekrani shunaqa soddalashtir» — namunaviy rasm bilan). Tartib: «Sizga nima kerak?» →
+ * uchta ixcham plitka (Ish qidiryapman · Ishchi kerak · Xizmatlar; tanlangan rol — ko'k) → «AI yordamchisidan so'rang» kartasi
+ * (maydon + mikrofon, alohida qidirish tugmasi, ostida namunaviy so'rovlar) → bitta katta «E'lon berish» → yangi mos e'lonlar.
+ * Plitkalar avvalgidek bitta bosishda o'sha bo'lim ro'yxatini ochadi (2026-12-15: «bitta bosishda ochilsin»; boshqa rol bo'lsa —
+ * avval rol almashadi). «E'lon berish» — joriy rolda (ish beruvchi — vakansiya yordamchisi; ish izlovchi — o'zi haqida e'lon;
+ * rol tanlanmagan — ikkala variant). Avvalgi ko'rinish (2026-12-15): katta sarlavha va ikki katta karta, har birida e'lon berish.
  */
 export function HomeStart({
   act,
@@ -67,67 +75,66 @@ export function HomeStart({
 }) {
   const { t } = useT();
   const [q, setQ] = useState("");
-  /** ovoz bilan aytish (2026-12-16): so'zlar shu zahoti ko'rinadi; ↑ — o'zi qidiriladi / e'lon berishga yo'naltiriladi */
-  const dictation = useDictation({ onAutoStop: (v) => setQ(v.slice(0, 120)) });
+  /** ovoz bilan aytish (2026-12-16): so'zlar shu zahoti ko'rinadi; ↑ — o'zi qidiriladi */
+  const dictation = useDictation({ onAutoStop: (v) => setQ((prev) => withSpoken(prev, v)) });
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const jobs = mode === "jobs";
   const chosen = places.find((p) => p.value === initialPlace) ?? places[0];
   const hint = t(jobs ? "easy.guided.home.ai_placeholder_jobs" : "easy.guided.home.ai_placeholder_workers");
-  const seekSelected = role === "worker";
-  const hireSelected = role === "employer";
-  const postFor = act.postFor ?? (() => act.post());
+  const kind = jobs ? "jobs" : "workers";
+  // namunaviy so'rovlar (bosilsa — o'sha gap bilan qidiriladi); bozor statistikasi emas
+  const chips = [1, 2].map((n) => ({ label: t(`easy.guided.home.chip_${kind}_${n}`), q: t(`easy.guided.home.chip_${kind}_${n}_q`) }));
 
   return (
     <div className="flex flex-1 flex-col gap-5 py-5" data-guided-empty data-home-start={mode}>
-      <div className="space-y-2">
-        <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight [overflow-wrap:anywhere] sm:text-5xl">{t("easy.guided.home.title")}</h1>
-        <p className="text-base leading-snug text-muted-foreground sm:text-lg">{t("easy.guided.home.subtitle")}</p>
-      </div>
-
-      {/* ikki yo'nalish — butun karta bosiladi; ichida o'sha yo'nalishda e'lon berish (kompyuterda — yonma-yon) */}
-      <div className="grid gap-3 md:grid-cols-2" data-guided-starts data-guided-starts-role={role ?? undefined}>
-        <RoleCard
-          tone="seek"
-          icon={BriefcaseBusiness}
-          title={t("easy.guided.home.card_seek_title")}
-          sub={t("easy.guided.home.card_seek_sub")}
-          postLabel={t("easy.guided.home.card_seek_post")}
-          selected={seekSelected}
-          selectedLabel={t("easy.guided.home.card_selected")}
-          busy={act.starting === "jobs"}
-          disabled={act.pending}
-          onOpen={() => act.start("jobs")}
-          onPost={() => postFor("jobs")}
-          start="jobs"
-          // tanishuv: e'lon berish — joriy yo'nalishdagi kartada (mehmonda — shu, ish izlovchi kartasida)
-          tourPost={!hireSelected}
-        />
-        <RoleCard
-          tone="hire"
-          icon={UsersRound}
-          title={t("easy.guided.home.card_hire_title")}
-          sub={t("easy.guided.home.card_hire_sub")}
-          postLabel={t("easy.guided.home.card_hire_post")}
-          selected={hireSelected}
-          selectedLabel={t("easy.guided.home.card_selected")}
-          busy={act.starting === "workers"}
-          disabled={act.pending}
-          onOpen={() => act.start("workers")}
-          onPost={() => postFor("workers")}
-          start="workers"
-          tourPost={hireSelected}
-        />
-        {/* uchinchi yo'nalish — bir martalik xizmatlar (ega, 2026-12-16): ixchamroq, ikki karta ostida (kompyuterda — butun qator) */}
-        {MASTERS_ENABLED ? (
-          <ServiceCard
-            title={t("easy.guided.home.card_service_title")}
-            sub={t("easy.guided.home.card_service_sub")}
-            postLabel={t("easy.guided.home.card_service_post")}
-            postShort={t("easy.guided.home.card_service_post_short")}
+      <section aria-labelledby="home-need" className="space-y-2.5">
+        <h1 id="home-need" className="px-1 text-lg font-semibold text-muted-foreground">
+          {t("easy.guided.home.need_title")}
+        </h1>
+        <div
+          className={cn("grid gap-1 rounded-2xl border border-border/70 bg-card p-1 shadow-sm min-[360px]:gap-1.5 min-[360px]:p-1.5 sm:gap-2 sm:p-2", MASTERS_ENABLED ? "grid-cols-3" : "grid-cols-2")}
+          data-guided-starts
+          data-guided-starts-role={role ?? undefined}
+        >
+          <Tile
+            tone="seek"
+            icon={BriefcaseBusiness}
+            label={t("easy.guided.home.tile_seek")}
+            selected={role === "worker"}
+            selectedLabel={t("easy.guided.home.card_selected")}
+            busy={act.starting === "jobs"}
             disabled={act.pending}
+            onOpen={() => act.start("jobs")}
+            start="jobs"
           />
-        ) : null}
-      </div>
+          <Tile
+            tone="hire"
+            icon={UsersRound}
+            label={t("easy.guided.home.tile_hire")}
+            selected={role === "employer"}
+            selectedLabel={t("easy.guided.home.card_selected")}
+            busy={act.starting === "workers"}
+            disabled={act.pending}
+            onOpen={() => act.start("workers")}
+            start="workers"
+          />
+          {/* bir martalik xizmatlar (ustalar, ketring…) — alohida bo'lim; rol o'zgarmaydi */}
+          {MASTERS_ENABLED ? (
+            <Link
+              href="/ustalar"
+              prefetch={false}
+              aria-disabled={act.pending || undefined}
+              className={cn(TILE, "bg-secondary text-foreground hover:bg-border/60")}
+              data-role-card="service"
+              data-service-open
+              data-track="masters_entry"
+            >
+              <Wrench className="size-7 text-role-service-ink" strokeWidth={2} aria-hidden />
+              <span className={TILE_LABEL}>{t("easy.guided.home.tile_service")}</span>
+            </Link>
+          ) : null}
+        </div>
+      </section>
 
       {/* AI qidiruv: bitta maydon — gap «Qidiruv» suhbatida davom etadi (kasb, joy, maosh matndan tushuniladi) */}
       <form
@@ -139,7 +146,7 @@ export function HomeStart({
           e.preventDefault();
           if (chosen) act.find(q, chosen);
         }}
-        className="space-y-2"
+        className="space-y-3 rounded-2xl border border-border/70 bg-card p-4 shadow-sm"
         data-home-search
         data-hydrated={hydrated ? "" : undefined}
         data-tour="composer"
@@ -147,31 +154,29 @@ export function HomeStart({
         <input type="hidden" name="from" value="home" />
         {/* skriptlarsiz yuborilganda ham — shu qurilmada eslab qolingan hudud (yo'q bo'lsa — butun O'zbekiston) */}
         <input type="hidden" name="region" value={chosen?.value ?? "all"} />
-        <label htmlFor="home-q" className="flex items-center gap-1.5 px-1 text-sm font-bold text-foreground">
-          <Sparkles className="size-4 text-primary-ink" aria-hidden />
-          {t("easy.guided.home.ai_label")}
+        <label htmlFor="home-q" className="flex items-center gap-2 text-lg font-bold text-foreground">
+          <Sparkles className="size-5 shrink-0 text-primary-ink" aria-hidden />
+          {t("easy.guided.home.ai_title")}
         </label>
-        {/*
-          ko'rsatma tor telefonda kesilmaydi — ikkinchi qatorga o'tadi: ko'rinadigan matn maydon ostidagi qatlam (balandlik
-          shunga qarab), maydonning o'z placeholder'i shaffof — ekran o'qigich uchun
-        */}
         {dictation.phase !== "idle" ? (
           <DictationPanel
             dictation={dictation}
             attr="home"
-            onStop={(v) => setQ(v.slice(0, 120))}
+            onStop={(v) => setQ((prev) => withSpoken(prev, v))}
             onSend={(v) => {
-              setQ(v.slice(0, 120));
-              if (chosen) act.find(v, chosen);
+              const all = withSpoken(q, v);
+              setQ(all);
+              if (chosen) act.find(all, chosen);
             }}
           />
         ) : null}
-        <div
-          className={cn("relative flex items-stretch rounded-2xl border border-border bg-card shadow-sm transition-colors focus-within:border-primary", dictation.phase !== "idle" && "hidden")}
-          data-home-field
-        >
-          <div className="relative min-w-0 flex-1">
-            <span aria-hidden className={cn("pointer-events-none block min-h-14 py-4 pl-4 pr-2 text-base leading-6 text-muted-foreground", q && "invisible")} data-home-hint>
+        <div className={cn("flex items-stretch gap-2", dictation.phase !== "idle" && "hidden")}>
+          {/*
+            ko'rsatma tor telefonda kesilmaydi — ikkinchi qatorga o'tadi: ko'rinadigan matn maydon ostidagi qatlam (balandlik
+            shunga qarab), maydonning o'z placeholder'i shaffof — ekran o'qigich uchun
+          */}
+          <div className="relative min-w-0 flex-1 rounded-xl border border-border-strong bg-card transition-colors focus-within:border-primary" data-home-field>
+            <span aria-hidden className={cn("pointer-events-none block min-h-14 py-4 pl-4 pr-14 text-base leading-6 text-muted-foreground", q && "invisible")} data-home-hint>
               {hint}
             </span>
             <input
@@ -184,24 +189,52 @@ export function HomeStart({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={hint}
-              className="absolute inset-0 size-full rounded-l-2xl bg-transparent pl-4 pr-2 text-base text-foreground outline-none placeholder:text-transparent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 [&::-webkit-search-cancel-button]:hidden"
+              className="absolute inset-0 size-full rounded-xl bg-transparent pl-4 pr-14 text-base text-foreground outline-none placeholder:text-transparent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 [&::-webkit-search-cancel-button]:hidden"
               data-home-q
             />
+            <MicButton dictation={dictation} attr="home" disabled={act.pending} className="absolute right-1.5 top-1/2 -translate-y-1/2" />
           </div>
-          <div className="flex items-center gap-1 p-1.5">
-            {!q.trim() ? <MicButton dictation={dictation} attr="home" disabled={act.pending} /> : null}
+          <button
+            type="submit"
+            disabled={act.pending}
+            aria-label={t("easy.guided.home.search")}
+            className="press grid w-14 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+            data-home-submit
+          >
+            <Search className="size-6" strokeWidth={2.5} aria-hidden />
+          </button>
+        </div>
+        {/* bir qatorda (tor telefonda — yonga suriladi), maydon kartasining chetigacha */}
+        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4" data-home-chips>
+          {chips.map((c) => (
             <button
-              type="submit"
+              key={c.label}
+              type="button"
               disabled={act.pending}
-              aria-label={t("easy.guided.home.search")}
-              className="press grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
-              data-home-submit
+              onClick={() => chosen && act.find(c.q, chosen)}
+              className="press inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border border-border bg-secondary px-3.5 text-sm font-semibold text-foreground hover:bg-border/60 disabled:opacity-60"
+              data-home-chip
             >
-              <ArrowUp className="size-5" strokeWidth={2.5} aria-hidden />
+              {c.label}
             </button>
-          </div>
+          ))}
         </div>
       </form>
+
+      {/* bitta katta «E'lon berish» — joriy rolda (ish beruvchida — «Vakansiya joylash») */}
+      <Button
+        type="button"
+        size="xl"
+        fullWidth
+        className="h-14 text-lg shadow-sm"
+        onClick={() => act.post()}
+        disabled={act.pending}
+        data-guided-start="post"
+        data-home-post
+        data-tour="post"
+      >
+        <Plus className="size-6" strokeWidth={2.5} aria-hidden /> {t(role === "employer" ? "easy.guided.home.card_hire_post" : "easy.guided.home.post_button")}
+      </Button>
 
       {latest}
 
@@ -213,146 +246,53 @@ export function HomeStart({
   );
 }
 
+// 320 px telefonda ham «qidiryapman» bitta qatorda sig'adi (yozuv kichikroq, chekka torroq)
+const TILE = "press flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl px-0.5 py-3 text-center disabled:opacity-80 aria-disabled:pointer-events-none min-[360px]:px-1";
+const TILE_LABEL = "block text-xs font-bold leading-tight tracking-tight [overflow-wrap:anywhere] min-[380px]:text-sm min-[380px]:tracking-normal sm:text-base";
+
 /**
- * Yo'nalish kartasi (ega, 2026-12-15): «Ish qidiryapman» — och ko'k, «Menga ishchi kerak» — to'q ko'k; rang rejimga bog'liq
- * emas (globals.css: --role-seek / --role-hire). Butun yuqori qism — bitta tugma (bo'limga o'tish); pastda — shu yo'nalishda
- * e'lon berish. Tanlangan rol — «✓ Tanlangan» belgisi bilan.
+ * Yo'nalish plitkasi: bosilsa — o'sha bo'lim ro'yxati (boshqa rol bo'lsa, avval rol almashadi). Tanlangan rol — ko'k.
  */
-function RoleCard({
+function Tile({
   tone,
   icon: Icon,
-  title,
-  sub,
-  postLabel,
+  label,
   selected,
   selectedLabel,
   busy,
   disabled,
   onOpen,
-  onPost,
   start,
-  tourPost,
 }: {
   tone: "seek" | "hire";
   icon: LucideIcon;
-  title: string;
-  sub: string;
-  postLabel: string;
+  label: string;
   selected: boolean;
   selectedLabel: string;
   busy: boolean;
   disabled: boolean;
   onOpen: () => void;
-  onPost: () => void;
   start: "jobs" | "workers";
-  tourPost: boolean;
 }) {
-  const seek = tone === "seek";
   return (
-    <div
-      className={cn(
-        "relative flex flex-col overflow-hidden rounded-2xl shadow-sm",
-        seek ? "border border-role-seek-line bg-role-seek text-foreground" : "bg-role-hire text-role-hire-foreground",
-        selected && (seek ? "ring-2 ring-role-seek-ink/50" : "ring-2 ring-role-hire/40 ring-offset-2 ring-offset-background"),
-      )}
+    <button
+      type="button"
+      onClick={onOpen}
+      disabled={disabled}
+      className={cn(TILE, selected ? "bg-primary text-primary-foreground shadow-md" : "bg-secondary text-foreground hover:bg-border/60")}
       data-role-card={tone}
       data-selected={selected ? "" : undefined}
+      data-guided-start={start}
+      data-tour={start === "jobs" ? "start-jobs" : "start-workers"}
+      aria-busy={busy || undefined}
     >
-      <button
-        type="button"
-        onClick={onOpen}
-        disabled={disabled}
-        className="press flex min-h-22 w-full items-center gap-4 p-4 text-left disabled:opacity-80"
-        data-guided-start={start}
-        data-tour={start === "jobs" ? "start-jobs" : "start-workers"}
-        aria-busy={busy || undefined}
-      >
-        <span className={cn("grid size-14 shrink-0 place-items-center rounded-2xl", seek ? "bg-card text-role-seek-ink shadow-sm" : "bg-role-hire-foreground/12 text-role-hire-foreground")} aria-hidden>
-          {busy ? <Loader2 className="size-7 animate-spin" /> : <Icon className="size-7" strokeWidth={2} />}
+      {busy ? <Loader2 className="size-7 animate-spin" aria-hidden /> : <Icon className={cn("size-7", !selected && "text-primary-ink")} strokeWidth={2} aria-hidden />}
+      <span className={TILE_LABEL}>{label}</span>
+      {selected ? (
+        <span className="sr-only" data-role-selected>
+          {selectedLabel}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-xl font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">{title}</span>
-          <span className={cn("mt-1 block text-base leading-snug [overflow-wrap:anywhere]", seek ? "text-muted-foreground" : "text-role-hire-muted")}>{sub}</span>
-        </span>
-        <ChevronRight className={cn("size-6 shrink-0", seek ? "text-role-seek-ink" : "text-role-hire-foreground")} aria-hidden />
-      </button>
-      <div className={cn("flex items-center justify-between gap-2 border-t px-4 py-2", seek ? "border-role-seek-line/70" : "border-role-hire-foreground/15")}>
-        <button
-          type="button"
-          onClick={onPost}
-          disabled={disabled}
-          className={cn(
-            "press inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-base font-bold disabled:opacity-60",
-            seek ? "bg-card text-role-seek-ink hover:bg-card/80" : "bg-role-hire-foreground/12 text-role-hire-foreground hover:bg-role-hire-foreground/20",
-          )}
-          // [data-guided-start="post"] — joriy roldagi e'lon berish (avvalgi sariq tugma o'rnida); ikkinchisi — post-<yo'nalish>
-          data-guided-start={tourPost ? "post" : `post-${start}`}
-          data-role-post={tone}
-          {...(tourPost ? { "data-tour": "post" } : {})}
-        >
-          <Plus className="size-5" strokeWidth={2.5} aria-hidden /> {postLabel}
-        </button>
-        {/* tanlangan yo'nalish — pastki qatorda (sarlavhani surmaydi) */}
-        {selected ? (
-          <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold", seek ? "bg-card text-role-seek-ink" : "bg-role-hire-foreground/15 text-role-hire-foreground")} data-role-selected>
-            <Check className="size-4" strokeWidth={3} aria-hidden /> {selectedLabel}
-          </span>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-/**
- * «Xizmat ko'rsataman» (ega, 2026-12-16: "ustalar… ketring xizmatlari… o'zini bir martalik xizmatini taklif qiladiganlar
- * ko'p; ish beruvchilar, ishchi izlovchilar yoniga, pastiga sal kichkinaytirib, chiroyliroq"): ikki asosiy kartadan ixcham —
- * bitta qator (telefonda AI qidiruv maydoni birinchi ekranda qolsin), turkuaz (xizmatlar bo'limi rangi). Chap qism — xizmatlar
- * ro'yxati (mijoz usta/xizmat qidiradi), o'ngda — o'z xizmatini joylash. Rol o'zgarmaydi: xizmatlar ikkala rolga ham tegishli.
- */
-function ServiceCard({
-  title,
-  sub,
-  postLabel,
-  postShort,
-  disabled,
-}: {
-  title: string;
-  sub: string;
-  postLabel: string;
-  postShort: string;
-  disabled: boolean;
-}) {
-  return (
-    <div className="flex items-center gap-2 rounded-2xl border border-role-service-line bg-role-service p-2.5 shadow-sm md:col-span-2 md:p-3" data-role-card="service">
-      <Link
-        href="/ustalar"
-        prefetch={false}
-        aria-disabled={disabled || undefined}
-        className="press flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl pr-1"
-        data-track="masters_entry"
-        data-service-open
-      >
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-role-service-ink shadow-sm" aria-hidden>
-          <Wrench className="size-5" strokeWidth={2.2} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-base font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">{title}</span>
-          <span className="mt-0.5 line-clamp-2 text-sm leading-snug text-muted-foreground">{sub}</span>
-        </span>
-        <ChevronRight className="hidden size-5 shrink-0 text-role-service-ink md:block" aria-hidden />
-      </Link>
-      <Link
-        href="/ustalar/elon"
-        prefetch={false}
-        aria-disabled={disabled || undefined}
-        className="press inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-xl bg-role-service-ink px-3 text-base font-bold text-primary-foreground hover:opacity-90"
-        data-track="post_start"
-        data-track-to="services"
-        data-service-post
-      >
-        <Plus className="size-5" strokeWidth={2.5} aria-hidden /> <span className="md:hidden">{postShort}</span>
-        <span className="hidden md:inline">{postLabel}</span>
-      </Link>
-    </div>
+      ) : null}
+    </button>
   );
 }

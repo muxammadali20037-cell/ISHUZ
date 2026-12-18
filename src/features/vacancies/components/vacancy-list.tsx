@@ -16,6 +16,7 @@ import type { VacancyListItem } from "../types";
 import { seekerPreviewHref } from "../preview-href";
 import { VacancyStatusBadge } from "./status-badge";
 import { useVacancyActions } from "./use-vacancy-actions";
+import { ShareVacancyButton } from "./share-vacancy";
 
 type Confirm = { kind: "delete" | "close" | "pause"; item: VacancyListItem } | null;
 
@@ -241,11 +242,15 @@ function VacancyRow({
         </p>
       ) : null}
 
-      {showPublish ? (
-        <div className="mt-3">
-          <Button size="sm" variant="soft" onClick={onPublish} disabled={busy}>
-            <Play className="size-4" /> {t(`vacancies.actions.${publishLabelKey(v.status)}`)}
-          </Button>
+      {/* faol vakansiya — «Ulashish» ko'rinib turadi (ega, 2026-12-18): Telegram guruhlarga yuborilsa, ko'proq odam ko'radi */}
+      {showPublish || isPublic(v.status) ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {isPublic(v.status) ? <ShareVacancyButton slug={v.slug} title={v.title} where="list" variant="soft" /> : null}
+          {showPublish ? (
+            <Button size="sm" variant="soft" onClick={onPublish} disabled={busy}>
+              <Play className="size-4" /> {t(`vacancies.actions.${publishLabelKey(v.status)}`)}
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </article>

@@ -79,10 +79,10 @@ async function approveAsAdmin(page: Page, context: import("@playwright/test").Br
 
 test("kirish va katalog: bosh sahifa kartasi, ilova qobig'i, 16 bo'lim, 31 tur × 4 demo e'lon — telefon, reyting va bog'lanish yo'q", async ({ page, context }) => {
   await asGuest(context);
-  // 2026-12-16: bo'lim qaytarildi ("Xizmatlar") — bosh sahifada uchinchi karta, Profilda havola
+  // 2026-12-16: bo'lim qaytarildi ("Xizmatlar") — bosh sahifada uchinchi plitka (2026-12-18), Profilda havola
   await page.goto("/");
-  await expect(page.locator("[data-role-card='service'] [data-service-post]")).toHaveAttribute("href", "/ustalar/elon");
-  await expect(page.locator("[data-role-card='service'] [data-service-open]")).toHaveAttribute("href", "/ustalar");
+  await expect(page.locator("main [data-role-card='service'][data-service-open]")).toHaveAttribute("href", "/ustalar");
+  await expect(page.locator("main [data-role-card='service']")).toHaveText("Xizmatlar");
   await page.goto("/cabinet");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator("main [data-cabinet-masters]").first()).toHaveAttribute("href", "/ustalar");

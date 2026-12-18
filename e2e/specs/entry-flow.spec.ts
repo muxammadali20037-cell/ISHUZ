@@ -43,7 +43,7 @@ test.describe("kirish oqimi", () => {
     // (kirgan, profili yo'q) va to'g'ridan-to'g'ri havola bilan ochiladi
     await page.goto("/");
     expect(path(page)).toBe("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ish yoki ishchi kerakmi?");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga nima kerak?");
     await page.goto("/start/til");
     await expect(page.getByRole("heading", { level: 1, name: "Assalomu alaykum!" })).toBeVisible();
     await expect(page.getByText("Xush kelibsiz! Ish yoki ishchi qidiryapsizmi?")).toBeVisible();
@@ -333,7 +333,7 @@ test.describe("kirish oqimi", () => {
     const p = await bot.newPage();
     await p.goto("/");
     expect(path(p)).toBe("/");
-    await expect(p.getByRole("heading", { level: 1 })).toHaveText("Ish yoki ishchi kerakmi?");
+    await expect(p.getByRole("heading", { level: 1 })).toHaveText("Sizga nima kerak?");
     await bot.close();
   });
 

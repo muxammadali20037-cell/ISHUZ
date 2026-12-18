@@ -432,5 +432,15 @@
     "card_label": "Ro'yxatda shunday chiqadi:",
     "card_label_later": "Joylangach ro'yxatda shunday chiqadi:",
     "open_preview": "To'liq e'lonni ish izlovchi ko'zi bilan ochish"
+  },
+  "share": {
+    "button": "Ulashish",
+    "title": "Vakansiyani ulashish",
+    "desc": "Havolani Telegram guruhlar va tanishlarga yuboring — ko'proq odam ko'radi.",
+    "telegram": "Telegram'da yuborish",
+    "other": "Boshqa ilova orqali",
+    "copy": "Havolani nusxalash",
+    "text": "Vakansiya: {title}",
+    "text_company": "Vakansiya: {title} — {company}"
   }
 }
