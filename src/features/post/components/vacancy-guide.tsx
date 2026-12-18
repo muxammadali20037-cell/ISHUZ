@@ -57,6 +57,13 @@ const OPTIONS_FIRST = 12;
  *  3) oxirida hammasi bir ekranda: "O'zgartirish" yoki "E'lonni joylash". Hech narsa o'zi joylanmaydi.
  * Javoblar oddiy vakansiya qoralamasiga yoziladi (useDraft) — "Oddiy forma"ga o'tilsa ham yo'qolmaydi.
  */
+
+/** ovoz bilan aytilgani: maydonda matn bo'lsa — uning davomiga (bo'sh joy bilan), bo'lmasa — o'zi; 800 belgigacha */
+function withSpoken(prev: string, spoken: string): string {
+  const a = prev.trim();
+  const b = spoken.trim();
+  return (a && b ? `${a} ${b}` : a || b).slice(0, 800);
+}
 export function VacancyGuide({
   regions,
   districts,
@@ -122,8 +129,11 @@ export function VacancyGuide({
   const [descEdited, setDescEdited] = useState(false);
   /** AI bergan matn (bo'lsa) — avtomatik matn shu asosda */
   const [aiDesc, setAiDesc] = useState("");
-  /** 1-qadam: ovoz bilan aytish (2026-12-16) — so'zlar shu zahoti ko'rinadi; ↑ — darhol boshlanadi */
-  const dictation = useDictation({ onAutoStop: (v) => setText(v.slice(0, 800)) });
+  /**
+   * 1-qadam: ovoz bilan aytish (2026-12-16) — so'zlar shu zahoti ko'rinadi; ↑ — darhol boshlanadi.
+   * 2026-12-18: mikrofon matn yozilgandan keyin ham turadi — aytilgani yozilganining davomiga qo'shiladi
+   */
+  const dictation = useDictation({ onAutoStop: (v) => setText((prev) => withSpoken(prev, v)) });
   /** "Qayerda va qancha?" ekranida summa yozish maydoni */
   const [amount, setAmount] = useState("");
   /**
@@ -429,16 +439,17 @@ export function VacancyGuide({
               data-guide-sentence
             />
             {/* ovoz bilan: aytgan gapi matnga aylanib o'zi boshlanadi (ega, 2026-12-16) */}
-            {!text.trim() ? <MicButton dictation={dictation} attr="guide" className="absolute bottom-3 right-3" disabled={thinking} /> : null}
+            <MicButton dictation={dictation} attr="guide" className="absolute bottom-3 right-3" disabled={thinking} />
             {dictation.phase !== "idle" ? (
               <DictationPanel
                 dictation={dictation}
                 attr="guide"
                 className="absolute inset-0 z-10"
-                onStop={(v) => setText(v.slice(0, 800))}
+                onStop={(v) => setText((prev) => withSpoken(prev, v))}
                 onSend={(v) => {
-                  setText(v.slice(0, 800));
-                  begin(v);
+                  const all = withSpoken(text, v);
+                  setText(all);
+                  begin(all);
                 }}
               />
             ) : null}

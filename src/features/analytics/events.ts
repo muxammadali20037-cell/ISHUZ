@@ -59,6 +59,8 @@ export const CLIENT_EVENTS = [
   "applicant_open",
   // bo'sh natijada mehmon "Xabar olish"ni bosdi (kirishga ketdi; kirgach qidiruv saqlanadi) — 2026-12-12
   "alert_login",
+  // bo'sh natijada (/search) kirgan foydalanuvchi «Xabar olish» — qidiruv saqlandi (to: saved) — 2026-12-18
+  "search_alert",
   // vakansiya yordamchisida ko'rsatilgan savol (step, n, of) — qaysi savolda to'xtashini ko'rish uchun, 2026-12-12
   "vacancy_step",
   // haqiqiy telefonlardagi tezlik va brauzer xatolari (early-boot.ts, <head> skripti; 2026-12-15, ega: «qotmasin»)

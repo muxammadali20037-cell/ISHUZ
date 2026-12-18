@@ -31,7 +31,7 @@ async function priceVars(locale: Awaited<ReturnType<typeof getLocale>>): Promise
     price_vacancy_publish: money("price_vacancy_publish", 50000),
     price_ai_alerts: money("price_ai_alerts", 15000),
     listing_days: String(int("listing_days", 10)),
-    vacancy_days: String(int("vacancy_lifetime_days", 10)),
+    vacancy_days: String(int("vacancy_lifetime_days", 30)),
     ai_days: String(int("ai_alerts_days", 30)),
     discount_percent: String(int("listing_discount_percent", 50)),
     discount_until: typeof until === "string" ? new Date(until).toLocaleDateString(locale === "en" ? "en-GB" : "ru-RU", { timeZone: "Asia/Tashkent" }) : "—",
