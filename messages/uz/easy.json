@@ -418,7 +418,8 @@
     "employer_type": "Ish beruvchi",
     "daily_workers_only": "Faqat kunlik ishchilar",
     "show_results": "Natijalarni ko'rish ({count})",
-    "counting": "Hisoblanmoqda…"
+    "counting": "Hisoblanmoqda…",
+    "alert_text": "«{what}» bo'yicha ish chiqishi bilan sizga xabar beramiz."
   },
   "card": {
     "call": "Qo'ng'iroq qilish",

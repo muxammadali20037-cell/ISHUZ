@@ -23,6 +23,7 @@ import { AiFinder } from "./ai-finder";
 import { getHomeSettings } from "@/features/home-windows/queries";
 import { getJobSections, getWorkerSections } from "@/features/landing/sections";
 import { DemoVacanciesBlock } from "@/features/demo-vacancies/components/demo-block";
+import { EmptyAlert } from "./empty-alert";
 
 function StepShell({ back, title, children, summary }: { back: string | null; title: string; children: ReactNode; summary?: ReactNode }) {
   return (
@@ -165,6 +166,29 @@ export async function FindResultsView({
   // "Butun O'zbekiston" bo'yicha ham bo'sh — "bu hududda" deyilmaydi va hududni o'zgartirish taklif qilinmaydi
   const wholeCountry = !region && !remote;
 
+  // ish topilmadi — «Mos ish chiqsa, xabar beramiz» (2026-12-18): kasb (yoki yozilgan so'z) va hudud bo'yicha. Kirgan — shu
+  // qidiruv saqlanadi (quick-core saveSearch bilan bir xil ko'rinish), mehmon — kirish → /chat qayta qidirib saqlaydi
+  const alertWhat = node ? prof : text ? params.q.trim() : "";
+  const alertOn = isJobs && res.ok && total === 0 && params.page === 1 && alertWhat.length >= 2;
+  let alertQuery: string | null = null;
+  let alertLogin: string | null = null;
+  if (alertOn && session) {
+    const q = new URLSearchParams({ q: (node ? node.trail.at(-1)!.name_uz : alertWhat).slice(0, 120) });
+    if (node?.categorySlug) q.set("category", node.categorySlug);
+    if (remote) q.set("remote", "1");
+    else if (region) {
+      q.set("region", region.slug);
+      if (district) q.set("district", district.id);
+    }
+    if (params.salary) q.set("salary_min", String(params.salary));
+    alertQuery = q.toString();
+  } else if (alertOn) {
+    const q = new URLSearchParams({ q: alertWhat.slice(0, 200) });
+    if (remote) q.set("region", "remote");
+    else if (region) q.set("region", region.slug);
+    alertLogin = `/auth?next=${encodeURIComponent(`/chat?${q.toString()}`)}`;
+  }
+
   // qidiruv qatori: shu rejim va hududda matn bo'yicha (kasb aniqlanadi — mavjud "aqlli qidiruv"), filtrlar saqlanadi
   const keep: Array<[string, string]> = [["mode", params.mode!]];
   if (params.region) keep.push(["region", params.region]);
@@ -216,7 +240,9 @@ export async function FindResultsView({
             />
           </div>
           <div>
-            <h1 className="text-base font-bold leading-snug [overflow-wrap:anywhere] sm:text-lg">
+            {/* 2026-12-18 (ega: «shu kerakmasmi»): kasb qidiruv qatorida bor — xulosa ko'zga ko'rinmaydi, sahifa sarlavhasi sifatida
+                ekran o'quvchilar uchun qoladi; kasb/hududni o'zgartirish — «O'zgartirish» */}
+            <h1 className="sr-only">
               {isJobs ? t("easy.search.summary_jobs") : t("easy.search.summary_workers")}: {[prof, placeText].join(" · ")}
             </h1>
             <div className="flex min-h-11 items-center justify-between gap-3">
@@ -281,17 +307,22 @@ export async function FindResultsView({
               : t(isJobs ? "easy.search.empty_title_jobs" : "easy.search.empty_title_workers")}
           </h2>
           <p className="text-muted-foreground">{t(wholeCountry ? "easy.search.empty_desc_all" : "easy.search.empty_desc")}</p>
+          {alertOn ? (
+            <div className="mx-auto max-w-md">
+              <EmptyAlert what={alertWhat} query={alertQuery} loginHref={alertLogin} />
+            </div>
+          ) : null}
           <div className="mx-auto grid max-w-md gap-3">
             {activeFilterCount(params) ? (
-              <Button asChild size="xl" className="h-14 text-lg">
+              <Button asChild size="xl" variant={alertOn ? "outline" : "default"} className="h-14 text-lg">
                 <Link href={findHref(params, { salary: null, schedule: null, noexp: false, exp: false, pay: params.p ? null : params.pay, page: 1 })}>{t("easy.search.empty_no_filters")}</Link>
               </Button>
             ) : district ? (
-              <Button asChild size="xl" className="h-14 text-lg">
+              <Button asChild size="xl" variant={alertOn ? "outline" : "default"} className="h-14 text-lg">
                 <Link href={findHref(params, { district: "all", page: 1 })}>{t(isCityRegion(region) ? "easy.search.empty_city" : "easy.search.empty_region")}</Link>
               </Button>
             ) : region || remote ? (
-              <Button asChild size="xl" className="h-14 text-lg">
+              <Button asChild size="xl" variant={alertOn ? "outline" : "default"} className="h-14 text-lg">
                 <Link href={findHref(params, { region: "all", district: null, page: 1 })}>{t("easy.search.empty_country")}</Link>
               </Button>
             ) : null}

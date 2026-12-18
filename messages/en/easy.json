@@ -418,7 +418,8 @@
     "employer_type": "Employer",
     "daily_workers_only": "Day workers only",
     "show_results": "Show results ({count})",
-    "counting": "Counting…"
+    "counting": "Counting…",
+    "alert_text": "We'll let you know as soon as a “{what}” job is posted."
   },
   "card": {
     "call": "Call",

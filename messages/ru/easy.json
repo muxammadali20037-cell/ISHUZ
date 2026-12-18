@@ -418,7 +418,8 @@
     "employer_type": "Работодатель",
     "daily_workers_only": "Только работники на день",
     "show_results": "Показать результаты ({count})",
-    "counting": "Считаем…"
+    "counting": "Считаем…",
+    "alert_text": "Сообщим, как только появится работа «{what}»."
   },
   "card": {
     "call": "Позвонить",

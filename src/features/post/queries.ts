@@ -141,7 +141,7 @@ export async function getListingDays(): Promise<{ worker: number; vacancy: numbe
   const supabase = await createClient();
   const { data } = await supabase.from("app_settings").select("key, value").in("key", ["listing_days", "vacancy_lifetime_days"]);
   const get = (k: string, d: number) => Number(data?.find((r) => r.key === k)?.value ?? d) || d;
-  return { worker: get("listing_days", 10), vacancy: get("vacancy_lifetime_days", 10) };
+  return { worker: get("listing_days", 10), vacancy: get("vacancy_lifetime_days", 30) };
 }
 
 export interface SimpleListingFeatures {
