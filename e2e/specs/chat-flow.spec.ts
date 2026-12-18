@@ -168,7 +168,7 @@ test("video-tushuntirish: birinchi marta — kichik tugma (2026-12-15: sahifa ox
   await expect(intro).toHaveAttribute("data-intro-phase", "playing");
   await expect(intro.locator("[data-intro-caption]")).toHaveText("Bu — Ish topdim: bu yerda ish ham, ishchi ham topiladi.", { timeout: 8_000 });
   // bosh ekran (yo'nalish kartalari, AI maydoni) baribir ekranda (2026-12-15: video — sahifa oxirida)
-  await expect(page.locator("[data-guided-start]")).toHaveCount(4);
+  await expect(page.locator("[data-guided-start]")).toHaveCount(3);
   await expect(page.locator("form[data-home-search]")).toBeVisible();
   await intro.locator("[data-intro-close]").click();
   await expect(page.locator("[data-intro-open]")).toBeVisible();
@@ -179,35 +179,24 @@ test("video-tushuntirish: birinchi marta — kichik tugma (2026-12-15: sahifa ox
   await expect(page.locator("[data-intro-open]")).toBeVisible();
 });
 
-test("bosh sahifa kartasidagi «E'lon berish» (2026-12-15): o'sha yo'nalishda — kimligi so'ralmaydi; mehmon ham shu yo'nalishga o'tadi", async ({ page, context }) => {
+test("bosh sahifadagi bitta «E'lon berish» (2026-12-18): mehmonda — «Qidiruv»da so'raladi (o'zi haqida yoki xodim kerak)", async ({ page, context }) => {
   await asGuest(context);
   await context.clearCookies({ name: "ib_mode" });
   await page.goto("/");
   await page.locator("form[data-home-search][data-hydrated]").waitFor();
-  // «Ish qidiryapman» kartasida — o'zi haqida e'lon: «Qidiruv»da kasb so'raladi, rejim — ish izlovchi
-  const seekPost = page.locator("[data-role-post='seek']");
-  await expect(seekPost).toHaveText("E'lon berish");
-  await seekPost.click();
+  const post = page.locator("main [data-home-post]");
+  await expect(post).toHaveText("E'lon berish");
+  await post.click();
   await page.waitForURL((u) => new URL(u).pathname === "/chat");
-  await expect(page.locator("[data-guided-ai='post-profession']")).toBeVisible();
-  await expect(page.locator("[data-guided-ai='post']")).toHaveCount(0);
-  await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("worker");
-  // «Menga ishchi kerak» kartasida — vakansiya yordamchisi, rejim — ish beruvchi
-  await page.goto("/");
-  await page.locator("form[data-home-search][data-hydrated]").waitFor();
-  const hirePost = page.locator("[data-role-post='hire']");
-  await expect(hirePost).toHaveText("Vakansiya joylash");
-  await hirePost.click();
-  await page.waitForURL(/\/post\/vacancy\?ai=1/);
-  await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("employer");
+  await expect(page.locator("[data-guided-ai='post']")).toBeVisible();
 });
 
 test("rol tanlangan (ega, 2026-12-15): bosh sahifada ikki yo'nalish kartasi; joriy roldagi «E'lon berish» so'ralmasdan o'z e'loniga; boshqa yo'nalish kartasi ham ishlaydi", async ({ page, context }) => {
-  // ish izlovchi: «Ish qidiryapman» kartasidagi «E'lon berish» → "O'zim haqimda" shu chatda (kasb so'raladi), "nima uchun?" savolisiz
+  // ish izlovchi: «E'lon berish» → "O'zim haqimda" shu chatda (kasb so'raladi), "nima uchun?" savolisiz
   await loginAs(context, USERS.workerB);
   await asMode(context, "worker");
   await page.goto("/");
-  // ikki yo'nalish kartasi + ixcham «Xizmat ko'rsataman» (2026-12-16)
+  // uchta plitka: Ish qidiryapman · Ishchi kerak · Xizmatlar (2026-12-18)
   await expect(page.locator("main [data-role-card]")).toHaveCount(3);
   await expect(page.locator("main [data-role-card='seek']")).toHaveAttribute("data-selected", "");
   await page.locator("form[data-home-search][data-hydrated]").waitFor();
@@ -217,7 +206,7 @@ test("rol tanlangan (ega, 2026-12-15): bosh sahifada ikki yo'nalish kartasi; jor
   await expect(page.locator("[data-ai-you]").last()).toHaveText(/E'lon berish/);
   await expect(page.locator("[data-guided-ai='post']")).toHaveCount(0);
 
-  // ish beruvchi: «Menga ishchi kerak» kartasidagi «Vakansiya joylash» — to'g'ri vakansiya yordamchisi
+  // ish beruvchi: «Vakansiya joylash» — to'g'ri vakansiya yordamchisi
   await loginAs(context, USERS.employer);
   await asMode(context, "employer");
   await page.goto("/");

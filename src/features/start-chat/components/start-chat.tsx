@@ -199,7 +199,7 @@ export function StartChat({
           // bitta joyda va bir xil kalitlar bilan: tayyor bo'lgach DOM qayta yaratilmaydi (ekranda hech narsa sakramaydi)
           <div className="chat-soft-bg flex-1 py-6" data-chat-preview={preview ? "" : undefined}>
             {/* suhbat paytida sarlavha ko'rinmaydi (joy suhbatga), lekin sahifaning nomi sifatida qoladi */}
-            <h1 className="sr-only">{t(home ? "easy.guided.home.title" : "easy.guided.hello")}</h1>
+            <h1 className="sr-only">{t(home ? "easy.guided.home.need_title" : "easy.guided.hello")}</h1>
             <Thread chat={preview ? { ...chat, msgs: preview, pending: false } : chat} />
           </div>
         ) : booting ? (

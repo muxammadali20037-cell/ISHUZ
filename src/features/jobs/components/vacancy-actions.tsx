@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bookmark, CheckCircle2, Send, Settings2, Share2 } from "lucide-react";
+import { Bookmark, CheckCircle2, Send, Settings2 } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import type { Enums } from "@/types/database.types";
@@ -16,9 +16,9 @@ import { ApplySteps } from "./apply-steps";
 import { errorMessage } from "../i18n-helpers";
 import type { VacancyViewerState } from "../types";
 import { useSaveVacancy } from "./use-save-vacancy";
+import { ShareVacancyButton } from "@/features/vacancies/components/share-vacancy";
 import { celebrate } from "@/lib/celebrate";
 import { callAction } from "@/lib/action-call";
-import { BRAND } from "@/config/brand";
 
 export interface VacancyActionsProps {
   vacancy: { id: string; slug: string; title: string; companyName: string | null; status: Enums<"vacancy_status"> };
@@ -54,25 +54,6 @@ export function VacancyActions({ vacancy, viewer, layout = "card" }: VacancyActi
     setSaved(next);
     const ok = await toggle(vacancy.id, next);
     if (!ok) setSaved(!next);
-  };
-
-  const onShare = async () => {
-    const url = `${window.location.origin}${detailPath}`;
-    const text = t("jobs.detail.share_text", { title: vacancy.title, company: vacancy.companyName ?? BRAND.name });
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title: vacancy.title, text, url });
-        return;
-      } catch (e) {
-        if (e instanceof DOMException && e.name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      toast.success(t("jobs.detail.link_copied"));
-    } catch {
-      toast.error(t("common.errors.generic"));
-    }
   };
 
   // kirish yoki profil to'ldirishdan keyin — aynan shu vakansiyaga, ariza oynasi ochiq holda (F1)
@@ -167,9 +148,7 @@ export function VacancyActions({ vacancy, viewer, layout = "card" }: VacancyActi
             <Button type="button" variant="outline" size="lg" onClick={onSave} loading={pendingId === vacancy.id} aria-pressed={saved}>
               {saveIcon} {saveLabel}
             </Button>
-            <Button type="button" variant="outline" size="lg" onClick={onShare}>
-              <Share2 className="size-5" /> {t("jobs.detail.share")}
-            </Button>
+            <ShareVacancyButton slug={vacancy.slug} title={vacancy.title} company={vacancy.companyName} where="detail" size="lg" />
           </div>
           {application ? <p className="mt-2 text-sm text-muted-foreground">{t("jobs.apply.success_desc")}</p> : null}
         </div>
@@ -183,9 +162,7 @@ export function VacancyActions({ vacancy, viewer, layout = "card" }: VacancyActi
           <Button type="button" variant="outline" onClick={onSave} loading={pendingId === vacancy.id} aria-pressed={saved}>
             {saveIcon} {saveLabel}
           </Button>
-          <Button type="button" variant="outline" onClick={onShare}>
-            <Share2 className="size-5" /> {t("jobs.detail.share")}
-          </Button>
+          <ShareVacancyButton slug={vacancy.slug} title={vacancy.title} company={vacancy.companyName} where="detail" size="default" />
         </div>
       </div>
 
@@ -199,9 +176,7 @@ export function VacancyActions({ vacancy, viewer, layout = "card" }: VacancyActi
           <Button type="button" variant="outline" size="icon" onClick={onSave} loading={pendingId === vacancy.id} aria-label={saveLabel} aria-pressed={saved}>
             {saveIcon}
           </Button>
-          <Button type="button" variant="outline" size="icon" onClick={onShare} aria-label={t("jobs.detail.share")}>
-            <Share2 className="size-5" />
-          </Button>
+          <ShareVacancyButton slug={vacancy.slug} title={vacancy.title} company={vacancy.companyName} where="detail" label={false} />
           <div className="min-w-0 flex-1">{primary({ fullWidth: true, wrap: true })}</div>
         </div>
       </div>

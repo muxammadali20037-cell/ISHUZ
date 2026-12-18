@@ -19,6 +19,7 @@ import { VacancyStatusBadge } from "./status-badge";
 import { VacancyPreview } from "./vacancy-preview";
 import { seekerPreviewHref } from "../preview-href";
 import { useVacancyActions } from "./use-vacancy-actions";
+import { ShareVacancyButton } from "./share-vacancy";
 
 const APP_STATUSES: ApplicationStatus[] = ["sent", "viewed", "shortlisted", "interview", "offered", "hired", "rejected", "withdrawn"];
 
@@ -131,6 +132,8 @@ export function VacancyManage({
             <Crown className="size-4 text-warning" aria-hidden /> {t("billing.tiers.boost_cta")}
           </Button>
         ) : null}
+        {/* faol vakansiya — ulashish (ega, 2026-12-18): Telegram guruhlar va tanishlarga */}
+        {isPublic(v.status) ? <ShareVacancyButton slug={v.slug} title={v.title} company={v.company?.name ?? null} where="manage" size="default" /> : null}
         {isPublic(v.status) ? (
           <Button asChild variant="ghost">
             <Link href={seekerPreviewHref(v.slug)}>
