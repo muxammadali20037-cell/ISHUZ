@@ -82,7 +82,7 @@ test("kirish va katalog: bosh sahifa kartasi, ilova qobig'i, 16 bo'lim, 31 tur Ã
   // 2026-12-16: bo'lim qaytarildi ("Xizmatlar") â€” bosh sahifada uchinchi plitka (2026-12-18), Profilda havola
   await page.goto("/");
   await expect(page.locator("main [data-role-card='service'][data-service-open]")).toHaveAttribute("href", "/ustalar");
-  await expect(page.locator("main [data-role-card='service']")).toHaveText("Xizmatlar");
+  await expect(page.locator("main [data-role-card='service']")).toContainText("Xizmatlar");
   await page.goto("/cabinet");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator("main [data-cabinet-masters]").first()).toHaveAttribute("href", "/ustalar");

@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { BriefcaseBusiness, Loader2, Plus, Search, Sparkles, UsersRound, Wrench, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, ChevronRight, Loader2, Plus, Search, Sparkles, UsersRound, Wrench, type LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import type { QuickMode, QuickOption } from "@/features/find/quick-types";
@@ -91,8 +91,12 @@ export function HomeStart({
         <h1 id="home-need" className="px-1 text-lg font-semibold text-muted-foreground">
           {t("easy.guided.home.need_title")}
         </h1>
+        {/*
+          2026-12-18 (ega: «plitkalar tushunarsiz»): har yo'nalish — alohida qator: belgi, nomi va nima qilishi (izoh), o'ngda «>»;
+          telefonda ustma-ust, kompyuterda yonma-yon
+        */}
         <div
-          className={cn("grid gap-1 rounded-2xl border border-border/70 bg-card p-1 shadow-sm min-[360px]:gap-1.5 min-[360px]:p-1.5 sm:gap-2 sm:p-2", MASTERS_ENABLED ? "grid-cols-3" : "grid-cols-2")}
+          className={cn("grid gap-1.5 rounded-2xl border border-border/70 bg-card p-1.5 shadow-sm sm:gap-2 sm:p-2", MASTERS_ENABLED ? "md:grid-cols-3" : "md:grid-cols-2")}
           data-guided-starts
           data-guided-starts-role={role ?? undefined}
         >
@@ -100,6 +104,7 @@ export function HomeStart({
             tone="seek"
             icon={BriefcaseBusiness}
             label={t("easy.guided.home.tile_seek")}
+            hint={t("easy.guided.home.tile_seek_hint")}
             selected={role === "worker"}
             selectedLabel={t("easy.guided.home.card_selected")}
             busy={act.starting === "jobs"}
@@ -111,6 +116,7 @@ export function HomeStart({
             tone="hire"
             icon={UsersRound}
             label={t("easy.guided.home.tile_hire")}
+            hint={t("easy.guided.home.tile_hire_hint")}
             selected={role === "employer"}
             selectedLabel={t("easy.guided.home.card_selected")}
             busy={act.starting === "workers"}
@@ -129,8 +135,16 @@ export function HomeStart({
               data-service-open
               data-track="masters_entry"
             >
-              <Wrench className="size-7 text-role-service-ink" strokeWidth={2} aria-hidden />
-              <span className={TILE_LABEL}>{t("easy.guided.home.tile_service")}</span>
+              <span className={cn(TILE_ICON, "bg-role-service text-role-service-ink")} aria-hidden>
+                <Wrench className="size-6" strokeWidth={2.2} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className={TILE_LABEL} data-tile-title>
+                  {t("easy.guided.home.tile_service")}
+                </span>
+                <span className={cn(TILE_HINT, "text-muted-foreground")}>{t("easy.guided.home.tile_service_hint")}</span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
           ) : null}
         </div>
@@ -246,17 +260,20 @@ export function HomeStart({
   );
 }
 
-// 320 px telefonda ham «qidiryapman» bitta qatorda sig'adi (yozuv kichikroq, chekka torroq)
-const TILE = "press flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl px-0.5 py-3 text-center disabled:opacity-80 aria-disabled:pointer-events-none min-[360px]:px-1";
-const TILE_LABEL = "block text-xs font-bold leading-tight tracking-tight [overflow-wrap:anywhere] min-[380px]:text-sm min-[380px]:tracking-normal sm:text-base";
+const TILE = "press flex min-h-18 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left disabled:opacity-80 aria-disabled:pointer-events-none";
+const TILE_ICON = "grid size-12 shrink-0 place-items-center rounded-xl";
+const TILE_LABEL = "block text-lg font-extrabold leading-tight [overflow-wrap:anywhere]";
+const TILE_HINT = "mt-0.5 block text-sm leading-snug [overflow-wrap:anywhere]";
 
 /**
- * Yo'nalish plitkasi: bosilsa — o'sha bo'lim ro'yxati (boshqa rol bo'lsa, avval rol almashadi). Tanlangan rol — ko'k.
+ * Yo'nalish qatori: belgi, nomi, nima qilishi (izoh) va «>». Bosilsa — o'sha bo'lim ro'yxati (boshqa rol bo'lsa, avval rol
+ * almashadi). Tanlangan rol — ko'k.
  */
 function Tile({
   tone,
   icon: Icon,
   label,
+  hint,
   selected,
   selectedLabel,
   busy,
@@ -267,6 +284,7 @@ function Tile({
   tone: "seek" | "hire";
   icon: LucideIcon;
   label: string;
+  hint: string;
   selected: boolean;
   selectedLabel: string;
   busy: boolean;
@@ -286,13 +304,21 @@ function Tile({
       data-tour={start === "jobs" ? "start-jobs" : "start-workers"}
       aria-busy={busy || undefined}
     >
-      {busy ? <Loader2 className="size-7 animate-spin" aria-hidden /> : <Icon className={cn("size-7", !selected && "text-primary-ink")} strokeWidth={2} aria-hidden />}
-      <span className={TILE_LABEL}>{label}</span>
-      {selected ? (
-        <span className="sr-only" data-role-selected>
-          {selectedLabel}
+      <span className={cn(TILE_ICON, selected ? "bg-primary-foreground/15" : "bg-card text-primary-ink shadow-sm")} aria-hidden>
+        {busy ? <Loader2 className="size-6 animate-spin" /> : <Icon className="size-6" strokeWidth={2.2} />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={TILE_LABEL} data-tile-title>
+          {label}
         </span>
-      ) : null}
+        <span className={cn(TILE_HINT, selected ? "text-primary-foreground/85" : "text-muted-foreground")}>{hint}</span>
+        {selected ? (
+          <span className="sr-only" data-role-selected>
+            {selectedLabel}
+          </span>
+        ) : null}
+      </span>
+      <ChevronRight className={cn("size-5 shrink-0", selected ? "text-primary-foreground" : "text-muted-foreground")} aria-hidden />
     </button>
   );
 }

@@ -2171,7 +2171,10 @@
       "chip_workers_1": "Chilonzor · Sotuvchi",
       "chip_workers_1_q": "Chilonzorga sotuvchi kerak",
       "chip_workers_2": "Toshkent · Oshpaz",
-      "chip_workers_2_q": "Toshkentga oshpaz kerak"
+      "chip_workers_2_q": "Toshkentga oshpaz kerak",
+      "tile_seek_hint": "Vakansiyalarni ko'rish va ariza berish",
+      "tile_hire_hint": "Xodim topish va vakansiya joylash",
+      "tile_service_hint": "Usta, ketring, tozalash xizmatlari"
     },
     "ask_post_license": "Haydovchilik guvohnomangiz qaysi toifada?",
     "ask_post_car": "Shaxsiy mashinangiz bormi?",

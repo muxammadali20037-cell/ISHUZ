@@ -128,14 +128,25 @@ test("bosh ekran (ega, 2026-12-18 — «shunaqa soddalashtir»): «Sizga nima ke
         await box("[data-home-post]"),
       ];
       expect(seek.y, at).toBeGreaterThan(hb.y + hb.height - 1);
-      expect(Math.abs(hire.y - seek.y), at).toBeLessThan(2);
-      expect(Math.abs(svc.y - seek.y), at).toBeLessThan(2);
-      expect(sb.y, at).toBeGreaterThan(seek.y + seek.height - 1);
+      // 2026-12-18 (ega: «plitkalar tushunarsiz»): har yo'nalish — izohli qator; telefonda ustma-ust, kompyuterda yonma-yon
+      if (width < 768) {
+        expect(hire.y, at).toBeGreaterThan(seek.y + seek.height - 1);
+        expect(svc.y, at).toBeGreaterThan(hire.y + hire.height - 1);
+      } else {
+        expect(Math.abs(hire.y - seek.y), at).toBeLessThan(2);
+        expect(Math.abs(svc.y - seek.y), at).toBeLessThan(2);
+      }
+      expect(sb.y, at).toBeGreaterThan(Math.max(seek.y + seek.height, hire.y + hire.height, svc.y + svc.height) - 1);
       expect(post.y, at).toBeGreaterThan(sb.y + sb.height - 1);
       await expect(main.locator("[data-home-quick], [data-home-place], [data-role-post], [data-service-post]")).toHaveCount(0);
-      // plitka yozuvlari so'z o'rtasida bo'linmaydi (eng uzun so'z — bitta qatorda sig'adi)
-      for (const sel of ["[data-role-card='seek']", "[data-role-card='hire']", "[data-role-card='service']"]) {
-        const ok = await main.locator(`${sel} span`).first().evaluate((el) => {
+      // har qatorda nomi va izohi bor; nomi so'z o'rtasida bo'linmaydi (eng uzun so'z — bitta qatorda sig'adi)
+      for (const [sel, hint] of [
+        ["[data-role-card='seek']", "Vakansiyalarni ko'rish va ariza berish"],
+        ["[data-role-card='hire']", "Xodim topish va vakansiya joylash"],
+        ["[data-role-card='service']", "Usta, ketring, tozalash xizmatlari"],
+      ] as const) {
+        await expect(main.locator(sel), at).toContainText(hint);
+        const ok = await main.locator(`${sel} [data-tile-title]`).evaluate((el) => {
           const words = (el.textContent ?? "").split(/\s+/).filter(Boolean);
           const cs = getComputedStyle(el);
           const probe = document.createElement("span");
