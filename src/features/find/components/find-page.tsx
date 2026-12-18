@@ -240,7 +240,9 @@ export async function FindResultsView({
             />
           </div>
           <div>
-            <h1 className="text-base font-bold leading-snug [overflow-wrap:anywhere] sm:text-lg">
+            {/* 2026-12-18 (ega: «shu kerakmasmi»): kasb qidiruv qatorida bor — xulosa ko'zga ko'rinmaydi, sahifa sarlavhasi sifatida
+                ekran o'quvchilar uchun qoladi; kasb/hududni o'zgartirish — «O'zgartirish» */}
+            <h1 className="sr-only">
               {isJobs ? t("easy.search.summary_jobs") : t("easy.search.summary_workers")}: {[prof, placeText].join(" · ")}
             </h1>
             <div className="flex min-h-11 items-center justify-between gap-3">
