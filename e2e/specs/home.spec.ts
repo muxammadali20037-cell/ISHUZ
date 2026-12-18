@@ -178,6 +178,8 @@ test("bosh ekran (ega, 2026-12-18 — «shunaqa soddalashtir»): «Sizga nima ke
       // namunaviy so'rovlar — ikkita, bir qatorda
       const chips = main.locator("[data-home-chip]");
       await expect(chips, at).toHaveCount(2);
+      // sig'masa keyingi qatorga o'tadi — kartaning chetida kesilib qolmaydi
+      for (const c of await chips.all()) expect((await c.boundingBox())!.x + (await c.boundingBox())!.width, at).toBeLessThanOrEqual(sb.x + sb.width - 1);
       // bosish maydonlari ≥ 44 px
       for (const sel of ["[data-guided-start='jobs']", "[data-guided-start='workers']", "[data-role-card='service']", "[data-home-post]", "[data-home-submit]", "[data-home-chip]"])
         expect((await box(sel)).height, `${at} ${sel}`).toBeGreaterThanOrEqual(44);
@@ -190,6 +192,9 @@ test("bosh ekran (ega, 2026-12-18 — «shunaqa soddalashtir»): «Sizga nima ke
         return el.scrollWidth <= el.clientWidth + 1 && r.bottom <= f.bottom + 1 && r.right <= f.right + 1;
       });
       expect(fit, at).toBe(true);
+      // kursor ko'rsatmaning birinchi qatorida (maydon tepada — ko'rsatma 2–3 qatorga o'tsa ham)
+      const [hq, hh] = [await box("[data-home-q]"), await box("[data-home-hint]")];
+      expect(Math.abs(hq.y - hh.y), at).toBeLessThan(2);
       // pastdagi yozish maydoni bosh ekranda yo'q — ikkita matn maydoni bo'lmasin
       await expect(page.locator("#start-chat-text")).toBeHidden();
       // ortiqcha narsalar yo'q: misollar, hikoyalar, kanal qatori

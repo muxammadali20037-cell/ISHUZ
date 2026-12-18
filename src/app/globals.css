@@ -1025,7 +1025,14 @@ body:has([data-feedback-fab]) { --fab-space: 56px; }
   /* telefonda xira oyna (blur) yo'q: varaqlaganda har kadrda qayta chiziladi va arzon telefonlarda silliqlik yo'qoladi
      (2026-12-03, 4× sekin protsessor, /jobs: kadrlarning 95%i 53 ms → 21 ms). Deyarli to'liq fon — ko'rinishi bir xil */
   @media (hover: none) and (pointer: coarse) {
-    background-color: color-mix(in oklch, var(--card) 97%, transparent);
+    background-color: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* 2026-12-18 (ega telefonidagi rasm): ba'zi Android telefonlar «sichqoncha bor» deb javob beradi — tor ekranda ham panel
+     to'liq oq bo'lsin, ostidan o'tayotgan yirik yozuv ko'rinib qolmasin */
+  @media (max-width: 1023px) {
+    background-color: var(--card);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
