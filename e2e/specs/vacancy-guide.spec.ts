@@ -7,7 +7,8 @@ import { USERS, asMode, homeSearch, loginAs, next, pickProfession, pickWholeRegi
  *   1) «Qanday ishchi kerak?» — yozadi yoki aytadi (tayyor kasblar ro'yxati yo'q);
  *   2) qolgan hamma savol BITTADAN, tartib bilan: viloyat → tuman → maosh → grafik → ish vaqti → tajriba → jinsi → yosh →
  *      kasbga xos → kim beradi → ism/nomi → izoh → telefon; gapda aytilgani o'z savolida oldindan belgilangan turadi;
- *   3) «Hammasi to'g'rimi?» — har qator yonida «O'zgartirish», pastda sariq «E'lonni joylash».
+ *   3) «Hammasi to'g'rimi?» — asosiysi bitta ixcham kartada, qolgan javoblar yig'ilgan (bosilsa ochiladi); har qator
+ *      bosilsa — o'sha savol; pastda sariq «E'lonni joylash».
  * Stendda AI kaliti yo'q — gap lug'at bilan tushuniladi (prod'da AI qo'shimcha to'ldiradi); savollar va joylash bir xil.
  */
 
@@ -133,9 +134,20 @@ test("chatdan kirish → «Qanday ishchi kerak?» (ro'yxatsiz) → hamma savol b
   await expect(page.locator("[data-guide-hint]")).toHaveText("Profilingizdagi raqam. To'g'rimi?");
   await confirmPhone(page);
 
-  // «Hammasi to'g'rimi?»: har javob — alohida qator, yonida «O'zgartirish»
+  // «Hammasi to'g'rimi?» (ega, 2026-12-19: «juda uzun — yig'ib qo'y»): asosiysi — ixcham kartada; qolgani yig'ilgan,
+  // bitta qatorda qisqacha
   await ask(page, "Hammasi to'g'rimi?");
   const done = page.locator("[data-guide-done]");
+  const more = page.locator("[data-guide-more]");
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await expect(more).toContainText(/^Qolgan javoblar · \d+ ta/);
+  await expect(more).toContainText("5/2 · 08:30–17:30 · Shart emas");
+  await expect(page.locator('[data-guide-row="schedule"]')).toHaveCount(0);
+  // ixcham: asosiy karta va yig'ilgan qator — 390 px ekranda bir ko'rinishda (tepadan)
+  const bottom = await more.evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
+  expect(bottom).toBeLessThan(844);
+  await more.click();
+  await expect(more).toHaveAttribute("aria-expanded", "true");
   const row = (k: string) => page.locator(`[data-guide-row="${k}"]`);
   await expect(row("profession")).toContainText("Oshpaz");
   await expect(row("region")).toContainText("Chilonzor");
@@ -148,7 +160,8 @@ test("chatdan kirish → «Qanday ishchi kerak?» (ro'yxatsiz) → hamma savol b
   await expect(row("x_venue")).toContainText("Kafe");
   await expect(row("employerType")).toContainText("Dilnoza");
   await expect(row("phone")).toContainText("+998");
-  for (const k of ["profession", "region", "salary", "phone"]) await expect(row(k).getByRole("button")).toHaveText("O'zgartirish");
+  // butun qator bosiladi (o'qish uchun nomi: «Maosh: O'zgartirish»)
+  await expect(row("salary").getByRole("button")).toHaveAccessibleName("Maosh: O'zgartirish");
   // e'lon matni o'zi tuziladi: gap va tanlovlardan (o'ylab topilgan narsa yo'q); izoh — oxirida ✅ ro'yxat, raqamsiz
   for (const x of ["Chilonzordagi kafemizga oshpaz kerak, oyligi 5 mln, ovqat bilan.", "Ish grafigi: 5/2.", "✅ Ish joyi: kafe", "✅ Yotoqxona bor", "✅ Obed tekin"]) await expect(done).toContainText(x);
   await expect(done).not.toContainText("123 45");
@@ -262,6 +275,7 @@ test("so'z bir nechta kasbga to'g'ri kelsa — eng ko'pi 6 variant va qayta yozi
   await confirmPhone(page);
   await ask(page, "Hammasi to'g'rimi?");
   const row = (k: string) => page.locator(`[data-guide-row="${k}"]`);
+  await page.locator("[data-guide-more]").click();
   await expect(row("district")).toHaveCount(0);
   await expect(row("hours")).toHaveCount(0);
   await expect(row("region")).toContainText("Masofadan");
@@ -409,6 +423,7 @@ test("kasbga qarab savol (ega, 2026-11-24): gapdan guvohnoma, ish vaqti, jinsi v
   await confirmPhone(page);
   await ask(page, "Hammasi to'g'rimi?");
   const done = page.locator("[data-guide-done]");
+  await page.locator("[data-guide-more]").click();
   for (const x of ["C toifa", "O'z mashinasi bilan", "08:00–17:00", "Erkak", "25–45 yosh", "✅ Haydovchilik guvohnomasi: C toifa", "✅ O'z mashinasi bilan ishlaydi"]) await expect(done).toContainText(x);
   await page.locator("[data-guide-publish]").click();
   await expect(h1(page)).toHaveText(/joylandi/i, { timeout: 20_000 });

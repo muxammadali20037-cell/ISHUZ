@@ -1,8 +1,8 @@
 {
  "note": "node scripts/gen-client-i18n-keys.mjs — qo'lda o'zgartirilmaydi",
  "clientFiles": 707,
- "keys": 4107,
- "of": 6521,
+ "keys": 4108,
+ "of": 6522,
  "literals": [
   "ai.analyze",
   "ai.analyzing",

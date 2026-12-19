@@ -1463,7 +1463,7 @@
     "restart": "Qaytadan",
     "classic": "Oddiy forma",
     "done_title": "Hammasi to'g'rimi?",
-    "done_hint": "Tekshiring. Noto'g'ri bo'lsa — «O'zgartirish»ni bosing.",
+    "done_hint": "Tekshiring. Noto'g'ri bo'lsa — o'sha qatorni bosing.",
     "not_understood": "Tushunmadim. Boshqacha yozing yoki ayting — masalan: oshpaz, sotuvchi, haydovchi.",
     "progress": "{done}/{total}",
     "tpl": {
@@ -1813,7 +1813,8 @@
       "notes": "Izoh",
       "phone": "Telefon",
       "description": "E'lon matni"
-    }
+    },
+    "more_answers": "Qolgan javoblar · {count} ta"
   },
   "quick": {
     "remote": "Masofaviy (internet orqali)",

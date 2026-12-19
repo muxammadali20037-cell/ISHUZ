@@ -3,7 +3,7 @@
 import { ListingImageDraft } from "@/features/listing-image/components/listing-image-draft";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronLeft, Pencil, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ChevronLeft, Pencil, RotateCcw } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { callAction } from "@/lib/action-call";
 import { formatMoneyShort, formatPhone } from "@/lib/format/core";
@@ -122,6 +122,8 @@ export function VacancyGuide({
   const [thinking, start] = useTransition();
   /** Tekshirish ekranidan (yoki "Orqaga" bilan) ochilgan savol — javobdan keyin navbatdagi savol yoki tekshirish ekrani */
   const [editing, setEditing] = useState<GuideStep | null>(null);
+  /** «Hammasi to'g'rimi?»dagi qolgan javoblar ochiq (sukut bo'yicha yig'ilgan — ega, 2026-12-19: «juda uzun, yig'ib qo'y») */
+  const [moreOpen, setMoreOpen] = useState(false);
   /** e'lon matnini o'zi tahrirlagan — avtomatik yangilanmaydi (faqat ✅ qatorlari) */
   const [descEdited, setDescEdited] = useState(false);
   /** AI bergan matn (bo'lsa) — avtomatik matn shu asosda */
@@ -762,8 +764,9 @@ export function VacancyGuide({
         </div>
       );
   } else {
-    // «Hammasi to'g'rimi?» (ega namunasi, 2026-12-19): har javob — alohida qator (nomi kulrang, javob qalin), yonida
-    // «O'zgartirish» — bosilsa o'sha savol, javobdan keyin yana shu ekran. Pastda sariq «E'lonni joylash»
+    // «Hammasi to'g'rimi?» (ega namunasi, 2026-12-19; o'sha kuni: «juda uzun bo'lgan — yig'ib qo'y»): asosiysi — bitta ixcham
+    // kartada (kim kerak, maosh, qayerda, telefon, kim beradi); qolgan javoblar — yig'ilgan, bitta qatorda qisqacha, bosilsa
+    // ochiladi. Har qator bosilsa — o'sha savol, javobdan keyin yana shu ekran. Pastda sariq «E'lonni joylash»
     title = t("easy.vguide.done_title");
     const open = (s: GuideStep) => () => {
       setTyping(null);
@@ -771,20 +774,19 @@ export function VacancyGuide({
       setErr(null);
       setEditing(s);
     };
+    /** ixcham qator: chapda nomi (kulrang), o'rtada javob, o'ngda qalamcha — butun qator bosiladi */
     const row = (s: GuideStep, label: string, value: ReactNode, key: string = s) => (
-      <li key={key} className="flex items-start gap-3 px-4 py-3" data-guide-row={key}>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <div className="text-base font-bold leading-snug [overflow-wrap:anywhere]">{value}</div>
-        </div>
+      <li key={key} data-guide-row={key}>
         <button
           type="button"
           onClick={open(s)}
           aria-label={`${label}: ${t("easy.wizard.change")}`}
-          className="press inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-primary-ink hover:bg-primary-soft"
+          className="press flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left hover:bg-secondary/60"
           data-guide-edit={s}
         >
-          <Pencil className="size-4" aria-hidden /> {t("easy.wizard.change")}
+          <span className="w-24 shrink-0 text-sm leading-tight text-muted-foreground">{label}</span>
+          <span className="min-w-0 flex-1 text-base font-semibold leading-snug [overflow-wrap:anywhere]">{value}</span>
+          <Pencil className="size-4 shrink-0 text-primary-ink" aria-hidden />
         </button>
       </li>
     );
@@ -794,20 +796,32 @@ export function VacancyGuide({
     const employerKnown = !!draft.employerType && draft.orgName.trim().length >= 2;
     const relevant = (s: GuideStep) => guideRelevant(s, draft, keys);
     const imageKey = draft.profession?.id ?? `own:${professionName}`;
+    // qolgan javoblar: [qadam, nomi, qiymati, kalit]
+    const rest: [GuideStep, string, ReactNode, string][] = [
+      ...(relevant("schedule") ? [["schedule", t("easy.vguide.row.schedule"), draft.schedule ? tEnum("work_schedule", draft.schedule) : t("easy.vguide.any"), "schedule"] as [GuideStep, string, ReactNode, string]] : []),
+      ...(relevant("hours") ? [["hours", t("easy.vguide.row.hours"), hoursText(draft.hours ?? null), "hours"] as [GuideStep, string, ReactNode, string]] : []),
+      ["experience", t("easy.vguide.row.experience"), t(`easy.vacancy.exp.${draft.experienceMonths}`), "experience"],
+      ["gender", t("easy.vguide.row.gender"), draft.gender ? genderText(draft.gender) : t("easy.vguide.any"), "gender"],
+      ["age", t("easy.vguide.row.age"), draft.age ? ageText(draft.age) : t("easy.vguide.any"), "age"],
+      ...keys
+        .filter((k) => relevant(`x_${k}`) && draft.extras?.[k])
+        .map((k) => [`x_${k}` as GuideStep, t(`easy.vguide.x.${k}.label`), extraOption(k, draft.extras![k]!), `x_${k}`] as [GuideStep, string, ReactNode, string]),
+      ["notes", t("easy.vguide.row.notes"), draft.notes?.length ? draft.notes.join(", ") : t("easy.vguide.notes_none"), "notes"],
+      ["description", t("easy.vguide.row.description"), <span key="d" className="line-clamp-2 whitespace-pre-line font-normal text-muted-foreground" data-guide-desc-preview>{draft.description}</span>, "description"],
+    ];
+    // yig'ilganda — qisqa satr: "6/1 · 09:00–18:00 · Shart emas · …" (matnsiz)
+    const restPreview = rest
+      .filter(([s]) => s !== "description")
+      .map(([, , v]) => (typeof v === "string" ? v : null))
+      .filter((v): v is string => !!v)
+      .join(" · ");
     body = (
       <div className="space-y-4" data-guide-done>
         <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card" data-guide-summary>
-          {row("profession", t("easy.vguide.row.profession"), <span className="text-lg">{professionName}</span>)}
+          {row("profession", t("easy.vguide.row.profession"), <span className="text-lg font-extrabold">{professionName}</span>)}
+          {row("salary", t("easy.vguide.row.salary"), <span className="font-extrabold text-success">{salary}</span>)}
           {row("region", t("easy.vguide.row.place"), placeLabel(draft.place, regions, districts, name, t))}
-          {row("salary", t("easy.vguide.row.salary"), <span className="text-success">{salary}</span>)}
-          {relevant("schedule") ? row("schedule", t("easy.vguide.row.schedule"), draft.schedule ? tEnum("work_schedule", draft.schedule) : t("easy.vguide.any")) : null}
-          {relevant("hours") ? row("hours", t("easy.vguide.row.hours"), hoursText(draft.hours ?? null)) : null}
-          {row("experience", t("easy.vguide.row.experience"), t(`easy.vacancy.exp.${draft.experienceMonths}`))}
-          {row("gender", t("easy.vguide.row.gender"), draft.gender ? genderText(draft.gender) : t("easy.vguide.any"))}
-          {row("age", t("easy.vguide.row.age"), draft.age ? ageText(draft.age) : t("easy.vguide.any"))}
-          {keys
-            .filter((k) => relevant(`x_${k}`) && draft.extras?.[k])
-            .map((k) => row(`x_${k}`, t(`easy.vguide.x.${k}.label`), extraOption(k, draft.extras![k]!), `x_${k}`))}
+          {row("phone", t("easy.vguide.row.phone"), <span className="tabular">{formatPhone(normalizePhone(draft.phone))}</span>)}
           {row(
             "employerType",
             t("easy.vguide.row.employer"),
@@ -821,10 +835,25 @@ export function VacancyGuide({
               </span>
             ),
           )}
-          {row("notes", t("easy.vguide.row.notes"), draft.notes?.length ? draft.notes.join(", ") : t("easy.vguide.notes_none"))}
-          {row("phone", t("easy.vguide.row.phone"), <span className="tabular">{formatPhone(normalizePhone(draft.phone))}</span>)}
-          {row("description", t("easy.vguide.row.description"), <span className="line-clamp-3 whitespace-pre-line font-normal text-muted-foreground" data-guide-desc-preview>{draft.description}</span>)}
         </ul>
+
+        {/* qolgan javoblar — yig'ilgan; bosilsa ochiladi (ega, 2026-12-19: «juda uzun — yig'ib qo'y») */}
+        <section className="overflow-hidden rounded-2xl border border-border bg-card" data-guide-more-section>
+          <button
+            type="button"
+            onClick={() => setMoreOpen((v) => !v)}
+            aria-expanded={moreOpen}
+            className="press flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left hover:bg-secondary/60"
+            data-guide-more
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-base font-bold">{t("easy.vguide.more_answers", { count: rest.length })}</span>
+              {!moreOpen ? <span className="block truncate text-sm text-muted-foreground">{restPreview}</span> : null}
+            </span>
+            <ChevronDown className={cn("size-5 shrink-0 text-primary-ink transition-transform", moreOpen && "rotate-180")} aria-hidden />
+          </button>
+          {moreOpen ? <ul className="divide-y divide-border border-t border-border">{rest.map(([st, label, value, key]) => row(st, label, value, key))}</ul> : null}
+        </section>
 
         {/* e'lon rasmi — joylashdan OLDIN, o'zi yaratiladi (2026-12-16) */}
         {imageEnabled && viewer.loggedIn ? (

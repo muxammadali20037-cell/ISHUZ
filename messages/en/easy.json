@@ -1463,7 +1463,7 @@
     "restart": "Start over",
     "classic": "Regular form",
     "done_title": "Is everything correct?",
-    "done_hint": "Check it. If something is wrong, tap “Change”.",
+    "done_hint": "Check it. If something is wrong, tap that line.",
     "not_understood": "I didn't get that. Type or say it differently — e.g.: cook, sales assistant, driver.",
     "progress": "{done}/{total}",
     "tpl": {
@@ -1813,7 +1813,8 @@
       "notes": "Notes",
       "phone": "Phone",
       "description": "Ad text"
-    }
+    },
+    "more_answers": "Other answers · {count}"
   },
   "quick": {
     "remote": "Remote (online)",
