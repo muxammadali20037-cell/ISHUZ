@@ -2,7 +2,7 @@ import { getServerEnv } from "@/lib/env";
 import { socialLinks } from "@/lib/social";
 import { SocialLinks } from "@/components/shared/social-links";
 import Link from "next/link";
-import { BadgeCheck, Bell, BellRing, Bookmark, ChevronRight, Languages, LifeBuoy, LogIn, LogOut, MessageCircle, Pencil, PhoneOff, Send, Settings, ShieldCheck, UserRound, Wallet, Wrench } from "lucide-react";
+import { BadgeCheck, Bell, BellRing, Bookmark, ChevronRight, Languages, LifeBuoy, LogIn, LogOut, MessageCircle, Pencil, PhoneOff, Send, Settings, ShieldCheck, Type, UserRound, Wallet, Wrench } from "lucide-react";
 import type { TFunction } from "@/lib/i18n/translate";
 import { getT } from "@/lib/i18n/server";
 import type { SessionContext } from "@/features/auth/session";
@@ -18,6 +18,9 @@ import { Fold } from "@/components/shared/fold";
 import { RoleSwitchRow } from "@/features/landing/role-switch-row";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
 import { employerVerificationRequired } from "@/features/verification/required";
+import { cookies } from "next/headers";
+import { FontSizePicker } from "@/components/shared/font-size-picker";
+import { FONT_SIZE_COOKIE, parseFontSize } from "@/lib/font-size";
 
 /** Profil (pastki menyuning 3-bo'limi): ism, telefon, til, chiqish; qolgani — "Boshqa sozlamalar" ichida */
 export async function CabinetPage({ session, mode }: { session: SessionContext | null; mode: AppMode | null }) {
@@ -36,6 +39,7 @@ export async function CabinetPage({ session, mode }: { session: SessionContext |
             </Link>
           </Button>
         </div>
+        <FontSizeCard t={t} />
         {MASTERS_ENABLED ? <MastersRow t={t} /> : null}
       </div>
     );
@@ -168,6 +172,8 @@ export async function CabinetPage({ session, mode }: { session: SessionContext |
         ) : null}
       </ul>
 
+      <FontSizeCard t={t} />
+
       <Fold name="more" icon={<Settings />} tint="blue" verb="open" title={t("easy.cabinet.more_settings")}>
         <div className="space-y-3">
           {MASTERS_ENABLED ? <MastersRow t={t} /> : null}
@@ -219,5 +225,21 @@ function MastersRow({ t }: { t: TFunction }) {
       </span>
       <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
     </Link>
+  );
+}
+
+/** «Harflar kattaligi» (ega namunasi, 2026-12-19) — «Men» sahifasida ochiq turadi: keksalar uchun bitta bosishda katta harflar */
+async function FontSizeCard({ t }: { t: TFunction }) {
+  const jar = await cookies();
+  return (
+    <section aria-labelledby="font-size-title" className="space-y-3 rounded-2xl border border-border/70 bg-card p-4 shadow-sm" data-cabinet-font-size>
+      <div className="flex items-center gap-3">
+        <Type className="size-6 shrink-0 text-primary-ink" aria-hidden />
+        <h2 id="font-size-title" className="text-lg font-bold">
+          {t("common.font_size.title")}
+        </h2>
+      </div>
+      <FontSizePicker initial={parseFontSize(jar.get(FONT_SIZE_COOKIE)?.value)} />
+    </section>
   );
 }

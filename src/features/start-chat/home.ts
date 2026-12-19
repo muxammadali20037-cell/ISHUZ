@@ -8,6 +8,7 @@ import { placeOptions, runQuick } from "@/features/find/quick-core";
 import { NO_FILTERS, type QuickList, type QuickMode, type QuickOption } from "@/features/find/quick-types";
 import { getJobSections, getWorkerSections } from "@/features/landing/sections";
 import { quickCountsFrom, type QuickCounts } from "./quick-counts";
+import { billingEnabled } from "@/lib/features";
 
 /** Bosh sahifada ko'rsatiladigan eng yangi e'lonlar soni */
 const LATEST = 6;
@@ -28,6 +29,8 @@ export interface HomeData {
   place: string;
   /** eng yangi haqiqiy e'lonlar — sahifa ko'rsatilgach oqim bilan keladi (kutilmaydi); xato yoki bo'sh — null */
   latest: Promise<HomeLatest | null>;
+  /** e'lon berish hozir bepul (to'lov yoqilmagan) — bosh sahifa tugmasida «— bepul» */
+  postFree: boolean;
   /** tezkor bo'limlardagi sonlar (butun O'zbekiston; 10 daqiqa keshda); o'qilmadi — null, tugmalar sonsiz */
   counts: QuickCounts | null;
 }
@@ -53,7 +56,7 @@ export async function homeData(
   const remembered = parsePlace(cookie(PLACE_COOKIE))?.region;
   const place = remembered && places.some((p) => p.value === remembered) ? remembered : "all";
   // latest: false — bosh ekran ko'rsatilmaydi (bosh sahifadan amal bilan kelindi, darhol suhbat): e'lonlar so'ralmaydi
-  return { mode, places, place, latest: opts.latest === false ? Promise.resolve(null) : homeLatest(mode, session), counts: quickCountsFrom(mode, jobs, workers) };
+  return { mode, places, place, latest: opts.latest === false ? Promise.resolve(null) : homeLatest(mode, session), counts: quickCountsFrom(mode, jobs, workers), postFree: !billingEnabled() };
 }
 
 async function homeLatest(mode: QuickMode, session: SessionContext | null): Promise<HomeLatest | null> {

@@ -113,6 +113,7 @@ export function StartHome({ mode, home, introSeen = false }: { mode: AppMode | n
           place={home.place}
           action="/chat"
           introSeen={introSeen}
+          postFree={home.postFree}
           latest={
             <Suspense fallback={null}>
               <Latest promise={home.latest} />

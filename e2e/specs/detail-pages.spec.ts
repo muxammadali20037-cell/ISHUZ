@@ -72,7 +72,7 @@ test("ish e'loni: nomi, maosh, ish beruvchi, joy va faktlar birinchi ekranda; qo
   // kompaniyasiz ish beruvchi — umumiy "Ish beruvchi" emas, ismi (mehmonga — ega ismi)
   const header = main.locator("header").first();
   await expect(header).toContainText("Dilnoza");
-  for (const loc of [main.getByText("5 000 000 – 7 000 000 so'm").first(), header.getByText(/^Dilnoza/).first(), header.getByText("Chilonzor tumani, Toshkent shahri"), header.getByText("· 09:00–18:00")]) {
+  for (const loc of [main.getByText("5 000 000 – 7 000 000 so'm").first(), header.getByText(/^Dilnoza/).first(), header.getByText("Chilonzor tumani, Toshkent shahri"), header.getByText("09:00–18:00", { exact: true })]) {
     const box = (await loc.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(bottom);
   }

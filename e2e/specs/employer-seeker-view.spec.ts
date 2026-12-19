@@ -65,7 +65,8 @@ test("e'lon joylangach: 'Ish izlovchilar qanday ko'radi' — holat, qidiruvdagi 
   const preview = page.locator("[data-seeker-preview]");
   await expect(preview).toHaveAttribute("inert", "");
   await expect(preview.locator("h1")).toHaveText("Buxgalter yordamchisi");
-  await expect(preview.getByText("Ariza yuborish").filter({ visible: true }).first()).toBeVisible();
+  // 2026-12-19 (ega namunasi): ariza tugmasi — «Yozish» (pastda yashil «Qo'ng'iroq» bilan)
+  await expect(preview.getByText("Yozish").filter({ visible: true }).first()).toBeVisible();
   await expect(preview.locator(`a[href="/employer/vacancies/${v.id}"]`)).toHaveCount(0);
   const [after] = await sql<{ views_count: number }>("select views_count from public.vacancies where id = $1", [v.id]);
   expect(after!.views_count).toBe(before!.views_count);

@@ -86,7 +86,7 @@ test("yopilgan vakansiya: 404 emas — holat, kompaniya, o'xshash faol ishlar; a
   expect(res?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${TAG} Sotuvchi yopilgan`);
   await expect(page.getByText("Yopilgan", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Ariza yuborish" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Yozish" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "O'xshash faol ishlar" }).getByRole("link", { name: new RegExp(`${TAG} Kassir`) })).toBeVisible();
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
   // umuman yo'q (yoki hech qachon ommaviy bo'lmagan) slug — "topilmadi" sahifasi (yopilgan ko'rinishi emas)

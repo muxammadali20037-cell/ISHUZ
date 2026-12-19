@@ -77,15 +77,17 @@ test.afterEach(async () => {
   await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
 });
 
-test("ish e'lonlari: 390×844 da kamida 3 ta karta to'liq; karta bosilsa e'lon ochiladi; tugmalar ishlaydi", async ({ page, context }) => {
+// 2026-12-19 (ega namunasi, «7 yoshdan 70 yoshgacha»): kartada ikkita katta tugma — yashil «Bog'lanish»/«Qo'ng'iroq» va «Batafsil»;
+// karta biroz baland bo'ldi (avval ≤ 200 px, ekranda 3 ta) — endi ≤ 230 px, ekranda kamida 2 tasi to'liq
+test("ish e'lonlari: 390×844 da kamida 2 ta karta to'liq; karta bosilsa e'lon ochiladi; tugmalar ishlaydi", async ({ page, context }) => {
   await asGuest(context);
   await asMode(context, "worker");
   await page.goto("/search?mode=jobs&any=1&region=all");
   await expect(page.locator("main article")).toHaveCount(TITLES.length);
-  expect(await fullyVisible(page)).toBeGreaterThanOrEqual(3);
-  expect(await maxCardHeight(page)).toBeLessThanOrEqual(200); // avval 376–563 px
+  expect(await fullyVisible(page)).toBeGreaterThanOrEqual(2);
+  expect(await maxCardHeight(page)).toBeLessThanOrEqual(230); // avval 376–563 px; 2026-11 — 200
 
-  // kartada (R-C tartibi): nomi, maosh va davri, ish beruvchi, joy, jadval, sana; katta "Batafsil" tugmasi yo'q
+  // kartada (R-C tartibi): nomi, maosh va davri, ish beruvchi, joy, jadval, sana; pastda «Bog'lanish» va «Batafsil»
   const card = page.locator("main article").filter({ hasText: "Oshpaz — milliy taomlar" });
   await expect(card).toContainText("3 000 000 – 6 000 000 so'm/oy");
   await expect(card.getByText("Dilnoza opa", { exact: true })).toBeVisible();
@@ -94,18 +96,19 @@ test("ish e'lonlari: 390×844 da kamida 3 ta karta to'liq; karta bosilsa e'lon o
   await expect(card.getByRole("img", { name: "Tasdiqlangan kompaniya" })).toHaveCount(0);
   await expect(card).toContainText("5/2");
   await expect(card).toContainText("Bugun");
-  await expect(card.getByRole("link", { name: "Batafsil" })).toHaveCount(0);
+  await expect(card.getByRole("link", { name: "Batafsil" })).toHaveAttribute("href", /^\/jobs\/[^?#]+$/);
 
-  // 0074: ro'yxatda telefon yo'q (raqam ochiq e'londa ham) — ommaviy yig'ishga qarshi; hamma kartada "Ariza yuborish"
+  // 0074: ro'yxatda telefon yo'q (raqam ochiq e'londa ham) — ommaviy yig'ishga qarshi; hamma kartada yashil «Bog'lanish» —
+  // e'lon sahifasining aloqa bo'limiga (#aloqa: katta «Qo'ng'iroq qilish» / «Raqamni ko'rsatish»)
   await expect(page.locator("main article a[href^='tel:']")).toHaveCount(0);
-  await expect(page.locator("main article").filter({ hasText: TITLES[0] }).getByRole("link", { name: "Ariza yuborish" })).toBeVisible();
-  await expect(card.getByRole("link", { name: "Ariza yuborish" })).toBeVisible();
-  expect(await onTop(page, "main article a[href$='?apply=1']")).toBe(true);
+  await expect(page.locator("main article").filter({ hasText: TITLES[0] }).getByRole("link", { name: "Bog'lanish" })).toBeVisible();
+  await expect(card.getByRole("link", { name: "Bog'lanish" })).toHaveAttribute("href", /^\/jobs\/[^?#]+#aloqa$/);
+  expect(await onTop(page, "main article a[href$='#aloqa']")).toBe(true);
   expect(await onTop(page, "main article button[aria-pressed]")).toBe(true);
 
-  // 360 px telefonda ham karta ixcham: amal qatori ikkiga bo'linmaydi (avval 376–563 px edi)
+  // 360 px telefonda ham karta ixcham: tugmalar bir qatorda (avval 376–563 px edi)
   await page.setViewportSize({ width: 360, height: 740 });
-  expect(await maxCardHeight(page)).toBeLessThanOrEqual(200);
+  expect(await maxCardHeight(page)).toBeLessThanOrEqual(240);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.setViewportSize({ width: 390, height: 844 });
 
@@ -114,7 +117,7 @@ test("ish e'lonlari: 390×844 da kamida 3 ta karta to'liq; karta bosilsa e'lon o
   await expect(page.getByRole("heading", { level: 1, name: "Oshpaz — milliy taomlar" })).toBeVisible();
 });
 
-test("ishchilar: 390×844 da kamida 3 ta karta to'liq; karta bosilsa ishchi e'loni ochiladi", async ({ page, context }) => {
+test("ishchilar: 390×844 da kamida 2 ta karta to'liq; karta bosilsa ishchi e'loni ochiladi", async ({ page, context }) => {
   const names = ["Aziza", "Bekzod", "Charos", "Doston"];
   const ids = names.map((_, i) => `7e2e0000-0000-4000-8000-0000000001a${i}`);
   const [n] = await sql<{ id: string; category_id: string }>("select id, category_id from public.profession_nodes where name_uz = 'Buxgalter' and selectable limit 1");
@@ -133,8 +136,8 @@ test("ishchilar: 390×844 da kamida 3 ta karta to'liq; karta bosilsa ishchi e'lo
     await asMode(context, "employer");
     await page.goto(`/search?mode=workers&p=${n!.id}&region=all`);
     await expect(page.locator("main article").first()).toBeVisible();
-    expect(await fullyVisible(page)).toBeGreaterThanOrEqual(3);
-    expect(await maxCardHeight(page)).toBeLessThanOrEqual(200); // avval 382–476 px
+    expect(await fullyVisible(page)).toBeGreaterThanOrEqual(2);
+    expect(await maxCardHeight(page)).toBeLessThanOrEqual(230); // avval 382–476 px; 2026-11 — 200 (endi pastda ikkita katta tugma)
     const card = page.locator("main article").filter({ hasText: "Charos" });
     await expect(card).toContainText("Buxgalter");
     // ekranda qisqa "3+ yil" (ru/en da ham sig'adi), ekran o'qigichi uchun to'liq "Tajriba: 3 yildan ko'p"

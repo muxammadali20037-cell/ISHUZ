@@ -14,6 +14,8 @@ import { PhoneVisibilityForm } from "./phone-visibility-form";
 import { RoleSwitch } from "./role-switch";
 import { TelegramCard } from "./telegram-card";
 import { ThemeSelector } from "./theme-selector";
+import { FontSizePicker } from "@/components/shared/font-size-picker";
+import { FONT_SIZE_COOKIE, parseFontSize } from "@/lib/font-size";
 import { getIncomingContactRequests } from "@/features/contacts/queries";
 import { IncomingContactRequests } from "@/features/contacts/incoming-requests";
 
@@ -48,6 +50,12 @@ export async function SettingsView({ session }: { session: SessionContext }) {
       <SettingsCard title={t("profile.settings.language")} description={t("profile.settings.language_hint")}>
         <LanguageSwitcher size="md" className="grid w-full max-w-sm grid-cols-4" />
       </SettingsCard>
+
+      <div id="harflar" className="scroll-mt-20">
+        <SettingsCard title={t("common.font_size.title")} description={t("common.font_size.hint")}>
+          <FontSizePicker initial={parseFontSize(cookieStore.get(FONT_SIZE_COOKIE)?.value)} className="max-w-md" />
+        </SettingsCard>
+      </div>
 
       {requests.length ? (
         <div id="contact-requests" className="scroll-mt-20">

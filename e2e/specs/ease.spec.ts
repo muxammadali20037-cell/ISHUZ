@@ -118,10 +118,12 @@ test("G2+G3: kartada 'Ariza yuborish' → kirish → ariza oynasi o'zi ochiladi 
   const card = page.locator("main article").filter({ hasText: "Kassir — supermarket" });
   // raqam yo'q — kulrang izoh emas, aniq amal
   await expect(card.getByText("Raqam ko'rsatilmagan")).toHaveCount(0);
-  await card.getByRole("link", { name: "Ariza yuborish" }).click();
+  // 2026-12-19 (ega namunasi): kartada yashil «Bog'lanish» (raqam ro'yxatda yo'q) — e'lon sahifasining aloqa bo'limiga
+  await expect(card.getByRole("link", { name: "Batafsil" })).toBeVisible();
+  await card.getByRole("link", { name: "Bog'lanish" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Kassir — supermarket" })).toBeVisible();
   // mehmon: ariza → kirish, qaytish manzili ariza oynasi bilan
-  await page.getByRole("button", { name: "Ariza yuborish" }).last().click();
+  await page.getByRole("button", { name: "Yozish" }).last().click();
   await page.waitForURL(/\/auth\?next=/);
   const next = new URL(page.url()).searchParams.get("next")!;
   expect(next).toMatch(/^\/jobs\/[^?]+\?apply=1$/);
@@ -154,7 +156,8 @@ test("G2+G3: kartada 'Ariza yuborish' → kirish → ariza oynasi o'zi ochiladi 
   expect(a!.n).toBe(1);
   // qayta ochilganda — "Ariza yuborilgan" (qayta yuborish tugmasi emas), ?apply=1 bo'lsa ham oyna ochilmaydi
   await page.goto(next);
-  await expect(page.getByRole("link", { name: "Ariza yuborilgan" }).last()).toBeVisible();
+  // «Yozish» endi o'sha ariza suhbatini ochadi
+  await expect(page.getByRole("link", { name: "Yozish" }).last()).toHaveAttribute("href", /\/messages\/new\?application_id=|\/applications/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // ish beruvchi arizani ism bilan ko'radi (0064: to'liq bo'lmagan profil ariza orqali ko'rinadi)

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bookmark, CheckCircle2, Send, Settings2 } from "lucide-react";
+import { Bookmark, CheckCircle2, MessageCircle, Phone, Settings2 } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import type { Enums } from "@/types/database.types";
@@ -19,21 +19,28 @@ import { useSaveVacancy } from "./use-save-vacancy";
 import { ShareVacancyButton } from "@/features/vacancies/components/share-vacancy";
 import { celebrate } from "@/lib/celebrate";
 import { callAction } from "@/lib/action-call";
+import { formatPhone, telHref } from "@/lib/format/core";
 
 export interface VacancyActionsProps {
   vacancy: { id: string; slug: string; title: string; companyName: string | null; status: Enums<"vacancy_status"> };
   viewer: Pick<VacancyViewerState, "kind" | "isSaved" | "application" | "quickApply">;
   /** desktop ko'rinishi: "card" — yon karta (avvalgi), "inline" — sarlavha kartasi ichida bir qator (2026-11 redizayn) */
   layout?: "card" | "inline";
+  /**
+   * pastki paneldagi yashil «Qo'ng'iroq» (ega namunasi, 2026-12-19): `phone` — to'g'ridan-to'g'ri qo'ng'iroq; `anchor` — sahifadagi
+   * aloqa bo'limiga (mehmon: «Raqamni ko'rsatish»); yo'q — tugma ko'rinmaydi
+   */
+  call?: { phone: string } | { anchor: string } | null;
 }
 
 /**
- * Saqlash · Ulashish · Ariza yuborish. Mobil: pastki yopishqoq panel; desktop (lg): yon karta.
+ * Saqlash · Ulashish · Yozish (ariza — ish beruvchiga xabar). Mobil (ega namunasi, 2026-12-19): pastki panelda ikkita katta tugma —
+ * yashil «Qo'ng'iroq» va «Yozish»; «Saqlash»/«Ulashish» — sarlavha kartasida. Desktop (lg): sarlavha kartasida bir qator / yon karta.
  * Kirmagan → /auth?next=…?apply=1 (kirgach ariza oynasi o'zi ochiladi); profili yo'q — tezkor ariza (ism va telefon bilan,
  * anketa shart emas; 0064 bo'lmagan bazada — avvalgidek /onboarding/worker); boshqaruvchi → "Boshqarish". `?apply=1` — natija
  * kartasidagi "Ariza yuborish"dan ham.
  */
-export function VacancyActions({ vacancy, viewer, layout = "card" }: VacancyActionsProps) {
+export function VacancyActions({ vacancy, viewer, layout = "card", call = null }: VacancyActionsProps) {
   const { t } = useT();
   const router = useRouter();
   const { toggle, pendingId, dialog } = useSaveVacancy();
@@ -108,8 +115,9 @@ export function VacancyActions({ vacancy, viewer, layout = "card" }: VacancyActi
   const applicationHref = application?.id ? `/applications/${application.id}` : "/applications";
 
   // mobil panel: katta shrift/uzun tarjimada yozuv qatorga tushadi (sahifa yonga siljimaydi)
-  const primary = (props: { fullWidth?: boolean; size?: "default" | "lg"; wrap?: boolean }) => {
-    const wrapCls = props.wrap ? "h-auto min-h-11 whitespace-normal py-1.5 leading-tight" : undefined;
+  const chatHref = application?.id ? `/messages/new?application_id=${application.id}` : applicationHref;
+  const primary = (props: { fullWidth?: boolean; size?: "default" | "lg"; wrap?: boolean; outline?: boolean }) => {
+    const wrapCls = props.wrap ? cn("h-auto whitespace-normal py-1.5 leading-tight", props.size === "lg" ? "min-h-13 text-base" : "min-h-11") : undefined;
     if (viewer.kind === "manager") {
       return (
         <Button asChild variant="outline" fullWidth={props.fullWidth} size={props.size} className={wrapCls}>
@@ -119,18 +127,19 @@ export function VacancyActions({ vacancy, viewer, layout = "card" }: VacancyActi
         </Button>
       );
     }
+    // ariza yuborilgan — «Yozish» o'sha ariza suhbatini ochadi (ish beruvchi bilan yozishma)
     if (application) {
       return (
-        <Button asChild variant="soft" fullWidth={props.fullWidth} size={props.size} className={wrapCls}>
-          <Link href={applicationHref}>
-            <CheckCircle2 className="size-4" /> {t("jobs.detail.applied")}
+        <Button asChild variant={props.outline ? "outline" : "soft"} fullWidth={props.fullWidth} size={props.size} className={wrapCls}>
+          <Link href={chatHref} data-vacancy-write>
+            <MessageCircle className="size-5" /> {t("jobs.detail.write")}
           </Link>
         </Button>
       );
     }
     return (
-      <Button type="button" onClick={onApplyClick} disabled={!isActive} fullWidth={props.fullWidth} size={props.size} className={wrapCls}>
-        <Send className="size-4" /> {t("jobs.detail.apply")}
+      <Button type="button" variant={props.outline ? "outline" : "default"} onClick={onApplyClick} disabled={!isActive} fullWidth={props.fullWidth} size={props.size} className={wrapCls} data-vacancy-write>
+        <MessageCircle className="size-5" /> {t("jobs.detail.write")}
       </Button>
     );
   };
@@ -153,6 +162,15 @@ export function VacancyActions({ vacancy, viewer, layout = "card" }: VacancyActi
           {application ? <p className="mt-2 text-sm text-muted-foreground">{t("jobs.apply.success_desc")}</p> : null}
         </div>
       ) : null}
+      {layout === "inline" ? (
+        // Telefonda: «Saqlash» va «Ulashish» — sarlavha kartasida (pastki panelda faqat «Qo'ng'iroq» va «Yozish»)
+        <div className="grid grid-cols-2 gap-2 border-t border-border p-4 lg:hidden" data-vacancy-save-share>
+          <Button type="button" variant="outline" onClick={onSave} loading={pendingId === vacancy.id} aria-pressed={saved}>
+            {saveIcon} {saveLabel}
+          </Button>
+          <ShareVacancyButton slug={vacancy.slug} title={vacancy.title} company={vacancy.companyName} where="detail" size="default" />
+        </div>
+      ) : null}
       {/* Desktop (lg+): yon karta */}
       <div className={cn("hidden space-y-3 rounded-xl border border-border bg-card p-4", layout === "card" && "lg:block")}>
         {primary({ fullWidth: true, size: "lg" })}
@@ -172,12 +190,15 @@ export function VacancyActions({ vacancy, viewer, layout = "card" }: VacancyActi
         style={{ bottom: "calc(var(--tabbar-height) + var(--safe-bottom))" }}
         data-mobile-actions
       >
-        <div className="container-app flex items-center gap-2 px-0 sm:px-0">
-          <Button type="button" variant="outline" size="icon" onClick={onSave} loading={pendingId === vacancy.id} aria-label={saveLabel} aria-pressed={saved}>
-            {saveIcon}
-          </Button>
-          <ShareVacancyButton slug={vacancy.slug} title={vacancy.title} company={vacancy.companyName} where="detail" label={false} />
-          <div className="min-w-0 flex-1">{primary({ fullWidth: true, wrap: true })}</div>
+        <div className="container-app flex items-stretch gap-2 px-0 sm:px-0">
+          {call && viewer.kind !== "manager" ? (
+            <Button asChild variant="success" size="lg" className="h-auto min-h-13 min-w-0 flex-1 whitespace-normal py-1.5 text-base leading-tight" data-vacancy-call>
+              <a href={"phone" in call ? telHref(call.phone) : call.anchor} aria-label={"phone" in call ? `${t("jobs.detail.call")}: ${formatPhone(call.phone)}` : undefined}>
+                <Phone className="size-5 shrink-0" /> {t("jobs.detail.call")}
+              </a>
+            </Button>
+          ) : null}
+          <div className="flex min-w-0 flex-1">{primary({ fullWidth: true, wrap: true, size: "lg", outline: !!call && viewer.kind !== "manager" })}</div>
         </div>
       </div>
 
