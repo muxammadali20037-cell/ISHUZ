@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { composeDescription, guideProgress, guideRelevant, nextGuideStep, optionalSteps, type GuideStep } from "./guide-logic";
+import { composeDescription, guideFlow, guideProgress, guideRelevant, nextGuideStep, type GuideStep } from "./guide-logic";
 import { EMPTY_PLACE, type VacancyDraft } from "./types";
 
 const base = {
@@ -17,55 +17,67 @@ const base = {
 } satisfies Partial<VacancyDraft>;
 
 const prof = { id: "p", categoryId: "c", trail: [{ id: "p", name_uz: "Oshpaz", name_ru: "Повар", name_en: "Cook" }] };
-const none = new Set<GuideStep>();
-
 const here = { regionId: "r", districtId: null, districtChosen: false, remote: false };
+const hereDistrict = { ...here, districtId: "d", districtChosen: true };
 const remote = { regionId: null, districtId: null, districtChosen: true, remote: true };
-const where = new Set<GuideStep>(["where"]);
-const wherePhone = new Set<GuideStep>(["where", "phone"]);
 const phone = "+998 90 123 45 67";
+const asked = (...s: GuideStep[]) => new Set<GuideStep>(s);
 
-describe("AI bilan oson joylash: 3 majburiy qadam (2026-12-16)", () => {
-  it("kasb → qayerda va qancha → telefon → tekshirish", () => {
-    expect(nextGuideStep(base, none)).toBe("profession");
-    expect(nextGuideStep({ ...base, profession: prof }, none)).toBe("where");
-    // tanlagan zahoti o'tib ketmaydi — «Davom etish» bilan tasdiqlanadi (gapda aytilgan bo'lsa — asked'da)
-    expect(nextGuideStep({ ...base, profession: prof, place: here, salaryFrom: "5000000" }, none)).toBe("where");
-    // tuman — ixtiyoriy: viloyat va maosh yetarli
-    expect(nextGuideStep({ ...base, profession: prof, place: here, salaryFrom: "5000000" }, where)).toBe("phone");
-    expect(nextGuideStep({ ...base, profession: prof, place: here, negotiable: true }, where)).toBe("phone");
-    // maosh yo'q — yana shu savol
-    expect(nextGuideStep({ ...base, profession: prof, place: here }, where)).toBe("where");
-    // masofaviy ish — viloyatsiz ham bo'ladi
-    expect(nextGuideStep({ ...base, profession: prof, place: remote, negotiable: true }, where)).toBe("phone");
+/** hamma javob berilgan qoralama (5/2 — ish vaqti ham so'raladi) */
+const full = {
+  ...base,
+  profession: prof,
+  place: hereDistrict,
+  salaryFrom: "5000000",
+  schedule: "5_2" as const,
+  hours: { from: "09:00", to: "18:00" },
+  gender: "any" as const,
+  age: { min: null, max: null },
+  employerType: "person" as const,
+  orgName: "Dilnoza",
+  phone,
+};
+const allAsked = asked("profession", "region", "district", "salary", "schedule", "hours", "experience", "gender", "age", "employerType", "orgName", "notes", "phone");
+
+describe("vakansiya: hamma savol bittadan, tartib bilan (ega, 2026-12-19)", () => {
+  it("tartib: kasb → kasbga xos → viloyat → tuman → maosh → grafik → ish vaqti → tajriba → jinsi → yosh → kim → nomi → izoh → telefon", () => {
+    expect(guideFlow([])).toEqual(["profession", "region", "district", "salary", "schedule", "hours", "experience", "gender", "age", "employerType", "orgName", "notes", "phone"]);
+    // kasbga xoslari — darhol kasbdan keyin (keyingi savollarni o'zgartiradi)
+    expect(guideFlow(["license", "car"]).slice(0, 4)).toEqual(["profession", "x_license", "x_car", "region"]);
   });
 
-  it("telefon har doim so'raladi — profildagi raqam ham bir marta tasdiqlanadi", () => {
-    const d = { ...base, profession: prof, place: here, negotiable: true, phone };
-    expect(nextGuideStep(d, where)).toBe("phone");
-    expect(nextGuideStep(d, wherePhone)).toBeNull();
-    // tasdiqlangan, lekin raqam noto'g'ri — yana so'raladi
-    expect(nextGuideStep({ ...d, phone: "+998 90" }, wherePhone)).toBe("phone");
+  it("gapda aytilgan javob bo'lsa ham savol baribir ko'rsatiladi (oldindan belgilangan) — tasdiqlanmaguncha o'tilmaydi", () => {
+    expect(nextGuideStep(base, asked())).toBe("profession");
+    expect(nextGuideStep({ ...base, profession: prof }, asked("profession"))).toBe("region");
+    // viloyat va maosh gapda bor, lekin hali ko'rsatilmagan
+    expect(nextGuideStep({ ...base, profession: prof, place: here, salaryFrom: "5000000" }, asked("profession"))).toBe("region");
+    expect(nextGuideStep({ ...base, profession: prof, place: here }, asked("profession", "region"))).toBe("district");
+    expect(nextGuideStep({ ...base, profession: prof, place: hereDistrict }, asked("profession", "region", "district"))).toBe("salary");
+    // maosh savoli ko'rsatilgan, lekin javob yo'q — yana shu savol
+    expect(nextGuideStep({ ...base, profession: prof, place: hereDistrict }, asked("profession", "region", "district", "salary"))).toBe("salary");
   });
 
-  it("grafik, jinsi, yosh, tajriba, ish beruvchi, matn — majburiy emas (tekshirish ekranida qo'shiladi)", () => {
-    expect(nextGuideStep({ ...base, profession: prof, place: here, negotiable: true, phone }, wherePhone)).toBeNull();
+  it("hammasi javob berilgan — tekshirish ekrani (null); telefon noto'g'ri bo'lsa — yana telefon", () => {
+    expect(nextGuideStep(full, allAsked)).toBeNull();
+    expect(nextGuideStep({ ...full, phone: "+998 90" }, allAsked)).toBe("phone");
+    // ish beruvchi turi o'zgardi (kompaniya), nomi yo'q — nomi so'raladi
+    expect(nextGuideStep({ ...full, employerType: "company", orgName: "" }, allAsked)).toBe("orgName");
   });
 
-  it("ixtiyoriy savollar ro'yxati: kasbga xoslari avval, keyin umumiylari", () => {
-    expect(optionalSteps(["license", "car"]).slice(0, 3)).toEqual(["x_license", "x_car", "schedule"]);
-    expect(optionalSteps([])).toContain("notes");
-    expect(optionalSteps([])).not.toContain("phone");
-    // masofaviy ish — "format" savoli kerak emas, tuman ham
-    expect(guideRelevant("x_format", { ...base, place: remote }, ["format"])).toBe(false);
-    expect(guideRelevant("district", { ...base, place: remote }, [])).toBe(false);
+  it("kerak bo'lmagan savol so'ralmaydi: masofaviy — tuman yo'q; smenali — ish vaqti yo'q", () => {
+    const r = { ...full, place: remote };
+    expect(nextGuideStep(r, asked("profession", "region"))).toBe("salary");
+    expect(guideRelevant("district", r, [])).toBe(false);
+    expect(guideRelevant("hours", { ...full, schedule: "shift" }, [])).toBe(false);
+    expect(guideRelevant("x_format", r, ["format"])).toBe(false);
     expect(guideRelevant("district", { ...base, place: here }, [])).toBe(true);
   });
 
-  it("jarayon: 3 qadamdan nechtasi tayyor", () => {
-    expect(guideProgress(base, none)).toEqual({ done: 0, total: 3 });
-    expect(guideProgress({ ...base, profession: prof, place: here, negotiable: true }, where)).toEqual({ done: 2, total: 3 });
-    expect(guideProgress({ ...base, profession: prof, place: here, negotiable: true, phone }, wherePhone)).toEqual({ done: 3, total: 3 });
+  it("«3-savol, jami 13 ta»: faqat shu e'lon uchun kerakli savollar sanaladi", () => {
+    expect(guideProgress(base, asked())).toEqual({ done: 0, total: 12 });
+    expect(guideProgress(full, allAsked)).toEqual({ done: 13, total: 13 });
+    expect(guideProgress({ ...full, place: remote }, allAsked).total).toBe(11);
+    expect(guideProgress(full, allAsked, ["license"]).total).toBe(14);
   });
 });
 

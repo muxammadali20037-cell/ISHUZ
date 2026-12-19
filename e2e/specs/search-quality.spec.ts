@@ -62,15 +62,13 @@ test.afterEach(async () => {
   await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);
 });
 
-test("«ish kerak» — «Kasbingiz qanday?» da birinchi «Hamma ishlar» → hamma ishlar", async ({ page, context }) => {
+test("«ish kerak» — «Kasbingiz qanday?» ga «hammasi» deb yozsa → hamma ishlar (tayyor ro'yxat yo'q, 2026-12-19)", async ({ page, context }) => {
   await asGuest(context);
   await page.goto("/");
   await search(page, "ish kerak");
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "ask-profession");
-  const any = lastAi(page).locator("[data-guided-prof='any']");
-  await expect(lastAi(page).locator("[data-guided-prof]").first()).toHaveAttribute("data-guided-prof", "any");
-  await expect(any).toHaveText("Hamma ishlar");
-  await any.click();
+  await expect(lastAi(page).locator("[data-guided-prof]")).toHaveCount(0);
+  await send(page, "hammasi");
   await settled(page);
   await see(page);
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "results");

@@ -122,7 +122,7 @@ test("e'lon berish: avval o'zini tasdiqlaydi; 'yo'q' — kerakli e'longa", async
   await page.getByRole("button", { name: "Yo'q, menga xodim kerak" }).click();
   await page.waitForURL(/\/post\/vacancy$/);
   // yangi vakansiya — savollar bilan (2026-11-24 auditi; oddiy forma — "Oddiy forma" tugmasi)
-  await expect(page.getByRole("heading", { level: 1, name: "Qanday xodim kerak?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Qanday ishchi kerak?" })).toBeVisible();
 });
 
 test("chat: rejim tanlangan bo'lsa — rol qayta so'ralmaydi, shu rejim ichida qidiradi (ish beruvchi — ishchilar)", async ({ page, context }) => {

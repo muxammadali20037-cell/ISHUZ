@@ -31,7 +31,6 @@ import { AiAvatar } from "@/components/shared/ai-avatar";
 import { VacancyGuide } from "./vacancy-guide";
 import { AGE_PRESETS, HOURS_PRESETS, ageLabel, extraKeysFor, extraOptionsFor, extraLines, hoursLabel, hoursRelevant, type ExtraKey } from "../requirements";
 import { notesBlock } from "../notes";
-import type { ProfessionOption } from "../chat-actions";
 import { RegionPicker, placeLabel } from "./region-picker";
 import { PhonePublicNote } from "./phone-public-note";
 import { ChoiceButtons, ChosenLine, CustomProfessionCard, FieldError, LocalChangesNotice, ReviewRow, WizardFrame, professionLabels, scrollToError } from "./wizard-frame";
@@ -112,7 +111,6 @@ export function VacancyPost({
   prefill,
   editId,
   pricedDays,
-  quick = [],
   customAllowed = false,
   photoQuarantine = false,
   dailyAllowed = false,
@@ -127,8 +125,6 @@ export function VacancyPost({
   prefill: Partial<VacancyDraft>;
   editId: string | null;
   pricedDays: number;
-  /** "AI bilan oson joylash" (?ai=1): kasb savolidagi tez variantlar */
-  quick?: ProfessionOption[];
   /** baza "Kasbim topilmadi" ni qo'llaydimi (0057) */
   customAllowed?: boolean;
   /** rasm yopiq karantin bucket'ga yuklanadimi (0058) */
@@ -430,7 +426,6 @@ export function VacancyPost({
         regions={regions}
         districts={districts}
         categories={categories}
-        quick={quick}
         draft={draft}
         update={update}
         viewer={viewer}

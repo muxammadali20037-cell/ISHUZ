@@ -4,32 +4,34 @@ import { EXTRA_KEYS, hoursRelevant, scheduleRelevant, type ExtraKey } from "./re
 import type { VacancyDraft } from "./types";
 
 /**
- * "AI bilan oson joylash" (ish beruvchi, 2026-11-16). 2026-12-16 (ega: "vakansiya joylash qiyin… chalkashliklar ko'p —
- * qisqartirish, soddalashtirish kerak"; tanlovi: «3 qadam, telefon 100% so'ralsin, qolgani ixtiyoriy»):
- *   MAJBURIY — 3 qadam: 1) kim kerak (kasb), 2) qayerda va qancha (joy + maosh bitta ekranda), 3) telefon (profilda bo'lsa
- *   ham tasdiqlanadi). Keyin — tekshirish va joylash.
- *   IXTIYORIY — tekshirish ekranidagi «Qo'shimcha»: kasbga xos savollar, grafik, ish vaqti, jinsi, yoshi, tajriba, ish beruvchi,
- *   izoh. Bosilsa — o'sha savol, javobdan keyin yana tekshirish ekrani.
+ * "AI bilan oson joylash" (ish beruvchi, 2026-11-16). 2026-12-19 (ega: «har bir narsani ketma-ket so'rasin, hammasini;
+ * bitta oynaga tiqib qo'ysak keksalar, telefonni tushunmaydiganlar chalg'ib ketarkan»; tanlovi: «hammasi bittadan»):
+ *   har ekranda BITTA savol, hammasi so'raladi, shu tartibda — kasb → kasbga xos savollar → viloyat → tuman → maosh →
+ *   ish grafigi → ish vaqti → tajriba → jinsi → yoshi → kim ish beradi → ism/nomi → izoh → telefon → tekshirish va joylash.
+ *   Kerak bo'lmagan savol so'ralmaydi (masofaviy ishda tuman, smenali ishda ish vaqti…). Birinchi gapda aytilgani
+ *   («Chilonzorda oshpaz kerak, 5 mln») o'z savolida oldindan belgilangan turadi — lekin baribir ko'rsatiladi va tasdiqlanadi.
  * Qaysi savol navbatda ekanini shu sof funksiyalar hal qiladi (komponent ham, testlar ham shundan foydalanadi).
  */
-const REQUIRED = ["profession", "where", "phone"] as const;
-/** tekshirish ekranidan ochiladigan (ixtiyoriy) savollar; region/district/salary/description — "Joy"/"Matn"ni o'zgartirish uchun */
-const OPTIONAL = ["schedule", "hours", "gender", "age", "experience", "employerType", "orgName", "notes"] as const;
-const EDIT_ONLY = ["region", "district", "salary", "description"] as const;
+const HEAD = ["profession"] as const;
+const MIDDLE = ["region", "district", "salary", "schedule", "hours", "experience", "gender", "age"] as const;
+const TAIL = ["employerType", "orgName", "notes", "phone"] as const;
+/** faqat tekshirish ekranidan ochiladi (e'lon matni) */
+const EDIT_ONLY = ["description"] as const;
 /** Kasbga xos savol ("x_license", "x_venue"…) — katalog: requirements.ts */
 export type ExtraStep = `x_${ExtraKey}`;
-export type GuideStep = (typeof REQUIRED)[number] | ExtraStep | (typeof OPTIONAL)[number] | (typeof EDIT_ONLY)[number];
+export type GuideStep = (typeof HEAD)[number] | ExtraStep | (typeof MIDDLE)[number] | (typeof TAIL)[number] | (typeof EDIT_ONLY)[number];
 
-/** Majburiy savollar tartibi */
-export const REQUIRED_STEPS: readonly GuideStep[] = REQUIRED;
-/** Tekshirish ekranidagi ixtiyoriy savollar: kasbga xoslari (katalog tartibida), keyin umumiylari */
-export function optionalSteps(keys: readonly ExtraKey[]): GuideStep[] {
-  return [...keys.map((k) => `x_${k}` as const), ...OPTIONAL];
+/**
+ * Savollar tartibi: kasb, darhol shu kasbga xoslari (ular keyingilarini o'zgartiradi: IT «masofadan» — joy masofaviy, usta
+ * «bir martalik» — grafik va ish vaqti kerak emas), keyin umumiylari, oxirida — kim beradi, izoh, telefon
+ */
+export function guideFlow(keys: readonly ExtraKey[]): GuideStep[] {
+  return [...HEAD, ...keys.map((k) => `x_${k}` as const), ...MIDDLE, ...TAIL];
 }
 /** Hamma mumkin bo'lgan savollar */
-export const GUIDE_STEPS: readonly GuideStep[] = [...REQUIRED, ...optionalSteps(EXTRA_KEYS), ...EDIT_ONLY];
+export const GUIDE_STEPS: readonly GuideStep[] = [...guideFlow(EXTRA_KEYS), ...EDIT_ONLY];
 
-/** Savol berildi va javob olindi (ixtiyoriy savollar uchun: "farqi yo'q" ham javob) */
+/** Savol ko'rsatildi va javob olindi ("Farqi yo'q" ham javob) */
 export type GuideAsked = ReadonlySet<GuideStep>;
 
 type View = Pick<
@@ -69,58 +71,54 @@ export function guideRelevant(step: GuideStep, d: View, keys: readonly ExtraKey[
 const placeKnown = (d: View) => d.place.remote || !!d.place.regionId;
 const salaryKnown = (d: View) => d.negotiable || parseMoney(d.salaryFrom) !== null || parseMoney(d.salaryTo) !== null;
 
-/** Shu savolga javob bormi (kerak bo'lmagan savol — javob berilgan hisoblanadi) */
-export function guideAnswered(step: GuideStep, d: View, asked: GuideAsked, keys: readonly ExtraKey[] = []): boolean {
-  if (!guideRelevant(step, d, keys)) return true;
+/** Javob to'g'rimi (savol berilgan-berilmaganidan qat'i nazar) */
+function valid(step: GuideStep, d: View): boolean {
   const x = extraKeyOf(step);
   if (x) return !!d.extras?.[x];
   switch (step) {
     case "profession":
       return !!(d.profession || d.custom);
-    case "where":
-      // joy (viloyat yoki masofaviy) va maosh (yoki "Kelishiladi"); tuman — ixtiyoriy. «Davom etish» bilan tasdiqlanadi
-      // (tanlagan zahoti keyingi savolga o'tib ketmaydi); gapda ikkalasi aytilgan bo'lsa — so'ralmaydi (asked'ga qo'shiladi)
-      return asked.has("where") && placeKnown(d) && salaryKnown(d);
     case "region":
       return placeKnown(d);
     case "district":
       return d.place.districtChosen;
     case "salary":
       return salaryKnown(d);
-    case "phone":
-      // ega (2026-12-16): "telefon nomer 100% so'ralsin, bo'lsa bo'lmasa profilda" — profildagisi ham bir marta tasdiqlanadi
-      return asked.has("phone") && !!normalizePhone(d.phone);
-    case "schedule":
-      return !!d.schedule || asked.has("schedule");
     case "hours":
       return d.hours !== undefined;
     case "gender":
       return d.gender !== undefined;
     case "age":
       return d.age !== undefined;
-    case "experience":
-      return asked.has("experience");
     case "employerType":
       return !!d.employerType;
     case "orgName":
       return d.orgName.trim().length >= 2;
-    case "notes":
-      return asked.has("notes");
+    case "phone":
+      return !!normalizePhone(d.phone);
     case "description":
       return d.description.trim().length >= 10;
     default:
+      // ish kunlari ("Farqi yo'q" — bo'sh), tajriba (sukut: shart emas), izoh (bo'sh bo'lishi mumkin)
       return true;
   }
 }
 
-/** Keyingi MAJBURIY savol; hammasi bor bo'lsa — null (tekshirish va joylash) */
-export function nextGuideStep(d: View, asked: GuideAsked): GuideStep | null {
-  return REQUIRED.find((s) => !guideAnswered(s, d, asked)) ?? null;
+/** Shu savol o'tildi: kerak emas yoki ko'rsatilib, to'g'ri javob olingan */
+export function guideAnswered(step: GuideStep, d: View, asked: GuideAsked, keys: readonly ExtraKey[] = []): boolean {
+  if (!guideRelevant(step, d, keys)) return true;
+  return asked.has(step) && valid(step, d);
 }
 
-/** Jarayon: 3 qadamdan nechtasi tayyor (tepadagi chiziq uchun) */
-export function guideProgress(d: View, asked: GuideAsked): { done: number; total: number } {
-  return { done: REQUIRED.filter((s) => guideAnswered(s, d, asked)).length, total: REQUIRED.length };
+/** Navbatdagi savol; hammasi o'tilgan bo'lsa — null (tekshirish va joylash) */
+export function nextGuideStep(d: View, asked: GuideAsked, keys: readonly ExtraKey[] = []): GuideStep | null {
+  return guideFlow(keys).find((s) => !guideAnswered(s, d, asked, keys)) ?? null;
+}
+
+/** Jarayon: shu e'lon uchun kerakli savollardan nechtasi o'tildi (tepadagi «3-savol, jami 12 ta» va chiziq) */
+export function guideProgress(d: View, asked: GuideAsked, keys: readonly ExtraKey[] = []): { done: number; total: number } {
+  const flow = guideFlow(keys).filter((s) => guideRelevant(s, d, keys));
+  return { done: flow.filter((s) => guideAnswered(s, d, asked, keys)).length, total: flow.length };
 }
 
 /** Maosh variantlari (so'm): oylik va kunlik. Bu bozor statistikasi emas — tez tanlash uchun yaxlit summalar */

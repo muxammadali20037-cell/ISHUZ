@@ -208,7 +208,8 @@ test("vakansiya yordamchisi: bir gapni aytdi → ↑ — tushunildi, keyingi qad
   const panel = await startSpeaking(page, "guide");
   await page.waitForTimeout(1300);
   await panel.locator("[data-dictation-send]").click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bog'lanish uchun telefon", { timeout: 20_000 });
+  // 2026-12-19: hamma savol bittadan — kasbdan keyingi savol (oshpaz: ish joyi), gapdagilari belgilangan
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Qayerda ishlaydi?", { timeout: 20_000 });
   for (const x of ["Oshpaz", "Chilonzor", "5 mln"]) await expect(page.locator("[data-guide-understood]")).toContainText(x);
 });
 

@@ -53,7 +53,9 @@ test("kirgan ish izlovchi: «o'zim haqimda e'lon» → kasb → viloyat → tele
   await expect(page).toHaveURL(/\/chat$/);
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-profession");
   await expect(lastAi(page)).toContainText("O'zingiz haqingizda e'lonni shu yerda tayyorlaymiz");
-  await expect(lastAi(page)).toContainText("Qanday ish qilasiz? Kasbingizni yozing");
+  await expect(lastAi(page)).toContainText("Qanday ish qilasiz? Pastga yozing yoki mikrofonni bosib ayting — masalan: oshpaz.");
+  // tayyor kasblar ro'yxati yo'q (ega, 2026-12-19)
+  await expect(lastAi(page).locator("[data-post-prof]")).toHaveCount(0);
 
   // tushunilmagan so'z — yozilganidek qaytariladi va yana so'raladi
   await send(page, "Qwertyzx");

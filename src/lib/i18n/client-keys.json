@@ -1,8 +1,8 @@
 {
  "note": "node scripts/gen-client-i18n-keys.mjs — qo'lda o'zgartirilmaydi",
- "clientFiles": 708,
- "keys": 4090,
- "of": 6502,
+ "clientFiles": 707,
+ "keys": 4107,
+ "of": 6521,
  "literals": [
   "ai.analyze",
   "ai.analyzing",
@@ -607,8 +607,6 @@
   "easy.guided.alert_login_button",
   "easy.guided.alert_login_text",
   "easy.guided.all",
-  "easy.guided.any_jobs",
-  "easy.guided.any_workers",
   "easy.guided.ask_place_",
   "easy.guided.ask_post_",
   "easy.guided.ask_prof_",
@@ -674,6 +672,7 @@
   "easy.guided.top.all_jobs",
   "easy.guided.top.all_workers",
   "easy.guided.top.post",
+  "easy.guided.type_or_say",
   "easy.guided.welcome",
   "easy.guided.wx.",
   "easy.home2.submit",

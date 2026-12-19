@@ -1,12 +1,10 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useMemo, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, ChevronUp, LayoutGrid, Loader2, MapPin } from "lucide-react";
-import { CategoryIcon } from "@/components/shared/category-icon";
+import { ChevronDown, ChevronRight, ChevronUp, LayoutGrid, MapPin } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
-import { chatProfessions, type ChatProfession } from "../actions";
 
 /** Chatdagi tanlov tugmasi (viloyat, kasb, "aynan qaysi biri") — korporativ: to'rtburchak, ingichka chiziq */
 export interface PickItem {
@@ -177,74 +175,6 @@ export function ChoicePicker({
 }
 
 export const PlaceIcon = <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />;
-
-const popularCache = new Map<string, Promise<ChatProfession[]>>();
-
-/**
- * Server sahifa bilan birga yuborgan ommabop kasblar (/chat?start=…): ro'yxat birinchi chizishdayoq tayyor — kutish belgisi va
- * serverga alohida so'rov yo'q (tezlik, 2026-12-12)
- */
-export const InitialProfessions = createContext<Partial<Record<"jobs" | "workers", ChatProfession[]>>>({});
-
-/**
- * Kasb tanlash (chatda): ommabop kasblar (avval 3 tasi). Ro'yxatda yo'g'i — pastdagi yozish maydoniga yoziladi (yozilgan
- * so'z butun kasblar daraxtidan tushuniladi).
- */
-/**
- * `lead` — ro'yxat boshidagi qo'shimcha tanlov ("Hamma ishlar" / "Hamma ishchilar": kasbsiz qidiruv — ega, 2026-11-22:
- * "«ish kerak», «работа» deb yozsa ham natija topilsin"); e'lon berishda yo'q
- */
-export function ProfessionChoices({
-  mode,
-  onPick,
-  attr = "guided-prof",
-  lead,
-  list: asList = false,
-}: {
-  mode: "jobs" | "workers";
-  onPick: (p: ChatProfession) => void;
-  attr?: string;
-  lead?: PickItem;
-  /** ro'yxat ko'rinishi (bir ustun) — qidiruvdagi "Kasbingiz qanday?" / "Qanday ishchi kerak?" (2026-12-12) */
-  list?: boolean;
-}) {
-  const { t } = useT();
-  const seed = useContext(InitialProfessions)[mode];
-  const [list, setList] = useState<ChatProfession[] | null>(seed ?? null);
-  useEffect(() => {
-    if (seed) {
-      if (!popularCache.has(mode)) popularCache.set(mode, Promise.resolve(seed));
-      return;
-    }
-    let alive = true;
-    let p = popularCache.get(mode);
-    if (!p) {
-      p = chatProfessions({ mode }).catch(() => []);
-      popularCache.set(mode, p);
-    }
-    p.then((r) => alive && setList(r));
-    return () => {
-      alive = false;
-    };
-  }, [mode, seed]);
-  const toItem = (p: ChatProfession): PickItem => ({ key: p.id, label: p.name, onClick: () => onPick(p), icon: asList ? <CategoryIcon name={p.icon} className="size-5" /> : undefined });
-  if (!list) {
-    return (
-      <p className="inline-flex items-center gap-2 px-1 text-sm text-muted-foreground" role="status">
-        <Loader2 className="size-4 animate-spin" aria-hidden /> {t("easy.guided.thinking")}
-      </p>
-    );
-  }
-  const items = list.map(toItem);
-  return (
-    <ChoicePicker
-      items={lead ? [lead, ...items] : items}
-      attr={attr}
-      moreLabel={(n) => t("easy.guided.pick_all", { count: lead ? n - 1 : n })}
-      list={asList}
-    />
-  );
-}
 
 /** "Endi nima qilamiz?" va bo'sh ekrandagi katta tugma — ikki qatorli (asosiysi — to'ldirilgan rangda); `href` — havola */
 export function NextOption({
