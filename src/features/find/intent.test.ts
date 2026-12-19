@@ -194,3 +194,16 @@ describe("qisqa kasb so'zlari va xalq yozuvi (2026-11-22)", () => {
     expect(professionCandidates("grushik kerak")).toContain("gruzchik");
   });
 });
+
+describe("qo'shma kasb nomi ajratib yozilgan (2026-12-19)", () => {
+  it("«avto instruktor» → «avtoinstruktor» ham nomzod; yolg'iz «avto» — nomzod emas", () => {
+    const c = professionCandidates("avto instruktor kerak");
+    expect(c).toContain("avtoinstruktor");
+    expect(c).toContain("instruktor");
+    expect(c).not.toContain("avto");
+  });
+  it("yolg'iz «avto» so'zi (keyingi so'zsiz) o'zgarmaydi", () => {
+    expect(professionCandidates("avto")).toContain("avto");
+  });
+});
+

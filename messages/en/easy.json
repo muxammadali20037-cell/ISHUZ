@@ -2515,6 +2515,11 @@
       "gender": "Your gender",
       "age": "Your age",
       "note": "A note (for example: I have my own car)"
+    },
+    "top": {
+      "all_jobs": "All vacancies",
+      "all_workers": "All workers",
+      "post": "Post an ad"
     }
   },
   "intro": {

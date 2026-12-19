@@ -186,6 +186,13 @@ function dropTimeWords(words: string[]): string[] {
   return words.filter((w, i) => !(TIME_WORD.test(w) && (digit(words[i - 1]) || digit(words[i + 1]))));
 }
 
+/**
+ * Qo'shma kasb nomlarining birinchi bo'lagi (ega, 2026-12-19: «avto instruktor kerak» — ajratib yozilgan «avtoinstruktor»).
+ * Gapda keyingi so'z bilan birga kelsa — qo'shib yozilgani ham nomzod ("avto instruktor" → "avtoinstruktor"), o'zi alohida esa
+ * kasb nomzodi emas: yolg'iz "avto" — Avtoelektrik, Avtomexanik… boshlanishi bo'yicha mos kelib, so'ralgan kasbni chetga surardi.
+ */
+const JOIN_PREFIXES = new Set(["avto", "auto", "moto", "elektro", "electro", "santex", "teplo", "foto", "video", "veb", "web", "agro", "radio", "tele", "kran", "gaz"]);
+
 export function professionCandidates(text: string): string[] {
   const words = dropTimeWords(normalizeText(text).split(" "))
     // "meneger", "menedjer" ("менеджер" lotinda) → "menejer" (manager-family.ts)
@@ -196,12 +203,20 @@ export function professionCandidates(text: string): string[] {
   // uzun gapda familiya ("Karimova") ham kasb nomzodi emas; qisqa so'rov ("Karimova kerak") o'zgarmaydi
   const kept = long ? words.filter((w) => !isSurnameWord(w)) : words;
   const pairs: string[] = [];
-  for (let i = 0; i < kept.length - 1; i++) pairs.push(`${kept[i]} ${kept[i + 1]}`);
-  const singles = kept.flatMap((w) => [w, ...stripSuffix(w)]);
+  const joined: string[] = [];
+  const prefixOnly = new Set<number>();
+  for (let i = 0; i < kept.length - 1; i++) {
+    pairs.push(`${kept[i]} ${kept[i + 1]}`);
+    if (JOIN_PREFIXES.has(kept[i]!) && /^\p{L}{3,}$/u.test(kept[i + 1]!)) {
+      joined.push(`${kept[i]}${kept[i + 1]}`);
+      prefixOnly.add(i);
+    }
+  }
+  const singles = kept.flatMap((w, i) => (prefixOnly.has(i) ? [] : [w, ...stripSuffix(w)]));
   const cyr = cyrillicCandidates(text, long ? isNoiseWord : isVerbWord);
   // qisqa so'rov ("bosh buxgalter kerak"): to'liq ibora → juftlar → bitta so'zlar. Uzun gapda to'liq ibora hech qachon kasb
   // nomi emas, juftlar esa ro'yxatni to'ldirib, bitta so'zli kasbni ("sotuvchi") chiqarib yuborardi — avval bitta so'zlar.
-  const out = long ? [...singles, ...cyr, ...pairs] : [...(kept.length > 1 ? [kept.join(" ")] : []), ...pairs, ...singles, ...cyr];
+  const out = long ? [...joined, ...singles, ...cyr, ...pairs] : [...(kept.length > 1 ? [kept.join(" ")] : []), ...joined, ...pairs, ...singles, ...cyr];
   return [...new Set(out)].slice(0, long ? MAX_CANDIDATES_LONG : MAX_CANDIDATES);
 }
 

@@ -224,9 +224,15 @@ test("rol tanlangan (ega, 2026-12-15): bosh sahifada ikki yo'nalish kartasi; jor
   await page.locator("[data-guided-empty] [data-guided-start='post']").click();
   await page.waitForURL(/\/post\/vacancy\?ai=1/);
 
-  // ega (2026-12-15: «bitta bosishda ochilsin»): "/" da «Ish qidiryapman» / «Menga ishchi kerak» — boshqa rol: rejim yoziladi
-  // ("Siz … paneliga o'tdingiz" — ekranni to'smaydi) va darhol o'sha bo'lim ro'yxati; o'zi turgan rol — darhol ro'yxat
-  const listOf = (mode: string) => (u: URL) => u.pathname === "/search" && u.searchParams.get("mode") === mode;
+  // ega (2026-12-15: «bitta bosishda ochilsin»; 2026-12-19: «hamma ishchilarni ko'rsatmasin, o'zim qidirganini ko'rsatsin»):
+  // "/" da «Ish qidiryapman» / «Ishchi kerak» — boshqa rol: rejim yoziladi ("Siz … paneliga o'tdingiz" — ekranni to'smaydi)
+  // va darhol «Qidiruv»: o'sha yo'nalishning savoli (kasb yoziladi), tepada — hamma e'lonlar va «E'lon joylash»
+  const listOf = (mode: string) => (u: URL) => u.pathname === "/chat" && !!mode;
+  const asked = async (mode: "jobs" | "workers") => {
+    await expect(page.locator("[data-guided-ai]").last()).toHaveAttribute("data-guided-ai", "ask-profession", { timeout: 20_000 });
+    await expect(page.locator("[data-chat-top-all]")).toHaveAttribute("data-chat-top-all", mode);
+    await expect(page.locator("[data-chat-top-post]")).toHaveText("E'lon joylash");
+  };
   await page.goto("/");
   await page.locator("form[data-home-search][data-hydrated]").waitFor();
   await expect(page.locator("[data-home-start]")).toHaveAttribute("data-home-start", "workers");
@@ -236,6 +242,7 @@ test("rol tanlangan (ega, 2026-12-15): bosh sahifada ikki yo'nalish kartasi; jor
   // yozuv bosishni to'smaydi (2026-12-15, ega: «qotmasin»)
   await expect(splash).toHaveCSS("pointer-events", "none");
   await page.waitForURL(listOf("jobs"));
+  await asked("jobs");
   await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("worker");
   await expect(page.locator("[data-role-splash]")).toHaveCount(0, { timeout: 6_000 });
   // yozuv paytidagi o'lchov «Fikr» tugmasini ekrandan chiqarib yubormaydi
@@ -246,20 +253,25 @@ test("rol tanlangan (ega, 2026-12-15): bosh sahifada ikki yo'nalish kartasi; jor
     expect(box.y, "«Fikr» tugmasi ekranda").toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(vh);
   }
-  // o'zi turgan rol — darhol ro'yxat (rol o'zgarmaydi, yozuv yo'q)
+  // o'zi turgan rol — darhol «Qidiruv» (rol o'zgarmaydi, yozuv yo'q)
   await page.goto("/");
   await page.locator("form[data-home-search][data-hydrated]").waitFor();
   await expect(page.locator("[data-home-start]")).toHaveAttribute("data-home-start", "jobs");
   await page.locator("main [data-guided-start='jobs']").click();
   await page.waitForURL(listOf("jobs"));
+  await asked("jobs");
   await expect(page.locator("[data-role-splash]")).toHaveCount(0);
-  // qaytib — «Menga ishchi kerak»: ish beruvchi paneli va ishchilar ro'yxati
+  // qaytib — «Ishchi kerak»: ish beruvchi paneli va «Qanday ishchi kerak?»
   await page.goto("/");
   await page.locator("form[data-home-search][data-hydrated]").waitFor();
   await page.locator("main [data-guided-start='workers']").click();
   await expect(page.locator("[data-role-splash='employer']")).toContainText("Siz ish beruvchi paneliga o'tdingiz");
   await page.waitForURL(listOf("workers"));
+  await asked("workers");
   await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("employer");
+  // tepadagi «Barcha ishchilar» — hamma ishchilar ro'yxati
+  await page.locator("[data-chat-top-all]").click();
+  await page.waitForURL((u) => u.pathname === "/search" && u.searchParams.get("mode") === "workers" && u.searchParams.get("any") === "1");
 });
 
 test("bosh ekrandagi AI maydoni (2026-12-15): kasb va viloyat bitta gapda → savolsiz natija; viloyat eslab qolinadi", async ({ page, context }) => {

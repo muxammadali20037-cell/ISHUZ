@@ -126,7 +126,7 @@ export async function professionFrom(
         .then((r) => ({ c, hits: r.data ?? [] })),
     ),
   );
-  const best = new Map<string, { o: ProfessionOption; score: number; from: string; exact: boolean }>();
+  const best = new Map<string, { o: ProfessionOption; score: number; raw: number; from: string; exact: boolean }>();
   // "menejer kerak" (ega, 2026-11-24): aytilgan menejer ("savdo menejeri", "restoranga menejer") — darhol; aytilmagan bo'lsa —
   // "Qanday menejer?" (hammasi, ko'p so'raladiganlari birinchi). Gapda boshqa aniq kasb ham bo'lsa ("ofitsiant kerak,
   // menejer bilan gaplashing") — o'sha kasb, oila emas
@@ -162,7 +162,7 @@ export async function professionFrom(
       // kasb nomi aynan shu so'z ("oshpaz" → "Oshpaz") — so'ralmaydi, darhol tanlanadi (keyin o'zgartirish mumkin)
       const exact = [h.name_uz, h.name_ru, h.name_en].some((n) => !!n && normalizeText(n) === normalizeText(c));
       const prev = best.get(h.id);
-      if (!prev || score > prev.score) best.set(h.id, { o: { id: h.id, name_uz: h.name_uz, name_ru: h.name_ru, name_en: h.name_en }, score, from: c, exact });
+      if (!prev || score > prev.score) best.set(h.id, { o: { id: h.id, name_uz: h.name_uz, name_ru: h.name_ru, name_en: h.name_en }, score, raw: h.score, from: c, exact });
     }
   }
   const ranked = [...best.values()].sort((a, b) => b.score - a.score);
@@ -171,6 +171,15 @@ export async function professionFrom(
     // imlo xatosi ("santexnk", "oshpz") — bitta-ikkita harf farqi bilan eng yaqin kasb
     const id = await professionByTypo(text, candidates);
     return { one: id ? await picked(id) : null, options: [] };
+  }
+  // faqat o'xshashlik bo'yicha topildi (hech bir so'z kasb nomi yoki sinonimining o'zi/boshi emas) — avval imlo xatosi
+  // ("avto instruktr" → "instruktor" sinonimi → Avtoinstruktor; 2026-12-19). Topilmasa — avvalgidek variantlar
+  if (top.raw < 2) {
+    const id = await professionByTypo(text, candidates);
+    if (id) {
+      const one = await picked(id);
+      if (one) return { one, options: [] };
+    }
   }
   // variantlar — eng yaxshi moslik bergan so'z bo'yicha ("kuryer" → piyoda, moto, ekspress…); boshqa so'zdan chiqqan yaqin
   // natija ("kuryerlik" → "Kuryerlik xizmati dispetcheri") aralashmaydi

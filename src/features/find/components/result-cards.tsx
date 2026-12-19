@@ -192,21 +192,21 @@ function AppliedIcon({ status }: { status: Enums<"application_status"> }) {
 const saveCls = "absolute right-1.5 top-1.5 z-10";
 
 /**
- * Qizil qalin "jonli" holat (ega, 2026-11-18: "vakansiya tagiga — jirniy qizil, ko'zga tashlanib tursin"):
+ * Qalin "jonli" holat (ega, 2026-11-18: "vakansiya tagiga — jirniy, ko'zga tashlanib tursin"; 2026-12-19: «qizilmas yashil
+ * bo'lsin» — ikkalasi ham yashil):
  * vakansiyada "Hozir ishchi qidirmoqda", ishchi e'lonida "Hozir ish qidirmoqda". Faqat haqiqiy holatda ko'rsatiladi
  * (faol vakansiya; ishchi holati `active`). Nuqta sekin "nafas oladi" (harakat kamaytirilgan rejimda — qimirlamaydi).
  */
 export function LiveStatus({ kind, wrap, className }: { kind: "hiring" | "seeking"; wrap?: boolean; className?: string }) {
   const { t } = useT();
-  // "Hozir ish qidirmoqda" — yashil (ega, 2026-11-24); "Hozir ishchi kerak" — qizil (avvalgidek)
-  const seeking = kind === "seeking";
+  // "Hozir ish qidirmoqda" — yashil (ega, 2026-11-24); "Hozir ishchi qidirmoqda" ham yashil (ega, 2026-12-19: «qizilmas yashil»)
   return (
-    <span data-live-status={kind} className={cn("flex gap-2 text-sm font-extrabold leading-tight", seeking ? "text-success" : "text-destructive", wrap ? "items-start" : "items-center", className)}>
+    <span data-live-status={kind} className={cn("flex gap-2 text-sm font-extrabold leading-tight text-success", wrap ? "items-start" : "items-center", className)}>
       <span className={cn("relative flex size-2.5 shrink-0", wrap && "mt-[0.2em]")} aria-hidden>
         {/* to'lqin 3 marta (≈3 s) — e'tiborni tortadi, keyin nuqta tinch turadi: ro'yxatdagi 20 ta kartada cheksiz animatsiya
             telefonni doim band qilib turardi (2026-12-03 o'lchov: sahifa ochilgandagi uslub hisobi ~40% kamaydi) */}
-        <span className={cn("absolute inline-flex size-full animate-ping rounded-full opacity-50 [animation-iteration-count:3] motion-reduce:hidden", seeking ? "bg-success" : "bg-destructive")} />
-        <span className={cn("relative inline-flex size-2.5 rounded-full", seeking ? "bg-success" : "bg-destructive")} />
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-50 [animation-iteration-count:3] motion-reduce:hidden" />
+        <span className="relative inline-flex size-2.5 rounded-full bg-success" />
       </span>
       {/* wrap: tor joyda kesilmasin — kerak bo'lsa bir necha qatorga (ega skrinshoti, 2026-11-22: "Hozir ishchi…" kesilardi) */}
       <span className={cn("min-w-0", wrap ? "break-words" : "truncate")}>{t(kind === "hiring" ? "easy.card.hiring_now" : "easy.card.seeking_now")}</span>

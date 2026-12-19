@@ -6,7 +6,6 @@ import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { modeOfFind, type AppMode } from "@/features/mode/mode";
 import { chooseMode } from "@/features/mode/actions";
-import { EMPTY_FIND, findHref } from "@/features/find/params";
 import { callAction } from "@/lib/action-call";
 import { toast } from "@/components/ui/toast";
 import { announceRoleSwitch } from "@/components/shared/role-switch-splash";
@@ -51,11 +50,12 @@ export function StartHome({ mode, home, introSeen = false }: { mode: AppMode | n
      */
     start: (role) => {
       const target = modeOfFind(role);
-      const list = findHref(EMPTY_FIND, { mode: role, any: true, region: "all" });
+      // 2026-12-19 (ega: «hamma ishchilarni ko'rsatmasin, o'zim qidirganini ko'rsatsin»): ro'yxat emas — «Qidiruv»:
+      // «Qanday ishchi kerak?» savoli, yozilgani bo'yicha natija, topilmasa — «E'lon joylash»
+      const open = () => go({ start: role });
       setStarting(role);
       if (mode === target) {
-        setGoing(true);
-        router.push(list);
+        open();
         return;
       }
       startSwitch(async () => {
@@ -66,8 +66,7 @@ export function StartHome({ mode, home, introSeen = false }: { mode: AppMode | n
           return;
         }
         announceRoleSwitch(target);
-        setGoing(true);
-        router.push(list);
+        open();
       });
     },
     // ish beruvchi — to'g'ri vakansiya yordamchisiga; ish izlovchi — "Qidiruv"da o'z e'loni (kimligi so'ralmaydi);

@@ -83,8 +83,8 @@ export function VacancyPreview({ data }: { data: VacancyPreviewData }) {
               />
               {/* ro'yxatdagi kartalar — faqat faol e'lonlar: "Hozir ishchi qidirmoqda" sahifadagidek (LiveStatus'ning yengil nusxasi —
                   result-cards butun moduli har sahifaga tushmasin), sahifa kelganda qatorlar siljimaydi */}
-              <p className="mt-2 flex items-center gap-2 text-base font-extrabold leading-tight text-destructive">
-                <span className="relative inline-flex size-2.5 shrink-0 rounded-full bg-destructive" aria-hidden />
+              <p className="mt-2 flex items-center gap-2 text-base font-extrabold leading-tight text-success">
+                <span className="relative inline-flex size-2.5 shrink-0 rounded-full bg-success" aria-hidden />
                 <span className="min-w-0 truncate">{t("easy.card.hiring_now")}</span>
               </p>
               <div className="mt-4 flex items-center gap-3 border-t border-border pt-4">

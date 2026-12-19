@@ -2,7 +2,7 @@
 
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, Briefcase, BriefcaseBusiness, Check, ChevronDown, ClipboardList, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound, Wrench } from "lucide-react";
+import { ArrowRight, BellRing, Briefcase, BriefcaseBusiness, Check, ChevronDown, ClipboardList, List, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound, Wrench } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -194,6 +194,11 @@ export function StartChat({
         data-start-chat
         data-chat-mode={mode ?? "guest"}
       >
+        {/*
+          tepada doim (ega, 2026-12-19: «qidiruv tepasida barcha bo'sh ish o'rinlari va e'lon joylash tursin»): chapda — hamma
+          e'lonlar ro'yxati (ish beruvchida — hamma ishchilar), o'ng burchakda — «E'lon joylash» (ikkala rolda)
+        */}
+        <ChatTopBar mode={mode} pending={chat.pending} onPost={() => chat.offerPost(t("easy.guided.home.post"))} />
         {preview || (!booting && !empty) ? (
           // suhbat; ?start=… / ?post=new da skriptlar yuklanguncha — server oldindan chizgan birinchi qadam (preview). Ikkalasi
           // bitta joyda va bir xil kalitlar bilan: tayyor bo'lgach DOM qayta yaratilmaydi (ekranda hech narsa sakramaydi)
@@ -219,6 +224,28 @@ export function StartChat({
       </div>
       </InitialProfessions.Provider>
     </ImageEnabled.Provider>
+  );
+}
+
+/** «Qidiruv» tepasidagi qator: hamma e'lonlar ro'yxati va «E'lon joylash» (ish beruvchida — vakansiya yordamchisi) */
+function ChatTopBar({ mode, pending, onPost }: { mode: AppMode | null; pending: boolean; onPost: () => void }) {
+  const { t } = useT();
+  const workers = mode === "employer";
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 pt-3" data-chat-top>
+      <Link
+        href={workers ? "/search?mode=workers&any=1&region=all" : "/search?mode=jobs&any=1&region=all"}
+        prefetch={false}
+        className="press inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-semibold text-foreground shadow-sm hover:bg-secondary"
+        data-chat-top-all={workers ? "workers" : "jobs"}
+      >
+        <List className="size-4 shrink-0 text-primary-ink" aria-hidden />
+        {t(workers ? "easy.guided.top.all_workers" : "easy.guided.top.all_jobs")}
+      </Link>
+      <Button type="button" size="sm" className="min-h-11 px-3.5" onClick={onPost} disabled={pending} data-chat-top-post>
+        <Plus className="size-4" strokeWidth={2.5} aria-hidden /> {t("easy.guided.top.post")}
+      </Button>
+    </div>
   );
 }
 
