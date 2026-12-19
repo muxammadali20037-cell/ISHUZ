@@ -2043,7 +2043,7 @@
     "post_sub": "O'zingiz haqingizda yoki vakansiya",
     "placeholder_guest": "Masalan: menga haydovchi kerak",
     "placeholder_worker": "Masalan: men oshpazman",
-    "placeholder_employer": "Masalan: menga sotuvchi kerak",
+    "placeholder_employer": "Masalan: sotuvchi kerak",
     "placeholder_profession": "Kasbni yozing…",
     "thinking": "Bir daqiqa, tushunib olyapman…",
     "searching_jobs": "Ish qidiryapman…",
@@ -2523,7 +2523,8 @@
     "top": {
       "all_jobs": "Barcha bo'sh ish o'rinlari",
       "all_workers": "Barcha ishchilar",
-      "post": "E'lon joylash"
+      "post": "E'lon berish",
+      "post_vacancy": "Vakansiya joylash"
     }
   },
   "intro": {

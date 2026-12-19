@@ -232,7 +232,30 @@ test("rol tanlangan (ega, 2026-12-15): bosh sahifada ikki yo'nalish kartasi; jor
   const asked = async (mode: "jobs" | "workers") => {
     await expect(page.locator("[data-guided-ai]").last()).toHaveAttribute("data-guided-ai", "ask-profession", { timeout: 20_000 });
     await expect(page.locator("[data-chat-top-all]")).toHaveAttribute("data-chat-top-all", mode);
-    await expect(page.locator("[data-chat-top-post]")).toHaveText("E'lon joylash");
+    // 2026-12-19 (ega): tepada sariq «E'lon berish» (ish beruvchida — «Vakansiya joylash»), bosh sahifadagi bilan bir xil;
+    // pastga tushilsa ham yuqori panel ostida yopishib turadi
+    const top = page.locator("[data-chat-top]");
+    await expect(page.locator("[data-chat-top-post]")).toHaveText(mode === "workers" ? "Vakansiya joylash" : "E'lon berish");
+    const [bg, yellow] = await page.locator("[data-chat-top-post]").evaluate((el) => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--highlight)";
+      document.body.append(probe);
+      const p = getComputedStyle(probe).color;
+      probe.remove();
+      return [getComputedStyle(el).backgroundColor, p];
+    });
+    expect(bg).toBe(yellow);
+    // past ekran (sahifa aylanadi): oxirigacha tushganda ham qator yuqori panel ostida
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: size.width, height: 480 });
+    // html'da scroll-behavior: smooth — bu yerda darhol (animatsiyasiz) tushiriladi
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    const header = (await page.locator("header.glass-bar").boundingBox())!;
+    // panel ostidagi 1 px chiziq ustiga tushishi mumkin
+    await expect.poll(async () => Math.abs((await top.boundingBox())!.y - (header.y + header.height))).toBeLessThanOrEqual(1.5);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.setViewportSize(size);
   };
   await page.goto("/");
   await page.locator("form[data-home-search][data-hydrated]").waitFor();
