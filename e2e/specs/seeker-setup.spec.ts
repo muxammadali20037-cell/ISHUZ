@@ -30,5 +30,5 @@ test("ish beruvchi rolida kasb va hudud so'ralmaydi — darhol asosiy ekran (cha
   await page.goto("/start/rol?from=welcome");
   await page.locator("[data-role-choice='employer']").click();
   await page.waitForURL((u) => new URL(u).pathname === "/chat");
-  await expect(page.locator("#start-chat-text")).toHaveAttribute("placeholder", "Masalan: menga sotuvchi kerak");
+  await expect(page.locator("#start-chat-text")).toHaveAttribute("placeholder", "Masalan: sotuvchi kerak");
 });

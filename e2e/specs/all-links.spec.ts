@@ -64,7 +64,7 @@ test("kirgan ish izlovchi → rolni almashtiradi → ish beruvchi: har ikki tomo
     await page.waitForURL((u) => new URL(u).pathname === "/");
     await expect(page.getByRole("searchbox", { name: "Nima qidiryapsiz?" })).toHaveAttribute("placeholder", "Masalan: kassir");
     await page.goto("/chat");
-    await expect(page.locator("#start-chat-text")).toHaveAttribute("placeholder", "Masalan: menga sotuvchi kerak");
+    await expect(page.locator("#start-chat-text")).toHaveAttribute("placeholder", "Masalan: sotuvchi kerak");
     await expectAllOpen(page, await linksOn(page, ["/", "/chat", "/cabinet", "/cabinet/elonlar", "/search?mode=workers"]));
 
     // va orqaga

@@ -2043,7 +2043,7 @@
     "post_sub": "About yourself or a vacancy",
     "placeholder_guest": "For example: I need a driver",
     "placeholder_worker": "For example: I'm a cook",
-    "placeholder_employer": "E.g.: I need a sales clerk",
+    "placeholder_employer": "E.g.: I need a cashier",
     "placeholder_profession": "Type the profession…",
     "thinking": "One moment, figuring it out…",
     "searching_jobs": "Looking for jobs…",
@@ -2523,7 +2523,8 @@
     "top": {
       "all_jobs": "All vacancies",
       "all_workers": "All workers",
-      "post": "Post an ad"
+      "post": "Post an ad",
+      "post_vacancy": "Post a vacancy"
     }
   },
   "intro": {

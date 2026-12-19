@@ -227,24 +227,40 @@ export function StartChat({
   );
 }
 
-/** «Qidiruv» tepasidagi qator: hamma e'lonlar ro'yxati va «E'lon joylash» (ish beruvchida — vakansiya yordamchisi) */
+/** e'lon berish tugmasi — sariq (bosh sahifadagi katta tugma bilan bir xil), ikkala rolda */
+const POST_CLS = "bg-highlight font-extrabold text-highlight-foreground hover:bg-highlight-hover";
+
+/**
+ * «Qidiruv» tepasidagi qator: hamma e'lonlar ro'yxati va sariq «E'lon berish» (ish beruvchida — «Vakansiya joylash»; bosh
+ * sahifadagi katta tugma bilan bir xil rang va nom). Ega (2026-12-19): «pastga tushsa ham tepada tursin» — yuqori panel ostida
+ * yopishib turadi (--app-top), orqasi to'liq (suhbat ostidan o'tadi). Ikki teng ustun: uzun nom ikki qatorga o'tadi, kesilmaydi.
+ */
 function ChatTopBar({ mode, pending, onPost }: { mode: AppMode | null; pending: boolean; onPost: () => void }) {
   const { t } = useT();
   const workers = mode === "employer";
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 pt-3" data-chat-top>
-      <Link
-        href={workers ? "/search?mode=workers&any=1&region=all" : "/search?mode=jobs&any=1&region=all"}
-        prefetch={false}
-        className="press inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-semibold text-foreground shadow-sm hover:bg-secondary"
-        data-chat-top-all={workers ? "workers" : "jobs"}
-      >
-        <List className="size-4 shrink-0 text-primary-ink" aria-hidden />
-        {t(workers ? "easy.guided.top.all_workers" : "easy.guided.top.all_jobs")}
-      </Link>
-      <Button type="button" size="sm" className="min-h-11 px-3.5" onClick={onPost} disabled={pending} data-chat-top-post>
-        <Plus className="size-4" strokeWidth={2.5} aria-hidden /> {t("easy.guided.top.post")}
-      </Button>
+    <div className="sticky top-(--app-top) z-20 -mx-4 border-b border-border/70 bg-background px-4 py-2 sm:-mx-6 sm:px-6" data-chat-top>
+      <div className="grid grid-cols-2 gap-2">
+        <Link
+          href={workers ? "/search?mode=workers&any=1&region=all" : "/search?mode=jobs&any=1&region=all"}
+          prefetch={false}
+          className="press flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-xl border border-border-strong bg-card px-3 py-1.5 text-center text-sm font-bold leading-tight text-foreground shadow-sm hover:bg-secondary"
+          data-chat-top-all={workers ? "workers" : "jobs"}
+        >
+          <List className="size-5 shrink-0 text-primary-ink" aria-hidden />
+          <span className="min-w-0">{t(workers ? "easy.guided.top.all_workers" : "easy.guided.top.all_jobs")}</span>
+        </Link>
+        <button
+          type="button"
+          onClick={onPost}
+          disabled={pending}
+          className="press flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-highlight px-3 py-1.5 text-center text-sm font-extrabold leading-tight text-highlight-foreground shadow-sm hover:bg-highlight-hover disabled:opacity-60"
+          data-chat-top-post
+        >
+          <Plus className="size-5 shrink-0" strokeWidth={3} aria-hidden />
+          <span className="min-w-0">{t(workers ? "easy.guided.top.post_vacancy" : "easy.guided.top.post")}</span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -274,7 +290,7 @@ function Thread({ chat }: { chat: GuidedChat }) {
       <ol className="space-y-4" aria-live="polite" aria-busy={chat.pending}>
         {chat.msgs.map((m, i) => (
           // oldindan chizilgan (still) xabarlar — tartib raqami bilan: haqiqiysi o'sha DOM'ni oladi, qayta chizilmaydi
-          <li key={m.still ? `still-${i}` : m.id} ref={m.id === last?.id ? lastRef : undefined} className="scroll-mt-16 scroll-mb-40">
+          <li key={m.still ? `still-${i}` : m.id} ref={m.id === last?.id ? lastRef : undefined} className="scroll-mt-[calc(var(--app-top)+5rem)] scroll-mb-40">
             {m.you !== undefined ? (
               <div className={cn("flex justify-end", !m.still && "ai-bubble-in")}>
                 {/* Telegram kabi: o'ngda, pastki o'ng burchakda dumcha (globals.css .bubble-out), ichida vaqt */}
@@ -674,7 +690,8 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
             <Button
               type="button"
               variant={alertHref ? "outline" : "default"}
-              className="h-auto min-h-11 w-full whitespace-normal py-2 text-base"
+              // e'lon berish — hamma joyda sariq (bosh sahifa, «Qidiruv» tepasi); xabar olish asosiy bo'lsa — oq
+              className={cn("h-auto min-h-11 w-full whitespace-normal py-2 text-base", !alertHref && POST_CLS)}
               disabled={chat.pending}
               // ega (2026-12-12): "mos ish chiqmasa — «…bo'sh ish o'rni yo'q ekan, o'zingiz haqingizda e'lon joylang, ish
               // beruvchilar siz bilan bog'lanadi» deb «E'lon joylash» tugmasini chiqar"
@@ -684,7 +701,7 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
               <Plus className="size-5" aria-hidden /> {t("easy.guided.post_link")}
             </Button>
           ) : (
-            <Button asChild className="h-auto min-h-11 w-full whitespace-normal py-2 text-base" data-quick-post="vacancy">
+            <Button asChild className={cn("h-auto min-h-11 w-full whitespace-normal py-2 text-base", POST_CLS)} data-quick-post="vacancy">
               <Link href={vacancyHref(part.draft.profession.trim() || part.query)}>
                 <Plus className="size-5" aria-hidden /> {t("easy.finder.empty_post_vacancy")}
               </Link>

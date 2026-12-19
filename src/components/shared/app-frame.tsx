@@ -120,7 +120,15 @@ export function AppFrame({
   const side = !!chrome?.top.user && !hideNav;
   // overflow-x-clip (telefon): keng elementlar sahifani yonga surmasin; clip — aylantirish konteyneri emas (sticky buzilmaydi)
   return (
-      <div className={cn("flex min-h-dvh flex-col max-md:overflow-x-clip", side && "lg:pl-64")}>
+      // --app-top: yuqori panel balandligi (u yopishqoq) — sahifadagi o'z yopishqoq qatorlari shu joydan boshlanadi
+      // (masalan, «Qidiruv» tepasidagi «Barcha…» / «E'lon berish»); kompyuterda yon menyu bo'lsa — yuqori panel yo'q
+      <div
+        className={cn(
+          "flex min-h-dvh flex-col max-md:overflow-x-clip",
+          chrome ? "[--app-top:calc(var(--safe-top)+3.5rem)] sm:[--app-top:calc(var(--safe-top)+4rem)]" : "[--app-top:var(--safe-top)]",
+          side && "lg:pl-64 lg:[--app-top:0px]",
+        )}
+      >
         {chrome ? <TopBar {...chrome.top} side={side} back={!hideNav} /> : null}
         {side && chrome ? (
           <SideNav

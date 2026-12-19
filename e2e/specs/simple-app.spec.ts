@@ -115,7 +115,7 @@ test("kirgan foydalanuvchi: «/» — Bosh sahifa (qidiruv qatori, rolga qarab t
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga nima kerak?");
   await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", /^Masalan: /);
   await page.goto("/chat");
-  await expect(page.locator("#start-chat-text")).toHaveAttribute("placeholder", "Masalan: menga sotuvchi kerak");
+  await expect(page.locator("#start-chat-text")).toHaveAttribute("placeholder", "Masalan: sotuvchi kerak");
 });
 
 test("mehmon uchun «/» — darhol bosh ekran (yo'naltirishsiz); /chat — suhbat: salom, tanlovlar, yozish maydoni", async ({ page, context }) => {
