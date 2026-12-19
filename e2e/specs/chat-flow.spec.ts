@@ -248,12 +248,13 @@ test("rol tanlangan (ega, 2026-12-15): bosh sahifada ikki yo'nalish kartasi; jor
     // past ekran (sahifa aylanadi): oxirigacha tushganda ham qator yuqori panel ostida
     const size = page.viewportSize()!;
     await page.setViewportSize({ width: size.width, height: 480 });
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    // html'da scroll-behavior: smooth — bu yerda darhol (animatsiyasiz) tushiriladi
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
     const header = (await page.locator("header.glass-bar").boundingBox())!;
     // panel ostidagi 1 px chiziq ustiga tushishi mumkin
     await expect.poll(async () => Math.abs((await top.boundingBox())!.y - (header.y + header.height))).toBeLessThanOrEqual(1.5);
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.setViewportSize(size);
   };
   await page.goto("/");
