@@ -169,7 +169,10 @@ test("klaviatura: Tab bilan o'tilganda fokus har doim ko'rinadi", async ({ page,
         const el = document.activeElement as HTMLElement | null;
         if (!el || el === document.body) return null;
         const cs = getComputedStyle(el);
-        const visible = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== "none");
+        const own = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== "none");
+        // halqa butun maydonda (focus-within) bo'lishi ham mumkin — masalan bosh sahifadagi AI maydoni (2026-12-18)
+        const ring = el.closest<HTMLElement>("[data-focus-ring]");
+        const visible = own || (ring ? getComputedStyle(ring).boxShadow !== "none" : false);
         return { visible, label: (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 30) };
       });
       if (info && !info.visible) invisible.push(`${url}: ${info.label}`);

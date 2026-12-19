@@ -2151,8 +2151,8 @@
       "card_hire_post": "Vakansiya joylash",
       "card_selected": "Tanlangan",
       "ai_label": "AI yordamchiga yozing",
-      "ai_placeholder_jobs": "Masalan: Chilonzorda oshpaz ishi kerak",
-      "ai_placeholder_workers": "Masalan: Yunusobodga haydovchi kerak",
+      "ai_placeholder_jobs": "Masalan: oshpaz",
+      "ai_placeholder_workers": "Masalan: kassir",
       "latest_title": "Yangi mos e'lonlar",
       "card_service_title": "Xizmat ko'rsataman",
       "card_service_sub": "Usta, ketring, tozalash — bir martalik xizmatlar",
@@ -2515,6 +2515,11 @@
       "gender": "Jinsingiz",
       "age": "Yoshingiz",
       "note": "Izoh (masalan: o'z mashinam bor)"
+    },
+    "top": {
+      "all_jobs": "Barcha bo'sh ish o'rinlari",
+      "all_workers": "Barcha ishchilar",
+      "post": "E'lon joylash"
     }
   },
   "intro": {

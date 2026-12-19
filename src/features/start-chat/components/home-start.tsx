@@ -160,7 +160,7 @@ export function HomeStart({
           e.preventDefault();
           if (chosen) act.find(q, chosen);
         }}
-        className="space-y-3 rounded-2xl border border-border/70 bg-card p-4 shadow-sm"
+        className="space-y-3 rounded-2xl border border-border/70 bg-card p-3 shadow-sm min-[360px]:p-4"
         data-home-search
         data-hydrated={hydrated ? "" : undefined}
         data-tour="composer"
@@ -184,15 +184,12 @@ export function HomeStart({
             }}
           />
         ) : null}
-        <div className={cn("flex items-stretch gap-2", dictation.phase !== "idle" && "hidden")}>
+        <div className={cn("flex items-center gap-2", dictation.phase !== "idle" && "hidden")}>
           {/*
-            ko'rsatma tor telefonda kesilmaydi — ikkinchi qatorga o'tadi: ko'rinadigan matn maydon ostidagi qatlam (balandlik
-            shunga qarab), maydonning o'z placeholder'i shaffof — ekran o'qigich uchun
+            2026-12-19 (ega: «yozuv oynasi kattaligi besunaqay»): maydon doim bir qator (56 px), ko'rsatma qisqa («Masalan: oshpaz»);
+            to'liqroq misollar — ostidagi tugmalarda. Yirik shriftda ham sig'masa — oxiri «…» bilan
           */}
-          <div className="relative min-w-0 flex-1 rounded-xl border border-border-strong bg-card transition-colors focus-within:border-primary" data-home-field>
-            <span aria-hidden className={cn("pointer-events-none block min-h-14 py-4 pl-4 pr-14 text-base leading-6 text-muted-foreground", q && "invisible")} data-home-hint>
-              {hint}
-            </span>
+          <div className="relative min-w-0 flex-1" data-home-field>
             <input
               id="home-q"
               name="q"
@@ -203,30 +200,30 @@ export function HomeStart({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={hint}
-              className="absolute inset-0 size-full rounded-xl bg-transparent pl-4 pr-14 text-base text-foreground outline-none placeholder:text-transparent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 [&::-webkit-search-cancel-button]:hidden"
+              className="h-14 w-full text-ellipsis rounded-xl border border-border-strong bg-card pl-4 pr-12 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-search-cancel-button]:hidden"
               data-home-q
             />
-            <MicButton dictation={dictation} attr="home" disabled={act.pending} className="absolute right-1.5 top-1/2 -translate-y-1/2" />
+            <MicButton dictation={dictation} attr="home" disabled={act.pending} className="absolute right-1 top-1/2 -translate-y-1/2" />
           </div>
           <button
             type="submit"
             disabled={act.pending}
             aria-label={t("easy.guided.home.search")}
-            className="press grid w-14 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+            className="press grid size-14 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
             data-home-submit
           >
             <Search className="size-6" strokeWidth={2.5} aria-hidden />
           </button>
         </div>
-        {/* bir qatorda (tor telefonda — yonga suriladi), maydon kartasining chetigacha */}
-        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4" data-home-chips>
+        {/* sig'masa — keyingi qatorga o'tadi (chetda kesilib qolmaydi; 2026-12-18, yirik shriftli telefon) */}
+        <div className="flex flex-wrap gap-2" data-home-chips>
           {chips.map((c) => (
             <button
               key={c.label}
               type="button"
               disabled={act.pending}
               onClick={() => chosen && act.find(c.q, chosen)}
-              className="press inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border border-border bg-secondary px-3.5 text-sm font-semibold text-foreground hover:bg-border/60 disabled:opacity-60"
+              className="press inline-flex min-h-11 max-w-full items-center rounded-full border border-border bg-secondary px-3.5 py-1.5 text-left text-sm font-semibold text-foreground hover:bg-border/60 disabled:opacity-60"
               data-home-chip
             >
               {c.label}
@@ -311,7 +308,7 @@ function Tile({
         <span className={TILE_LABEL} data-tile-title>
           {label}
         </span>
-        <span className={cn(TILE_HINT, selected ? "text-primary-foreground/85" : "text-muted-foreground")}>{hint}</span>
+        <span className={cn(TILE_HINT, selected ? "text-primary-foreground" : "text-muted-foreground")}>{hint}</span>
         {selected ? (
           <span className="sr-only" data-role-selected>
             {selectedLabel}

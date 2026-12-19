@@ -67,7 +67,7 @@ export default async function MastersHomePage() {
             </div>
             {/* misollar: telefonda bitta qator (suriladi), kattada — o'raladi */}
             <div className="-mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" data-masters-examples>
-              <span className="shrink-0 text-sm font-semibold text-primary-foreground/80">{t("masters.catalog.examples_label")}:</span>
+              <span className="shrink-0 text-sm font-semibold text-primary-foreground">{t("masters.catalog.examples_label")}:</span>
               {examples.map((ex) => (
                 <Link
                   key={ex}

@@ -178,18 +178,25 @@ test("bosh ekran (ega, 2026-12-18 — «shunaqa soddalashtir»): «Sizga nima ke
       // namunaviy so'rovlar — ikkita, bir qatorda
       const chips = main.locator("[data-home-chip]");
       await expect(chips, at).toHaveCount(2);
+      // sig'masa keyingi qatorga o'tadi — kartaning chetida kesilib qolmaydi
+      for (const c of await chips.all()) expect((await c.boundingBox())!.x + (await c.boundingBox())!.width, at).toBeLessThanOrEqual(sb.x + sb.width - 1);
       // bosish maydonlari ≥ 44 px
       for (const sel of ["[data-guided-start='jobs']", "[data-guided-start='workers']", "[data-role-card='service']", "[data-home-post]", "[data-home-submit]", "[data-home-chip]"])
         expect((await box(sel)).height, `${at} ${sel}`).toBeGreaterThanOrEqual(44);
-      // AI maydonidagi ko'rsatma: kesilmaydi, maydon ichida
-      const hint = main.locator("[data-home-hint]");
-      await expect(hint).toHaveText(/^Masalan: /);
-      const fit = await hint.evaluate((el) => {
-        const f = el.closest("[data-home-field]")!.getBoundingClientRect();
-        const r = el.getBoundingClientRect();
-        return el.scrollWidth <= el.clientWidth + 1 && r.bottom <= f.bottom + 1 && r.right <= f.right + 1;
+      // AI maydoni (2026-12-19, ega: «kattaligi besunaqay»): doim bir qator — 56 px, qidirish tugmasi bilan bir balandlikda;
+      // ko'rsatma qisqa va maydonga sig'adi
+      const q = main.locator("[data-home-q]");
+      await expect(q).toHaveAttribute("placeholder", "Masalan: " + (mode === "employer" ? "kassir" : "oshpaz"));
+      const [qb, btn] = [await box("[data-home-q]"), await box("[data-home-submit]")];
+      expect(Math.round(qb.height), at).toBe(56);
+      expect(Math.abs(qb.y - btn.y), at).toBeLessThan(2);
+      const hintFits = await q.evaluate((el: HTMLInputElement) => {
+        const cs = getComputedStyle(el);
+        const c = document.createElement("canvas").getContext("2d")!;
+        c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        return c.measureText(el.placeholder).width <= el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 1;
       });
-      expect(fit, at).toBe(true);
+      expect(hintFits, at).toBe(true);
       // pastdagi yozish maydoni bosh ekranda yo'q — ikkita matn maydoni bo'lmasin
       await expect(page.locator("#start-chat-text")).toBeHidden();
       // ortiqcha narsalar yo'q: misollar, hikoyalar, kanal qatori

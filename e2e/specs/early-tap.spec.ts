@@ -18,7 +18,7 @@ async function holdScripts(page: Page): Promise<() => void> {
 }
 const hydrated = (page: Page) => page.evaluate(() => Object.keys(document.documentElement).some((k) => k.startsWith("__reactProps")));
 
-test("jonlanguncha bosilgan «Ish qidiryapman» — eslab qolinadi va JS kelgach bajariladi (rol almashadi, ro'yxat ochiladi)", async ({ page, context }) => {
+test("jonlanguncha bosilgan «Ish qidiryapman» — eslab qolinadi va JS kelgach bajariladi (rol almashadi, «Qidiruv» ochiladi)", async ({ page, context }) => {
   await asGuest(context);
   const release = await holdScripts(page);
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -32,9 +32,9 @@ test("jonlanguncha bosilgan «Ish qidiryapman» — eslab qolinadi va JS kelgach
   expect(await hydrated(page)).toBe(false);
 
   release();
-  // JS keldi — o'sha bosish bajarildi: ish izlovchi paneli va vakansiyalar ro'yxati (bitta bosishda)
+  // JS keldi — o'sha bosish bajarildi: ish izlovchi paneli va «Qidiruv» (2026-12-19: «Kasbingiz qanday?», bitta bosishda)
   await expect(page.locator("[data-role-splash='worker']")).toContainText("Siz ish izlovchi paneliga o'tdingiz");
-  await page.waitForURL((u) => u.pathname === "/search" && u.searchParams.get("mode") === "jobs");
+  await page.waitForURL((u) => u.pathname === "/chat");
   await expect.poll(async () => (await context.cookies()).find((c) => c.name === "ib_mode")?.value).toBe("worker");
 });
 
@@ -55,7 +55,8 @@ test("jonlanguncha havola (pastki menyu) — o'zi ishlaydi, ushlanmaydi; jonlang
   await page.locator("main [data-guided-start='workers']").click();
   await expect(page.locator("[data-early-tap]")).toHaveCount(0);
   await expect(page.locator("[data-role-splash='employer']")).toContainText("Siz ish beruvchi paneliga o'tdingiz");
-  await page.waitForURL((u) => u.pathname === "/search" && u.searchParams.get("mode") === "workers");
+  // 2026-12-19: plitka — «Qidiruv» (/chat) savoli bilan
+  await page.waitForURL((u) => u.pathname === "/chat");
 });
 
 test("haqiqiy telefon o'lchovi: sahifa jonlanish vaqti va qotishlar yoziladi; /api/e «perf» va «js_error»ni qabul qiladi", async ({ page, context }) => {

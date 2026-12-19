@@ -58,7 +58,7 @@ test.afterEach(async () => {
   if (visibility) await sql("update public.profile_contacts set phone_visibility = $2::public.phone_visibility where profile_id = $1", [USERS.workerB, visibility]);
 });
 
-test("qizil qalin holat: vakansiyada «Hozir ishchi qidirmoqda», faol ishchida «Hozir ish qidirmoqda» (ochiq holatda — yo'q)", async ({ page, context }) => {
+test("yashil qalin holat (2026-12-19): vakansiyada «Hozir ishchi qidirmoqda», faol ishchida «Hozir ish qidirmoqda» (ochiq holatda — yo'q)", async ({ page, context }) => {
   await asGuest(context);
   await asMode(context, "worker");
   await page.goto("/search?mode=jobs&any=1&region=all");
@@ -66,7 +66,16 @@ test("qizil qalin holat: vakansiyada «Hozir ishchi qidirmoqda», faol ishchida 
   const hiring = card.locator("[data-live-status='hiring']");
   await expect(hiring).toHaveText("Hozir ishchi qidirmoqda");
   const style = await hiring.evaluate((el) => ({ color: getComputedStyle(el).color, weight: Number(getComputedStyle(el).fontWeight) }));
-  expect(style.color).toBe("rgb(198, 47, 62)");
+  // ega (2026-12-19): «qizilmas yashil bo'lsin» — «Hozir ish qidirmoqda» bilan bir xil rang
+  const seekingColor = await hiring.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.className = "text-success";
+    document.body.append(probe);
+    const c = getComputedStyle(probe).color;
+    probe.remove();
+    return c;
+  });
+  expect(style.color).toBe(seekingColor);
   expect(style.weight).toBeGreaterThanOrEqual(800);
 
   // vakansiya sahifasida ham — sarlavha tagida

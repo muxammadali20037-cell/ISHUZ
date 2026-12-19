@@ -2151,8 +2151,8 @@
       "card_hire_post": "Post a vacancy",
       "card_selected": "Selected",
       "ai_label": "Tell the AI assistant",
-      "ai_placeholder_jobs": "e.g. cook job in Chilanzar",
-      "ai_placeholder_workers": "e.g. need a driver in Yunusabad",
+      "ai_placeholder_jobs": "e.g. cook",
+      "ai_placeholder_workers": "e.g. cashier",
       "latest_title": "New matching listings",
       "card_service_title": "I offer services",
       "card_service_sub": "Handymen, catering, cleaning — one-off services",
@@ -2515,6 +2515,11 @@
       "gender": "Your gender",
       "age": "Your age",
       "note": "A note (for example: I have my own car)"
+    },
+    "top": {
+      "all_jobs": "All vacancies",
+      "all_workers": "All workers",
+      "post": "Post an ad"
     }
   },
   "intro": {
