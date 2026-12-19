@@ -11,7 +11,6 @@ import { chatQuery } from "@/features/start-chat/query";
 import { homeData } from "@/features/start-chat/home";
 import { prepareQuick } from "@/features/find/quick-core";
 import { preparePost } from "@/features/find/quick-post-core";
-import { chatProfessions } from "@/features/start-chat/actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -32,12 +31,11 @@ export default async function ChatPage({
   if (session?.profile.is_blocked) redirect("/blocked");
   const start = params.start === "jobs" || params.start === "workers" ? params.start : null;
   // ?start=… (bosh sahifa tugmalari, reklama havolasi): birinchi qadam shu javobning o'zida — bo'sh forma (eslab qolingan
-  // hudud bilan) va ommabop kasblar. Brauzer skriptlar yuklanguncha ham savol va ro'yxatni ko'radi, keyin serverga qayta
-  // so'rovsiz davom etadi (tezlik, 2026-12-12). Xato bo'lsa — avvalgidek brauzerdan so'raladi.
+  // hudud bilan). Brauzer skriptlar yuklanguncha ham savolni ko'radi, keyin serverga qayta so'rovsiz davom etadi (tezlik,
+  // 2026-12-12). Kasblar ro'yxati yo'q (2026-12-19, ega: «faqat yozib, golos bilan»). Xato bo'lsa — brauzerdan so'raladi.
   const postNew = params.post === "new";
-  const [startForm, startProfessions, postUnderstood] = await Promise.all([
+  const [startForm, postUnderstood] = await Promise.all([
     start ? prepareQuick({ text: "", mode: start, session }).catch(() => null) : null,
-    start || postNew ? chatProfessions({ mode: start ?? "jobs" }).catch(() => []) : [],
     // ?post=new ("E'lonlarim"dagi "+ E'lon joylash") — e'lonning bo'sh formasi (hisobdagi ism va telefon bilan — o'ziniki)
     postNew ? preparePost({ text: "", session }).catch(() => null) : null,
   ]);
@@ -55,8 +53,8 @@ export default async function ChatPage({
         home={await homeData(mode, session, (name) => jar.get(name)?.value, { latest: false })}
         initialRegion={typeof params.region === "string" ? params.region : null}
         initialStart={start}
-        startPreset={startForm && startProfessions.length ? { form: startForm, professions: startProfessions } : null}
-        postPreset={postForm && startProfessions.length ? { form: postForm, professions: startProfessions } : null}
+        startPreset={startForm ? { form: startForm } : null}
+        postPreset={postForm ? { form: postForm } : null}
         fromHome={params.from === "home"}
         handoff={params.post === "1" && typeof params.h === "string" && /^[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}$/.test(params.h) ? params.h : null}
       />

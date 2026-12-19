@@ -13,7 +13,8 @@ test("telefon: kasbni yozib, yuborish tugmasini BIR marta bosish — yuboriladi;
   await asMode(context, "worker");
   await page.goto("/chat?start=jobs&from=home");
   const prof = page.locator("[data-guided-ai='ask-profession']").last();
-  await expect(prof.locator("[data-choice-list]")).toBeVisible();
+  // tayyor kasblar ro'yxati yo'q (2026-12-19) — «yozing yoki ayting» ko'rsatmasi
+  await expect(prof.locator("[data-guided-type-or-say]")).toBeVisible();
   // tepadagi (ro'yxat ichidagi) qidiruv olib tashlandi — faqat pastdagi yozish maydoni
   await expect(prof.locator("[data-choice-search]")).toHaveCount(0);
   await expect(page.locator("input[type='search'], textarea")).toHaveCount(1);

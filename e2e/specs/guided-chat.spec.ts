@@ -137,9 +137,9 @@ test("kasb aytilmasa — kasb so'raladi (yoziladi), keyin hudud; e'lon berish ni
   await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", /^Masalan: /);
   await search(page, "Ish kerak");
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "ask-profession");
-  await expect(lastAi(page)).toContainText("Kasbingiz qanday? Pastdan tanlang yoki yozing.");
-  // ommabop kasblar — avval 3 tasi (2026-11-22)
-  await expect(lastAi(page).locator("[data-guided-prof]")).toHaveCount(3);
+  await expect(lastAi(page)).toContainText("Kasbingiz qanday? Pastga yozing yoki mikrofonni bosib ayting — masalan: oshpaz.");
+  // tayyor kasblar ro'yxati yo'q (ega, 2026-12-19: «faqat yozib, golos bilan»)
+  await expect(lastAi(page).locator("[data-guided-prof]")).toHaveCount(0);
   await expect(box(page)).toHaveAttribute("placeholder", "Kasbni yozing…");
   // hudud qidiruv qatorida tanlangan ("Butun O'zbekiston") — qayta so'ralmaydi
   await send(page, "sotuvchi");
@@ -200,7 +200,7 @@ test("uzun gapda kasb umuman topilmasa — tasodifiy so'z emas, oddiy savol", as
   await search(page, "Каримова Дилноза 1985.12.03 Москвада 10 йилдан ошик ишладим, энди нима қилсам бўлади");
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "ask-profession");
   await expect(page.getByText("degan kasbni tushunmadim")).toHaveCount(0);
-  await expect(lastAi(page)).toContainText("Kasbingiz qanday? Pastdan tanlang yoki yozing.");
+  await expect(lastAi(page)).toContainText("Kasbingiz qanday? Pastga yozing yoki mikrofonni bosib ayting — masalan: oshpaz.");
 });
 
 test("suhbat boshqa hisobga ko'rinmaydi (bitta tabda chiqib, boshqasi bilan kirilsa)", async ({ page, context }) => {

@@ -9,7 +9,7 @@ import { getCategories, getDistricts, getRegions } from "@/lib/reference";
 import { getSession } from "@/features/auth/session";
 import { Shell } from "@/components/shared/shell";
 import { VacancyPost } from "@/features/post/components/vacancy-post";
-import { getEmployerDefaults, getListingDays, getPostViewer, getQuickProfessions, getSimpleListingFeatures, getVacancyPrefill } from "@/features/post/queries";
+import { getEmployerDefaults, getListingDays, getPostViewer, getSimpleListingFeatures, getVacancyPrefill } from "@/features/post/queries";
 import { getMode } from "@/features/mode/server";
 import { ModeGate } from "@/features/mode/components/mode-gate";
 
@@ -31,7 +31,7 @@ export default async function PostVacancyPage({ searchParams }: { searchParams: 
   if (fromChannel) redirect(fromChannel);
   const [session, mode] = await Promise.all([getSession(), getMode()]);
   if (session?.profile.is_blocked) redirect("/blocked");
-  const { edit, ai, step } = sp;
+  const { edit } = sp;
   const editId = edit && z.uuid().safeParse(edit).success ? edit : null;
   if (!editId && mode !== "employer") {
     return (
@@ -41,15 +41,13 @@ export default async function PostVacancyPage({ searchParams }: { searchParams: 
     );
   }
   if (editId && !session) redirect(`/auth?next=${encodeURIComponent(`/post/vacancy?edit=${editId}`)}`);
-  const [categories, regions, districts, viewer, days, features, quick] = await Promise.all([
+  const [categories, regions, districts, viewer, days, features] = await Promise.all([
     getCategories(),
     getRegions(),
     getDistricts(),
     getPostViewer(session),
     getListingDays(),
     getSimpleListingFeatures(),
-    // yangi e'lon — savollar bilan (oddiy forma — ?step=…): kasb savolidagi tez variantlar
-    !editId && (ai === "1" || !step) ? getQuickProfessions() : Promise.resolve([]),
   ]);
   const prefill = editId && session ? await getVacancyPrefill(session, editId) : await getEmployerDefaults(session);
   if (editId && !prefill) notFound();
@@ -57,7 +55,7 @@ export default async function PostVacancyPage({ searchParams }: { searchParams: 
   return (
     <Shell hideNav>
       <Suspense>
-        <VacancyPost categories={categories} regions={regions} districts={districts} viewer={viewer} prefill={prefill ?? {}} editId={editId} pricedDays={days.vacancy} quick={quick} customAllowed={features.customProfession} photoQuarantine={features.photoQuarantine} dailyAllowed={features.dailyJobs} imageEnabled={!editId && listingImageEnabled()} />
+        <VacancyPost categories={categories} regions={regions} districts={districts} viewer={viewer} prefill={prefill ?? {}} editId={editId} pricedDays={days.vacancy} customAllowed={features.customProfession} photoQuarantine={features.photoQuarantine} dailyAllowed={features.dailyJobs} imageEnabled={!editId && listingImageEnabled()} />
       </Suspense>
     </Shell>
   );

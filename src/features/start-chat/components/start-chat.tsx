@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, Briefcase, BriefcaseBusiness, Check, ChevronDown, ClipboardList, List, Loader2, MapPin, PenLine, Phone, Plus, RotateCcw, UsersRound, Wrench } from "lucide-react";
+import { ArrowDown, ArrowRight, BellRing, BriefcaseBusiness, Check, ChevronDown, ClipboardList, List, Loader2, MapPin, Mic, PenLine, Phone, Plus, RotateCcw, UsersRound, Wrench } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -17,8 +17,8 @@ import { CardList } from "./card-list";
 import { useGuidedChat, type AiPart, type GuidedChat, type Msg, type Role } from "../guided";
 import { alertLoginHref } from "../guided-logic";
 import { track } from "@/features/analytics/client";
-import { ChoicePicker, InitialProfessions, NextOption, PlaceIcon, ProfessionChoices } from "./chat-pickers";
-import { chatProfessionsWithListings, type ChatProfession, type ChatProfessionCount } from "../actions";
+import { ChoicePicker, NextOption, PlaceIcon } from "./chat-pickers";
+import { chatProfessionsWithListings, type ChatProfessionCount } from "../actions";
 import type { QuickForm } from "@/features/find/quick-types";
 import type { PostForm } from "@/features/find/quick-post-types";
 import { nextPostAsk, postDraftFromForm } from "../post-logic";
@@ -105,12 +105,12 @@ export function StartChat({
   /** ?h=… (post=1 bilan) — mehmonning kirishdan oldingi e'loni serverda (0106): boshqa brauzerda ham qaytadi */
   handoff?: string | null;
   /**
-   * ?start=… — server oldindan tayyorlagan birinchi qadam (bo'sh forma va ommabop kasblar): sahifa ochilishi bilan savol va
-   * ro'yxat ko'rinadi (skriptlar yuklanguncha ham), keyin serverga so'rovsiz davom etadi (tezlik, 2026-12-12)
+   * ?start=… — server oldindan tayyorlagan birinchi qadam (bo'sh forma): sahifa ochilishi bilan savol ko'rinadi (skriptlar
+   * yuklanguncha ham), keyin serverga so'rovsiz davom etadi (tezlik, 2026-12-12)
    */
-  startPreset?: { form: QuickForm; professions: ChatProfession[] } | null;
-  /** ?post=new — xuddi shunday: bo'sh e'lon formasi va kasblar (birinchi savol — sahifa bilan birga) */
-  postPreset?: { form: PostForm; professions: ChatProfession[] } | null;
+  startPreset?: { form: QuickForm } | null;
+  /** ?post=new — xuddi shunday: bo'sh e'lon formasi (birinchi savol — sahifa bilan birga) */
+  postPreset?: { form: PostForm } | null;
 }) {
   const { t } = useT();
   const chat = useGuidedChat(mode, owner);
@@ -118,10 +118,6 @@ export function StartChat({
   // manzildagi amal (?q=, ?start=, ?post=) ishga tushdi — shundan keyin bo'sh suhbat salom bilan ko'rinadi, yuklanish belgisi
   // emas: aks holda «Yangi suhbat» bosilsa (yoki qaytarilgan e'lon topilmasa) ekran aylanib qolardi (2026-12-13)
   const [launched, setLaunched] = useState(false);
-  const professionsSeed = useMemo(
-    () => ({ ...(postPreset ? { jobs: postPreset.professions } : {}), ...(startPreset && initialStart ? { [initialStart]: startPreset.professions } : {}) }),
-    [startPreset, postPreset, initialStart],
-  );
   useEffect(() => {
     if (!chat.ready || sent.current || (!initialQuery && !initialStart && post !== "offer")) return;
     sent.current = true;
@@ -187,7 +183,6 @@ export function StartChat({
 
   return (
     <ImageEnabled.Provider value={imageEnabled}>
-      <InitialProfessions.Provider value={professionsSeed}>
       {/* suhbat — o'qish uchun tor ustunda (bo'sh holatda ham: salom va tanlovlar, pastda yozish maydoni) */}
       <div
         className="container-narrow flex min-h-[calc(100dvh-var(--tabbar-height)-4rem)] flex-col"
@@ -222,8 +217,33 @@ export function StartChat({
           <AiPromptBox chat={chat} id="start-chat-text" inputRef={inputRef} note={false} placeholder={placeholder} action={action} ready={!booting} inputMode={chat.awaiting === "post_phone" ? "tel" : chat.awaiting === "post_age" ? "numeric" : undefined} />
         </div>
       </div>
-      </InitialProfessions.Provider>
     </ImageEnabled.Provider>
+  );
+}
+
+/**
+ * Kasb savoli ostidagi ko'rsatma (ega, 2026-12-19: ro'yxat o'rniga — «faqat yozib, golos bilan»): pastdagi maydonga
+ * yozish yoki mikrofonni bosib aytish. Bosilsa — maydonga o'tadi (klaviatura ochiladi)
+ */
+function TypeOrSay() {
+  const { t } = useT();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const el = document.getElementById("start-chat-text");
+        el?.scrollIntoView({ block: "center", behavior: "smooth" });
+        (el as HTMLTextAreaElement | null)?.focus({ preventScroll: true });
+      }}
+      className="press mt-2 flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-card px-4 py-2 text-left"
+      data-guided-type-or-say
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-ink" aria-hidden>
+        <Mic className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1 text-base font-semibold leading-snug">{t("easy.guided.type_or_say")}</span>
+      <ArrowDown className="size-5 shrink-0 text-primary-ink" aria-hidden />
+    </button>
   );
 }
 
@@ -455,19 +475,13 @@ function Answer({ msg, part, chat, latest }: { msg: Msg; part: AiPart; chat: Gui
         ) : null;
       }
       if (part.ask === "profession") {
+        // 2026-12-19 (ega): tayyor kasblar ro'yxati yo'q («Hamma ishchilar, Sotuvchi, Haydovchi… — olib tashla; faqat yozib,
+        // golos bilan») — pastdagi maydonga yozadi yoki mikrofonni bosib aytadi. Hamma e'lonlar — tepadagi «Barcha…» tugmasida
         const mode = part.mode ?? "jobs";
         return (
           <Ai kind="ask-profession">
             <Say>{part.word ? t("easy.guided.ask_prof_unknown", { word: part.word }) : t(`easy.guided.ask_prof_${mode}`)}</Say>
-            {open ? (
-              // 2026-12-12 (ega): oldingi tanlov, faqat tuzilishi — ro'yxat, bir ustun (har biri alohida qator, o'ngda strelka)
-              <ProfessionChoices
-                mode={mode}
-                onPick={chat.pickProfession}
-                list
-                lead={{ key: "any", label: t(mode === "jobs" ? "easy.guided.any_jobs" : "easy.guided.any_workers"), icon: <Briefcase className="size-5" />, onClick: () => chat.pickAnyProfession(t(mode === "jobs" ? "easy.guided.any_jobs" : "easy.guided.any_workers")) }}
-              />
-            ) : null}
+            {open ? <TypeOrSay /> : null}
           </Ai>
         );
       }
@@ -823,14 +837,8 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
         <Ai kind={kind}>
           {intro}
           <Say>{part.word ? t("easy.guided.ask_post_prof_unknown", { word: part.word }) : t("easy.guided.ask_post_prof")}</Say>
-          {open ? (
-            <ProfessionChoices
-              mode="jobs"
-              attr="post-prof"
-              // aniq kasb — darhol; guruh ("O'qituvchi") — "aynan qaysi biri?" variantlari bilan
-              onPick={(p) => (p.selectable ? chat.pickPostChoice({ id: p.id, name: p.name, extraKeys: p.extraKeys }) : chat.ask(p.name))}
-            />
-          ) : null}
+          {/* tayyor kasblar ro'yxati yo'q (ega, 2026-12-19) — yozadi yoki aytadi */}
+          {open ? <TypeOrSay /> : null}
         </Ai>
       );
     case "post_which":
