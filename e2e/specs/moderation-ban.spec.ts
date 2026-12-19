@@ -88,8 +88,17 @@ test("eski (joylangan) e'lonlar yangi qoidalar bilan qayta tekshiriladi: ustalar
     // qoidalar o'zgargandan keyingi birinchi o'tish (kursor boshidan)
     await sql("delete from public.app_settings where key = 'moderation_rules_sweep'");
     expect((await tick(request)).ok()).toBe(true);
+    // o'tish bo'laklarda (har turdan 100 tadan, id tartibida): stendda ustalar e'lonlari 100 dan ko'p (0111 namunalari) — yangi
+    // e'lon keyingi bo'lakka tushishi mumkin, shuning uchun topilguncha navbat yana yuritiladi
     await expect
-      .poll(async () => (await sql<{ s: string }>("select status::text as s from public.master_listings where slug = 'e2e-eski-massaj'"))[0]!.s)
+      .poll(
+        async () => {
+          const s = (await sql<{ s: string }>("select status::text as s from public.master_listings where slug = 'e2e-eski-massaj'"))[0]!.s;
+          if (s !== "rejected") await tick(request);
+          return s;
+        },
+        { timeout: 30_000 },
+      )
       .toBe("rejected");
     const [p] = await sql<{ b: boolean; reason: string }>("select is_blocked as b, blocked_reason as reason from public.profiles where id = $1", [USERS.workerB]);
     expect(p!.b).toBe(true);
