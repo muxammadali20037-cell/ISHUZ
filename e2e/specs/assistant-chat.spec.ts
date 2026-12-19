@@ -107,8 +107,10 @@ test("karta: yopiq holatda raqam yo'q; «Ko'rish →» — e'lonning o'z sahifas
   await answer.getByRole("button", { name: "Yashirish" }).click();
   await expect(answer.locator("article")).toHaveCount(0);
   await answer.getByRole("button", { name: "Ko'rish" }).click();
-  // «Ko'rish →» (o'ng tomonda) — kartaning o'zida ochilmaydi, e'lon sahifasiga o'tadi; u yerda tavsif va telefon
-  const openLink = answer.locator("[data-ai-card='job']").getByRole("link", { name: "Ko'rish" });
+  // «Batafsil» (2026-12-19 ega namunasi; avval «Ko'rish →») — kartaning o'zida ochilmaydi, e'lon sahifasiga o'tadi; u yerda tavsif
+  // va telefon. Yonida yashil «Bog'lanish» — o'sha sahifaning aloqa bo'limiga
+  await expect(answer.locator("[data-ai-card='job']").getByRole("link", { name: "Bog'lanish" })).toHaveAttribute("href", `/jobs/${v!.slug}#aloqa`);
+  const openLink = answer.locator("[data-ai-card='job']").getByRole("link", { name: "Batafsil" });
   await expect(openLink).toHaveAttribute("href", `/jobs/${v!.slug}`);
   await openLink.click();
   await page.waitForURL(new RegExp(`/jobs/${v!.slug}$`));

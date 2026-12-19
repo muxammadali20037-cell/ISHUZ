@@ -292,5 +292,13 @@
     "point_alt": "Belgilangan joy rasmi",
     "error_attached": "Chiqqan xato",
     "message_label_optional": "Nima bo'ldi? (ixtiyoriy)"
+  },
+  "font_size": {
+    "title": "Harflar kattaligi",
+    "hint": "Yozuvlar kattaroq bo'lsa, o'qish osonroq. Tanlov shu telefonda eslab qolinadi.",
+    "s": "Kichik",
+    "m": "Oddiy",
+    "l": "Katta",
+    "xl": "Juda katta"
   }
 }

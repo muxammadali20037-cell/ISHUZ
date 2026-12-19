@@ -97,7 +97,7 @@ test.describe("#27: ariza yuborish — tarmoq uzilishi va kunlik limit", () => {
     await workerReady();
     await loginAs(context, USERS.workerB);
     await page.goto(`/jobs/${slug}`);
-    await page.getByRole("button", { name: "Ariza yuborish" }).last().click();
+    await page.getByRole("button", { name: "Yozish" }).last().click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: "Davom etish" }).click();
     await dialog.getByLabel(/Qisqacha xabar/).fill("Assalomu alaykum! Tajribam 4 yil.");
@@ -123,7 +123,7 @@ test.describe("#27: ariza yuborish — tarmoq uzilishi va kunlik limit", () => {
     await sql("update public.app_settings set value = '0'::jsonb where key = 'application_daily_limit'");
     await loginAs(context, USERS.workerB);
     await page.goto(`/jobs/${slug}`);
-    await page.getByRole("button", { name: "Ariza yuborish" }).last().click();
+    await page.getByRole("button", { name: "Yozish" }).last().click();
     const dialog = page.getByRole("dialog");
     for (let i = 0; i < 2; i++) await dialog.getByRole("button", { name: "Davom etish" }).click();
     await dialog.getByRole("button", { name: "Ariza yuborish" }).click();

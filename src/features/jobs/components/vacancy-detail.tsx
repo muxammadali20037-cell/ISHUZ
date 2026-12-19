@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import {
   BadgeCheck,
-  BriefcaseBusiness,
+  Wallet,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -223,7 +223,7 @@ export async function VacancyDetail({
                 to={v.salary_to}
                 type={v.salary_type}
                 negotiable={v.salary_negotiable}
-                className={`mt-1.5 block text-xl font-extrabold tabular sm:text-2xl ${v.salary_negotiable || (!v.salary_from && !v.salary_to) ? "text-muted-foreground" : "text-primary-ink"}`}
+                className={`mt-1.5 block text-xl font-extrabold tabular sm:text-2xl ${v.salary_negotiable || (!v.salary_from && !v.salary_to) ? "text-muted-foreground" : "text-success"}`}
               />
               {/* ega (2026-11-18): "Hozir ishchi qidirmoqda" — qizil qalin, faqat faol (muddati o'tmagan) e'londa */}
               {status === "active" ? <LiveStatus kind="hiring" className="mt-2 text-base" /> : null}
@@ -267,27 +267,31 @@ export async function VacancyDetail({
               </div>
             </div>
 
-            {/* asosiy shartlar (namunadagidek): to'liq ro'yxat — "Sharoitlar" bo'limida */}
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border p-4 sm:grid-cols-4 sm:p-6" data-vacancy-facts>
-              <HeadFact label={t("jobs.detail.employment")} icon={BriefcaseBusiness}>
-                {tEnum("employment_type", v.employment_type)}
-              </HeadFact>
-              <HeadFact label={t("jobs.detail.schedule")} icon={Clock}>
-                {tEnum("work_schedule", v.schedule)}
-                {time ? <span className="font-normal text-muted-foreground"> · {time}</span> : null}
-              </HeadFact>
-              <HeadFact label={t("jobs.detail.experience")} icon={GraduationCap}>
-                {experienceText}
-              </HeadFact>
-              <HeadFact label={t("jobs.detail.location")} icon={v.is_remote ? Wifi : MapPin} wide>
+            {/*
+              asosiy shartlar — oddiy jadval (ega namunasi, 2026-12-19): chapda savol, o'ngda javob. To'liq ro'yxat — «Sharoitlar»
+              bo'limida
+            */}
+            <dl className="divide-y divide-border border-t border-border px-4 sm:px-6" data-vacancy-facts>
+              <FactRow label={t("jobs.detail.where")} icon={v.is_remote ? Wifi : MapPin}>
                 {placeLine}
-              </HeadFact>
+              </FactRow>
+              <FactRow label={t("jobs.detail.work_time")} icon={Clock}>
+                {tEnum("work_schedule", v.schedule)}
+                {time ? <span className="block font-semibold text-muted-foreground">{time}</span> : null}
+              </FactRow>
+              <FactRow label={t("jobs.detail.experience")} icon={GraduationCap}>
+                {experienceText}
+              </FactRow>
+              <FactRow label={t("jobs.detail.pay")} icon={Wallet}>
+                {tEnum("salary_type", v.salary_type)}
+              </FactRow>
             </dl>
 
             <div className="lg:px-6 lg:pb-6 [&>*]:mt-0">
               {/* amallar: kompyuterda shu yerda; telefonda — pastki yopishqoq panel */}
               <VacancyActions
                 layout="inline"
+                call={adPhone ? { phone: adPhone } : guestNext && contactCard ? { anchor: "#aloqa" } : null}
                 vacancy={{ id: v.id, slug: v.slug, title: v.title, companyName: company?.name ?? null, status }}
                 viewer={{ kind: viewer.kind, isSaved: viewer.isSaved, application: viewer.application, quickApply: viewer.quickApply }}
               />
@@ -302,7 +306,11 @@ export async function VacancyDetail({
           </header>
 
           {/* Bog'lanish — telefonda bo'limlardan oldin (asosiy amal birinchi ekranlarda); kompyuterda — o'ng ustunda */}
-          {contactCard ? <div className="lg:hidden">{contactCard}</div> : null}
+          {contactCard ? (
+            <div id="aloqa" className="scroll-mt-20 lg:hidden">
+              {contactCard}
+            </div>
+          ) : null}
 
           {/* Bo'limlar: Vazifalar · Talablar · Sharoitlar · Manzil · Kompaniya — bitta kartada, ajratgichlar bilan; yuqorida havolalar */}
           <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
@@ -472,14 +480,15 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 /** Sarlavha kartasidagi asosiy shart (namunadagidek): kichik yorliq ustida, ikonka bilan qalin qiymat ostida */
-function HeadFact({ label, icon: Icon, wide, children }: { label: string; icon: LucideIcon; wide?: boolean; children: React.ReactNode }) {
+/** Jadval qatori: chapda belgi va savol (kulrang), o'ngda javob (qalin) — tor ekranda javob keyingi qatorga o'tadi */
+function FactRow({ label, icon: Icon, children }: { label: string; icon: LucideIcon; children: React.ReactNode }) {
   return (
-    <div className={wide ? "col-span-2 min-w-0" : "min-w-0"}>
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 flex items-start gap-1.5 break-words text-base font-semibold leading-snug">
-        <Icon className="mt-0.5 size-4.5 shrink-0 text-primary-ink" aria-hidden />
-        <span className="min-w-0">{children}</span>
-      </dd>
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-0.5 py-3">
+      <dt className="flex shrink-0 items-center gap-2 text-base text-muted-foreground">
+        <Icon className="size-5 shrink-0 text-primary-ink" aria-hidden />
+        {label}
+      </dt>
+      <dd className="min-w-0 break-words text-right text-base font-bold leading-snug">{children}</dd>
     </div>
   );
 }

@@ -152,7 +152,12 @@
     "stat_none": "None yet",
     "stat_published": "Posted",
     "stat_views": "Views",
-    "kicker": "Vacancy"
+    "kicker": "Vacancy",
+    "where": "Where",
+    "work_time": "Working hours",
+    "pay": "Pay",
+    "write": "Write",
+    "call": "Call"
   },
   "apply": {
     "title": "Apply for this job",

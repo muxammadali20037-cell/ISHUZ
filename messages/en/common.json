@@ -292,5 +292,13 @@
     "point_alt": "Picture of the marked spot",
     "error_attached": "The error you saw",
     "message_label_optional": "What happened? (optional)"
+  },
+  "font_size": {
+    "title": "Text size",
+    "hint": "Larger text is easier to read. Your choice is saved on this device.",
+    "s": "Small",
+    "m": "Normal",
+    "l": "Large",
+    "xl": "Extra large"
   }
 }

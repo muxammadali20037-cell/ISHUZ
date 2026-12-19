@@ -54,8 +54,8 @@ for (const vp of VIEWPORTS) {
     await page.waitForURL(/\/jobs\/[^/]+$/);
     const jobUrl = new URL(page.url()).pathname;
 
-    // 3. mehmon "Ariza yuborish" → kirish, qaytish yo'li — aynan shu vakansiya, ariza oynasi bilan (G2)
-    await page.getByRole("button", { name: "Ariza yuborish" }).last().click();
+    // 3. mehmon «Yozish» (ariza — 2026-12-19 ega namunasi) → kirish, qaytish yo'li — aynan shu vakansiya, ariza oynasi bilan (G2)
+    await page.getByRole("button", { name: "Yozish" }).last().click();
     await page.waitForURL(/\/auth\?next=/);
     expect(new URL(page.url()).searchParams.get("next")).toBe(`${jobUrl}?apply=1`);
     // ariza yuborayotgan — ish izlovchi: "Ish yoki ishchi qidiryapsizmi?" qayta so'ralmaydi, darhol kirish usuli (2026-11-30)
@@ -74,6 +74,6 @@ for (const vp of VIEWPORTS) {
     await expect(page.getByText("Yuborildi").first()).toBeVisible();
     // vakansiya sahifasi endi "Ariza yuborildi" holatini ko'rsatadi (qayta yuborish tugmasi yo'q)
     await page.goto(jobUrl);
-    await expect(page.getByRole("button", { name: "Ariza yuborish" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Yozish" })).toHaveCount(0);
   });
 }

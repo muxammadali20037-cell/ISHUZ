@@ -70,10 +70,10 @@ test("ru, 360 px: chat sarlavhasi to'liq ko'rinadi (kesilmaydi); <html lang> —
   expect(await fits(h1), "sarlavha").toBe(true);
   // bosh ekran (2026-11-23): qidiruv qatori va tugmalar ham ruscha
   await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", /^Например: /);
-  // 2026-12-18: uchta plitka va bitta «E'lon berish» — ruscha
-  await expect(page.locator("[data-guided-start='jobs']")).toContainText("Ищу работу");
+  // 2026-12-19 (ega namunasi): uchta katta karta va bitta sariq «E'lon berish — bepul» — ruscha
+  await expect(page.locator("[data-guided-start='jobs']")).toContainText("Нужна работа");
   await expect(page.locator("[data-guided-start='workers']")).toContainText("Нужен работник");
-  await expect(page.locator("main [data-home-post]")).toHaveText("Разместить объявление");
+  await expect(page.locator("main [data-home-post]")).toHaveText("Дать объявление — бесплатно");
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   // suhbat maydoni — "Qidiruv" (/chat) da (2026-11-23: "/" — Bosh sahifa)
   await page.goto("/chat");

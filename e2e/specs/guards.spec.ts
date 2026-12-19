@@ -59,7 +59,7 @@ test("muddati o'tgan vakansiya: qidiruvda ko'rinmaydi, sahifada yopiq, ariza tug
   await page.goto(`/jobs/${expired.slug}`);
   await expect(page.getByText("Muddati tugagan").first()).toBeVisible();
   await expect(page.getByText("Bu vakansiya hozir faol emas — ariza yuborib bo'lmaydi.").first()).toBeVisible();
-  for (const b of await page.getByRole("button", { name: "Ariza yuborish" }).all()) await expect(b).toBeDisabled();
+  for (const b of await page.getByRole("button", { name: "Yozish" }).all()) await expect(b).toBeDisabled();
   // to'g'ridan-to'g'ri havola (?apply=1) ham ariza oynasini ochmaydi
   await page.goto(`/jobs/${expired.slug}?apply=1`);
   await expect(page.getByRole("dialog")).toHaveCount(0);

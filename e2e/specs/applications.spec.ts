@@ -69,7 +69,7 @@ test("ariza: ishchi yuboradi → ish beruvchi kabinetdan ochadi, holatni o'zgart
   // ishchi: ariza
   await loginAs(context, USERS.workerB);
   await page.goto(`/jobs/${vacancy.slug}`);
-  await page.getByRole("button", { name: "Ariza yuborish" }).last().click();
+  await page.getByRole("button", { name: "Yozish" }).last().click();
   // 3 qadam: rezyume → qo'shimcha → tasdiqlash
   for (let i = 0; i < 2; i++) await page.getByRole("dialog").getByRole("button", { name: "Davom etish" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Ariza yuborish" }).click();

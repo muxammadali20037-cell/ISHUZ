@@ -92,8 +92,9 @@ test("kirgan foydalanuvchi: «/» — Bosh sahifa (qidiruv qatori, rolga qarab t
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga nima kerak?");
   // 2026-12-18 (ega: «shunaqa soddalashtir»): uchta plitka — Ish qidiryapman · Ishchi kerak · Xizmatlar; ostida bitta «E'lon berish»
   await expect(home.locator("[data-role-card]")).toHaveCount(3);
-  await expect(home.locator("[data-role-card='service']")).toContainText("Xizmatlar");
-  await expect(home.locator("[data-guided-start='jobs']")).toContainText("Ish qidiryapman");
+  // 2026-12-19 (ega namunasi): Ish kerak · Ishchi kerak · Usta kerak
+  await expect(home.locator("[data-role-card='service']")).toContainText("Usta kerak");
+  await expect(home.locator("[data-guided-start='jobs']")).toContainText("Ish kerak");
   await expect(home.locator("[data-guided-start='workers']")).toContainText("Ishchi kerak");
   await expect(home.locator("[data-home-post]")).toHaveCount(1);
   await expect(home.locator("[data-chat-choices], [data-guided-example]")).toHaveCount(0);

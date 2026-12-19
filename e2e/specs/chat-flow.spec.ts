@@ -185,7 +185,8 @@ test("bosh sahifadagi bitta «E'lon berish» (2026-12-18): mehmonda — «Qidiru
   await page.goto("/");
   await page.locator("form[data-home-search][data-hydrated]").waitFor();
   const post = page.locator("main [data-home-post]");
-  await expect(post).toHaveText("E'lon berish");
+  // 2026-12-19 (ega namunasi): katta sariq «+ E'lon berish — bepul» (to'lov yoqilmagan)
+  await expect(post).toHaveText("E'lon berish — bepul");
   await post.click();
   await page.waitForURL((u) => new URL(u).pathname === "/chat");
   await expect(page.locator("[data-guided-ai='post']")).toBeVisible();
@@ -211,7 +212,7 @@ test("rol tanlangan (ega, 2026-12-15): bosh sahifada ikki yo'nalish kartasi; jor
   await asMode(context, "employer");
   await page.goto("/");
   await expect(page.locator("main [data-role-card='hire']")).toHaveAttribute("data-selected", "");
-  await expect(page.locator("main [data-guided-start='post']")).toHaveText("Vakansiya joylash");
+  await expect(page.locator("main [data-guided-start='post']")).toHaveText("Vakansiya joylash — bepul");
   await page.locator("form[data-home-search][data-hydrated]").waitFor();
   await page.locator("main [data-guided-start='post']").click();
   await page.waitForURL(/\/post\/vacancy\?ai=1/);

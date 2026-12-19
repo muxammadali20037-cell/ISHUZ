@@ -152,7 +152,12 @@
     "stat_none": "Hali yo'q",
     "stat_published": "Joylangan",
     "stat_views": "Ko'rishlar",
-    "kicker": "Vakansiya"
+    "kicker": "Vakansiya",
+    "where": "Qayerda",
+    "work_time": "Ish vaqti",
+    "pay": "To'lov",
+    "write": "Yozish",
+    "call": "Qo'ng'iroq"
   },
   "apply": {
     "title": "Ariza yuborish",

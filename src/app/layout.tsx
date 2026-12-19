@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
+import { FONT_SIZE_COOKIE, fontSizeAttr, parseFontSize } from "@/lib/font-size";
 import { MODE_COOKIE, parseMode } from "@/features/mode/mode";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { clientDictPath } from "@/lib/i18n/client-dict";
@@ -55,6 +56,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await getLocale();
   const cookieStore = await cookies();
   const theme = cookieStore.get("ishuz_theme")?.value;
+  // harflar kattaligi (sozlamalarda tanlanadi) — birinchi chizishdayoq
+  const fs = fontSizeAttr(parseFontSize(cookieStore.get(FONT_SIZE_COOKIE)?.value));
   // ish beruvchi paneli — o'z rangida (globals.css: html[data-panel="employer"]); rol almashganda router.refresh yangilaydi
   const panel = parseMode(cookieStore.get(MODE_COOKIE)?.value) === "employer" ? "employer" : undefined;
   // brauzer lug'ati — alohida keshlanadigan fayl (HTML ichida emas), sahifa bilan bir vaqtda yuklana boshlaydi
@@ -62,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const adminLink = JSON.stringify(`${adminBaseUrl()}${ADMIN_LINK_PATH}`).replace(/</g, "\\u003c");
   return (
     // "oz" — ilova ichki kodi, BCP-47 da yo'q: ekran o'qigichi o'zbek kirill matnini taniy olishi uchun "uz-Cyrl"
-    <html lang={locale === "oz" ? "uz-Cyrl" : locale} className={theme === "dark" ? "dark" : undefined} data-panel={panel} suppressHydrationWarning>
+    <html lang={locale === "oz" ? "uz-Cyrl" : locale} className={theme === "dark" ? "dark" : undefined} data-panel={panel} data-fs={fs} suppressHydrationWarning>
       <head>
         <link rel="preload" href={dictSrc} as="fetch" crossOrigin="anonymous" />
         {/* jonlanishdan oldingi bosishlarni eslab qolish va haqiqiy telefonlardagi tezlik (early-boot.ts) — eng birinchi */}

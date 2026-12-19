@@ -60,13 +60,13 @@ test("mehmon: bosh sahifa — darhol chat: sarlavha, qidiruv qatori va uchta tug
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga nima kerak?");
   // ega (2026-11-22): "ish qidiryapman / ishchi qidiryapman"; 2026-12-18: uchta plitka va bitta «E'lon berish»
-  await expect(page.locator("[data-guided-start='jobs']")).toContainText("Ish qidiryapman");
+  await expect(page.locator("[data-guided-start='jobs']")).toContainText("Ish kerak");
   await expect(page.locator("[data-guided-start='workers']")).toContainText("Ishchi kerak");
   await expect(page.locator("[data-guided-start='post']")).toContainText("E'lon berish");
   // eski reklama sahifasi, "Ishchi izlash / Vakansiya berish" qatorlari va misollar yo'q (ega, 2026-11-21 kechqurun)
   await expect(page.locator("[data-chat-choices], [data-guided-example]")).toHaveCount(0);
   // yozish — qidiruv qatorida (kasb + hudud); pastdagi yozish maydoni suhbat boshlangach chiqadi
-  await expect(page.getByRole("searchbox", { name: "AI yordamchisidan so'rang" })).toHaveAttribute("placeholder", /^Masalan: /);
+  await expect(page.getByRole("searchbox", { name: "Nima qidiryapsiz?" })).toHaveAttribute("placeholder", /^Masalan: /);
   await expect(page.getByRole("combobox", { name: "Hudud" })).toHaveCount(0); // 2026-12-15: hudud matndan tushuniladi
   await expect(page.locator("#start-chat-text")).toBeHidden();
   await expect(page.locator("[data-guided-thread]")).toHaveCount(0);

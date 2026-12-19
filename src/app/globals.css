@@ -1161,3 +1161,11 @@ body:has([data-feedback-fab]) { --fab-space: 56px; }
 @media (prefers-reduced-motion: reduce) {
   .send-nudge { animation: none; }
 }
+
+/* Harflar kattaligi (sozlamalarda «Kichik · Oddiy · Katta · Juda katta», 2026-12-19): butun sayt rem'da — ildiz shrifti */
+html[data-fs="s"] { font-size: 93.75%; }
+html[data-fs="l"] { font-size: 112.5%; }
+html[data-fs="xl"] { font-size: 125%; }
+/* pastki menyu yozuvlari kattalashganda sig'sin (belgi plitasi + nomi) */
+html[data-fs="l"] { --tabbar-height: 62px; }
+html[data-fs="xl"] { --tabbar-height: 68px; }

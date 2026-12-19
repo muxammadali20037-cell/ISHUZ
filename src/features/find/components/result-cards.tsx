@@ -1,7 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { BadgeCheck, BriefcaseBusiness, CheckCircle2, ChevronRight, CircleMinus, Clock, MapPin, Phone, Send, Wallet, XCircle } from "lucide-react";
+import { BadgeCheck, BriefcaseBusiness, CheckCircle2, ChevronRight, CircleMinus, Clock, MapPin, Phone, Wallet, XCircle } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { formatDayMonth, formatMoney, formatPhone, postedDay, telHref } from "@/lib/format/core";
 import { ProfessionImage } from "@/components/shared/profession-image";
@@ -172,8 +173,10 @@ export function usePosted() {
 const cardCls = "group relative overflow-hidden rounded-2xl border border-border/70 bg-card px-4 py-3 shadow-card sm:p-5 transition-[translate,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-glow focus-within:border-primary/60";
 const stretched = "after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring";
 const thumbCls = "size-12 shrink-0 rounded-lg";
-// amal: ikkilamchi (kartada bitta asosiy narsa — ma'lumot), lekin bosish maydoni ≥ 44 px
-const actionCls = "press relative z-10 inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-primary/30 bg-card px-4 text-sm font-semibold text-primary-ink hover:border-primary hover:bg-primary-soft";
+// amallar (ega namunasi, 2026-12-19): ikkita katta tugma — yashil «Qo'ng'iroq» va «Batafsil» (bosish maydoni 48 px)
+const btnBase = "press relative z-10 inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-base font-bold";
+const callCls = cn(btnBase, "bg-success text-success-foreground shadow-sm hover:bg-success/90");
+const moreCls = cn(btnBase, "border border-primary/40 bg-card text-primary-ink hover:bg-primary-soft");
 const metaCls = "flex shrink-0 items-center gap-1";
 /** sichqoncha borganda tepadan ochiladigan 1 px ko'k gradient chiziq */
 function HoverLine() {
@@ -214,21 +217,32 @@ export function LiveStatus({ kind, wrap, className }: { kind: "hiring" | "seekin
   );
 }
 
-/** Kartaning amali (kichik, ikkilamchi): raqam bo'lsa — "Qo'ng'iroq", bo'lmasa — "Ariza yuborish" / "Bog'lanish" (G3) */
-function CardAction({ phone, action }: { phone: string | null; action: { href: string; label: string } }) {
+/**
+ * Kartaning pastki tugmalari (ega namunasi, 2026-12-19): chapda yashil — raqam bo'lsa «Qo'ng'iroq» (bitta bosishda), bo'lmasa
+ * «Bog'lanish» (e'lon sahifasining aloqa bo'limi: katta «Qo'ng'iroq qilish» / «Raqamni ko'rsatish»); o'ngda «Batafsil».
+ * Ro'yxatda raqam odatda yo'q (0074: ommaviy yig'ishga qarshi). `children` — «Batafsil» o'rnida (masalan, o'z arizasi holati).
+ */
+export function CardButtons({ phone, contactHref, href, children, className }: { phone: string | null; contactHref: string; href: string; children?: ReactNode; className?: string }) {
   const { t } = useT();
-  if (phone) {
-    return (
-      <a href={telHref(phone)} className={actionCls} aria-label={`${t("easy.card.call")}: ${formatPhone(phone)}`} title={formatPhone(phone)}>
-        <Phone className="size-4" aria-hidden /> {t("easy.card.call_short")}
-      </a>
-    );
-  }
   return (
-    // e'lon sahifasi sarlavha orqali oldindan yuklanadi — ikkinchi prefetch ro'yxatda asosiy oqimni band qilmasin
-    <Link href={action.href} prefetch={false} className={actionCls}>
-      <Send className="size-4" aria-hidden /> {action.label}
-    </Link>
+    <div className={cn("mt-3 flex gap-2", className)} data-card-actions>
+      {phone ? (
+        <a href={telHref(phone)} className={callCls} aria-label={`${t("easy.card.call")}: ${formatPhone(phone)}`} title={formatPhone(phone)} data-card-call>
+          <Phone className="size-5 shrink-0" aria-hidden /> <span className="truncate">{t("easy.card.call_short")}</span>
+        </a>
+      ) : (
+        <Link href={contactHref} prefetch={false} className={callCls} data-card-contact>
+          <Phone className="size-5 shrink-0" aria-hidden /> <span className="truncate">{t("easy.card.contact")}</span>
+        </Link>
+      )}
+      {children ?? (
+        // e'lon sahifasi sarlavha orqali oldindan yuklanadi — ikkinchi prefetch ro'yxatda asosiy oqimni band qilmasin
+        <Link href={href} prefetch={false} className={moreCls} data-card-details>
+          <span className="truncate">{t("easy.card.details")}</span>
+          <ChevronRight className="size-5 shrink-0" aria-hidden />
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -323,10 +337,10 @@ export function JobResultCard({
         to={job.salary_to}
         type={job.salary_type}
         negotiable={job.salary_negotiable}
-        // 3.0: maosh — och ko'k "pilyula"da (namunadagidek); kelishiladi — oddiy kulrang matn
+        // maosh — yashil, qalin (ega namunasi, 2026-12-19); kelishiladi — oddiy kulrang matn
         className={cn(
-          "mt-1.5 text-sm font-bold sm:mt-2",
-          job.salary_negotiable || (!job.salary_from && !job.salary_to) ? "block font-semibold text-muted-foreground" : "inline-block max-w-full rounded-full bg-primary-soft px-3 py-0.5 text-primary-ink sm:py-1",
+          "mt-1 block sm:mt-1.5",
+          job.salary_negotiable || (!job.salary_from && !job.salary_to) ? "text-sm font-semibold text-muted-foreground" : "text-base font-extrabold text-success",
         )}
       />
       {job.employer_name ? (
@@ -374,25 +388,20 @@ export function JobResultCard({
           </li>
         ) : null}
       </ul>
-      <div className="mt-2 flex items-center gap-2 sm:mt-4">
+      <div className="mt-2 flex items-center gap-2">
         {job.is_featured ? <span className="shrink-0 rounded bg-highlight px-1.5 py-0.5 text-xs font-bold text-highlight-foreground">{t("easy.card.featured")}</span> : null}
-        {/* qizil "Hozir ishchi qidirmoqda" (ega, 2026-11-18) — amal tugmasi yonida, uning balandligida (karta o'smaydi:
-            390×844 da 3 ta karta to'liq). Tor ekranda kesilmaydi — ikki qatorga o'tadi. Kartalarda faqat faol vakansiyalar. */}
+        {/* yashil "Hozir ishchi qidirmoqda" (ega, 2026-12-19) — tor ekranda kesilmaydi, ikki qatorga o'tadi. Kartalarda faqat faol
+            vakansiyalar. */}
         <LiveStatus kind="hiring" wrap className="min-w-0 flex-1 text-sub" />
-        <span className="ml-auto flex min-w-0 items-center gap-2">
-          {applied ? (
-            <>
-              {job.phone ? <CardAction phone={job.phone} action={{ href: `/jobs/${job.slug}`, label: t("easy.card.apply") }} /> : null}
-              <Link href="/applications" prefetch={false} className={cn(appliedCls, TONE_BADGE[STATUS_TONE[applied]])} data-status={applied}>
-                <AppliedIcon status={applied} />
-                <span className="truncate">{t("easy.card.applied_status", { status: tEnum("application_status", applied) })}</span>
-              </Link>
-            </>
-          ) : (
-            <CardAction phone={job.phone} action={{ href: `/jobs/${job.slug}?apply=1`, label: t("easy.card.apply") }} />
-          )}
-        </span>
       </div>
+      <CardButtons phone={job.phone} contactHref={`/jobs/${job.slug}#aloqa`} href={`/jobs/${job.slug}`}>
+        {applied ? (
+          <Link href="/applications" prefetch={false} className={cn(appliedCls, "flex-1 justify-center", TONE_BADGE[STATUS_TONE[applied]])} data-status={applied}>
+            <AppliedIcon status={applied} />
+            <span className="truncate">{t("easy.card.applied_status", { status: tEnum("application_status", applied) })}</span>
+          </Link>
+        ) : undefined}
+      </CardButtons>
       {saved !== undefined ? <SaveButton kind="vacancy" id={job.id} initial={saved} label={job.title} refresh={savedRefresh} variant="ghost" className={saveCls} /> : null}
     </article>
   );
@@ -450,7 +459,6 @@ export function WorkerResultCard({ worker, imageUrl, saved, savedRefresh }: { wo
         </div>
       </div>
       <div className="mt-2 flex items-center gap-2">
-        <CardAction phone={worker.phone} action={{ href: `/listing/${worker.id}#contact`, label: t("easy.card.contact") }} />
         {saved !== undefined ? <SaveButton kind="worker" id={worker.id} initial={saved} label={fullName} refresh={savedRefresh} className="relative z-10" /> : null}
         {/* qisqa: ikonka + "3+ yil" (pastki qator bitta qatorga sig'sin, ru/en da ham); to'liq "Tajriba: …" — ekran o'qigichi uchun */}
         <span className={cn(chipCls, "flex items-center gap-1")} title={expText}>
@@ -461,6 +469,7 @@ export function WorkerResultCard({ worker, imageUrl, saved, savedRefresh }: { wo
           </span>
         </span>
       </div>
+      <CardButtons phone={worker.phone} contactHref={`/listing/${worker.id}#contact`} href={`/listing/${worker.id}`} />
     </article>
   );
 }
