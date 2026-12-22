@@ -1,5 +1,8 @@
 # Joriy holat (STATUS)
 
+> **2026-12-12 dan joriy holat, KPI va reja — [`docs/60-kun/`](60-kun/).** Quyidagi matn 2026-11-12 holatini ko'rsatadi
+> (prod hozir `APPLIED_UNTIL=106`, Payme sinovdan o'tgan, Play — yopiq test).
+
 Bitta sahifa: kod qayerda, prod qayerda, nima ishlaydi, nima egasini kutyapti. Har relizdan keyin yangilanadi.
 Eski hisobotlar (`PROFESSIONALIZATION_REPORT.md`, `AUDIT_*.md`, `MASTER_SPEC_STATUS.md`, `SCALE.md` 1–7) o'z sanasidagi
 tarix — ulardagi raqamlar (migratsiya soni, test soni) hozirgi holatni ko'rsatmaydi.
