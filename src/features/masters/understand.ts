@@ -21,7 +21,7 @@ const WORDS: Record<string, readonly string[]> = {
   moving: ["yuk tashish", "yuk tashuvchi", "yukchi", "gruzchik", "gruzoperevozka", "gruzoperevozki", "pereezd", "ko'chish", "ko'chirish", "kochish", "damas", "labo", "gazel", "yuk mashina", "hammol"],
   // 0109 — yangi xizmat turlari (ega, 2026-12-16: printer ustasi, ketring…)
   computer: ["kompyuter", "komputer", "noutbuk", "notebook", "printer", "orgtexnika", "orgtehnika", "kartridj", "kartrij", "skaner", "kseroks", "telefon ustasi", "telefon tamir", "kompyuter tamir", "noutbuk tamir", "printer tamir", "ekran almashtirish", "proshivka", "windows", "monoblok"],
-  cleaning: ["tozalash", "tozalovchi", "uborka", "klining", "klinning", "gilam yuvish", "gilam", "deraza yuvish", "oyna yuvish", "himchistka", "generalniy"],
+  cleaning: ["tozalash", "tozalovchi", "supuruvchi", "supurish", "farrosh", "farosh", "uborshik", "uborshitsa", "uborka", "klining", "klinning", "gilam yuvish", "gilam", "deraza yuvish", "oyna yuvish", "himchistka", "generalniy"],
   catering: ["ketring", "keytering", "kejtering", "catering", "oshpaz", "povar", "osh damlash", "osh damla", "osh pishir", "ovqat pishir", "palov", "plov", "dasturxon", "fursht", "furshet", "banket", "taom yetkazish"],
   events: ["to'y", "toy", "svadba", "tadbir", "marosim", "tamada", "boshlovchi", "vedushiy", "bezatish", "dekor", "muzikant", "xonanda", "karnay", "dj", "bayram", "animator"],
   // 0110
@@ -36,7 +36,8 @@ const WORDS: Record<string, readonly string[]> = {
   errands: ["yetkazib", "yetkazish", "dostavka", "kuryer", "kurer", "olib kelish", "olib kelib", "dorixona", "apteka", "navbat", "pochta", "posilka", "topshiriq", "hashar", "bozorga"],
   pets: ["veterinar", "vet", "mushuk", "itga", "itim", "kuchuk", "hayvon", "uy hayvoni", "gruming", "dressirovka", "zoogostinitsa", "perederjka"],
   rental: ["ijara", "ijaraga", "prokat", "arenda", "generator", "perforator", "proyektor", "chodir", "aravacha", "kolyaska"],
-  security: ["videokuzatuv", "kamera o'rnatish", "videonablyudenie", "domofon", "signalizatsiya", "oxrana", "dezinseksiya", "deratizatsiya", "tarakan", "ploshitsa", "klop", "kalamush", "sichqon", "dezinfeksiya", "yong'in"],
+  // qorovul (2026-12-23: «Коровул еки супурувчи» «Boshqa xizmatlar»ga tushgan edi)
+  security: ["qorovul", "qoravul", "korovul", "qo'riqchi", "qoriqchi", "oxrannik", "ohrannik", "storoj", "storozh", "videokuzatuv", "kamera o'rnatish", "videonablyudenie", "domofon", "signalizatsiya", "oxrana", "dezinseksiya", "deratizatsiya", "tarakan", "ploshitsa", "klop", "kalamush", "sichqon", "dezinfeksiya", "yong'in"],
   digital: ["sayt", "veb sayt", "dizayner", "logotip", "logo", "smm", "target", "targetolog", "bot", "telegram bot", "dasturchi", "programmist", "mobil ilova", "kopirayter", "kopirayting"],
   business: ["buxgalter", "buhgalter", "hisobot", "soliq", "yurist", "advokat", "notarius", "tarjima", "tarjimon", "perevod", "perevodchik", "rieltor", "hujjat", "biznes reja"],
   beauty: ["sartarosh", "parikmaxer", "parikmaher", "manikyur", "pedikyur", "vizajist", "makiyaj", "kosmetolog", "massaj", "soch", "qosh", "kiprik"],

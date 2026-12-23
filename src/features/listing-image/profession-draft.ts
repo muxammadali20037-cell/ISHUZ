@@ -2,6 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateProfessionImage, readyProfessionImage } from "@/lib/profession-images/server";
+import { professionFrom } from "@/features/post/understand-listing";
 import { draftAllowed, type ListingEntity, type ListingImageResult } from "./server";
 
 /**
@@ -61,7 +62,8 @@ const MASTER_NODE: Record<string, string> = {
   care: "Nanny",
   digital: "Graphic designer",
   business: "Accountant",
-  other: "Handyman",
+  // «Boshqa xizmatlar» — umumiy rasm yo'q (2026-12-23, ega: «qanaqa rasm bu?» — «qorovul yoki supuruvchi» e'loniga duradgor
+  // rasmi chiqdi, chunki bu bo'lim «Universal usta» rasmiga bog'langan edi). Endi xizmat nomidan kasb topiladi (masterServiceNode)
 };
 const nodeCache = new Map<string, string | null>();
 
@@ -73,6 +75,25 @@ export async function masterCategoryNode(slug: string | null | undefined): Promi
   const id = data?.id ?? null;
   nodeCache.set(name, id);
   return id;
+}
+
+/**
+ * Xizmat nomi → kasb (rasmi uchun): «Boshqa xizmatlar» va o'z umumiy rasmi yo'q bo'limlarda — usta yozgan nomdan
+ * ("Коровул еки супурувчи" → Qo'riqchi). Aniq bo'limlarda (santexnik, elektrik…) — bo'lim rasmi ishonchliroq: xizmat so'zi
+ * boshqa kasbga o'xshab ketishi mumkin ("kran va smesitel" → kranchi), shuning uchun u yerda ishlatilmaydi.
+ * Bir nechta kasb aytilgan bo'lsa ("qorovul yoki supuruvchi") — birinchisi.
+ */
+export async function masterServiceNode(slug: string | null | undefined, title: string | null | undefined): Promise<string | null> {
+  if (slug && MASTER_NODE[slug]) return null;
+  // eski mijoz "Bo'lim: xizmat" yuborardi — faqat xizmat qismi
+  const text = (title ?? "").split(": ").pop()!.replace(/\s+/g, " ").trim().slice(0, 120);
+  if (text.length < 3) return null;
+  try {
+    const found = await professionFrom(text, []);
+    return found.one?.id ?? found.options[0]?.id ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Faqat tayyor kasb rasmi (xarajatsiz). Yo'q bo'lsa — "no_preset" (tekshiruvda rasm o'zi yaratiladi) */

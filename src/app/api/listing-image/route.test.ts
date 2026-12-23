@@ -10,6 +10,7 @@ const draft = vi.hoisted(() => vi.fn());
 const preset = vi.hoisted(() => vi.fn());
 const shared = vi.hoisted(() => vi.fn());
 const masterNode = vi.hoisted(() => vi.fn(async (slug: string | null | undefined) => (slug === "computer" ? "node-computer" : null)));
+const serviceNode = vi.hoisted(() => vi.fn(async (slug: string | null | undefined, title: string | null | undefined) => (slug === "other" && title?.includes("Коровул") ? "node-guard" : null)));
 const allowRate = vi.hoisted(() => vi.fn(async () => true));
 
 vi.mock("server-only", () => ({}));
@@ -18,7 +19,7 @@ vi.mock("@/features/auth/session", () => ({ getSession: async () => session.valu
 vi.mock("@/lib/rate-limit", () => ({ allowRate }));
 vi.mock("@/lib/security/guard", () => ({ rejectUnsafeRequest: () => null }));
 vi.mock("@/features/listing-image/server", () => ({ generateListingImage: generate, generateDraftImage: draft }));
-vi.mock("@/features/listing-image/profession-draft", () => ({ presetDraftImage: preset, professionDraftImage: shared, masterCategoryNode: masterNode }));
+vi.mock("@/features/listing-image/profession-draft", () => ({ presetDraftImage: preset, professionDraftImage: shared, masterCategoryNode: masterNode, masterServiceNode: serviceNode }));
 vi.mock("@/features/telegram-channel/autopost", () => ({ refreshChannelPhoto: refresh }));
 
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -110,6 +111,15 @@ describe("POST /api/listing-image", () => {
       expect(shared).toHaveBeenCalledWith("master", D, "u1", "node-computer");
       draft.mockResolvedValue({ ok: true, url: "https://cdn.example/x.jpg" });
       expect(await (await post({ entity: "master", draft: D, masterCategory: "locksmith", preset: true })).json()).toEqual({ ok: false, error: "no_preset" });
+    });
+
+    it("«Boshqa xizmatlar» — umumiy rasm yo'q: xizmat nomidagi kasb rasmi (qorovul → qo'riqchi); topilmasa — kasb rasmi yo'q", async () => {
+      preset.mockResolvedValue({ ok: true, url: "https://cdn.example/guard.jpg" });
+      expect(await (await post({ entity: "master", draft: D, masterCategory: "other", title: "Коровул еки супурувчи", preset: true })).json()).toEqual({ ok: true, url: "https://cdn.example/guard.jpg" });
+      expect(preset).toHaveBeenCalledWith("master", D, "u1", "node-guard");
+      preset.mockClear();
+      expect(await (await post({ entity: "master", draft: D, masterCategory: "other", title: "Akvarium baliqlari", preset: true })).json()).toEqual({ ok: false, error: "no_preset" });
+      expect(preset).not.toHaveBeenCalled();
     });
 
     it("«Boshqa rasm» (unique) — kasb rasmiga tegilmaydi", async () => {

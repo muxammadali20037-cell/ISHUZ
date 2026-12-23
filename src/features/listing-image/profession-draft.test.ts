@@ -6,6 +6,9 @@ const generate = vi.hoisted(() => vi.fn());
 const allowed = vi.hoisted(() => vi.fn(async () => true));
 const upserts = vi.hoisted(() => [] as { row: Record<string, unknown>; opts: unknown }[]);
 
+// xizmat nomidan kasb (masterServiceNode) — kasb qidiruvi bazaga boradi; bu testda kerak emas
+const professionFrom = vi.hoisted(() => vi.fn(async (_text: string, _places: string[]) => ({ one: null as { id: string } | null, options: [] as { id: string }[] })));
+vi.mock("@/features/post/understand-listing", () => ({ professionFrom }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/profession-images/server", () => ({ readyProfessionImage: ready, generateProfessionImage: generate }));
 vi.mock("./server", () => ({ draftAllowed: allowed }));
@@ -20,7 +23,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   }),
 }));
 
-const { presetDraftImage, professionDraftImage } = await import("./profession-draft");
+const { presetDraftImage, professionDraftImage, masterServiceNode } = await import("./profession-draft");
 const D = "22222222-2222-4222-8222-222222222222";
 const P = "33333333-3333-4333-8333-333333333333";
 
@@ -73,5 +76,19 @@ describe("kasb rasmi → qoralama", () => {
     allowed.mockResolvedValue(false);
     expect(await professionDraftImage("worker", D, "u1", P)).toEqual({ ok: false, error: "forbidden" });
     expect(upserts).toHaveLength(0);
+  });
+
+  it("xizmat nomidan kasb — faqat «Boshqa xizmatlar» va umumiy rasmi yo'q bo'limlarda (2026-12-23: qorovulga duradgor rasmi)", async () => {
+    professionFrom.mockResolvedValueOnce({ one: { id: "guard" }, options: [] });
+    expect(await masterServiceNode("other", "Boshqa xizmatlar: Коровул еки супурувчи")).toBe("guard");
+    expect(professionFrom).toHaveBeenLastCalledWith("Коровул еки супурувчи", []);
+    // bir nechta kasb — birinchisi
+    professionFrom.mockResolvedValueOnce({ one: null, options: [{ id: "a" }, { id: "b" }] });
+    expect(await masterServiceNode("security", "qorovul yoki farrosh")).toBe("a");
+    // aniq bo'lim (santexnik) — bo'lim rasmi; xizmat so'zi ("kran") boshqa kasbga o'xshab ketmasin
+    professionFrom.mockClear();
+    expect(await masterServiceNode("plumber", "Kran va smesitel")).toBeNull();
+    expect(professionFrom).not.toHaveBeenCalled();
+    expect(await masterServiceNode("other", "ab")).toBeNull();
   });
 });
