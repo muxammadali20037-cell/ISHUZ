@@ -1,5 +1,18 @@
 # O'zgarishlar jurnali
 
+## 2026-12-23 — Xizmat e'loni: bittadan savol, eng oson yo'l
+
+Ega: «o'zini xizmatlarini reklama qilish juda qiyin bo'lib ketgan e'lon joylash. O'ta ortiqcha narsalar bor — hammasini
+terib, saralab, eng oson usulga keltirib, tayyor holatda ber».
+
+- **Endi:** 1) «Qanday xizmat ko'rsatasiz?» — yozadi yoki aytadi, pastda 4 tagacha aniq xizmat (bittasini bosadi) yoki
+  «shu nom bilan»; 2) «Qayerda ishlaysiz?» — katta tugmalar; 3) «Qaysi tumanda?» — tugmalar; ism va telefon profilda bo'lsa
+  so'ralmaydi; «Hammasi to'g'rimi?» — 4 ta ixcham qator (bosilsa o'zgartiriladi), izoh va ish rasmlari yig'ilgan
+  «Qo'shimcha (ixtiyoriy)»da, e'lon rasmi o'zi, sariq «E'lon joylash».
+- **Olib tashlandi:** 31 turli uzun ro'yxat, xizmat tugmalari oynasi, «Ro'yxatda yo'q ishni qo'shing», AI matn va savollar,
+  alohida ism oynasi, viloyat/tuman ochiladigan ro'yxatlari. Uzun gap (ovoz bilan) — ustaning o'z so'zi e'lon matniga tushadi.
+- Ustalar bo'limidagi «E'lon joylash» tugmalari ham sariq.
+
 ## 2026-12-23 — Telefon raqam orqali kirish: kod SMS bilan (Eskiz.uz)
 
 Ega: «telefon nomer orqali kirishni ham qo'shish kerak, telefonga SMS kelsin». Tanlovlar: Telegram'ga ulanmagan raqamga —

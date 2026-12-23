@@ -372,5 +372,27 @@
     "freq_once": "Bir martalik",
     "freq_on_demand": "Kerak bo'lganda",
     "searching": "Qidirilmoqda…"
+  },
+  "guide": {
+    "title": "Xizmat e'loni",
+    "service_hint": "Bir-ikki so'z bilan yozing yoki mikrofonni bosib ayting. Masalan: santexnik, elektrik, yuk tashish.",
+    "preset_hint": "{category} — qaysi biri? Bosing yoki o'zingiz yozing.",
+    "placeholder": "Masalan: santexnik",
+    "too_long": "Faqat xizmat nomini qisqa yozing, masalan: santexnik.",
+    "q_district": "Qaysi tumanda?",
+    "q_name": "Ismingiz nima?",
+    "name_hint": "E'londa shu ism ko'rinadi.",
+    "row": {
+      "service": "Xizmat",
+      "place": "Qayerda",
+      "name": "Ism",
+      "phone": "Telefon"
+    },
+    "more": "Qo'shimcha (ixtiyoriy)",
+    "more_hint": "O'zingiz haqingizda yozing, ish rasmlarini qo'shing",
+    "more_about": "Izoh yozilgan",
+    "more_photos_n": "{count} ta rasm",
+    "about_label": "O'zingiz va ishingiz haqida",
+    "about_placeholder": "Masalan: 8 yillik tajriba, kafolat beraman, dam olish kunlari ham ishlayman."
   }
 }

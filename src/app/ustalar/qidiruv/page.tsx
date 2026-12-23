@@ -342,7 +342,7 @@ export default async function MastersSearchPage({ searchParams }: { searchParams
               <Button asChild variant="outline" className="h-11 bg-card text-base">
                 <Link href={group ? `/ustalar/bolim/${group.slug}` : "/ustalar"}>{t("masters.catalog.none_groups")}</Link>
               </Button>
-              <Button asChild className="h-11 text-base">
+              <Button asChild className="h-11 bg-highlight text-base text-highlight-foreground hover:bg-highlight-hover">
                 <Link href="/ustalar/elon">{t("masters.catalog.provider_cta")}</Link>
               </Button>
             </div>
