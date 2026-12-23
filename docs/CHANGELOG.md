@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-12-23 — Yangi dizayn, 1-bosqich: bosh sahifa (C + A)
+
+Ega: «dizayni umuman yoqmaydi, oddiy multfilm bo'lib qolgan». Tanlovi: «zamonaviy, toza»; eng yoqmagani — rangli ikonka
+kvadratlari; namunalardan — «C yoqdi, pasti A bo'lsin (vakansiyalar bo'limi)».
+
+- **Bosh sahifa:** tepada ko'k blok — «Assalomu alaykum! Sizga nima kerak?» va qidiruv (mikrofon bilan); ostida oq varaq —
+  Ish kerak / Ishchi kerak / Usta kerak ro'yxat qatorlarida (ingichka ko'k belgi, rangli plitalarsiz; tanlangan rol — ko'k nom va
+  «Tanlangan»), sariq «E'lon berish — bepul», «Yangi vakansiyalar» (ish beruvchida — «Yangi ishchilar») va «Hammasi».
+- **E'lon kartalari (bosh sahifada):** ixcham — lavozim, kompaniya · joy, maosh, sana, saqlash; rasm va katta tugmalarsiz,
+  butun karta bosiladi.
+- **Butun ilova:** fon oq (och ko'k emas); pastki menyu tekis — faol bo'lim belgisi va nomi ko'k, plitasiz.
+
 ## 2026-12-23 — Xizmat e'loni: bittadan savol, eng oson yo'l
 
 Ega: «o'zini xizmatlarini reklama qilish juda qiyin bo'lib ketgan e'lon joylash. O'ta ortiqcha narsalar bor — hammasini

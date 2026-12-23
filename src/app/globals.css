@@ -16,7 +16,7 @@
    Kontrast (WCAG AA) — brand-contrast.test.ts tekshiradi. Radius 10–16 px, soyalar juda yengil.
    ============================================================ */
 :root {
-  --background: oklch(0.975 0.013 240); /* ish izlovchi (ega, 2026-12-15): och ko'k fon; kartalar oq */
+  --background: oklch(1 0 0); /* 2026-12-23 (ega: «multfilm bo'lib qolgan» → «zamonaviy, toza»): oq fon; avval och ko'k */
   --foreground: oklch(0.2 0.03 260); /* to'q ko'k-qora matn: fonda 17:1 */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.03 260);
@@ -254,7 +254,7 @@ html.tg-fullscreen {
  */
 html[data-panel="employer"] {
   /* ega, 2026-12-15: «Ishchi qidiryapman — to'q ko'k asosiy tugmalar, ikonlar, faol holatlar»; fon — oq-kulrang (betaraf) */
-  --background: oklch(0.978 0.004 255);
+  --background: oklch(1 0 0); /* 2026-12-23: oq (ish izlovchidagi kabi) */
   --primary: oklch(0.34 0.11 260);
   --primary-ink: oklch(0.34 0.11 260);
   --primary-hover: oklch(0.29 0.1 260);
