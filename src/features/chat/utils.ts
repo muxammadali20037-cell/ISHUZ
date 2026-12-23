@@ -1,31 +1,6 @@
-import type { Json } from "@/types/database.types";
-import { attachmentMetaSchema } from "./schema";
-import type { AttachmentMeta, ChatMessage, MessageRow } from "./types";
-
+// Bu fayldagi yordamchilar sof (zod'siz): xabarlar va bildirishnomalar ro'yxati ularni brauzerga yuklaydi —
+// zod (~30 KB) faqat xabar qatorini tekshiradigan ./message-row.ts da qoladi.
 export const CHAT_TZ = "Asia/Tashkent";
-
-export function parseAttachmentMeta(json: Json | null | undefined): AttachmentMeta | null {
-  if (!json || typeof json !== "object" || Array.isArray(json)) return null;
-  const parsed = attachmentMetaSchema.safeParse(json);
-  return parsed.success ? parsed.data : null;
-}
-
-export function rowToMessage(row: MessageRow, signedUrl: string | null = null): ChatMessage {
-  return {
-    id: row.id,
-    conversation_id: row.conversation_id,
-    sender_id: row.sender_id,
-    type: row.type,
-    body: row.body,
-    attachment_path: row.attachment_path,
-    attachment_meta: parseAttachmentMeta(row.attachment_meta),
-    lat: row.lat,
-    lng: row.lng,
-    created_at: row.created_at,
-    deleted_at: row.deleted_at,
-    signed_url: signedUrl,
-  };
-}
 
 /** ISO → "2026-09-26" (Toshkent kuni) */
 export function dayKey(iso: string, tz = CHAT_TZ): string {

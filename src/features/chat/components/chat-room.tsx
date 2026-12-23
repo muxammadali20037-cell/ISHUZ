@@ -4,7 +4,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import { useRouter } from "next/navigation";
 import { ArrowDown, MessageCircle } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { createClient } from "@/lib/supabase/client";
+import { subscribeRealtime } from "@/lib/supabase/client-lazy";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/misc";
@@ -25,7 +25,8 @@ import { chatErrorText } from "../errors";
 import { MAX_FILE_MB } from "../schema";
 import type { ChatMessage, ConversationView, MessageRow, MessagesPage, UploadKind } from "../types";
 import { uploadChatFile } from "../upload";
-import { groupByDay, relativeDay, rowToMessage } from "../utils";
+import { rowToMessage } from "../message-row";
+import { groupByDay, relativeDay } from "../utils";
 import { ChatHeader } from "./chat-header";
 import { Composer } from "./composer";
 import { PinnedListing } from "./pinned-listing";
@@ -158,25 +159,26 @@ export function ChatRoom({ view, initial, myId }: { view: ConversationView; init
   };
 
   // Realtime: INSERT / UPDATE (o'chirish) faqat shu suhbat uchun
-  useEffect(() => {
-    const supabase = createClient();
-    const channel = supabase
-      .channel(`conversation:${conversationId}`)
-      .on<MessageRow>("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` }, (payload) => {
-        const row = payload.new;
-        setMessages((prev) => mergeIncoming(prev, rowToMessage(row), myId));
-        afterAppend(row.sender_id === myId);
-        if (row.sender_id !== myId) markRead();
-      })
-      .on<MessageRow>("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` }, (payload) => {
-        const row = payload.new;
-        setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...rowToMessage(row), signed_url: row.deleted_at ? null : m.signed_url } : m)));
-      })
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, [conversationId, myId, markRead, afterAppend]);
+  // (kliyent kodi sahifa jonlangandan keyin yuklanadi — client-lazy.ts)
+  useEffect(
+    () =>
+      subscribeRealtime((supabase) =>
+        supabase
+          .channel(`conversation:${conversationId}`)
+          .on<MessageRow>("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` }, (payload) => {
+            const row = payload.new;
+            setMessages((prev) => mergeIncoming(prev, rowToMessage(row), myId));
+            afterAppend(row.sender_id === myId);
+            if (row.sender_id !== myId) markRead();
+          })
+          .on<MessageRow>("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` }, (payload) => {
+            const row = payload.new;
+            setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...rowToMessage(row), signed_url: row.deleted_at ? null : m.signed_url } : m)));
+          })
+          .subscribe(),
+      ),
+    [conversationId, myId, markRead, afterAppend],
+  );
 
   const failTemp = (clientId: string, code: string) => {
     setMessages((prev) => prev.map((m) => (m.client_id === clientId ? { ...m, status: "failed" } : m)));

@@ -218,3 +218,40 @@ inglizcha, kirill — xuddi shunday (~62%).
 - To'liq e2e to'plami vaqtinchalik kuzatuv bilan (har sahifada `[i18n]` yig'ildi): topilgan yagona haqiqiy holat —
   `actionErrorText` bo'lim nomini o'zgaruvchidan yig'ardi (`${ns}.errors.${code}`) → kalitlar to'liq yozildi. Qolgan ikkitasi —
   yo'q kalitni tekshirish (endi to'liq lug'atni chaqirmaydi).
+
+## Z · Brauzer JS'i: Supabase mijozi va zod kerak bo'lganda yuklanadi (2026-12-23)
+
+**Muammo (o'lchandi):** `@supabase/supabase-js` brauzer mijozi (~66 KB gzip) 7 ta sahifada (`/auth`, `/notifications`,
+`/messages`, `/ustalar/elon`, `/profile/edit`, `/employer/vacancies/new`, `/company/settings`) sahifa "jonlanishi"dan
+oldin yuklanardi. Aslida u faqat realtime obuna, fayl yuklash, ko'nikmalar ro'yxati va Google tugmasi bosilganda kerak.
+Bundan tashqari `features/chat/utils.ts` ichidagi bitta zod sxemasi (xabar ilovasi meta'si) sabab zod (~30 KB) bildirishnomalar
+va xabarlar ro'yxatiga ham tushardi — u yerda faqat sana guruhlash funksiyalari ishlatiladi.
+
+**Yechim:**
+- `src/lib/supabase/client-lazy.ts`: `loadSupabase()` (dinamik `import()`, bitta umumiy mijoz, xato bo'lsa keyingi
+  chaqiruvda qayta urinadi), `subscribeRealtime()` (effekt tozalansa — kanal yopiladi, kech yuklansa — obuna ochilmaydi),
+  `preloadSupabase()` (Google tugmasi ko'ringanda bo'sh vaqtda oldindan yuklab qo'yadi).
+- Realtime: `notification-list`, `conversation-list`, `chat-room`. Yuklash: chat, e'lon rasmi, usta rasmlari, avatar,
+  portfolio, kompaniya logosi va hujjatlari. Mijoz yuklanmasa — mavjud "yuklab bo'lmadi" xabari chiqadi.
+- `features/chat/message-row.ts`: zod kerak bo'lgan `parseAttachmentMeta`/`rowToMessage` shu yerga ko'chirildi;
+  `utils.ts` sof qoldi. Mantiq o'zgarmagan (unit testlar o'sha).
+- Admin MFA/kirish va onboarding fayl yuklashi (render vaqtida `getPublicUrl`) ataylab o'zgartirilmadi.
+
+**Natija** — main (743f448) va yangi build bir xil sharoitda yonma-yon (390×844 DPR3, 150 ms RTT, 1.6 Mbit/s, CPU 4×,
+service worker o'chiq, 5 marta, mediana):
+
+| Sahifa | JS (yuklanishgacha) | Yuklanish (load) | LCP |
+|---|---|---|---|
+| `/notifications` | 316 → **218 KB** (−31%) | 3420 → **2757 ms** (−19%) | 1164 → 1136 ms |
+| `/auth` | 257 → **190 KB** (−26%) | 2993 → **2629 ms** (−12%) | 864 → 856 ms |
+| `/messages` (chunkscan) | 299 → **204 KB** (−32%) | — | — |
+| `/profile/edit`, `/employer/vacancies/new`, `/company/settings`, `/ustalar/elon` | −66 KB har birida (chunkscan) | — | — |
+| `/`, `/jobs`, `/search`, `/cabinet` | o'zgarmagan (bu sahifalarda mijoz avval ham yo'q edi) | ±shovqin | ±shovqin |
+
+- Bosh sahifa LCP ~4.2 s — bu birinchi tashrifdagi tanishtiruv oynasi matni (ataylab 900 ms kechikish bilan chiqadi); sahifaning
+  o'z mazmuni ~1.2 s da chiziladi. Ikkala buildda bir xil.
+- Avvalgi o'lchovdagi `/cabinet/elonlar` LCP 872 ms — tasodif: main build'ning o'zi ham shu sharoitda ~1.15 s beradi.
+
+**Tekshiruv:** realtime WebSocket kech yuklangan mijoz orqali ochiladi (notifications, messages); e2e `google-login`,
+`vacancy-photo`, `masters`, `stories` (fayl yuklash oqimlari) — 23/23; to'liq e2e (main #241 ustida) — **514/514**;
+unit — 1626 o'tdi; tsc va eslint — toza.

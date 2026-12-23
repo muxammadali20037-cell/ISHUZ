@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Briefcase, FileText, Image as ImageIcon, MapPin, MessageCircle, Mic } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { createClient } from "@/lib/supabase/client";
+import { subscribeRealtime } from "@/lib/supabase/client-lazy";
 import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/misc";
 import { toast } from "@/components/ui/toast";
@@ -34,21 +34,23 @@ export function ConversationList({ items, errorCode, audience = "worker" }: { it
   }, [errorCode, router, t]);
 
   // Yangi xabar (RLS: faqat mening suhbatlarim) → ro'yxatni serverdan qayta olish
+  // (kliyent kodi sahifa jonlangandan keyin yuklanadi — client-lazy.ts)
   useEffect(() => {
-    const supabase = createClient();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const refresh = () => {
       clearTimeout(timer);
       timer = setTimeout(() => router.refresh(), 300);
     };
-    const channel = supabase
-      .channel("conversation-list")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, refresh)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "conversations" }, refresh)
-      .subscribe();
+    const unsubscribe = subscribeRealtime((supabase) =>
+      supabase
+        .channel("conversation-list")
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, refresh)
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "conversations" }, refresh)
+        .subscribe(),
+    );
     return () => {
       clearTimeout(timer);
-      void supabase.removeChannel(channel);
+      unsubscribe();
     };
   }, [router]);
 

@@ -89,7 +89,8 @@ export function VacancyCard({
         <Avatar src={v.company_logo_url} fallback={(v.company_name ?? v.title).slice(0, 2)} square size="lg" alt="" />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="line-clamp-2 text-base font-semibold leading-snug">{v.title}</h3>
+            {/* o'ngdagi «Saqlash» tugmasi (absolute) ostiga uzun so'z kirib ketmasin — unga joy qoldiriladi */}
+            <h3 className={cn("line-clamp-2 break-words text-base font-semibold leading-snug", onToggleSave && "pr-8")}>{v.title}</h3>
           </div>
           <p className="mt-0.5 flex items-center gap-1 truncate text-sm text-muted-foreground">
             {v.company_name ?? t("common.role.employer")}

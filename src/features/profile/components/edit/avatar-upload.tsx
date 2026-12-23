@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Camera, Trash2 } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { createClient } from "@/lib/supabase/client";
+import { loadSupabase } from "@/lib/supabase/client-lazy";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
@@ -31,7 +31,12 @@ export function AvatarUpload({ userId, avatarUrl, fallback }: { userId: string; 
     setUploading(true);
     // xom fayl yopiq karantinga; server tekshirib, metama'lumotsiz nusxasini ochadi (0059).
     // Karantin hali yo'q (0059 qo'llanmagan) — eski nom bilan; server baribir qayta kodlaydi.
-    const supabase = createClient();
+    const supabase = await loadSupabase().catch(() => null);
+    if (!supabase) {
+      setUploading(false);
+      toast.error(t("profile.errors.upload_failed"));
+      return;
+    }
     let path = rawMediaPath("avatar", userId, check.ext);
     let { error } = await supabase.storage.from(MEDIA_QUARANTINE).upload(path, file, { upsert: false, contentType: file.type });
     if (error) {

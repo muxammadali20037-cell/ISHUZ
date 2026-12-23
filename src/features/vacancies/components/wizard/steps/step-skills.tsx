@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { withQuery } from "@/lib/query";
 import { Search, Plus, X, Star } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { createClient } from "@/lib/supabase/client";
+import { loadSupabase } from "@/lib/supabase/client-lazy";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Chip } from "@/components/ui/chip";
@@ -58,7 +58,7 @@ function StepSkillsInner({ mode, vacancy, suggestedSkills }: SkillsStepProps) {
     queryFn: async (): Promise<SkillOption[]> => {
       const needle = safe(q);
       if (!needle) return [];
-      const { data, error } = await createClient()
+      const { data, error } = await (await loadSupabase())
         .from("skills")
         .select("id, name_uz, name_ru")
         .eq("is_approved", true)

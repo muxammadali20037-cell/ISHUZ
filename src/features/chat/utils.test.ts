@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { dayKey, fileExtension, formatBytes, formatDuration, groupByDay, mapUrl, parseAttachmentMeta, previewKind, relativeDay } from "./utils";
+import { parseAttachmentMeta } from "./message-row";
+import { dayKey, fileExtension, formatBytes, formatDuration, groupByDay, mapUrl, previewKind, relativeDay } from "./utils";
 
 describe("chat utils", () => {
   it("dayKey Toshkent vaqtida", () => {

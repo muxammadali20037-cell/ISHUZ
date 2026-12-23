@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { loadSupabase, preloadSupabase } from "@/lib/supabase/client-lazy";
 import { useTelegram } from "@/lib/telegram/provider";
 import { useT } from "@/lib/i18n/client";
 import { toast } from "@/components/ui/toast";
@@ -22,13 +22,16 @@ export function GoogleLoginButton({ next, className, children }: { next: string;
   // haqiqiy belgi va Telegram Mini App tekshiriladi. Avval "null" edi — tugma JS yuklangach paydo bo'lib, pastdagilarni surardi
   const ua = useSyncExternalStore(noop, () => navigator.userAgent, () => null);
   const [pending, setPending] = useState(false);
+  // Supabase kliyenti (~66 KB) sahifa jonlanishini kutdirmaydi: brauzer bo'shaganda oldindan yuklanadi, bosilganda tayyor bo'ladi
+  useEffect(() => preloadSupabase(), []);
   if (ua !== null && !googleLoginAllowedIn(ua, !!webApp)) return null;
 
   const start = async () => {
     if (pending) return;
     setPending(true);
     const redirectTo = `${window.location.origin}/api/auth/google/callback?${new URLSearchParams({ next }).toString()}`;
-    const { error } = await createClient().auth.signInWithOAuth({ provider: "google", options: { redirectTo, queryParams: { prompt: "select_account" } } });
+    const supabase = await loadSupabase().catch(() => null);
+    const error = supabase ? (await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo, queryParams: { prompt: "select_account" } } })).error : true;
     if (error) {
       setPending(false);
       toast.error(t("auth.google_failed"));

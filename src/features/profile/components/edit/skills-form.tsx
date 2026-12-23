@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { withQuery } from "@/lib/query";
 import { Plus, Search, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { createClient } from "@/lib/supabase/client";
+import { loadSupabase } from "@/lib/supabase/client-lazy";
 import type { Skill } from "@/lib/reference";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -41,7 +41,7 @@ function SkillsFormInner({ initial, suggested, categoryId }: { initial: Selected
     queryKey: ["skills-search", q],
     enabled: q.length >= 2,
     queryFn: async () => {
-      const { data, error } = await createClient()
+      const { data, error } = await (await loadSupabase())
         .from("skills")
         .select("id, slug, name_uz, name_ru")
         .eq("is_approved", true)

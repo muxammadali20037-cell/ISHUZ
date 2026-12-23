@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Upload, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { createClient } from "@/lib/supabase/client";
+import { loadSupabase } from "@/lib/supabase/client-lazy";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip";
 import { Dialog, Sheet } from "@/components/ui/dialog";
@@ -74,7 +74,11 @@ export function PortfolioDialog({ item, userId, onClose }: { item: WorkerPortfol
       toast.error(t("profile.errors.media_required"));
       return;
     }
-    const supabase = createClient();
+    const supabase = await loadSupabase().catch(() => null);
+    if (!supabase) {
+      toast.error(t("profile.errors.upload_failed"));
+      return;
+    }
     const uploaded: string[] = [];
     if (!isLink && files.length) {
       setProgress({ done: 0, total: files.length });

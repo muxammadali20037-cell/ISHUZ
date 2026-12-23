@@ -18,7 +18,7 @@ import {
   sendTextSchema,
 } from "./schema";
 import type { ChatMessage, MessagesPage } from "./types";
-import { rowToMessage } from "./utils";
+import { rowToMessage } from "./message-row";
 
 /** send_message dan qaytgan id bo'yicha to'liq qatorni (va imzolangan URL) qaytaradi */
 async function loadSentMessage(messageId: number): Promise<ActionResult<ChatMessage>> {

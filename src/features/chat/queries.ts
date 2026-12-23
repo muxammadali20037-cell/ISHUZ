@@ -7,7 +7,7 @@ import type { ChatIntro, ChatMember, ConversationListItem, ConversationView, Mes
 import { getT } from "@/lib/i18n/server";
 import { getDistricts, getRegions } from "@/lib/reference";
 import { getListingImageUrl } from "@/features/listing-image/server";
-import { rowToMessage } from "./utils";
+import { rowToMessage } from "./message-row";
 
 export const PAGE_SIZE = 50;
 export const SIGNED_URL_TTL = 3600;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, CheckCheck } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { createClient } from "@/lib/supabase/client";
+import { subscribeRealtime } from "@/lib/supabase/client-lazy";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/misc";
 import { toast } from "@/components/ui/toast";
@@ -47,24 +47,25 @@ export function NotificationList({
   }
 
   // Realtime: menga yangi bildirishnoma → boshiga qo'shish + toast
-  useEffect(() => {
-    const supabase = createClient();
-    const channel = supabase
-      .channel(`notifications:${myId}`)
-      .on<Tables<"notifications">>("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `profile_id=eq.${myId}` }, (payload) => {
-        const row = payload.new;
-        const rendered = renderNotification(row.type, row.payload, t, locale);
-        toast.info(rendered.title, rendered.body || undefined);
-        if (page === 1) {
-          setItems((prev) => (prev.some((n) => n.id === row.id) ? prev : [row, ...prev]));
-        }
-        setUnread((n) => n + 1);
-      })
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, [myId, page, t, locale]);
+  // (kliyent kodi sahifa jonlangandan keyin yuklanadi — client-lazy.ts)
+  useEffect(
+    () =>
+      subscribeRealtime((supabase) =>
+        supabase
+          .channel(`notifications:${myId}`)
+          .on<Tables<"notifications">>("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `profile_id=eq.${myId}` }, (payload) => {
+            const row = payload.new;
+            const rendered = renderNotification(row.type, row.payload, t, locale);
+            toast.info(rendered.title, rendered.body || undefined);
+            if (page === 1) {
+              setItems((prev) => (prev.some((n) => n.id === row.id) ? prev : [row, ...prev]));
+            }
+            setUnread((n) => n + 1);
+          })
+          .subscribe(),
+      ),
+    [myId, page, t, locale],
+  );
 
   const groups = useMemo(() => groupByDay(items), [items]);
   const now = new Date();

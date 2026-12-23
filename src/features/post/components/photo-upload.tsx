@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/client";
+import { loadSupabase } from "@/lib/supabase/client-lazy";
 import { vacancyPhotoUrl } from "../photo";
 import { useT } from "@/lib/i18n/client";
 import { verifyVacancyPhoto } from "../actions";
@@ -32,7 +32,9 @@ export function PhotoUpload({ userId, value, onChange, quarantine }: { userId: s
     setBusy(true);
     const path = `${userId}/${crypto.randomUUID()}.${ext}`;
     const bucket = quarantine ? "vacancy-uploads" : "vacancy-photos";
-    const { error: upErr } = await createClient().storage.from(bucket).upload(path, file, { contentType: file.type, upsert: false });
+    // Supabase kliyenti shu yerda yuklanadi (client-lazy.ts) — yuklanmasa, yuklash xatosi kabi
+    const supabase = await loadSupabase().catch(() => null);
+    const upErr = supabase ? (await supabase.storage.from(bucket).upload(path, file, { contentType: file.type, upsert: false })).error : true;
     if (upErr) {
       setBusy(false);
       return setError(t("easy.photo.failed"));

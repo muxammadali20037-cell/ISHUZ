@@ -212,7 +212,10 @@ test("bosh ekran (ega, 2026-12-18 — «shunaqa soddalashtir»): «Sizga nima ke
         const cs = getComputedStyle(el);
         const c = document.createElement("canvas").getContext("2d")!;
         c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-        return c.measureText(el.placeholder).width <= el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 1;
+        // matn maydoni = tashqi kenglik − chegara − ichki chekinish. clientWidth ishlatilmaydi: Chromium 159 <input> uchun
+        // uni ichki chekinishsiz qaytaradi (224 px maydonda 156) — chekinish ikki marta ayirilib, sig'adigan matn "sig'maydi" chiqardi
+        const inner = el.offsetWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        return c.measureText(el.placeholder).width <= inner + 1;
       });
       expect(hintFits, at).toBe(true);
       // pastdagi yozish maydoni bosh ekranda yo'q — ikkita matn maydoni bo'lmasin

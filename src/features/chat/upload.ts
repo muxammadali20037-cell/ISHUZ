@@ -3,7 +3,7 @@
  * (Server action orqali yuborilmaydi: 15MB gacha fayllar Next action body limitidan katta.)
  * Storage RLS: faqat suhbat a'zolari yozadi/o'qiydi.
  */
-import { createClient } from "@/lib/supabase/client";
+import { loadSupabase } from "@/lib/supabase/client-lazy";
 import { DOCUMENT_MIMES, IMAGE_MIMES, MAX_FILE_BYTES, VOICE_MIMES } from "./schema";
 import type { AttachmentMeta, UploadKind } from "./types";
 import { fileExtension } from "./utils";
@@ -41,7 +41,8 @@ export async function uploadChatFile(
   const name = extra.name ?? (file instanceof File ? file.name : undefined);
   const ext = fileExtension(name, valid.mime);
   const path = `${conversationId}/${randomId()}.${ext}`;
-  const supabase = createClient();
+  const supabase = await loadSupabase().catch(() => null);
+  if (!supabase) return { ok: false, error: "upload_failed" };
   const { error } = await supabase.storage.from("chat").upload(path, file, { contentType: valid.mime, upsert: false, cacheControl: "3600" });
   if (error) {
     console.error("[chat] upload", error.message);

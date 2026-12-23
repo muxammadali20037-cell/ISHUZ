@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { createClient } from "@/lib/supabase/client";
+import { loadSupabase } from "@/lib/supabase/client-lazy";
 import { callAction } from "@/lib/action-call";
 import { vacancyPhotoUrl } from "@/features/post/photo";
 import { verifyMasterPhoto } from "../actions";
@@ -40,6 +40,8 @@ export function PhotosUpload({
     const room = MASTER_PHOTOS_MAX - value.length;
     const list = Array.from(files).slice(0, room);
     setBusy(true);
+    // Supabase kliyenti shu yerda yuklanadi (client-lazy.ts) — yuklanmasa, har fayl "yuklanmadi"
+    const supabase = await loadSupabase().catch(() => null);
     const added: string[] = [];
     for (const file of list) {
       const ext = TYPES[file.type];
@@ -52,9 +54,7 @@ export function PhotosUpload({
         continue;
       }
       const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await createClient()
-        .storage.from("vacancy-uploads")
-        .upload(path, file, { contentType: file.type, upsert: false });
+      const upErr = supabase ? (await supabase.storage.from("vacancy-uploads").upload(path, file, { contentType: file.type, upsert: false })).error : true;
       if (upErr) {
         setError(t("easy.photo.failed"));
         continue;
