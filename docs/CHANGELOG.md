@@ -1,5 +1,20 @@
 # O'zgarishlar jurnali
 
+## 2026-12-23 — Telefon raqam orqali kirish: kod SMS bilan (Eskiz.uz)
+
+Ega: «telefon nomer orqali kirishni ham qo'shish kerak, telefonga SMS kelsin». Tanlovlar: Telegram'ga ulanmagan raqamga —
+SMS (ulangan raqamga avvalgidek bot orqali, bepul); kuniga eng ko'pi 500 ta SMS; firma — YaTT.
+
+- **Kod qayerga:** raqam Telegram botiga ulangan bo'lsa — Telegram'ga; ulanmagan (yoki bot bloklangan) bo'lsa — SMS.
+  Eskiz sozlanmagan bo'lsa — avvalgidek «raqamni Telegram'ga ulang».
+- **Hisob:** SMS kodi tasdiqlangach raqami tasdiqlangan profilga kiradi; bunday profil bo'lmasa — yangi hisob (raqam
+  tasdiqlangan holda). Raqam boshqa profilda tasdiqlanmagan holda tursa — kirilmaydi.
+- **Pulni himoya:** raqamga 5 ta/sutka, IP'ga 10 ta/sutka, umumiy kunlik chek (`SMS_DAILY_LIMIT`, standart 500). Hisoblagich
+  ishlamasa — SMS yuborilmaydi. Chek tugasa — «Telegram orqali kiring» va xavfsizlik jurnalida `sms.daily_limit`.
+- **Sozlash (ega):** Vercel'da `ESKIZ_EMAIL`, `ESKIZ_PASSWORD` (ixtiyoriy `ESKIZ_FROM`, `SMS_LOGIN_TEMPLATE`). SMS matni
+  Eskiz'da tasdiqlanishi kerak: «ishtopdim.uz saytiga kirish kodi: {code}. Kodni hech kimga bermang.»
+- **Baza:** `0112_sms_login.sql` — `login_codes.telegram_user_id` bo'sh bo'lishi mumkin (faqat SMS kodi), `channel` ustuni.
+
 ## 2026-12-16 — Pastki menyu darhol almashadi; e'lon rasmi o'zi yaratiladi va kasbga saqlanadi
 
 Ega: «pastdagi tugmalar… o'tganda unga-bunga aylanayapti, harakatlanyapti… juda qotyapti»; «ko'pchilik rasmsiz tashlayapti —

@@ -31,6 +31,9 @@ const KNOWN_ERRORS = new Set([
   "telegram_blocked",
   "wait_before_resend",
   "auth_failed",
+  // SMS (Eskiz): kunlik chek tugadi; raqam boshqa hisobda tasdiqlanmagan holda turibdi
+  "sms_limit",
+  "phone_taken",
   // serverning aniq javoblari (avval umumiy "Kirib bo'lmadi" ko'rinardi)
   "temporarily_restricted",
   "temporarily_unavailable",
@@ -45,11 +48,11 @@ const CODE_LENGTH = 6;
 /** Serverdagi LOGIN_CODE_RESEND_SECONDS bilan bir xil (server baribir o'zi tekshiradi) */
 const RESEND_SECONDS = 60;
 
-export async function postJson(url: string, body: unknown): Promise<{ ok: boolean; error?: string }> {
+export async function postJson(url: string, body: unknown): Promise<{ ok: boolean; error?: string; channel?: string }> {
   try {
     const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    const data = (await r.json().catch(() => ({}))) as { error?: string };
-    return r.ok ? { ok: true } : { ok: false, error: data.error ?? "auth_failed" };
+    const data = (await r.json().catch(() => ({}))) as { error?: string; channel?: string };
+    return r.ok ? { ok: true, channel: data.channel } : { ok: false, error: data.error ?? "auth_failed" };
   } catch {
     return { ok: false, error: typeof navigator !== "undefined" && navigator.onLine === false ? "offline" : "network" };
   }
@@ -195,18 +198,35 @@ export function LoginMethods({
 }
 
 /**
- * 8–9-ekranlar: telefon raqam → kod (Telegram bot orqali, SMS emas) → tasdiqlash. Kod faqat serverda tekshiriladi
- * (muddat, urinishlar soni, tezlik cheklovi — /api/auth/phone-code/*). Telegram Mini App ichida — avtomatik kirish.
+ * 8–9-ekranlar: telefon raqam → kod → tasdiqlash. Kod Telegram'ga ulangan raqamga bot orqali, ulanmaganga — SMS bilan
+ * (Eskiz sozlangan bo'lsa — `sms`; ega, 2026-12-23). Kod faqat serverda tekshiriladi (muddat, urinishlar soni, tezlik
+ * cheklovi — /api/auth/phone-code/*). Telegram Mini App ichida — avtomatik kirish.
  */
-export function PhoneLogin({ next, botUsername, initialPhone, backHref, aside }: { next: string; botUsername: string | null; initialPhone?: string | null; backHref: string; aside?: ReactNode }) {
+export function PhoneLogin({ next, botUsername, initialPhone, backHref, aside, sms = false }: { next: string; botUsername: string | null; initialPhone?: string | null; backHref: string; aside?: ReactNode; sms?: boolean }) {
   return (
     <TelegramGate next={next}>
-      {(failed) => <PhoneLoginInner next={next} botUsername={botUsername} initialPhone={initialPhone} backHref={backHref} tgFailed={failed} aside={aside} />}
+      {(failed) => <PhoneLoginInner next={next} botUsername={botUsername} initialPhone={initialPhone} backHref={backHref} tgFailed={failed} aside={aside} sms={sms} />}
     </TelegramGate>
   );
 }
 
-function PhoneLoginInner({ next, botUsername, initialPhone, backHref, tgFailed, aside }: { next: string; botUsername: string | null; initialPhone?: string | null; backHref: string; tgFailed: boolean; aside?: ReactNode }) {
+function PhoneLoginInner({
+  next,
+  botUsername,
+  initialPhone,
+  backHref,
+  tgFailed,
+  aside,
+  sms,
+}: {
+  next: string;
+  botUsername: string | null;
+  initialPhone?: string | null;
+  backHref: string;
+  tgFailed: boolean;
+  aside?: ReactNode;
+  sms: boolean;
+}) {
   const { t, locale } = useT();
   const router = useRouter();
   const [step, setStep] = useState<Step>("phone");
@@ -215,6 +235,8 @@ function PhoneLoginInner({ next, botUsername, initialPhone, backHref, tgFailed, 
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [countdown, setCountdown] = useState(0);
+  /** kod qayerga ketdi (server aytadi): Telegram yoki SMS */
+  const [channel, setChannel] = useState<"telegram" | "sms">("telegram");
   const codeRef = useRef<HTMLInputElement>(null);
   /** bitta kod bir marta avtomatik yuboriladi (xato bo'lsa — qayta yozilganda yana) */
   const autoSent = useRef<string | null>(null);
@@ -262,6 +284,7 @@ function PhoneLoginInner({ next, botUsername, initialPhone, backHref, tgFailed, 
         setError(errorText(res.error));
         return;
       }
+      setChannel(res.channel === "sms" ? "sms" : "telegram");
       setCode("");
       autoSent.current = null;
       setStep("code");
@@ -274,7 +297,7 @@ function PhoneLoginInner({ next, botUsername, initialPhone, backHref, tgFailed, 
     if (pending || value.length !== CODE_LENGTH) return;
     setError(null);
     startTransition(async () => {
-      const res = await postJson("/api/auth/phone-code/verify", { phone: normalizePhone(phone), code: value });
+      const res = await postJson("/api/auth/phone-code/verify", { phone: normalizePhone(phone), code: value, locale });
       if (!res.ok) {
         setError(errorText(res.error));
         return;
@@ -335,7 +358,14 @@ function PhoneLoginInner({ next, botUsername, initialPhone, backHref, tgFailed, 
             <EntryIcon>
               <MessageSquareText />
             </EntryIcon>
-            <EntryHeading className="mt-5" title={t("auth.code.title")} subtitle={botUsername ? t("auth.code_sent_telegram", { phone: prettyPhone, bot: botUsername }) : t("auth.code.sent", { phone: prettyPhone })} />
+            <EntryHeading className="mt-5" title={t("auth.code.title")} subtitle={
+                channel === "sms"
+                  ? t("auth.code_sent_sms", { phone: prettyPhone })
+                  : botUsername
+                    ? t("auth.code_sent_telegram", { phone: prettyPhone, bot: botUsername })
+                    : t("auth.code.sent", { phone: prettyPhone })
+              }
+            />
           </div>
           <div className="mt-8">
             <OtpBoxes ref={codeRef} value={code} onChange={onCodeChange} invalid={!!error} label={t("auth.code.boxes_label")} disabled={pending} />
@@ -355,7 +385,7 @@ function PhoneLoginInner({ next, botUsername, initialPhone, backHref, tgFailed, 
                   {t("auth.resend")}
                 </button>
               )}
-              {botLink ? (
+              {botLink && channel === "telegram" ? (
                 <a href={`https://t.me/${botUsername}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 px-1 font-semibold text-foreground">
                   <TelegramIcon className="size-4" /> {t("auth.open_bot")}
                 </a>
@@ -422,7 +452,7 @@ function PhoneLoginInner({ next, botUsername, initialPhone, backHref, tgFailed, 
           <EntryIcon>
             <Smartphone />
           </EntryIcon>
-          <EntryHeading className="mt-5" title={t("auth.phone.title")} subtitle={t("auth.phone.subtitle")} />
+          <EntryHeading className="mt-5" title={t("auth.phone.title")} subtitle={t(sms ? "auth.phone.subtitle_sms" : "auth.phone.subtitle")} />
         </div>
         {tgFailed ? <p className="mt-6 rounded-xl bg-warning-soft p-3 text-sm text-warning">{t("auth.telegram_failed")}</p> : null}
         <div className="mt-8">

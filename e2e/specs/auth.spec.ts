@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { USERS, asGuest, loginAs } from "../support";
 
 /**
- * C8.6 · kirish va hisob. Stendda Telegram bot yo'q — shuning uchun:
- *  · "bot sozlanmagan" holati haqiqiy server bilan (soxta "kod yuborildi" yo'q);
+ * C8.6 · kirish va hisob. Stendda Telegram bot yo'q (SMS — soxta Eskiz, sms-login.spec.ts) — shuning uchun:
+ *  · "bot ham, SMS ham sozlanmagan" holati server javobi bilan (soxta "kod yuborildi" yo'q);
  *  · kod yuborilgan/noto'g'ri/eskirgan/qayta yuborish holatlari server javobi page.route bilan beriladi (UI tekshiruvi);
  *  · haqiqiy Telegram orqali kod yetkazish — BLOCKED (staging + real bot kerak).
  */
@@ -16,11 +16,13 @@ async function openAuth(page: Page) {
   await expect(phone).toHaveValue("+998 90 123 45 67");
 }
 
-test("bot sozlanmagan: tushunarli xabar, soxta 'kod yuborildi' yo'q, forma joyida", async ({ page, context }) => {
+test("bot ham, SMS ham sozlanmagan: tushunarli xabar, soxta 'kod yuborildi' yo'q, forma joyida", async ({ page, context }) => {
   await asGuest(context);
   await openAuth(page);
-  // sarlavha haqiqatni aytadi: veb'da kod Telegram orqali keladi (avval "kod ham kerak emas" deyilardi)
-  await expect(page.getByText("Tasdiqlash kodini Telegram orqali yuboramiz (SMS emas).")).toBeVisible();
+  // sarlavha haqiqatni aytadi: stendda SMS (soxta Eskiz) sozlangan — kod SMS yoki Telegram orqali (sms-login.spec.ts)
+  await expect(page.getByText("Tasdiqlash kodini SMS yoki Telegram orqali yuboramiz. Parol kerak emas.")).toBeVisible();
+  // ikkalasi ham sozlanmagan server javobi (stendda SMS bor — javob beriladi)
+  await page.route("**/api/auth/phone-code/send", (r) => r.fulfill({ status: 503, json: { error: "telegram_not_configured" } }));
   await page.getByRole("button", { name: "Kod yuborish" }).click();
   await expect(page.getByText("Telegram orqali kirish hozircha o'chirilgan")).toBeVisible();
   await expect(page.getByText(/yuborildi/)).toHaveCount(0);

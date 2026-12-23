@@ -238,6 +238,18 @@ function partsFromMultipart(body, contentType) {
  * matnini POST /openai/__e2e/transcript bilan qo'yadi; oxirgi so'rov (model, til ishoralari, fayl turi/hajmi) — GET bilan.
  */
 let nextTranscript = "Chilonzordagi kafega oshpaz kerak, oyligi 5 mln";
+
+/**
+ * Soxta Eskiz: kirish (email/parol — up.sh dagi sinov qiymatlari) va SMS yuborish; yuborilgan SMS'lar xotirada —
+ * test GET /eskiz/__e2e/sms?phone=998… bilan oxirgisini oladi. POST /eskiz/__e2e/reject — keyingi SMS'lar rad etilsin
+ * (Eskiz'da shablon tasdiqlanmagan holat), { message: null } — qaytadan qabul.
+ */
+const ESKIZ_EMAIL = "e2e-eskiz@example.uz";
+const ESKIZ_PASSWORD = "e2e-eskiz-not-secret";
+const ESKIZ_TOKEN = "e2e-eskiz-token";
+const eskizSms = [];
+let eskizReject = null;
+let eskizLogins = 0;
 let lastTranscription = null;
 /** jonli tanish (Realtime, WebRTC): oxirgi qo'ng'iroq so'rovi (sessiya sozlamasi) — haqiqiy SDP javob yo'q, brauzer zaxira yo'lga o'tadi */
 let lastLiveCall = null;
@@ -311,6 +323,45 @@ async function handle(req, res) {
       res.end("v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=e2e\r\nt=0 0\r\n");
     });
     return;
+  }
+  // ---------- soxta Eskiz (SMS orqali kirish kodi; ega, 2026-12-23) ----------
+  if (url.startsWith("/eskiz/")) {
+    const formOf = (cb) => {
+      const chunks = [];
+      req.on("data", (d) => chunks.push(d));
+      req.on("end", () => {
+        const parts = partsFromMultipart(Buffer.concat(chunks), req.headers["content-type"]);
+        cb((n) => parts.find((p) => p.name === n)?.data.toString("utf8") ?? null);
+      });
+    };
+    if (url.startsWith("/eskiz/api/auth/login") && req.method === "POST") {
+      return void formOf((field) => {
+        if (field("email") !== ESKIZ_EMAIL || field("password") !== ESKIZ_PASSWORD) return json(res, 401, { message: "Invalid credentials" });
+        eskizLogins += 1;
+        json(res, 200, { message: "token_generated", data: { token: ESKIZ_TOKEN }, token_type: "bearer" });
+      });
+    }
+    if (url.startsWith("/eskiz/api/message/sms/send") && req.method === "POST") {
+      if (req.headers.authorization !== `Bearer ${ESKIZ_TOKEN}`) return json(res, 401, { message: "Expired token" });
+      return void formOf((field) => {
+        if (eskizReject) return json(res, 400, { message: eskizReject, status: "error" });
+        const sms = { id: `e2e-${eskizSms.length + 1}`, mobile_phone: field("mobile_phone"), message: field("message"), from: field("from") };
+        eskizSms.push(sms);
+        json(res, 200, { id: sms.id, message: "Waiting for SMS provider", status: "waiting" });
+      });
+    }
+    if (url.startsWith("/eskiz/__e2e/sms") && req.method === "GET") {
+      const phone = new URL(url, "http://x").searchParams.get("phone");
+      const list = eskizSms.filter((m) => !phone || m.mobile_phone === phone);
+      return json(res, 200, { last: list.at(-1) ?? null, count: list.length, logins: eskizLogins });
+    }
+    if (url.startsWith("/eskiz/__e2e/reject") && req.method === "POST") {
+      return void readJson(req).then((body) => {
+        eskizReject = typeof body.message === "string" ? body.message : null;
+        json(res, 200, { ok: true });
+      });
+    }
+    return json(res, 404, { message: "not found" });
   }
   if (url.startsWith("/openai/v1/audio/transcriptions") && req.method === "POST") {
     if (!(req.headers.authorization || "").startsWith("Bearer ")) return json(res, 401, { error: { code: "invalid_api_key" } });

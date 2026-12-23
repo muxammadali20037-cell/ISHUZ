@@ -4,7 +4,7 @@ import { asGuest, gatewayUrl, sql } from "../support";
 /**
  * Do'kon tekshiruvchisi (Google Play / App Store) uchun test kirish (ega, 2026-11-25).
  * Stendda STORE_REVIEW_PHONE="+998 99 000 00 00", STORE_REVIEW_CODE="246810" (e2e/stack/up.sh). Telegram bot yo'q —
- * oddiy raqamlar uchun kirish o'chiq (auth.spec.ts), maxsus raqam esa Telegram'siz alohida demo hisobga kiradi.
+ * oddiy raqamlarga kod SMS bilan (soxta Eskiz, sms-login.spec.ts), maxsus raqam esa SMS'siz alohida demo hisobga kiradi.
  */
 const REVIEW_ID = "5e1f2e71-0000-4000-8000-000000000001";
 
@@ -13,7 +13,7 @@ test.beforeEach(async () => {
   await sql("delete from auth.users where id = $1", [REVIEW_ID]);
   await fetch(`${gatewayUrl}/__e2e/auth/reset`, { method: "POST" });
   // oldingi yugurishlarning xato hisoblagichlari va cheklovlari (stend)
-  await sql("delete from public.rate_limits where key like 'otp:%'");
+  await sql("delete from public.rate_limits where key like 'otp:%' or key like 'sms:%'");
   await sql("delete from public.security_restrictions where reason_code like 'otp%' or scope in ('phone', 'ip')");
 });
 
@@ -47,12 +47,12 @@ test("maxsus raqam + doimiy kod — demo hisobga kiradi; noto'g'ri kod rad etila
   await expect(page).not.toHaveURL(/\/auth\//, { timeout: 20_000 });
   expect(await sql("select 1 from auth.users where email like 'store-review%'")).toHaveLength(1);
 
-  // boshqa raqam — kod Telegram orqali (stendda bot yo'q): demo kod u yerda ishlamaydi
+  // boshqa raqam — oddiy kod (stendda bot yo'q — SMS, soxta Eskiz): demo kod u yerda ishlamaydi
   await context.clearCookies();
   await page.goto("/auth/telefon?next=%2Fcabinet");
   await page.locator("#phone").fill("90 123 45 67");
   await page.getByRole("button", { name: "Kod yuborish" }).click();
-  await expect(page.getByText("Telegram orqali kirish hozircha o'chirilgan")).toBeVisible();
+  await expect(page.getByText("Kod +998 90 123 45 67 raqamiga SMS orqali yuborildi")).toBeVisible();
   const res = await page.request.post("/api/auth/phone-code/verify", { data: { phone: "+998901234567", code: "246810" }, headers: { origin: new URL(page.url()).origin } });
   expect(res.status()).toBe(400);
 });

@@ -1860,34 +1860,37 @@ export type Database = {
       login_codes: {
         Row: {
           attempts: number;
+          channel: string;
           code_hash: string;
           consumed_at: string | null;
           created_at: string;
           expires_at: string;
           id: string;
           phone: string;
-          telegram_user_id: number;
+          telegram_user_id: number | null;
         };
         ComputedFields: never;
         Insert: {
           attempts?: number;
+          channel?: string;
           code_hash: string;
           consumed_at?: string | null;
           created_at?: string;
           expires_at: string;
           id?: string;
           phone: string;
-          telegram_user_id: number;
+          telegram_user_id?: number | null;
         };
         Update: {
           attempts?: number;
+          channel?: string;
           code_hash?: string;
           consumed_at?: string | null;
           created_at?: string;
           expires_at?: string;
           id?: string;
           phone?: string;
-          telegram_user_id?: number;
+          telegram_user_id?: number | null;
         };
         Relationships: [
           {

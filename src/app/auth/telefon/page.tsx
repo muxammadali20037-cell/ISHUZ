@@ -5,13 +5,14 @@ import { safeInternalPath } from "@/lib/security/safe-path";
 import { PhoneLogin } from "@/features/auth/components/auth-form";
 import { EntryAside } from "@/features/entry/components/entry-aside";
 import { getMode } from "@/features/mode/server";
+import { smsLoginEnabled } from "@/features/auth/sms-login";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
   return { title: t("auth.phone.title"), robots: { index: false } };
 }
 
-/** 8–9-ekranlar: telefon raqam va Telegram orqali kelgan kod. Kirgan foydalanuvchi bu yerga kelmaydi (proxy → next) */
+/** 8–9-ekranlar: telefon raqam va Telegram yoki SMS orqali kelgan kod. Kirgan foydalanuvchi bu yerga kelmaydi (proxy → next) */
 export default async function PhoneAuthPage({ searchParams }: { searchParams: Promise<{ next?: string; phone?: string }> }) {
   const [{ next: rawNext, phone }, mode] = await Promise.all([searchParams, getMode()]);
   const next = safeInternalPath(rawNext, "") || "/start";
@@ -24,6 +25,7 @@ export default async function PhoneAuthPage({ searchParams }: { searchParams: Pr
       // orqaga — kirish usuliga
       backHref={`/auth?${new URLSearchParams({ next }).toString()}`}
       aside={<EntryAside mode={mode} />}
+      sms={smsLoginEnabled()}
     />
   );
 }

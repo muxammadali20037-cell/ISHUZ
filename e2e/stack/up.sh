@@ -88,6 +88,8 @@ export GEMINI_API_KEY="" ANTHROPIC_API_KEY="" IMAGE_GEN_API_KEY="" TELEGRAM_BOT_
 export OPENAI_API_KEY="e2e-openai-not-secret" OPENAI_BASE_URL="http://localhost:$GATEWAY_PORT/openai"
 # OpenAI kaliti stendda faqat soxta rasm uchun: matn zaxirasi (moderatsiya, qidiruvni tushunish) o'chiq — AI'siz qoidalar sinaladi
 export OPENAI_TEXT_ENABLED="0"
+# SMS orqali kirish — soxta Eskiz (shlyuzda; haqiqiy SMS yuborilmaydi)
+export ESKIZ_EMAIL="e2e-eskiz@example.uz" ESKIZ_PASSWORD="e2e-eskiz-not-secret" ESKIZ_BASE_URL="http://localhost:$GATEWAY_PORT/eskiz" SMS_DAILY_LIMIT=""
 # To'lov: sinov kassasi (haqiqiy kalit emas) — tugmalar ko'rinadi, Payme/Click'ga yo'naltirish va ularning
 # server so'rovlari (JSON-RPC / Prepare-Complete) shu qiymatlar bilan E2E'da taqlid qilinadi; tashqariga chiqilmaydi
 export PAYME_MERCHANT_ID="e2e-merchant" PAYME_KEY="e2e-payme-key-not-secret" PAYME_TEST=1

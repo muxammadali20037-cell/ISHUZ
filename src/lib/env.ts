@@ -62,6 +62,19 @@ const serverSchema = z.object({
   GEMINI_MODEL: z.string().optional(),
   /** Faqat sinov uchun: Gemini API o'rniga boshqa manzil (lokal soxta server) */
   GEMINI_BASE_URL: z.string().url().optional(),
+  /**
+   * SMS orqali kirish kodi (Eskiz.uz; ega, 2026-12-23): ikkalasi bo'lsa — Telegram'ga ulanmagan raqamga kod SMS bilan
+   * yuboriladi. Bo'lmasa — avvalgidek faqat Telegram. ESKIZ_FROM — jo'natuvchi (standart "4546").
+   */
+  ESKIZ_EMAIL: z.string().optional(),
+  ESKIZ_PASSWORD: z.string().optional(),
+  ESKIZ_FROM: z.string().optional(),
+  /** Faqat sinov uchun: Eskiz API o'rniga lokal soxta server */
+  ESKIZ_BASE_URL: z.string().url().optional(),
+  /** Kuniga eng ko'pi bilan nechta kirish SMS'i (pulni botlardan himoya; standart 500) */
+  SMS_DAILY_LIMIT: z.number().int().positive().optional(),
+  /** SMS matni (Eskiz'da tasdiqlangan shablon bilan aynan bir xil bo'lishi kerak); {code} — kod o'rni */
+  SMS_LOGIN_TEMPLATE: z.string().includes("{code}").optional(),
   /** Admin panel alohida domeni, masalan admin.ishtopdim.uz (bo'lmasa /admin asosiy domenda) */
   ADMIN_HOST: z.string().optional(),
   /** Loyiha egasi(lar)ning telefon raqami: shu raqam bilan (tasdiqlangan holda) kirgan foydalanuvchi /admin da super_admin bo'ladi */
@@ -150,6 +163,13 @@ export function getServerEnv() {
     GEMINI_API_KEY: process.env.GEMINI_API_KEY || undefined,
     GEMINI_MODEL: process.env.GEMINI_MODEL || undefined,
     GEMINI_BASE_URL: testOnlyOverride(process.env.GEMINI_BASE_URL),
+    ESKIZ_EMAIL: process.env.ESKIZ_EMAIL?.trim() || undefined,
+    ESKIZ_PASSWORD: process.env.ESKIZ_PASSWORD || undefined,
+    ESKIZ_FROM: process.env.ESKIZ_FROM?.trim() || undefined,
+    ESKIZ_BASE_URL: testOnlyOverride(process.env.ESKIZ_BASE_URL),
+    // noto'g'ri qiymat butun muhitni yiqitmasin — standart chek
+    SMS_DAILY_LIMIT: /^\d{1,6}$/.test(process.env.SMS_DAILY_LIMIT ?? "") && Number(process.env.SMS_DAILY_LIMIT) > 0 ? Number(process.env.SMS_DAILY_LIMIT) : undefined,
+    SMS_LOGIN_TEMPLATE: process.env.SMS_LOGIN_TEMPLATE?.includes("{code}") ? process.env.SMS_LOGIN_TEMPLATE : undefined,
     ADMIN_HOST: process.env.ADMIN_HOST || undefined,
     SUPER_ADMIN_PHONES: process.env.SUPER_ADMIN_PHONES || undefined,
     SUPER_ADMIN_EMAILS: process.env.SUPER_ADMIN_EMAILS || undefined,
