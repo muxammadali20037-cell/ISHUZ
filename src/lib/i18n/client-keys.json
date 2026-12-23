@@ -1,8 +1,8 @@
 {
  "note": "node scripts/gen-client-i18n-keys.mjs — qo'lda o'zgartirilmaydi",
- "clientFiles": 707,
- "keys": 4108,
- "of": 6522,
+ "clientFiles": 708,
+ "keys": 4111,
+ "of": 6525,
  "literals": [
   "ai.analyze",
   "ai.analyzing",
@@ -127,6 +127,9 @@
   "auth.code_sent",
   "auth.errors.",
   "auth.google_failed",
+  "auth.in_app.google",
+  "auth.in_app.menu",
+  "auth.in_app.open_chrome",
   "auth.link_desc",
   "auth.link_step1",
   "auth.link_step2",

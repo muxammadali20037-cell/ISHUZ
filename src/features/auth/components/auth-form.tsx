@@ -16,7 +16,7 @@ import { EntryBack, EntryHeading, EntryIcon, EntryScreen } from "@/features/entr
 import { cn } from "@/lib/utils";
 import { TelegramGate } from "./telegram-login";
 import { TelegramWebLoginButton } from "./telegram-web-login-button";
-import { GoogleLoginButton } from "./google-login-button";
+import { GoogleLoginButton, OpenInBrowserHint } from "./google-login-button";
 
 type Step = "phone" | "link" | "code";
 
@@ -176,6 +176,8 @@ export function LoginMethods({
                 </Link>
               ) : null}
             </nav>
+            {/* o'rnatilgan oyna (Instagram va h.k.): Google yo'q — saytni brauzerda ochish izohi (ega, 2026-12-22) */}
+            {google && !googleUa ? <OpenInBrowserHint /> : null}
             {showBrowse ? (
               <Link href="/" className="mx-auto mt-3 inline-flex min-h-11 items-center px-2 text-base text-muted-foreground hover:text-foreground hover:underline">
                 {t("auth.method.browse")}

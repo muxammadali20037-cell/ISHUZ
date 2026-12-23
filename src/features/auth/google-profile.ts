@@ -37,3 +37,20 @@ export function googleLoginAllowedIn(userAgent: string, telegramMiniApp: boolean
   if (telegramMiniApp) return false;
   return !/Telegram|Instagram|FBAN|FBAV|FB_IAB|Line\/|; wv\)|WebView/i.test(userAgent);
 }
+
+/**
+ * O'rnatilgan oynadan (Instagram, Facebook, Telegram brauzeri) saytni haqiqiy brauzerda ochish havolasi — u yerda Google
+ * bilan kirsa bo'ladi (ega, 2026-12-22: "Google bilan kirish yo'q"). Android: Chrome'ga intent (Chrome bo'lmasa — o'sha
+ * sahifa); boshqa tizimlarda havola yo'q — null (foydalanuvchiga menyudan «Brauzerda ochish» aytiladi).
+ */
+export function externalBrowserHref(href: string, userAgent: string): string | null {
+  if (!/Android/i.test(userAgent)) return null;
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:") return null;
+  return `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url.toString())};end`;
+}

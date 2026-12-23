@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { googleLoginAllowedIn, isExternalAvatar, namesFromGoogle } from "./google-profile";
+import { externalBrowserHref, googleLoginAllowedIn, isExternalAvatar, namesFromGoogle } from "./google-profile";
 
 describe("Google orqali kirish: profil ma'lumoti", () => {
   it("given_name/family_name bo'lsa — o'sha", () => {
@@ -28,5 +28,14 @@ describe("Google orqali kirish: profil ma'lumoti", () => {
     expect(googleLoginAllowedIn("Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36", false)).toBe(false);
     expect(googleLoginAllowedIn("Mozilla/5.0 (iPhone) Instagram 300.0", false)).toBe(false);
     expect(googleLoginAllowedIn("Mozilla/5.0 (Linux; Android 14) Telegram-Android/11.2", false)).toBe(false);
+  });
+  it("o'rnatilgan oynadan Chrome'da ochish (Android intent); iPhone va boshqalarda — havola yo'q", () => {
+    const ig = "Mozilla/5.0 (Linux; Android 14; SM-A546E; wv) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 Instagram 350.0";
+    expect(externalBrowserHref("https://ishtopdim.uz/auth?next=%2Fchat", ig)).toBe(
+      "intent://ishtopdim.uz/auth?next=%2Fchat#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fishtopdim.uz%2Fauth%3Fnext%3D%252Fchat;end",
+    );
+    expect(externalBrowserHref("https://ishtopdim.uz/auth", "Mozilla/5.0 (iPhone) Instagram 300.0")).toBeNull();
+    expect(externalBrowserHref("http://localhost:3000/auth", ig)).toBeNull();
+    expect(externalBrowserHref("not a url", ig)).toBeNull();
   });
 });

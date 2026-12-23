@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Loader2, RotateCw } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
+import { telegramAppHref } from "../in-app";
 
 type Phase = "idle" | "waiting" | "expired" | "blocked";
+const noop = () => () => undefined;
 const POLL_MS = 2000;
 const GIVE_UP_MS = 6 * 60 * 1000;
 
@@ -33,6 +35,10 @@ export function TelegramWebLoginButton({ botUsername, next, className, children 
   const [phase, setPhase] = useState<Phase>("idle");
   const startedAt = useRef(0);
   const legacy = `https://t.me/${botUsername}?start=login`;
+  // Android'dagi Instagram/WebView: Telegram ilovasi intent bilan ochiladi, bu sahifa joyida qoladi (in-app.ts)
+  const ua = useSyncExternalStore(noop, () => navigator.userAgent, () => "");
+  const href = telegramAppHref(url ?? legacy, ua);
+  const viaIntent = href.startsWith("intent:");
 
   useEffect(() => {
     let alive = true;
@@ -89,8 +95,8 @@ export function TelegramWebLoginButton({ botUsername, next, className, children 
   return (
     <div className="grid gap-3">
       <a
-        href={url ?? legacy}
-        target="_blank"
+        href={href}
+        target={viaIntent ? undefined : "_blank"}
         rel="noopener noreferrer"
         data-track="auth_method"
         data-track-to="telegram"

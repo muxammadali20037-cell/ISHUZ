@@ -103,6 +103,17 @@ test("o'rnatilgan oynalarda (WebView, Instagram) Google tugmasi chiqmaydi — Go
     await expect(page.locator("[data-google-login]")).toHaveCount(0);
     // sarlavha ostida Google aytilmaydi — tugmasi yo'q joyda (ega, 2026-12-02: "xatolarsiz bo'lsin")
     await expect(page.getByText("Telegram orqali bir bosishda — kod va parolsiz.")).toBeVisible();
+    // o'rniga izoh: saytni brauzerda oching (ega, 2026-12-22: Instagram'da "Google bilan kirish yo'q"). Android'da https
+    // sahifada «Chrome'da ochish» tugmasi (intent — unit testda); bu yerda http, shuning uchun menyu ko'rsatmasi
+    const hint = page.locator("[data-open-in-browser]");
+    await expect(hint).toContainText("Google bilan kirish bu oynada ishlamaydi");
+    await expect(hint).toContainText("«Brauzerda ochish»");
     await context.close();
   }
+});
+
+test("oddiy brauzerda «brauzerda oching» izohi chiqmaydi", async ({ context }) => {
+  const page = await openLogin(context);
+  await expect(page.locator("[data-google-login]")).toBeVisible();
+  await expect(page.locator("[data-open-in-browser]")).toHaveCount(0);
 });
