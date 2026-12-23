@@ -46,6 +46,11 @@ describe("understandMasterQuery — usta qidiruvi va «Qanday ustasiz?» (ega, 2
     ["tamada", "events"],
     ["manikyur uyga chiqib", "beauty"],
     ["ingliz tili repetitor", "tutor"],
+    // 2026-12-23: «Коровул еки супурувчи» «Boshqa xizmatlar»ga tushib, duradgor rasmi bilan chiqqan edi
+    ["Коровул еки супурувчи", "cleaning"],
+    ["qorovul", "security"],
+    ["supuruvchi", "cleaning"],
+    ["farrosh", "cleaning"],
   ])("%s → %s", (text, slug) => {
     expect(understandMasterQuery(text).category).toBe(slug);
   });

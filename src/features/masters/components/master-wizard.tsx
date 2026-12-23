@@ -509,7 +509,7 @@ export function MasterWizard({
             entity="master"
             professionId={null}
             masterCategory={category?.slug ?? null}
-            title={[category ? name(category) : "", service].filter(Boolean).join(": ")}
+            title={service}
             value={image}
             onChange={(next) => (setImageFor(imageKey), setImage(next))}
             auto={imageFor !== imageKey}
