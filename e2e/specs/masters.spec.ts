@@ -205,7 +205,8 @@ test("bittadan savol: xizmat → hudud → tuman → «Hammasi to'g'rimi?» (ism
 
 test("uzun gap (ko'pincha ovoz bilan): xizmat pastdan tanlanadi, ustaning o'z so'zi e'lon matniga tushadi; ism profilda yo'q bo'lsa — so'raladi", async ({ page, context }) => {
   // ism profilda yo'q holat; oxirida — asl ism qaytadi (snapshotUser ismni saqlamaydi)
-  const [{ first_name: original }] = await sql<{ first_name: string }>("select first_name from public.profiles where id = $1", [USERS.workerA]);
+  const [me] = await sql<{ first_name: string }>("select first_name from public.profiles where id = $1", [USERS.workerA]);
+  const original = me?.first_name ?? "";
   const restore = async () => void (await sql("update public.profiles set first_name = $2 where id = $1", [USERS.workerA, original]));
   try {
     await sql("update public.profiles set first_name = '' where id = $1", [USERS.workerA]);
