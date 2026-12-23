@@ -372,5 +372,27 @@
     "freq_once": "One-off",
     "freq_on_demand": "On demand",
     "searching": "Searching…"
+  },
+  "guide": {
+    "title": "Service listing",
+    "service_hint": "Write it in a word or two, or tap the microphone and say it. For example: plumber, electrician, moving.",
+    "preset_hint": "{category} — which one? Tap one or type your own.",
+    "placeholder": "For example: plumber",
+    "too_long": "Just write the service name briefly, for example: plumber.",
+    "q_district": "Which district?",
+    "q_name": "What's your name?",
+    "name_hint": "This name will be shown in the listing.",
+    "row": {
+      "service": "Service",
+      "place": "Where",
+      "name": "Name",
+      "phone": "Phone"
+    },
+    "more": "More (optional)",
+    "more_hint": "Write about yourself, add photos of your work",
+    "more_about": "Description added",
+    "more_photos_n": "Photos: {count}",
+    "about_label": "About you and your work",
+    "about_placeholder": "For example: 8 years of experience, I give a warranty, I also work on weekends."
   }
 }

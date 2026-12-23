@@ -63,7 +63,7 @@ export default async function MasterCabinetPage() {
               {t("masters.cab.intro")}
             </p>
           </div>
-          <Button asChild size="lg" className="text-base">
+          <Button asChild size="lg" className="bg-highlight text-base text-highlight-foreground hover:bg-highlight-hover">
             <Link href="/ustalar/elon">
               <Plus className="size-5" aria-hidden /> {t("masters.post")}
             </Link>

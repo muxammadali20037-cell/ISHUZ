@@ -34,28 +34,30 @@ async function photo() {
 }
 
 /**
- * Usta e'loni — oynama-oyna (2026-11-17): kategoriya → xizmat → ism → hudud va telefon → ish namunalari → "E'lon joylash".
- * Xizmat ro'yxatda yo'q — o'zi yozadi (bitta xizmat — e'lon sarlavhasi shu). Rasm bo'lsa — stendda AI yo'q, e'lon admin
- * navbatiga ("pending_review") tushadi; rasmsiz va matn toza bo'lsa — darhol katalogda.
+ * Usta e'loni — bittadan savol (ega, 2026-12-23: «juda qiyin bo'lib ketgan — eng oson usulga keltir»): xizmat (yozadi,
+ * ro'yxatda yo'q — o'z nomi bilan) → hudud → tuman → «Hammasi to'g'rimi?» (ism va telefon profildan; telefon — qatorni
+ * bosib o'zgartiriladi) → sariq «E'lon joylash». Izoh va ish rasmlari — yig'ilgan «Qo'shimcha»da. Rasm bo'lsa — stendda
+ * AI yo'q, e'lon admin navbatiga ("pending_review") tushadi; rasmsiz va matn toza bo'lsa — darhol katalogda.
  */
-async function wizardListing(page: Page, opts: { services?: string[]; withPhoto?: boolean } = {}) {
+async function wizardListing(page: Page, opts: { service?: string; about?: string; withPhoto?: boolean } = {}) {
   await page.goto("/ustalar/elon");
   const w = page.locator("[data-master-wizard]");
+  await expect(w).toHaveAttribute("data-step", "service");
   await expect(async () => {
-    await w.locator("[data-category='ac']").click();
-    await expect(w).toHaveAttribute("data-step", "2", { timeout: 1_000 });
+    await w.locator("[data-master-type]").fill(opts.service ?? TITLE);
+    await w.locator("[data-suggest-own]").click({ timeout: 1_000 });
+    await expect(w).toHaveAttribute("data-step", "region", { timeout: 1_000 });
   }).toPass();
-  for (const s of opts.services ?? [TITLE]) {
-    await w.locator("[data-master-wizard-other]").fill(s);
-    await w.locator("[data-master-wizard-add]").click();
-  }
-  await w.locator("[data-master-wizard-next]").click();
-  await w.getByLabel("Ismingiz").fill("Anvar");
-  await w.locator("[data-master-wizard-next]").click();
-  await w.getByLabel("Viloyat yoki shahar").selectOption({ label: "Toshkent shahri" });
+  await w.locator("[data-master-choice]", { hasText: "Toshkent shahri" }).click();
+  await w.locator("[data-master-choice='any']").click();
+  await expect(w).toHaveAttribute("data-step", "done");
+  // telefon — tekshirish ekranida qatorni bosib o'zgartiradi, keyin yana tekshirishga qaytadi
+  await w.locator("[data-master-edit='phone']").click();
   await w.getByLabel("Telefon raqamingiz").fill("907654321");
-  await w.locator("[data-master-wizard-next]").click();
-  await expect(w).toHaveAttribute("data-step", "5");
+  await w.locator("[data-master-next]").click();
+  await expect(w).toHaveAttribute("data-step", "done");
+  if (opts.about || opts.withPhoto) await w.locator("[data-master-more]").click();
+  if (opts.about) await w.locator("[data-master-about]").fill(opts.about);
   if (opts.withPhoto) {
     await w.locator("input[data-photos-file]").setInputFiles({ name: "ish.jpg", mimeType: "image/jpeg", buffer: await photo() });
     await expect(w.locator("[data-masters-photos-upload] img")).toHaveCount(1, { timeout: 30_000 });
@@ -139,44 +141,52 @@ test("kirish va katalog: bosh sahifa kartasi, ilova qobig'i, 16 bo'lim, 31 tur �
   await expect(page.locator("main [data-cabinet-masters]").first()).toHaveAttribute("href", "/ustalar");
 });
 
-test("oynama-oyna: kategoriya → xizmatlar → ism → hudud va telefon → rasmsiz → darhol katalogda (kategoriya sahifasida 'joylandi')", async ({ page, context }) => {
+test("bittadan savol: xizmat → hudud → tuman → «Hammasi to'g'rimi?» (ism, telefon profildan) → sariq «E'lon joylash» → darhol katalogda", async ({ page, context }) => {
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/ustalar/elon");
   const w = page.locator("[data-master-wizard]");
-  // 1-oyna: yozish maydoni va mavzu guruhlaridagi turlar (har birida misollar); narx va ish vaqti hech qayerda so'ralmaydi
+  // 1-savol: faqat yozish (yoki ovoz) — uzun turlar ro'yxati, AI tayyorlash, narx va ish vaqti yo'q
   await expect(w.getByRole("heading", { level: 1, name: "Qanday xizmat ko'rsatasiz?" })).toBeVisible();
-  await expect(w.locator("[data-master-wizard-step-name]")).toHaveText("1/5 · Xizmat turi");
-  await expect(w.locator("[data-master-wizard-categories] [data-category]")).toHaveCount(31);
-  await expect(w.locator("[data-master-group='tech'] [data-category='computer']")).toContainText("Printer ta'mirlash, Kartrij to'ldirish");
+  await expect(w.locator("[data-master-progress]")).toHaveText("1-savol, jami 3 ta");
+  await expect(w.locator("[data-category]")).toHaveCount(0);
+  await expect(w.locator("[data-master-type]")).toHaveAttribute("placeholder", "Masalan: santexnik");
   await expect(async () => {
-    await w.locator("[data-category='ac']").click();
-    await expect(w).toHaveAttribute("data-step", "2", { timeout: 1_000 });
+    await w.locator("[data-master-type]").fill("Konditsioner o'rnatish");
+    await w.locator("[data-master-suggest] [data-suggest='ac']").first().click({ timeout: 1_000 });
+    await expect(w).toHaveAttribute("data-step", "region", { timeout: 1_000 });
   }).toPass();
-  // 2-oyna: shu kategoriya xizmatlari
-  await expect(w.getByRole("heading", { level: 1, name: "Qaysi ishlarni qilasiz?" })).toBeVisible();
-  await w.locator("[data-master-wizard-next]").click();
-  await expect(w.getByRole("alert")).toHaveText("Kamida bitta xizmatni tanlang.");
-  await w.locator("[data-service]", { hasText: "Konditsioner o'rnatish" }).click();
-  await w.locator("[data-service]", { hasText: "Freon to'ldirish" }).click();
-  await w.locator("[data-master-wizard-next]").click();
-  // 3-oyna: ism hisobdan
-  await expect(w.getByLabel("Ismingiz")).toHaveValue("Anvar");
-  await w.locator("[data-master-wizard-next]").click();
-  // 4-oyna: hudud va telefon
-  await w.locator("[data-master-wizard-next]").click();
-  await expect(w.getByRole("alert")).toHaveText("Hududni tanlang.");
-  await w.getByLabel("Viloyat yoki shahar").selectOption({ label: "Toshkent shahri" });
-  await w.locator("[data-master-wizard-next]").click();
-  // 5-oyna: ish namunalari (ixtiyoriy) → "E'lon joylash"
-  await expect(w.getByRole("heading", { level: 1, name: "Ish namunalaringiz" })).toBeVisible();
+  // 2-savol: hududlar — katta tugmalar, bosilsa darhol keyingisi
+  await expect(w.getByRole("heading", { level: 1, name: "Qayerda ishlaysiz?" })).toBeVisible();
+  await expect(w.locator("[data-master-progress]")).toHaveText("2-savol, jami 3 ta");
+  await w.locator("[data-master-choice]", { hasText: "Toshkent shahri" }).click();
+  // 3-savol: tuman («Hamma tumanlar» ham bor)
+  await expect(w.getByRole("heading", { level: 1, name: "Qaysi tumanda?" })).toBeVisible();
+  await expect(w.locator("[data-master-choice='any']")).toHaveText("Hamma tumanlar");
+  await w.locator("[data-master-choice]", { hasText: "Chilonzor tumani" }).click();
+  // tekshirish: ism va telefon profildan — so'ralmadi
+  await expect(w).toHaveAttribute("data-step", "done");
+  await expect(w.getByRole("heading", { level: 1, name: "Hammasi to'g'rimi?" })).toBeVisible();
+  const service = (await w.locator("[data-master-row='service']").innerText()).split("\n");
+  expect(service[1]).toBe("Konditsioner o'rnatish");
+  await expect(w.locator("[data-master-row='region']")).toContainText("Toshkent shahri, Chilonzor tumani");
+  await expect(w.locator("[data-master-row='name']")).toContainText("Anvar");
+  await expect(w.locator("[data-master-row='phone']")).toContainText("+998");
+  // qatorni bosib o'zgartiradi → o'sha savol → javobdan keyin yana tekshirish (boshidan emas)
+  await w.locator("[data-master-edit='region']").click();
+  await w.locator("[data-master-choice]", { hasText: "Toshkent shahri" }).click();
+  await w.locator("[data-master-choice]", { hasText: "Yunusobod tumani" }).click();
+  await expect(w).toHaveAttribute("data-step", "done");
+  await expect(w.locator("[data-master-row='region']")).toContainText("Toshkent shahri, Yunusobod tumani");
   await expect(page.locator("main")).not.toContainText(/narx|ish vaqti/i);
+  // e'lon berish — hamma joyda sariq
+  await expect(w.locator("[data-master-wizard-publish]")).toHaveClass(/bg-highlight/);
   await w.locator("[data-master-wizard-publish]").click();
   await page.waitForURL(/\/ustalar\/qidiruv\?k=ac&joylandi=1$/);
   await expect(page.locator("[data-masters-posted]")).toContainText("E'loningiz joylandi!");
   const first = page.locator("[data-masters-results] [data-master-card]").first();
-  await expect(first).toContainText("Konditsioner ustasi");
+  await expect(first).toContainText("Konditsioner o'rnatish");
   await expect(first).not.toContainText("Demo");
   const [row] = await sql<{ status: string; title: string; services: string[]; price_negotiable: boolean; work_from: string | null; phone_public: boolean; description: string }>(
     "select status::text, title, services, price_negotiable, work_from, phone_public, description from public.master_listings where owner_profile_id = $1",
@@ -184,86 +194,83 @@ test("oynama-oyna: kategoriya → xizmatlar → ism → hudud va telefon → ras
   );
   expect(row).toEqual({
     status: "active",
-    title: "Konditsioner ustasi",
-    services: ["Konditsioner o'rnatish", "Freon to'ldirish"],
+    title: "Konditsioner o'rnatish",
+    services: ["Konditsioner o'rnatish"],
     price_negotiable: true,
     work_from: null,
     phone_public: true,
-    description: "Konditsioner ustasi: Konditsioner o'rnatish, Freon to'ldirish. Hudud: Toshkent shahri.",
+    description: "Konditsioner ustasi: Konditsioner o'rnatish. Hudud: Toshkent shahri, Yunusobod tumani.",
   });
 });
 
-test("o'z so'zi bilan: «E'lonni tayyorlash» → tur, xizmat, tavsif (ustaning so'zi), tajriba va hudud tayyor → tekshirib, o'zgartirib joylaydi", async ({ page, context }) => {
-  // stendda AI kaliti yo'q — lug'at yo'li (AI yo'li: draft-actions.test.ts); usta baribir to'liq e'lon bilan chiqadi
+test("uzun gap (ko'pincha ovoz bilan): xizmat pastdan tanlanadi, ustaning o'z so'zi e'lon matniga tushadi; ism profilda yo'q bo'lsa — so'raladi", async ({ page, context }) => {
+  // ism profilda yo'q holat; oxirida — asl ism qaytadi (snapshotUser ismni saqlamaydi)
+  const [{ first_name: original }] = await sql<{ first_name: string }>("select first_name from public.profiles where id = $1", [USERS.workerA]);
+  const restore = async () => void (await sql("update public.profiles set first_name = $2 where id = $1", [USERS.workerA, original]));
+  try {
+    await sql("update public.profiles set first_name = '' where id = $1", [USERS.workerA]);
+    await loginAs(context, USERS.workerA);
+    await asMode(context, "worker");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/ustalar/elon");
+    const w = page.locator("[data-master-wizard]");
+    const words = "8 yildan beri santexnikman, Chilonzor tumanida ishlayman, kranimdan suv oqyapti desangiz tuzataman";
+    await expect(w.locator("[data-master-progress]")).toHaveText("1-savol, jami 4 ta");
+    await expect(async () => {
+      await w.locator("[data-master-type]").fill(words);
+      // uzun gap xizmat nomi bo'la olmaydi — «shu nom bilan» yo'q, mos xizmatlar bor
+      await expect(w.locator("[data-suggest-own]")).toHaveCount(0, { timeout: 1_000 });
+      await w.locator("[data-master-suggest] [data-suggest='plumber']").first().click({ timeout: 1_000 });
+      await expect(w).toHaveAttribute("data-step", "region", { timeout: 1_000 });
+    }).toPass();
+    await w.locator("[data-master-choice]", { hasText: "Toshkent shahri" }).click();
+    await w.locator("[data-master-choice]", { hasText: "Chilonzor tumani" }).click();
+    // ism profilda yo'q — 4-savol
+    await expect(w).toHaveAttribute("data-step", "name");
+    await expect(w.getByRole("heading", { level: 1, name: "Ismingiz nima?" })).toBeVisible();
+    await expect(w.locator("[data-master-next]")).toBeDisabled();
+    await w.locator("[data-master-name]").fill("Bahodir");
+    await w.locator("[data-master-next]").click();
+    await expect(w).toHaveAttribute("data-step", "done");
+    await w.locator("[data-master-more]").click();
+    await expect(w.locator("[data-master-about]")).toHaveValue(words);
+    await w.locator("[data-master-wizard-publish]").click();
+    await page.waitForURL(/\/ustalar\/qidiruv\?k=plumber&joylandi=1$/);
+    const [row] = await sql<{ description: string; display_name: string; region: string; district: string | null }>(
+      `select l.description, l.display_name, r.slug as region, d.name_uz as district
+       from public.master_listings l join public.regions r on r.id = l.region_id left join public.districts d on d.id = l.district_id
+       where l.owner_profile_id = $1`,
+      [USERS.workerA],
+    );
+    // familiya so'ralmaydi — profilda bo'lsa saqlanadi
+    expect(row).toEqual({ description: words, display_name: expect.stringMatching(/^Bahodir\b/), region: "tashkent_city", district: "Chilonzor tumani" });
+  } finally {
+    await restore();
+  }
+});
+
+test("«Qanday xizmat ko'rsatasiz?» — yozayotganda aniq xizmatlar chiqadi (kirill, xato bilan ham); ro'yxatda yo'q — o'z nomi bilan; bo'limdan kelsa — xizmatlari tugma", async ({ page, context }) => {
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/ustalar/elon");
   const w = page.locator("[data-master-wizard]");
   const box = w.locator("[data-master-type]");
-  await box.fill("8 yildan beri santexnikman, Chilonzor tumanida ishlayman, kranimdan suv oqyapti desangiz tuzataman");
-  await expect(w.locator("[data-master-ai-make]")).toHaveText("E'lonni tayyorlash");
-  await w.locator("[data-master-ai-make]").click();
-  await expect(w).toHaveAttribute("data-step", "2");
-  await expect(w.getByRole("heading", { level: 1, name: "E'loningiz tayyor" })).toBeVisible();
-  const draft = w.locator("[data-master-draft='dictionary']");
-  await expect(w.locator("[data-master-wizard-chosen]")).toContainText("Santexnik");
-  await expect(draft.locator("[data-master-draft-title]")).toHaveValue("Kran va smesitel");
-  await expect(draft.locator("[data-master-draft-desc]")).toHaveValue("8 yildan beri santexnikman, Chilonzor tumanida ishlayman, kranimdan suv oqyapti desangiz tuzataman");
-  await expect(draft.locator("[data-fact='exp']")).toContainText("8 yil tajriba");
-  // AI bo'lmasa «Boshqacha yozish» yo'q (halol)
-  await expect(draft.locator("[data-master-draft-rewrite]")).toHaveCount(0);
-  await expect(w.locator("[data-service][aria-pressed='true']")).toHaveText(["Kran va smesitel"]);
-  // usta o'zgartiradi
-  await draft.locator("[data-master-draft-title]").fill("Santexnik — kran va quvurlar");
-  await w.locator("[data-service]", { hasText: "Quvur o'tkazish" }).click();
-  await w.locator("[data-master-wizard-next]").click();
-  await w.locator("[data-master-wizard-next]").click();
-  // hudud gapdan tanib olingan
-  await expect(w.getByLabel("Viloyat yoki shahar")).toHaveValue(/.+/);
-  await w.locator("[data-master-wizard-next]").click();
-  await w.locator("[data-master-wizard-publish]").click();
-  await page.waitForURL(/\/ustalar\/qidiruv\?k=plumber&joylandi=1$/);
-  const [row] = await sql<{ title: string; description: string; services: string[]; experience_years: number; region: string; district: string | null }>(
-    `select l.title, l.description, l.services, l.experience_years, r.slug as region, d.name_uz as district
-     from public.master_listings l join public.regions r on r.id = l.region_id left join public.districts d on d.id = l.district_id
-     where l.owner_profile_id = $1`,
-    [USERS.workerA],
-  );
-  expect(row).toEqual({
-    title: "Santexnik — kran va quvurlar",
-    description: "8 yildan beri santexnikman, Chilonzor tumanida ishlayman, kranimdan suv oqyapti desangiz tuzataman",
-    services: ["Kran va smesitel", "Quvur o'tkazish"],
-    experience_years: 8,
-    region: "tashkent_city",
-    district: "Chilonzor tumani",
-  });
-});
-
-test("«Qanday xizmat ko'rsatasiz?» — yozayotganda aniq xizmatlar chiqadi (kirill, xato bilan ham); ro'yxatda yo'q — o'z nomi bilan", async ({ page, context }) => {
-  await loginAs(context, USERS.workerA);
-  await asMode(context, "worker");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/ustalar/elon");
-  const w = page.locator("[data-master-wizard]");
-  const box = w.locator("[data-master-type]");
-  await expect(w.locator("[data-master-wizard-categories] [data-category]")).toHaveCount(31);
-  // ega (2026-12-16): printer ustasi — «Printer ta'mirlash» (Kompyuter va orgtexnika) birinchi bo'lib chiqadi, bossa — tanlangan
+  // ega (2026-12-16): printer ustasi — «Printer ta'mirlash» (Kompyuter va orgtexnika) birinchi bo'lib chiqadi
   await box.fill("print");
   const first = w.locator("[data-master-suggest] [data-suggest]").first();
   await expect(first).toHaveAttribute("data-suggest", "computer");
   await expect(first).toContainText("Printer ta'mirlash");
   await expect(first).toContainText("Kompyuter, telefon va orgtexnika");
-  await expect(w.locator("[data-master-wizard-categories]")).toHaveCount(0);
+  expect(await w.locator("[data-master-suggest] [data-suggest]").count()).toBeLessThanOrEqual(4);
   await expect(async () => {
     await first.click();
-    await expect(w).toHaveAttribute("data-step", "2", { timeout: 1_000 });
+    await expect(w).toHaveAttribute("data-step", "region", { timeout: 1_000 });
   }).toPass();
-  await expect(w.locator("[data-master-wizard-chosen]")).toContainText("Kompyuter, telefon va orgtexnika");
-  await expect(w.locator("[data-service][aria-pressed='true']")).toHaveText("Printer ta'mirlash");
-  // «O'zgartirish» — 1-oynaga
-  await w.locator("[data-master-wizard-change]").click();
-  await expect(w).toHaveAttribute("data-step", "1");
+  // orqaga — yozgani joyida
+  await w.locator("[data-master-wizard-back]").click();
+  await expect(w).toHaveAttribute("data-step", "service");
+  await expect(box).toHaveValue("print");
 
   // kirillda va xato bilan ham
   await box.fill("сантехник");
@@ -271,14 +278,27 @@ test("«Qanday xizmat ko'rsatasiz?» — yozayotganda aniq xizmatlar chiqadi (ki
   await box.fill("konditsoner");
   await expect(w.locator("[data-master-suggest] [data-suggest='ac']").first()).toBeVisible();
 
-  // ro'yxatda yo'q — «"…" — shu nom bilan joylash»: «Boshqa xizmatlar», yozgani — tanlangan xizmat
+  // ro'yxatda yo'q — «"…" — shu nom bilan joylash»: «Boshqa xizmatlar», yozgani — xizmat nomi
   await box.fill("akvarium baliqlari");
   const own = w.locator("[data-suggest-own]");
   await expect(own).toContainText("«akvarium baliqlari» — shu nom bilan joylash");
   await own.click();
-  await expect(w).toHaveAttribute("data-step", "2");
-  await expect(w.locator("[data-master-wizard-chosen]")).toContainText("Boshqa xizmatlar");
-  await expect(w.locator("[data-service][aria-pressed='true']")).toHaveText("Akvarium baliqlari");
+  await w.locator("[data-master-choice]", { hasText: "Toshkent shahri" }).click();
+  await w.locator("[data-master-choice='any']").click();
+  await expect(w.locator("[data-master-row='service']")).toContainText("Akvarium baliqlari");
+  await expect(w.locator("[data-master-row='service']")).toContainText("Boshqa xizmatlar");
+
+  // bo'lim sahifasidan (?k=plumber) — yozmasdan, shu bo'lim xizmatlari tugma bo'lib
+  await page.goto("/ustalar/elon?k=plumber");
+  await expect(w.locator("[data-master-hint]")).toContainText("Santexnik — qaysi biri?");
+  const choices = w.locator("[data-master-choice]");
+  expect(await choices.count()).toBeGreaterThan(0);
+  expect(await choices.count()).toBeLessThanOrEqual(6);
+  const label = await choices.first().innerText();
+  await choices.first().click();
+  await expect(w).toHaveAttribute("data-step", "region");
+  await w.locator("[data-master-wizard-back]").click();
+  await expect(w.locator(`[data-master-choice][aria-pressed='true']`)).toHaveText(label);
 });
 
 test("qidiruv: «konditsioner ustasi kerak», «santexnk», «сантехник» — kategoriya tanib olinadi, natijalar shu kategoriyadan", async ({ page, context }) => {
@@ -306,26 +326,23 @@ test("qidiruv: «konditsioner ustasi kerak», «santexnk», «сантехник
   }
 });
 
-test("usta e'loni rasmi (AI, soxta OpenAI): oxirgi oynada rasm o'zi yaratiladi → e'lon shu rasm bilan; kartada va sahifada — ish namunalaridan alohida", async ({ page, context }) => {
+test("usta e'loni rasmi (AI, soxta OpenAI): tekshirish ekranida rasm o'zi yaratiladi → e'lon shu rasm bilan; kartada va sahifada — ish namunalaridan alohida", async ({ page, context }) => {
   test.setTimeout(120_000);
   // boshqa testlar shu foydalanuvchining kunlik rasm chegarasini (5 ta) ishlatib qo'ygan bo'lishi mumkin — bu test undan mustaqil
   await sql("delete from public.rate_limits where key like 'listing_images:%' or key like 'listing-image%'");
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/ustalar/elon");
+  await page.goto("/ustalar/elon?k=plumber");
   const w = page.locator("[data-master-wizard]");
   await expect(async () => {
-    await w.locator("[data-category='plumber']").click();
-    await expect(w).toHaveAttribute("data-step", "2", { timeout: 1_000 });
+    await w.locator("[data-master-choice]").first().click({ timeout: 1_000 });
+    await expect(w).toHaveAttribute("data-step", "region", { timeout: 1_000 });
   }).toPass();
-  await w.locator("[data-service]").first().click();
-  await w.locator("[data-master-wizard-next]").click();
-  await w.locator("[data-master-wizard-next]").click();
-  await w.getByLabel("Viloyat yoki shahar").selectOption({ label: "Toshkent shahri" });
-  await w.locator("[data-master-wizard-next]").click();
-  await expect(w).toHaveAttribute("data-step", "5");
-  // rasm o'zi yaratiladi (2026-12-16) — bosish shart emas
+  await w.locator("[data-master-choice]", { hasText: "Toshkent shahri" }).click();
+  await w.locator("[data-master-choice='any']").click();
+  await expect(w).toHaveAttribute("data-step", "done");
+  // rasm o'zi yaratiladi (2026-12-16) — tekshirish ekranida, bosish shart emas
   await expect(w.locator("[data-listing-image='ready'] [data-listing-image-preview]")).toBeVisible({ timeout: 60_000 });
   await w.locator("[data-master-wizard-publish]").click();
   await page.waitForURL(/\/ustalar\/qidiruv\?k=plumber&joylandi=1$/);
@@ -549,7 +566,7 @@ test("noqonuniy mazmun: taqiqlangan e'lon saqlanmaydi (muallif bloklanadi); shub
   const restore = await snapshotUser(USERS.workerA);
   try {
     // 2026-11-13: og'ir taqiq — e'lon saqlanmaydi va muallif o'sha zahoti bloklanadi (moderation-ban.spec.ts)
-    await wizardListing(page, { services: ["Intim xizmat, uyga boramiz"] });
+    await wizardListing(page, { service: "Intim xizmat, uyga boramiz" });
     await expect(page.locator("[data-master-wizard]").getByRole("alert")).toContainText("hisobingiz bloklandi");
     expect((await sql<{ n: string }>("select count(*)::text as n from public.master_listings where owner_profile_id = $1", [USERS.workerA]))[0]!.n).toBe("0");
     expect((await sql<{ b: boolean }>("select is_blocked as b from public.profiles where id = $1", [USERS.workerA]))[0]!.b).toBe(true);
@@ -558,7 +575,7 @@ test("noqonuniy mazmun: taqiqlangan e'lon saqlanmaydi (muallif bloklanadi); shub
   }
 
   // shubhali (savdo + oldindan to'lov) — saqlanadi, lekin darhol chiqmaydi: admin ogohlantirishni va rasmni ko'radi
-  await wizardListing(page, { services: [TITLE, "Optom sotiladi", "Oldindan to'lov 50%"], withPhoto: true });
+  await wizardListing(page, { about: "Optom sotiladi. Oldindan to'lov 50%.", withPhoto: true });
   await expect(page.locator("[data-master-wizard-review]")).toBeVisible();
 
   await sql(

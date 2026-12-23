@@ -65,7 +65,7 @@ export async function MastersShell({
               {post ? (
                 <Link
                   href={postHref}
-                  className="press inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-primary px-3 text-sm font-bold text-primary-foreground hover:bg-primary-hover sm:gap-1.5 sm:px-4 sm:text-base"
+                  className="press inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-highlight px-3 text-sm font-bold text-highlight-foreground hover:bg-highlight-hover sm:gap-1.5 sm:px-4 sm:text-base"
                   data-masters-post
                 >
                   {/* telefonda ham yozuv bilan (ega, 2026-11-15: "+ emas — «E'lon joylash» bo'lib ko'rinsin") */}

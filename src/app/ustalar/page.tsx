@@ -163,7 +163,7 @@ export default async function MastersHomePage() {
           </div>
           <Link
             href="/ustalar/elon"
-            className="press inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground hover:bg-primary-hover"
+            className="press inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-highlight px-4 text-base font-bold text-highlight-foreground hover:bg-highlight-hover"
             data-masters-hero-post
           >
             <Plus className="size-5" aria-hidden /> {t("masters.catalog.provider_cta")}
