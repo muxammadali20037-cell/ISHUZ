@@ -88,7 +88,7 @@ rolning bosh sahifasi**. Qaytgan foydalanuvchi: splash → darhol bosh sahifa. Q
 | 3–5 | Tanishtiruv | `/start/tanishtiruv?s=1..3` | O'tkazib yuborish / Oldingi / Keyingi / nuqtalar / surish; `ib_intro` faqat "Boshlash" yoki "O'tkazib yuborish"da yoziladi |
 | 6 | Rol | `/auth` (birinchi ko'rinish), `/start/rol` | **har kirishda** so'raladi, oxirgi tanlov belgilangan; manzil `/auth?next=…` o'zgarmaydi, tanlangach `?role=1`. Admin panelga kirishda va e'lon formasidan (raqam yozilgan) so'ralmaydi. `/start/rol` — kirgandan keyin (Telegram'dan birinchi kirish) va Kabinetim → "Rolni o'zgartirish"; `chooseMode` |
 | 7 | Kirish usuli | `/auth?role=1` | telefon; Telegram (bot sozlangan bo'lsa); Google sozlanmagan — ko'rsatilmaydi; "Kirmasdan ko'rish". Raqam ekranidan orqaga — shu yerga (rol qayta so'ralmaydi) |
-| 8–9 | Telefon, kod | `/auth/telefon` | +998 niqobi; kod Telegram bot orqali (SMS emas); 6 katak (bitta input, `one-time-code`, joylash), avtomatik tekshirish; muddat, urinishlar, tezlik — serverda (avvalgidek) |
+| 8–9 | Telefon, kod | `/auth/telefon` | +998 niqobi; kod Telegram bot orqali, raqam botga ulanmagan bo'lsa — SMS (Eskiz, 2026-12-23); 6 katak (bitta input, `one-time-code`, joylash), avtomatik tekshirish; muddat, urinishlar, tezlik — serverda (avvalgidek) |
 | 10 | Profil | `/onboarding/worker` yoki `/onboarding/employer` `?next=/start/tayyor` | mavjud wizard'lar: ish izlovchi — 4 majburiy qadam (ism, joy, kasb, tajriba), qolgani keyin; ish beruvchi — tur + joy/nom/telefon |
 | 11 | Tayyor | `/start/tayyor` | faqat profil yakunidan keladi; profil tayyor bo'lmasa — oqimga qaytaradi |
 | 12 | Bosh sahifa | `/` yoki `/employer` | rolga qarab |

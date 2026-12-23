@@ -144,7 +144,8 @@ test.describe("kirish oqimi", () => {
     await methods.getByRole("link", { name: "Telefon raqam orqali kirish" }).click();
     await page.waitForURL(/\/auth\/telefon\?next=%2Fstart$/);
     await expect(page.getByRole("heading", { level: 1, name: "Telefon raqamingizni kiriting" })).toBeVisible();
-    await expect(page.getByText("Tasdiqlash kodini Telegram orqali yuboramiz (SMS emas).")).toBeVisible();
+    // stendda SMS (soxta Eskiz) sozlangan — kod SMS yoki Telegram orqali
+    await expect(page.getByText("Tasdiqlash kodini SMS yoki Telegram orqali yuboramiz. Parol kerak emas.")).toBeVisible();
     await expect(page.getByRole("link", { name: "Orqaga" })).toHaveAttribute("href", "/auth?next=%2Fstart");
     // eski ?role=1 havolasi — o'sha oyna
     await page.goto("/auth?next=%2Fstart&role=1");
@@ -203,27 +204,33 @@ test.describe("kirish oqimi", () => {
     // 6 raqam — avtomatik tekshiriladi (bir marta), server javobi ko'rsatiladi
     await expect(page.getByRole("alert").filter({ hasText: "Kod noto'g'ri" })).toBeVisible();
     expect(verifies).toHaveLength(1);
-    expect(JSON.parse(verifies[0]!)).toEqual({ phone: "+998901234567", code: "123456" });
+    // til — SMS bilan yangi hisob ochilsa, interfeys tili shu bo'ladi
+    expect(JSON.parse(verifies[0]!)).toEqual({ phone: "+998901234567", code: "123456", locale: "uz" });
 
     // raqamni o'zgartirish — raqam ekraniga qaytadi, yozilgani saqlangan
     await page.getByRole("button", { name: "Raqamni o'zgartirish" }).click();
     await expect(page.getByLabel("Telefon raqam")).toHaveValue("+998 90 123 45 67");
   });
 
-  test("kod faqat serverda tekshiriladi: bot sozlanmagan — kod yuborilmaydi; faol kod yo'q — kirib bo'lmaydi", async ({ page, context }) => {
+  test("kod faqat serverda tekshiriladi: bot sozlanmagan — kod SMS bilan; noto'g'ri yoki faol kod yo'q — kirib bo'lmaydi", async ({ page, context }) => {
     await asGuest(context);
     await page.goto("/auth");
     const res = await page.evaluate(async () => {
       const post = (url: string, body: unknown) =>
         fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(async (r) => ({ status: r.status, body: await r.json() }));
       return {
-        send: await post("/api/auth/phone-code/send", { phone: "+998901234567" }),
-        verify: await post("/api/auth/phone-code/verify", { phone: "+998901234567", code: "000000" }),
+        send: await post("/api/auth/phone-code/send", { phone: "+998901234569" }),
+        verify: await post("/api/auth/phone-code/verify", { phone: "+998901234569", code: "000000" }),
       };
     });
-    expect(res.send).toEqual({ status: 503, body: { error: "telegram_not_configured" } });
+    // stendda bot yo'q, SMS (soxta Eskiz) bor — kod SMS bilan ketadi (sms-login.spec.ts)
+    expect(res.send).toEqual({ status: 200, body: { ok: true, ttl: 300, channel: "sms" } });
     expect(res.verify.status).toBe(400);
-    expect(res.verify.body.error).toBe("code_expired");
+    expect(res.verify.body.error).toBe("invalid_code");
+    const other = await page.evaluate(() =>
+      fetch("/api/auth/phone-code/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone: "+998901234568", code: "000000" }) }).then((r) => r.json()),
+    );
+    expect(other.error).toBe("code_expired");
     // sessiya ochilmadi
     expect((await context.cookies()).some((c) => /^sb-.*-auth-token/.test(c.name))).toBe(false);
   });

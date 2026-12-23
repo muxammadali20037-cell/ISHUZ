@@ -10,6 +10,8 @@ import { activeRestriction, applyRuleHit } from "@/lib/security/restrictions";
 import { RULES, blockingError, strongest } from "@/lib/security/rules";
 import { ensureStoreReviewProfile, isStoreReviewPhone, storeReviewCodeMatches } from "@/features/auth/store-review";
 import { LOGIN_CODE_MAX_ATTEMPTS, loginCodeMatches, startSessionForProfile } from "@/features/auth/telegram-session";
+import { PhoneTakenError, ensurePhoneProfile } from "@/features/auth/sms-login";
+import { LOCALES } from "@/lib/i18n/config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,7 +19,9 @@ export const dynamic = "force-dynamic";
 const ROUTE = "/api/auth/phone-code/verify";
 
 /**
- * Telegram orqali yuborilgan kodni tekshiradi va sessiya ochadi (cookie).
+ * Telegram yoki SMS orqali yuborilgan kodni tekshiradi va sessiya ochadi (cookie).
+ * - Telegram kodi (va bot bloklanganda SMS bilan yuborilgan kod) — o'sha Telegram hisobiga.
+ * - SMS kodi (Telegram'ga ulanmagan raqam) — raqami tasdiqlangan profilga, bo'lmasa yangi hisob ochiladi (sms-login.ts).
  * - Faqat noto'g'ri urinishlar sanaladi (begona odam jabrlanuvchining limitini "yeb" qo'ya olmaydi), atomik hisoblagich bilan.
  * - Telefon bo'yicha har LOGIN_CODE_MAX_ATTEMPTS xatodan keyin faol kodlar bekor qilinadi (qayta so'rash — 6/soat).
  * - IP (/64) bo'yicha ham umumiy limit (ko'p raqamni sinash).
@@ -25,7 +29,7 @@ const ROUTE = "/api/auth/phone-code/verify";
 export async function POST(req: NextRequest) {
   const unsafe = rejectUnsafeRequest(req);
   if (unsafe) return unsafe;
-  const body = z.object({ phone: z.string().max(32), code: z.string().regex(/^\d{6}$/) }).safeParse(await readJsonBody(req));
+  const body = z.object({ phone: z.string().max(32), code: z.string().regex(/^\d{6}$/), locale: z.enum(LOCALES).optional() }).safeParse(await readJsonBody(req));
   const phone = body.success ? normalizePhone(body.data.phone) : null;
   if (!body.success || !phone) return NextResponse.json({ error: "invalid_code" }, { status: 400 });
 
@@ -98,6 +102,31 @@ export async function POST(req: NextRequest) {
     const { data: consumed } = await admin.from("login_codes").update({ consumed_at: nowIso }).eq("id", matched.id).is("consumed_at", null).select("id");
     if (!consumed?.length) return NextResponse.json({ error: "code_expired" }, { status: 400 });
     await admin.from("login_codes").update({ consumed_at: nowIso }).eq("phone", phone).is("consumed_at", null);
+
+    // SMS kodi (Telegram'siz raqam): raqami tasdiqlangan profil yoki yangi hisob
+    if (matched.telegram_user_id === null) {
+      let profile: { id: string; created: boolean };
+      try {
+        profile = await ensurePhoneProfile(admin, phone, body.data.locale);
+      } catch (e) {
+        if (e instanceof PhoneTakenError) {
+          await logSecurityEvent({ type: "auth.sms_phone_taken", severity: "medium", reason: "phone_unverified_elsewhere", route: ROUTE, action: "blocked", requestId });
+          return NextResponse.json({ error: "phone_taken" }, { status: 409 });
+        }
+        throw e;
+      }
+      const [{ data: prof }, { data: tg }] = await Promise.all([
+        admin.from("profiles").select("is_blocked").eq("id", profile.id).maybeSingle(),
+        admin.from("telegram_accounts").select("telegram_user_id").eq("profile_id", profile.id).maybeSingle(),
+      ]);
+      if (prof?.is_blocked) {
+        await logSecurityEvent({ type: "auth.blocked_login", severity: "low", reason: "blocked_account", actorId: profile.id, route: ROUTE, action: "blocked", requestId });
+        return NextResponse.json({ error: "blocked" }, { status: 403 });
+      }
+      await startSessionForProfile(admin, profile.id, tg?.telegram_user_id ?? undefined);
+      if (profile.created) await logSecurityEvent({ type: "auth.sms_signup", severity: "info", reason: "sms_signup", actorId: profile.id, route: ROUTE, requestId });
+      return NextResponse.json({ ok: true });
+    }
 
     const { data: account } = await admin
       .from("telegram_accounts")

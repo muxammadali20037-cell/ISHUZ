@@ -1,4 +1,4 @@
--- ISH TOPDIM · prod bazani yangilash: —…— migratsiyalari BITTA faylda (0 ta).
+-- ISH TOPDIM · prod bazani yangilash: 0112…0112 migratsiyalari BITTA faylda (1 ta).
 -- BU FAYL AVTOMATIK YARATILADI (scripts/gen-prod-pending.mjs) — qo'lda tahrirlamang.
 --
 -- Qanday qo'llanadi (ega):
@@ -11,6 +11,21 @@
 -- allaqachon bor narsalar qayta yaratilmaydi, ma'lumot o'chirilmaydi.
 
 begin;
+
+-- ═══════════════ 0112_sms_login.sql ═══════════════
+-- SMS orqali kirish (Eskiz; ega, 2026-12-23: «telefon raqam orqali kirish — telefonga SMS kelsin»).
+-- Telegram'ga ulanmagan raqamga kod SMS bilan yuboriladi: bunday kod Telegram hisobiga emas, raqamga bog'lanadi
+-- (telegram_user_id bo'sh). Telegram kodlari avvalgidek (channel = 'telegram').
+alter table public.login_codes alter column telegram_user_id drop not null;
+alter table public.login_codes add column if not exists channel text not null default 'telegram';
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'login_codes_channel_check') then
+    alter table public.login_codes add constraint login_codes_channel_check
+      check (channel in ('telegram', 'sms') and (channel = 'sms' or telegram_user_id is not null));
+  end if;
+end $$;
+comment on column public.login_codes.channel is 'kod qayerga yuborilgan: telegram (bot) yoki sms (Eskiz)';
 
 commit;
 
@@ -55,6 +70,7 @@ from (values
   ('0108', 'E''lonlarim: o''chirish (yashirish), to''xtatish, murojaatlar soni (delete_my_listing)', to_regprocedure('public.delete_my_listing(text,uuid)') is not null),
   ('0099', 'taklif va shikoyat (feedback jadvali)', to_regclass('public.feedback') is not null),
   ('0100', '«Fikr»: rasm va avtomatik ma''lumot (feedback.context, shot_path)', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'feedback' and column_name = 'shot_path')),
-  ('0101', 'manzillar faqat lotincha, eski manzillar yo''naltiriladi (slug_history)', to_regclass('public.vacancy_slug_history') is not null)
+  ('0101', 'manzillar faqat lotincha, eski manzillar yo''naltiriladi (slug_history)', to_regclass('public.vacancy_slug_history') is not null),
+  ('0112', 'SMS orqali kirish kodi (login_codes.channel)', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'login_codes' and column_name = 'channel'))
 ) as m(migration, tekshiruv, bor)
 order by m.migration;
