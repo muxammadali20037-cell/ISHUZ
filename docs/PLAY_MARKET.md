@@ -78,6 +78,18 @@ yangilanishi uchun PWABuilder'da qayta yig'ing: version code `2`, version name `
 (o'sha `signing.keystore`, alias `ishtopdim`) → Play Console → Yopiq test → «Создать выпуск» → yangi `.aab`.
 Do'kon sahifasidagi ikona, banner va skrinshotlar — `docs/play-store` (2026-12-10 yangilandi), Play Console → Do'kon sahifasi.
 
+**Holat (2026-12-24):**
+- **Production'ga ariza yuborildi** (20:28). Google odatda 7 kungacha ko'rib chiqadi, javob egasining pochtasiga keladi.
+  Ariza javoblari: testerlar — hamkasblar, do'stlar, qarindoshlar va sayt/kanal foydalanuvchilari; 12 o'rnatish,
+  11 faol qurilma; kutilgan o'rnatish (1-yil) — 0–10 000.
+- **1.0.1 (version code 2) yig'ildi** — yangi belgi, PWABuilder, «Use mine» (o'sha kalit, alias `ishtopdim`).
+  Bu kalit PKCS12: **Key password = Key store password** (`signing-key-info.txt` dagi «Key store password»).
+  Boshqa «key password» kiritilsa, imzolashda «Wrong password?» xatosi chiqadi.
+  Paket: egasining kompyuterida `Yuklanmalar\Ish topdim - Google Play package yangi\Ish topdim.aab`.
+- Yopiq test (Alpha) → 1.0.1 relizi saqlandi va tekshiruvga yuborildi. Production tasdiqlangach, **shu 1.0.1** ni
+  production'ga chiqaring (Production → Создать выпуск → «Добавить из библиотеки» → 2 (1.0.1)).
+- Keyingi yangilanishda: version code `3`, signing key «Use mine», ikki parol bir xil.
+
 ## 3. Play Console'da ilova yaratish
 
 **Create app** → nom: `Ish topdim` → til: o'zbek → App (not game) → Free.
