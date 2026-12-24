@@ -235,6 +235,20 @@
     "f_open": "🔎 Ilovada hammasini ko'rish",
     "f_found": "Topildi: {count} ta usta. Eng mosi yuqorida 👇",
     "f_view": "{n} · ko'rish",
-    "f_more": "⬇️ Yana ko'rsatish"
+    "f_more": "⬇️ Yana ko'rsatish",
+    "go_ready": "📋 Tayyor e'lonim bor",
+    "r_ask": "📋 E'loningiz matnini shu yerga yuboring — nusxalab tashlang yoki boshqa chatdan uzating.",
+    "r_ask_hint": "Kasb, joy, maosh va raqamni o'zim topaman, tekshirib joylayman. Rasm bilan bo'lsa — rasm ostidagi yozuvdan o'qiyman.",
+    "r_short": "Bu juda qisqa. E'lonning to'liq matnini yuboring (kim kerak, qayerda, maosh, raqam).",
+    "r_got": "Qabul qilindi",
+    "r_seeker": "Bu — o'zingiz haqingizdagi e'lon (ish qidiryapsiz). Uni rezyume qilib shu yerda tuzamiz — ish beruvchilar sizni topadi.",
+    "r_kind": "Bu qanday e'lon?",
+    "r_kind_hire": "👷 Ishchi kerak (vakansiya)",
+    "r_kind_ad": "🛠 Xizmatimni reklama qilish",
+    "r_found": "📋 E'loningizdan oldim:",
+    "r_found_about": "tavsif — e'lon matni (raqam va havolalarsiz)",
+    "r_found_none": "📋 E'lonni o'qidim. Bir-ikki narsani aniqlashtiraman:",
+    "exp_12": "Tajriba: 1 yildan",
+    "exp_36": "Tajriba: 3 yildan"
   }
 }

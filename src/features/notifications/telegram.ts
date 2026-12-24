@@ -20,6 +20,8 @@ export const telegramMessageSchema = z
   .object({
     message_id: z.number().int(),
     text: z.string().optional(),
+    /** rasm/hujjat izohi — «Tayyor e'lonim bor»da rasm bilan tashlangan e'lon matni */
+    caption: z.string().optional(),
     from: telegramUserSchema.optional(),
     /** request_contact tugmasi orqali ulashilgan kontakt */
     contact: z.object({ phone_number: z.string(), user_id: z.number().int().optional() }).loose().optional(),

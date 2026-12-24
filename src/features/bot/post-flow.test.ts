@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { normalizeText } from "@/features/search/understand";
 import {
+  classifyAd,
+  cleanAdText,
   detectIntent,
+  experienceInText,
   emptyFind,
   emptyMaster,
   emptyVacancy,
@@ -10,8 +14,11 @@ import {
   nextVacancyStep,
   parseName,
   parseSalaryRange,
+  orgInText,
   parseUzPhone,
+  phoneInText,
   progressOf,
+  salaryInText,
   vacancySteps,
 } from "./post-flow";
 
@@ -131,5 +138,69 @@ describe("matnni tushunish", () => {
     expect(detectIntent("yunusobodda oshpaz kerak 5 mln")).toBe("hire");
     expect(detectIntent("santexnik kerak chilonzorga")).toBe("find");
     expect(detectIntent("trebuetsya prodavets")).toBe("hire");
+  });
+});
+
+describe("tayyor e'lon", () => {
+  const AD = `🔥 VAKANSIYA 🔥
+«Baraka» do'koniga tajribali sotuvchi kerak!
+📍 Manzil: Chilonzor tumani
+💰 Oylik: 4 000 000 so'm
+⏰ Ish vaqti: 9:00 dan 18:00 gacha
+📞 Tel: +998 90 123-45-67
+Telegram: @baraka_admin
+#vakansiya #sotuvchi`;
+
+  it("turini ajratadi", () => {
+    expect(classifyAd(normalizeText(AD))).toBe("hire");
+    expect(classifyAd("sotuvchi ishga olinadi tel 901234567")).toBe("hire");
+    expect(classifyAd("ish qidiryapman haydovchiman tajribam 5 yil")).toBe("job");
+    expect(classifyAd("santexnika xizmatlari kafolat bilan arzon narxda")).toBe("ad");
+    expect(classifyAd("salom")).toBeNull();
+  });
+
+  it("raqamni topadi", () => {
+    expect(phoneInText(AD)).toBe("+998901234567");
+    expect(phoneInText("murojaat: 90-123-45-67")).toBe("+998901234567");
+    expect(phoneInText("(93) 1234567 ga qo'ng'iroq")).toBe("+998931234567");
+    expect(phoneInText("oylik 4 000 000 so'm")).toBeNull();
+  });
+
+  it("maoshni topadi", () => {
+    expect(salaryInText(AD)).toEqual({ negotiable: false, from: 4_000_000, to: null });
+    expect(salaryInText("Ish vaqti 9-18, maosh 3-5 mln")).toEqual({ negotiable: false, from: 3_000_000, to: 5_000_000 });
+    expect(salaryInText("Oylik: kelishiladi")).toEqual({ negotiable: true });
+    expect(salaryInText("Ish vaqti 9:00 dan 18:00 gacha")).toBeNull();
+  });
+
+  it("tajriba talabi", () => {
+    expect(experienceInText(AD)).toBe(12);
+    expect(experienceInText("Tajriba 2 yildan, maosh 5 mln")).toBe(12);
+    expect(experienceInText("tajribasi 3 yildan kam bo'lmagan haydovchi")).toBe(36);
+    expect(experienceInText("5 yil tajribaga ega usta kerak")).toBe(36);
+    expect(experienceInText("Tajriba shart emas, o'rgatamiz")).toBe(0);
+    expect(experienceInText("Требуется продавец с опытом работы")).toBe(12);
+    expect(experienceInText("Sotuvchi kerak, oylik 4 mln")).toBeNull();
+  });
+
+  it("tashkilot nomi", () => {
+    expect(orgInText(AD)).toBe("Baraka");
+    expect(orgInText('"Oila" choyxonasiga oshpaz kerak')).toBe("Oila");
+    expect(orgInText("Tex Build MChJ ga muhandis kerak")).toBe("Tex Build");
+    expect(orgInText("«Juda yaxshi» ish, oylik 5 mln")).toBeNull();
+    expect(orgInText("sotuvchi kerak")).toBeNull();
+  });
+
+  it("raqam yorlig'i bilan olib tashlanadi", () => {
+    expect(cleanAdText("Do'konimizga yigit kerak. Tel 90 111 33 22")).toBe("Do'konimizga yigit kerak.");
+    expect(cleanAdText("Murojaat uchun: +998 93 555 44 33\nIsh vaqti 9-18")).toBe("Ish vaqti 9-18");
+  });
+
+  it("tavsifni tozalaydi: raqam, havola, @manzil, #teg yo'q", () => {
+    const c = cleanAdText(AD);
+    expect(c).not.toMatch(/\+998|123-45-67|@baraka|#vakansiya|Telegram:/);
+    expect(c).toContain("«Baraka» do'koniga tajribali sotuvchi kerak!");
+    expect(c).toContain("⏰ Ish vaqti: 9:00 dan 18:00 gacha");
+    expect(c.split("\n")).toHaveLength(5);
   });
 });

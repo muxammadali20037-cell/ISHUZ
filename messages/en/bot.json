@@ -235,6 +235,20 @@
     "f_open": "🔎 See all in the app",
     "f_found": "Found {count} tradespeople. Best matches first 👇",
     "f_view": "{n} · view",
-    "f_more": "⬇️ Show more"
+    "f_more": "⬇️ Show more",
+    "go_ready": "📋 I have a ready ad",
+    "r_ask": "📋 Send your ad text here — copy it or forward it from another chat.",
+    "r_ask_hint": "I'll find the job, place, salary and number myself, check it and publish. If it has a photo, I'll read the caption.",
+    "r_short": "That's too short. Send the full ad text (who you need, where, salary, number).",
+    "r_got": "Received",
+    "r_seeker": "This is an ad about yourself (you're looking for work). Let's make it a CV here — employers will find you.",
+    "r_kind": "What kind of ad is this?",
+    "r_kind_hire": "👷 Need a worker (vacancy)",
+    "r_kind_ad": "🛠 Advertise my services",
+    "r_found": "📋 From your ad:",
+    "r_found_about": "description — the ad text (without numbers and links)",
+    "r_found_none": "📋 I've read the ad. Let me clarify a couple of things:",
+    "exp_12": "Experience: 1+ year",
+    "exp_36": "Experience: 3+ years"
   }
 }
