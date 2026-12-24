@@ -12,10 +12,10 @@ import type { HomeLatest } from "../home";
 import type { HeroImage } from "../hero";
 
 /**
- * Ko'k oyna o'rniga «qiziqarli nimadir» (ega, 2026-12-24: «rasmmi, videomi?») — uch namuna, ega tanlaydi:
- *  - photos: kasb rasmlari fonda almashib turadi (sekin yaqinlashish — video kabi, lekin yengil), burchakda kasb nomi;
- *  - live: eng yangi haqiqiy vakansiyalar qatori o'zi suriladi, tepada jami soni;
- *  - cards: qidiruv ostida kasb rasmlari kartochkalari (bosilsa — o'sha kasb qidiriladi).
+ * Ko'k oyna o'rniga «qiziqarli nimadir» (ega, 2026-12-24: «rasmmi, videomi?»; uch namunadan — «A, B, C ni birlashtirib chiqar»):
+ *  - fon: kasb rasmlari almashib turadi (sekin yaqinlashish — video kabi, lekin yengil), burchakda kasb nomi;
+ *  - qidiruv ostida: eng yangi haqiqiy e'lonlar qatori o'zi suriladi, tepada jami soni;
+ *  - undan keyin: kasb rasmlari kartochkalari (bosilsa — o'sha kasb qidiriladi).
  * Hammasi bazadagi haqiqiy ma'lumot: tayyor kasb rasmlari va haqiqiy e'lonlar; hech narsa o'ylab topilmaydi.
  */
 const SWAP_MS = 5000;
@@ -136,17 +136,17 @@ export function HeroCards({ images, onPick }: { images: HeroImage[]; onPick: (q:
   const { name } = useT();
   if (!images.length) return null;
   return (
-    <ul className="-mx-4 mt-5 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden" data-hero-cards>
+    <ul className="-mx-4 mt-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden" data-hero-cards>
       {images.slice(0, 8).map((img, k) => (
-        <li key={img.url} className={cn("w-[38%] shrink-0 snap-start sm:w-40 lg:w-auto", k >= 6 && "lg:hidden")}>
+        <li key={img.url} className={cn("w-[29%] shrink-0 snap-start sm:w-32 lg:w-auto", k >= 6 && "lg:hidden")}>
           <button
             type="button"
             onClick={() => onPick(name(img))}
-            className="press group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-primary-foreground/10 ring-1 ring-inset ring-primary-foreground/25"
+            className="press group relative block aspect-square w-full overflow-hidden rounded-2xl bg-primary-foreground/10 ring-1 ring-inset ring-primary-foreground/25"
             data-hero-card
           >
-            <Image src={img.url} alt="" fill sizes="(min-width: 1024px) 180px, 40vw" className="object-cover transition-transform duration-300 group-hover:scale-105" />
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-foreground/85 via-foreground/40 to-transparent px-2.5 pb-2 pt-8 text-left text-sm font-bold leading-tight text-primary-foreground">
+            <Image src={img.url} alt="" fill sizes="(min-width: 1024px) 180px, 30vw" className="object-cover transition-transform duration-300 group-hover:scale-105" />
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-foreground/85 via-foreground/40 to-transparent px-2 pb-1.5 pt-6 text-left text-sm font-bold leading-tight text-primary-foreground">
               {name(img)}
             </span>
           </button>

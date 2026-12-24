@@ -14,7 +14,6 @@ import { DictationPanel, MicButton } from "@/features/voice/voice-button";
 import { useDictation } from "@/features/voice/use-dictation";
 import { Button } from "@/components/ui/button";
 import { HeroCards, HeroLive, HeroPhotos } from "./home-hero";
-import type { HeroVariant } from "../hero-variant";
 import type { HeroImage } from "../hero";
 import type { HomeLatest } from "../home";
 
@@ -62,8 +61,11 @@ export function HomeStart({
   postFree = false,
   hero = null,
 }: {
-  /** tepadagi ko'k oyna namunasi (ega tanlaydi, 2026-12-24): kasb rasmlari / jonli e'lonlar / kasb kartochkalari; null — oddiy */
-  hero?: { variant: HeroVariant; images: HeroImage[]; latest: Promise<HomeLatest | null> } | null;
+  /**
+   * tepadagi blok (ega, 2026-12-24: «A, B, C ni birlashtirib chiqar»): fonda kasb rasmlari, qidiruv ostida jonli e'lonlar
+   * qatori va kasb kartochkalari. Rasm yo'q — oddiy ko'k blok; e'lon yo'q — qator ko'rinmaydi
+   */
+  hero?: { images: HeroImage[]; latest: Promise<HomeLatest | null> } | null;
   act: HomeActions;
   mode: QuickMode;
   /** tanlangan rol (ilova rejimi); yo'q — mehmon, rol tanlanmagan */
@@ -90,7 +92,7 @@ export function HomeStart({
   const jobs = mode === "jobs";
   const chosen = places.find((p) => p.value === initialPlace) ?? places[0];
   const hint = t(jobs ? "easy.guided.home.ai_placeholder_jobs" : "easy.guided.home.ai_placeholder_workers");
-  const photos = hero?.variant === "photos" && hero.images.length > 0 ? hero : null;
+  const photos = hero?.images.length ? hero.images : null;
   /** rasmdagi kasbni bosdi — o'sha kasb qidiriladi */
   const pick = (name: string) => {
     if (chosen) act.find(name, chosen);
@@ -107,11 +109,11 @@ export function HomeStart({
         aria-labelledby="home-need"
         className={cn(
           "relative isolate -mx-4 overflow-hidden bg-primary px-4 pb-12 pt-6 text-primary-foreground sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-5 lg:rounded-2xl lg:px-10 lg:pb-10 lg:pt-9",
-          photos && "pt-36 sm:pt-44 lg:pt-48",
+          photos && "pt-24 sm:pt-32 lg:pt-36",
         )}
-        data-home-hero={hero?.variant ?? ""}
+        data-home-hero={photos ? "photos" : ""}
       >
-        {photos ? <HeroPhotos images={photos.images} onPick={pick} /> : null}
+        {photos ? <HeroPhotos images={photos} onPick={pick} /> : null}
         <p className="text-base font-semibold text-primary-foreground" data-home-hello>
           {t("easy.guided.home.hello")}
         </p>
@@ -183,12 +185,12 @@ export function HomeStart({
             </button>
           </div>
         </form>
-        {hero?.variant === "live" ? (
+        {hero ? (
           <Suspense fallback={null}>
             <HeroLive promise={hero.latest} />
           </Suspense>
         ) : null}
-        {hero?.variant === "cards" ? <HeroCards images={hero.images} onPick={pick} /> : null}
+        {photos ? <HeroCards images={photos} onPick={pick} /> : null}
       </section>
 
       {/* oq varaq ko'k blok ustiga chiqib turadi (telefonda); kompyuterda — oddiy oraliq */}

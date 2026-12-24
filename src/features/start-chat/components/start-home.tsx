@@ -13,7 +13,6 @@ import type { HomeData } from "../home";
 import { HOME_WIDTH, vacancyHref } from "../links";
 import { HomeStart, type HomeActions } from "./home-start";
 import { Latest } from "./card-list";
-import type { HeroVariant } from "../hero-variant";
 import type { HeroImage } from "../hero";
 
 /*
@@ -30,13 +29,13 @@ export function StartHome({
   mode,
   home,
   introSeen = false,
-  hero = null,
+  heroImages = [],
 }: {
   mode: AppMode | null;
   home: HomeData;
   introSeen?: boolean;
-  /** tepadagi ko'k oyna namunasi (?hero=a|b|c — ega tanlaguncha) */
-  hero?: { variant: HeroVariant; images: HeroImage[] } | null;
+  /** tepadagi blok fonidagi va kartochkalaridagi kasb rasmlari (hero.ts) */
+  heroImages?: HeroImage[];
 }) {
   const router = useRouter();
   const { t } = useT();
@@ -127,7 +126,7 @@ export function StartHome({
           action="/chat"
           introSeen={introSeen}
           postFree={home.postFree}
-          hero={hero ? { ...hero, latest: home.latest } : null}
+          hero={{ images: heroImages, latest: home.latest }}
           latest={
             <Suspense fallback={null}>
               <Latest promise={home.latest} />
