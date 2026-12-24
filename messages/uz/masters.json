@@ -393,6 +393,14 @@
     "more_about": "Izoh yozilgan",
     "more_photos_n": "{count} ta rasm",
     "about_label": "O'zingiz va ishingiz haqida",
-    "about_placeholder": "Masalan: 8 yillik tajriba, kafolat beraman, dam olish kunlari ham ishlayman."
+    "about_placeholder": "Masalan: 8 yillik tajriba, kafolat beraman, dam olish kunlari ham ishlayman.",
+    "from_worker_title": "Siz usta ekansiz — e'loningiz «Xizmatlar»ga joylanadi",
+    "from_worker_desc": "Mijozlar sizni o'zi topib, qo'ng'iroq qiladi. Bir necha savolga javob bering — e'lon tayyor.",
+    "want_job": "Yo'q, men ishga kirmoqchiman",
+    "job_hint_title": "Ishga kirmoqchimisiz?",
+    "job_hint_desc": "«Ish qidiryapman» e'loningizni ish beruvchilar ko'radi va o'zi bog'lanadi.",
+    "job_hint_button": "«Ish qidiryapman» e'lonini berish",
+    "job_link_q": "Ish qidiryapsizmi?",
+    "job_link": "«Ish qidiryapman» e'lonini bering"
   }
 }

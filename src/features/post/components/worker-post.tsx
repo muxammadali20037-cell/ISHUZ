@@ -17,6 +17,7 @@ import { normalizePhone } from "@/lib/format/phone";
 import type { Category, District, Region } from "@/lib/reference";
 import { Input, Textarea } from "@/components/ui/input";
 import { ProfessionPicker } from "@/features/professions/components/profession-picker";
+import { serviceFromText, serviceListingHref } from "@/features/masters/trade";
 import { ProfessionImage } from "@/components/shared/profession-image";
 import { celebrate } from "@/lib/celebrate";
 import { cn } from "@/lib/utils";
@@ -124,7 +125,10 @@ export function WorkerPost({
   listingId = null,
   newListing = false,
   imageEnabled = false,
+  serviceTrades = null,
 }: {
+  /** usta kasblari (kasb id → xizmat bo'limi): tanlansa — xizmat e'loniga o'tadi (ega, 2026-12-24); null — o'tkazilmaydi */
+  serviceTrades?: Record<string, string> | null;
   /** e'lon rasmi (AI) sozlangan — joylangach "Rasm yaratilsinmi?" */
   imageEnabled?: boolean;
   categories: Category[];
@@ -145,6 +149,8 @@ export function WorkerPost({
   const path = listingId ? `${PATH}?listing=${listingId}&` : newListing ? `${PATH}?new=1&` : `${PATH}?`;
   const { t, name, tEnum } = useT();
   const router = useRouter();
+  // o'z e'lonini tahrirlayotgan — chiqarib yuborilmaydi
+  const switchable = !!serviceTrades && !existing && !listingId;
   const {
     draft,
     update: rawUpdate,
@@ -577,11 +583,16 @@ export function WorkerPost({
                 onChange={(p) => {
                   update({ profession: p, custom: null });
                   setErrors({});
+                  // usta kasbi (santexnik, elektrik…) — «Xizmatlar» e'loniga (ega, 2026-12-24: «avtomat xizmatga o'tib ketsin»)
+                  const service = switchable ? serviceTrades?.[p.id] : undefined;
+                  if (service) return router.push(serviceListingHref(service, newListing));
                   placeNext.current = !!p;
                 }}
                 onCustom={
                   customAllowed
                     ? (text, categoryId) => {
+                        const service = switchable ? serviceFromText(text) : null;
+                        if (service) return router.push(serviceListingHref(service, newListing));
                         update({
                           profession: null,
                           custom: {
