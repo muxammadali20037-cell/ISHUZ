@@ -8,4 +8,9 @@ export const BRAND = {
   wordmark: ["Ish", "topdim"] as const,
   /** fayl nomlari uchun (eksport, rasm) */
   fileSlug: "ishtopdim",
+  /**
+   * «Yordam» tugmasidagi qo'llab-quvvatlash raqami (ega, 2026-12-24: «yordam degan tugma tepada tursin, bossa mening nomerim
+   * chiqsin»). Saytda hammaga ko'rinadi — ega shuni so'ragan.
+   */
+  supportPhone: "+998774558045",
 } as const;

@@ -13,6 +13,7 @@ import { DesktopNavLinks, postAction, type NavMode, type NavRole } from "./app-s
 import { UserMenu } from "./user-menu";
 import { SiteMenu, SiteNavLinks, type SiteNavConfig } from "./site-nav";
 import { LoginLink } from "./login-link";
+import { HelpButton, TelegramChannelButton } from "./help-button";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { BrandWordmark } from "@/components/shared/brand-wordmark";
 import { BRAND } from "@/config/brand";
@@ -44,13 +45,17 @@ export interface TopBarProps {
   back?: boolean;
   /** bosh sahifada telefonda sarlavha ostidagi doimiy qidiruv; ai — Yordamchi qidiruvi (admin o'chirmagan bo'lsa) */
   search?: { ai: boolean } | null;
+  /** rasmiy Telegram kanal (SOCIAL_TELEGRAM_URL) — yuqori paneldagi Telegram tugmasi va «Yordam» oynasida */
+  channel?: string | null;
+  /** bot (TELEGRAM_BOT_USERNAME) — «Yordam» oynasida «Telegram bot orqali e'lon berish» */
+  bot?: string | null;
 }
 
 /**
  * Yuqori panel (barcha sahifalarda). Mijoz komponenti: ma'lumot serverda (Shell) tayyorlanadi, shuning uchun sahifa
  * yuklanayotganda ham (loading.tsx) o'sha panel joyida qoladi — AppFrame.
  */
-export function TopBar({ role, counts, mode = null, user, site = null, menu = null, place = null, side = false, back = true, search = null }: TopBarProps) {
+export function TopBar({ role, counts, mode = null, user, site = null, menu = null, place = null, side = false, back = true, search = null, channel = null, bot = null }: TopBarProps) {
   const { t } = useT();
   const pathname = usePathname();
   const session = user;
@@ -109,7 +114,7 @@ export function TopBar({ role, counts, mode = null, user, site = null, menu = nu
           )}
         </div>
         {/* telefonda o'rtadagi bo'limlar yo'q (pastki menyuda) — o'ng guruh ml-auto bilan chetga */}
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
           {/* kompyuterda — asosiy amal (telefonda pastki menyuning o'rtasida); bosh sahifada u sarlavhada bor */}
           {!site && !(pathname === "/" && mode === "employer") && !pathname.startsWith("/post/") ? (
             // 5.0: "E'lon berish" — ko'k gradientli yumaloq tugma
@@ -124,7 +129,12 @@ export function TopBar({ role, counts, mode = null, user, site = null, menu = nu
             </Link>
           ) : null}
           {/* 2026-11-20: "Yordamchi" belgisi yo'q — chat pastki menyuning o'rtasida ("Izlash/E'lon") */}
-          <LanguageSelect />
+          {/* ega (2026-12-24): Telegram kanal va «Yordam» — har sahifada tepada */}
+          {/* juda tor telefonda (390 px dan kam) kanal tugmasi yo'q — kanal «Yordam» oynasida bor; brend nomi sig'sin
+              (ega, 2026-12-12: «telefonda ham nom ko'rinsin») */}
+          <TelegramChannelButton href={channel} className="@max-[24.375rem]:hidden" />
+          <HelpButton channel={channel} bot={bot} />
+          <LanguageSelect compact />
           {session ? (
             <>
               {/* xabarlar — hamma uchun shu yerda (2026-11-20: pastki menyuda "Xabarlar" yo'q — 5 ta asosiy bo'lim) */}

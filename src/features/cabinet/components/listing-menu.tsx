@@ -3,11 +3,12 @@
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Eye, MoreVertical, Pause, Pencil, Play, RotateCcw, Trash2 } from "lucide-react";
+import { CheckCircle2, Eye, MoreVertical, Pause, Pencil, Play, RotateCcw, Share2, Trash2 } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
+import { ShareSheet } from "@/components/shared/share-listing";
 import { requestPayment } from "@/features/billing/components/payment-dialog";
 import { celebrate } from "@/lib/celebrate";
 import { callAction } from "@/lib/action-call";
@@ -30,6 +31,7 @@ export function ListingMenu({
   canPause,
   canResume,
   finish,
+  sharePath,
 }: {
   kind: ListingKind;
   id: string;
@@ -43,11 +45,16 @@ export function ListingMenu({
   canResume: boolean;
   /** «Ishchi topdim» / «Ishga joylashdim» — arxivga o'tkazish */
   finish?: { as: "worker" | "job"; workerId?: string };
+  /** ega (2026-12-24): ochiq e'lonni ulashish — faqat saytda ko'rinib turgan e'londa */
+  sharePath?: string;
 }) {
   const { t } = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
   const [confirm, setConfirm] = useState<"delete" | "finish" | null>(null);
+  // ulashish oynasi — birinchi bosilgandagina quriladi
+  const [sharing, setSharing] = useState(false);
+  const [sharedOnce, setSharedOnce] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
 
   const fail = (error: string) => {
@@ -125,6 +132,17 @@ export function ListingMenu({
               </Link>
             </DropdownMenuItem>
           ) : null}
+          {sharePath ? (
+            <DropdownMenuItem
+              onSelect={() => {
+                setSharedOnce(true);
+                requestAnimationFrame(() => setSharing(true));
+              }}
+              data-listing-action="share"
+            >
+              <Share2 aria-hidden /> {t("common.share.button")}
+            </DropdownMenuItem>
+          ) : null}
           {editHref ? (
             <DropdownMenuItem asChild>
               <Link href={editHref} data-listing-action="edit">
@@ -154,6 +172,7 @@ export function ListingMenu({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {sharePath && sharedOnce ? <ShareSheet open={sharing} onOpenChange={setSharing} kind={kind} path={sharePath} title={title} where="manage" /> : null}
       <ConfirmDialog
         open={confirm === "delete"}
         onOpenChange={(o) => setConfirm(o ? "delete" : null)}

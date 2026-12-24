@@ -46,7 +46,11 @@ export function LanguageSwitcher({ className, size = "sm" }: { className?: strin
 
 
 /** Ixcham til tanlagich (telefonda ham sig'adi): globus + qisqa nom, ochilganda to'liq nomlar */
-export function LanguageSelect({ className, tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
+/**
+ * `compact` (tepadagi panel, ega 2026-12-24: Telegram va «Yordam» qo'shilgach joy tor): telefonda — boshqa tugmalar kabi dumaloq
+ * «UZ», globus va ⌄ siz; kompyuterda — odatdagidek.
+ */
+export function LanguageSelect({ className, tone = "light", compact = false }: { className?: string; tone?: "light" | "dark"; compact?: boolean }) {
   const { locale } = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -65,29 +69,32 @@ export function LanguageSelect({ className, tone = "light" }: { className?: stri
     // faqat birinchi chizilishda
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // compact: o'rab turuvchi — span (ko'rinishi 36 px), bosish maydoni — ustidagi shaffof select, 46 px (-inset-1.5; chegara ichidan hisoblanadi)
+  const Wrap = compact ? "span" : "label";
   return (
-    <label
+    <Wrap
       data-tour="lang"
       className={cn(
         "relative inline-flex items-center gap-1 rounded-full border pl-2 pr-1.5 text-sm font-semibold sm:pl-3 sm:pr-2.5",
+        compact && "max-sm:size-9 max-sm:justify-center max-sm:bg-card max-sm:px-0 max-sm:shadow-sm max-sm:ring-1 max-sm:ring-border/60",
         // 5.0: matnli tugma (globus · "Ўз" · ⌄), chegarasiz
         tone === "dark" ? "h-11 border-navy-line bg-navy-foreground/5 text-navy-foreground hover:bg-navy-foreground/10" : "h-11 border-transparent text-foreground hover:bg-secondary",
         pending && "opacity-60",
         className,
       )}
     >
-      <Globe className={cn("hidden size-4 min-[400px]:block", tone === "dark" ? "text-navy-muted" : "text-foreground")} aria-hidden />
+      <Globe className={cn("hidden size-4 min-[400px]:block", compact && "max-sm:hidden", tone === "dark" ? "text-navy-muted" : "text-foreground")} aria-hidden />
       <span aria-hidden className={tone === "dark" ? "flex-1" : undefined}>
         {LOCALE_LABELS[locale]}
       </span>
-      <ChevronDown className={cn("size-4", tone === "dark" ? "text-navy-muted/70" : "text-muted-foreground")} aria-hidden />
+      <ChevronDown className={cn("size-4", compact && "max-sm:hidden", tone === "dark" ? "text-navy-muted/70" : "text-muted-foreground")} aria-hidden />
       <select
         ref={ref}
         key={locale}
         aria-label="Til · Тил · Язык · Language"
         defaultValue={locale}
         onChange={(e) => apply(e.target.value as Locale)}
-        className="absolute -inset-px cursor-pointer opacity-0"
+        className={cn("absolute -inset-px cursor-pointer opacity-0", compact && "max-sm:-inset-1.5")}
       >
         {LOCALES.map((l) => (
           <option key={l} value={l} lang={l === "oz" ? "uz-Cyrl" : l}>
@@ -95,6 +102,6 @@ export function LanguageSelect({ className, tone = "light" }: { className?: stri
           </option>
         ))}
       </select>
-    </label>
+    </Wrap>
   );
 }

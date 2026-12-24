@@ -63,6 +63,12 @@ export const CLIENT_EVENTS = [
   "search_alert",
   // vakansiyani ulashish oynasida tanlangan yo'l (to: telegram | native | copy; where: list | manage | detail) — 2026-12-18
   "vacancy_share",
+  // e'lonni ulashish (ishchi va xizmat e'lonlari; to: telegram | native | copy; kind: worker | master) — 2026-12-24
+  "listing_share",
+  // «Yordam» (yuqori panel / yon menyu, where: bar | side): ochildi, qo'ng'iroq, bot orqali e'lon — 2026-12-24
+  "help_open",
+  "help_call",
+  "help_bot",
   // vakansiya yordamchisida ko'rsatilgan savol (step, n, of) — qaysi savolda to'xtashini ko'rish uchun, 2026-12-12
   "vacancy_step",
   // haqiqiy telefonlardagi tezlik va brauzer xatolari (early-boot.ts, <head> skripti; 2026-12-15, ega: «qotmasin»)

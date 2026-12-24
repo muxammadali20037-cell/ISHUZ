@@ -43,10 +43,14 @@ export async function Shell({
   // mehmon: telefondagi ☰ sayt menyusi — rejim tanlangan bo'lsa ham (ega, 2026-12-04: "rasmdagidek bo'lmagan-ku");
   // kompyuterdagi sayt bo'limlari esa faqat rejim tanlanmaganda (rejimda — rejim bo'limlari)
   const guestSite = !session ? { pricing: billingEnabled(), registerHref: phoneLoginHref({ next: "/start" }) } : null;
+  const env = getServerEnv();
+  const social = socialLinks(env);
   const chrome: FrameChrome = {
-    social: socialLinks(getServerEnv()),
+    social,
     top: {
       role,
+      channel: social.find((l) => l.key === "telegram")?.href ?? null,
+      bot: env.TELEGRAM_BOT_USERNAME?.replace(/^@/, "") || null,
       mode,
       counts: session ? unread : undefined,
       site: guestSite && !mode ? guestSite : null,

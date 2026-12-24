@@ -1,6 +1,7 @@
 "use client";
 
 import { SocialLinks } from "./social-links";
+import { HelpButton } from "./help-button";
 import { NewDot } from "./new-badge";
 import type { SocialLink } from "@/lib/social";
 import { Suspense, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -252,13 +253,13 @@ function sideNav(): { main: MenuItem[]; more: MenuItem[] } {
   return { main: appSideItems(), more: MORE_ITEMS };
 }
 
-type SideNavProps = { mode?: NavMode; counts?: Counts; user?: TopBarUser | null; social?: SocialLink[] };
+type SideNavProps = { mode?: NavMode; counts?: Counts; user?: TopBarUser | null; social?: SocialLink[]; bot?: string | null };
 
 export function SideNav(props: SideNavProps) {
   return <WithFind>{(find) => <SideNavView {...props} find={find} />}</WithFind>;
 }
 
-function SideNavView({ counts, mode = null, user, social = [], find: urlFind }: SideNavProps & { find: string | null }) {
+function SideNavView({ counts, mode = null, user, social = [], bot = null, find: urlFind }: SideNavProps & { find: string | null }) {
   // bosilgan bo'lim darhol belgilanadi (sahifa hali ochilmagan bo'lsa ham)
   const { path: pathname, find } = useNavPlace(urlFind);
   const { t } = useT();
@@ -340,6 +341,10 @@ function SideNavView({ counts, mode = null, user, social = [], find: urlFind }: 
           ) : null}
           <div className="mt-2 border-t border-border pt-3">
             <ul className="space-y-1">{more.map(link)}</ul>
+          </div>
+          {/* «Yordam» (ega, 2026-12-24) — kompyuterda yuqori panel o'rniga yon menyuda */}
+          <div className="mt-2">
+            <HelpButton variant="side" channel={social.find((l) => l.key === "telegram")?.href ?? null} bot={bot} />
           </div>
           {/* rasmiy Telegram kanal va Instagram — bosilsa yangi oynada */}
           <div className="mt-2">

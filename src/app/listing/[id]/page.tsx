@@ -24,6 +24,7 @@ import { getContactUnlockConfig } from "@/features/contacts/unlock-config";
 import { isMissingRelation } from "@/features/saved/missing";
 import { isCityRegion } from "@/lib/geo/city";
 import { BackLink } from "@/components/shared/back-link";
+import { ShareListingButton } from "@/components/shared/share-listing";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getCategories } from "@/lib/reference";
 
@@ -149,6 +150,8 @@ export default async function ListingPage({ params }: Params) {
               <span className="flex-1">{t("easy.cabinet.edit")}</span>
               <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
+            {/* ega (2026-12-24): e'lonni ulashish — faqat qidiruvda ko'rinadigan e'lon (boshqalar ochsa topilmaydi) */}
+            {w.is_listed ? <ShareListingButton kind="worker" path={`/listing/${w.id}`} title={profession} where="owner" look="row" /> : null}
           </div>
         ) : null}
 
@@ -246,6 +249,7 @@ export default async function ListingPage({ params }: Params) {
             ) : null}
           </section>
         ) : null}
+        {!w.is_owner ? <ShareListingButton kind="worker" path={`/listing/${w.id}`} title={profession} where="detail" className="h-12 w-full text-base" /> : null}
       </div>
     </Shell>
   );

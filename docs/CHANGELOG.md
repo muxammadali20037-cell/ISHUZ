@@ -1,5 +1,31 @@
 # O'zgarishlar jurnali
 
+## 2026-12-24 — Telegram bot orqali e'lon berish; tepada Telegram va «Yordam»; e'lonlarni ulashish
+
+Ega: «telegram bot orqali e'lon berishni qo'shishimiz kerak… start bosishi bilan ishchi qidiryapman, ish qidiryapman, xizmatimni
+reklama qilmoqchiman, xizmat qidiryapman… odamlar qochmasligi kerak»; «tepada telegram tugmasi… yordam degan tugma ham tursin,
+bosilsa meni nomerim chiqsin»; «vakansiyalarni ulashish, e'lonlarni ulashish tugmasi bo'lsin».
+
+- **Bot — /start menyusi:** «Ishchi qidiryapman» · «Ish qidiryapman» · «Xizmatimni reklama qilmoqchiman» · «Xizmat
+  qidiryapman» (+ ilovani ochish, kanal, til). Tugallanmagan e'lon bo'lsa — «Davom ettirish» yoki «Yangidan».
+- **Ishchi qidirish (vakansiya):** kasb → viloyat → tuman → maosh (tayyor oraliqlar yoki o'zi yozadi: «5 mln», «3-5 mln»,
+  «kelishiladi») → ish haqida (o'tkazib yuborsa bo'ladi) → kim (shaxs yoki kompaniya) → telefon (bir bosishda) → ko'rib chiqish →
+  joylash. Har savolda «3/7» kabi qadam, «Orqaga» va «Bekor qilish». Birinchi xabardan aqlli to'ldiradi: «Chilonzorda sotuvchi
+  kerak, 4 mln» → kasb, tuman va maosh o'zi qo'yiladi. Joylangach: «Ko'rish» va «Ulashish» tugmalari.
+- **Ish qidirish:** ikki yo'l — «O'zim haqimda e'lon berish» (botdagi rezyume suhbati) yoki «Mos vakansiyalarni ko'rish» /
+  «Ilovada qidirish».
+- **Xizmat reklamasi (usta e'loni):** nima ish qilasiz → xizmatlar (taklif qilinadi) → hudud → ism → telefon → joylash.
+- **Xizmat qidirish:** «kran oqyapti» kabi yozadi → bot kerakli ustani tushunadi → hudud → 5 ta usta, har biri «Ko'rish» bilan.
+- Bot e'lonni foydalanuvchining o'z nomidan joylaydi — saytdagi kabi tekshiruv, moderatsiya va kanalga chiqarish ishlaydi.
+  Birinchi gapdan tushungani darhol ko'rsatiladi («✅ Oshpaz · Yunusobod tumani · 5 mln dan»); telefon qadamida ham «Orqaga» /
+  «Bekor qilish» bor; joylangach «E'loningiz joylandi» ikki marta kelmaydi.
+- **Tepada:** Telegram kanal tugmasi va «Yordam» — bosilsa: qo'llab-quvvatlash raqami (+998 77 455 80 45, bosilsa qo'ng'iroq),
+  kanal, bot va «Taklif yoki shikoyat». Kompyuterda «Yordam» chap menyuda ham bor. Telefonda tugmalar ixchamroq (til — dumaloq
+  «UZ»), brend nomi sig'adi; juda tor ekranda (390 px dan kam) kanal tugmasi o'rniga kanal «Yordam» oynasida.
+- **Ulashish:** ishchi e'loni va xizmat e'loni sahifasida «Ulashish» (Telegram'da yuborish · boshqa ilova · havolani
+  nusxalash); egasi oynasida «E'lonni ulashish»; «E'lonlarim» kartasidagi «⋮» menyusida — faqat saytda ko'rinib turgan e'londa.
+- Bazada: `0113` — bot suhbati turlari (vakansiya, usta, qidiruv) uchun.
+
 ## 2026-12-24 — Yangi dizayn, 2-bosqich: Xizmatlar, vakansiya, E'lonlarim, qidiruv; rangli ikonka kvadratlari olib tashlandi
 
 Ega (2026-12-23): «rangli ikonka kvadratlari» eng yoqmagani; bosh sahifadan keyin — qolgan bo'limlar ham shu uslubda.

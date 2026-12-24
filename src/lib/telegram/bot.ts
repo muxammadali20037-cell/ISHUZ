@@ -1,7 +1,10 @@
 import "server-only";
 
-import { getServerEnv } from "@/lib/env";
+import { getServerEnv, testOnlyOverride } from "@/lib/env";
 import { BRAND } from "@/config/brand";
+
+/** Bot API manzili (testda — lokal soxta Telegram; kanal va bildirishnomalar kabi, TELEGRAM_API_BASE) */
+const apiBase = () => (testOnlyOverride(process.env.TELEGRAM_API_BASE) ?? "https://api.telegram.org").replace(/\/$/, "");
 
 export type InlineButton = { text: string; url?: string; web_app?: { url: string }; callback_data?: string };
 export type InlineKeyboard = { inline_keyboard: InlineButton[][] };
@@ -15,7 +18,7 @@ async function callBot<T = unknown>(method: string, payload: Record<string, unkn
   if (!TELEGRAM_BOT_TOKEN) return null;
   let res: Response;
   try {
-    res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`, {
+    res = await fetch(`${apiBase()}/bot${TELEGRAM_BOT_TOKEN}/${method}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
@@ -134,7 +137,7 @@ export async function sendBotDocument(chatId: number, file: Uint8Array, fileName
     form.set("parse_mode", "HTML");
   }
   if (keyboard) form.set("reply_markup", JSON.stringify(keyboard));
-  const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument`, { method: "POST", body: form, cache: "no-store" });
+  const res = await fetch(`${apiBase()}/bot${TELEGRAM_BOT_TOKEN}/sendDocument`, { method: "POST", body: form, cache: "no-store" });
   const data = (await res.json().catch(() => null)) as { ok: boolean; description?: string } | null;
   if (!data?.ok) console.warn(`[telegram] sendDocument: ${data?.description ?? res.status}`);
   return !!data?.ok;
