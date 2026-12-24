@@ -13,6 +13,7 @@ import { WEB_LOGIN_CALLBACK, WEB_LOGIN_START_PREFIX, WEB_LOGIN_TOKEN, sha256hex 
 import { createSiteHandoff } from "@/features/auth/telegram-web-handoff";
 import { safeInternalPath } from "@/lib/security/safe-path";
 import { botMenuKeyboard, continueAfterPhone, handleBotCallback, handleBotText, sendCvPdf, sendLanguagePicker, sendMatchingJobs, startCv, type BotCtx } from "@/features/bot/cv-bot";
+import { continuePostAfterContact, handlePostCallback, handlePostText, sendStartMenu } from "@/features/bot/post-bot";
 import { STILL_LOOKING_CALLBACK, handleStillLookingCallback } from "@/features/notifications/still-looking";
 import { logSecurityEvent } from "@/lib/security/events";
 import { reportError } from "@/lib/monitoring";
@@ -249,6 +250,15 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, callback: "still_looking" });
       }
       const ctx: BotCtx = { admin, from: callback.from, chatId: chat.id, locale, t };
+      // bot orqali e'lon berish / xizmat qidirish (2026-12-24)
+      if (callback.data.startsWith("p:")) {
+        try {
+          await handlePostCallback(ctx, callback.data, callback.message?.message_id ?? null);
+        } finally {
+          await answerCallback(callback.id);
+        }
+        return NextResponse.json({ ok: true, callback: "post" });
+      }
       await handleBotCallback(ctx, callback.id, callback.data, callback.message?.message_id ?? null);
       return NextResponse.json({ ok: true, callback: true });
     } catch (e) {
@@ -350,6 +360,8 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      // bot orqali e'lon telefon savolida bo'lsa — o'sha raqam bilan davom (alohida «raqam ulandi» xabarisiz)
+      if (await continuePostAfterContact(bot, phone)) return NextResponse.json({ ok: true, contact: "linked", post: true });
       await sendTelegramMessage(chatId, tt("phone_linked", { phone: formatPhone(phone) }), removeKeyboard);
       // CV oxirgi savolda (telefon) turgan bo'lsa — CV tugatiladi va PDF yuboriladi
       if (await continueAfterPhone(bot)) return NextResponse.json({ ok: true, contact: "linked", cv: true });
@@ -375,16 +387,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, command: "pdf" });
     }
     if (!command && message.text && (await handleBotText(bot, message.text))) return NextResponse.json({ ok: true, cv: true });
+    // bot orqali e'lon berish: joriy savolning javobi yoki menyusiz yozilgan gap («sotuvchi kerak», «usta kerak», «ish kerak»)
+    if (!command && message.text && (await handlePostText(bot, message.text))) return NextResponse.json({ ok: true, post: true });
 
     // ---------- /start va boshqa matnlar ----------
+    // ega (2026-12-24): /start bosilishi bilan — «Ishchi qidiryapman», «Ish qidiryapman», «Xizmatimni reklama qilmoqchiman»,
+    // «Xizmat qidiryapman» (+ ilova, kanal, til). Tushunilmagan matnga ham shu menyu.
     const isStart = command?.name === "start";
-    const text = isStart ? `${tt("welcome")}\n\n${tt("hint")}` : tt("hint");
-    await sendTelegramMessage(chatId, text, botMenuKeyboard(t));
+    await sendStartMenu(bot, { welcome: isStart });
 
-    if (account?.phone) {
-      if (isStart && command?.param === "login") await sendTelegramMessage(chatId, tt("phone_already_linked", { phone: formatPhone(account.phone) }));
-    } else if (isStart) {
-      await sendTelegramMessage(chatId, tt("share_phone_prompt"), shareContactKeyboard(t("notifications.telegram.share_phone_button")));
+    // saytdan kirish uchun kelgan (/start login): raqam bog'lanmagan bo'lsa — «📱 Raqamni yuborish»
+    if (isStart && command?.param === "login") {
+      if (account?.phone) await sendTelegramMessage(chatId, tt("phone_already_linked", { phone: formatPhone(account.phone) }));
+      else await sendTelegramMessage(chatId, tt("share_phone_prompt"), shareContactKeyboard(t("notifications.telegram.share_phone_button")));
     }
 
     return NextResponse.json({ ok: true, command: command?.name ?? null, linked: !!account });

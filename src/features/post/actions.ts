@@ -18,6 +18,7 @@ import { toListingStateInfo, type ListingStateInfo } from "./types";
 import { keptWorkerFields, type ExistingWorker } from "./keep";
 import { vacancyListingSchema, workerListingSchema } from "./schema";
 import { finalizeVacancyPhoto } from "./photo-finalize";
+import { publishVacancyAs } from "./publish-core";
 import { attachDraftImage } from "@/features/listing-image/server";
 
 type Entity = "vacancy" | "worker";
@@ -122,11 +123,6 @@ export async function publishWorkerListing(input: unknown): Promise<ActionResult
   return { ok: true, data: { ...info, workerId: res.worker_id } };
 }
 
-async function currentVacancyPhoto(supabase: Awaited<ReturnType<typeof createClient>>, vacancyId: string): Promise<string | null> {
-  const { data } = await supabase.from("vacancies").select("photo_path").eq("id", vacancyId).maybeSingle();
-  return data?.photo_path ?? null;
-}
-
 /**
  * Yuklangan ish joyi surati darhol serverda tekshiriladi va qayta kodlanadi (F-06); qoralamaga faqat tekshirilgan
  * yo'l (<uid>/v-<sha256>.webp) yoziladi — ko'rinadigan rasm ham, saqlanadigan rasm ham shu.
@@ -145,7 +141,7 @@ export async function verifyVacancyPhoto(input: unknown): Promise<ActionResult<{
 /**
  * Ish beruvchi e'lonini saqlash va joylash (`save_simple_vacancy`). clientRef bir xil bo'lsa — o'sha e'lon yangilanadi
  * (ikki marta bosish yoki tarmoqda qayta yuborish ikkinchi e'lon yaratmaydi). So'ng majburiy moderatsiya va
- * ish beruvchi darvozasi (birinchi vakansiya admin tasdig'idan keyin chiqadi).
+ * ish beruvchi darvozasi (birinchi vakansiya admin tasdig'idan keyin chiqadi). Asosiy ish — publish-core (bot ham shundan).
  */
 export async function publishVacancyListing(input: unknown): Promise<ActionResult<ListingStateInfo & { vacancyId: string; slug: string }>> {
   const parsed = vacancyListingSchema.safeParse(input);
@@ -154,74 +150,10 @@ export async function publishVacancyListing(input: unknown): Promise<ActionResul
   if (!session) return { ok: false, error: "not_authenticated" };
   if (session.profile.is_blocked) return { ok: false, error: "blocked" };
   if (!(await allowRate(`publish:${session.userId}`, 20, 3600))) return { ok: false, error: "rate_limited" };
-  const v = parsed.data;
-  const supabase = await createClient();
-  let photoPath = v.photoPath ?? null;
-  if (photoPath) {
-    const photo = await finalizeVacancyPhoto(session.userId, photoPath);
-    if (photo.ok) photoPath = photo.path;
-    // e'londagi mavjud rasm (boshqa a'zo yuklagan yoki eski fayl) o'zgarmasa — tahrir to'xtamaydi, rasm joyida qoladi
-    else if (!v.vacancyId || photoPath !== (await currentVacancyPhoto(supabase, v.vacancyId))) return { ok: false, error: photo.error };
-  }
-  const { data, error } = await supabase.rpc("save_simple_vacancy", {
-    p: {
-      vacancy_id: v.vacancyId,
-      client_ref: v.clientRef,
-      profession_node_id: v.professionNodeId,
-      custom_profession: v.customProfession?.text ?? null,
-      category_id: v.customProfession?.categoryId ?? null,
-      title: v.title,
-      region_id: v.regionId,
-      district_id: v.districtId,
-      remote: v.remote,
-      employer_type: v.employerType,
-      org_name: v.orgName,
-      contact_phone: v.phone,
-      show_phone: v.showPhone,
-      description: v.description,
-      salary_negotiable: v.negotiable,
-      salary_from: v.salaryFrom,
-      salary_to: v.salaryTo,
-      salary_type: v.salaryType ?? null,
-      schedule: v.schedule,
-      experience_min_months: v.experienceMonths,
-      photo_path: photoPath,
-    },
-  });
-  if (error || !data) return { ok: false, error: errorCode(error) };
-  const res = data as { vacancy_id: string; slug: string; state: string };
-  // jinsi, yosh chegarasi, ish vaqti (ega, 2026-11-24): save_simple_vacancy bu maydonlarni yozmaydi — egasining o'z RLS huquqi
-  // bilan (can_edit_vacancy). Moderatsiya triggeri bu ustunlarga qaramaydi (holat o'zgarmaydi). Xato — e'lon baribir saqlangan.
-  const req: { gender?: "male" | "female" | null; age_min?: number | null; age_max?: number | null; work_time_from?: string | null; work_time_to?: string | null } = {};
-  if (v.gender !== undefined) req.gender = v.gender;
-  if (v.ageMin !== undefined) req.age_min = v.ageMin;
-  if (v.ageMax !== undefined) req.age_max = v.ageMax;
-  if (v.workTimeFrom !== undefined) req.work_time_from = v.workTimeFrom;
-  if (v.workTimeTo !== undefined) req.work_time_to = v.workTimeTo;
-  if (Object.keys(req).length) {
-    const { error: reqError } = await supabase.from("vacancies").update(req).eq("id", res.vacancy_id);
-    if (reqError) console.error("[publish] requirements", reqError.code, reqError.message);
-  }
-  // tekshirish sahifasida tanlangan AI rasm — e'longa (kanal posti undan keyin, rasm bilan chiqadi)
-  if (v.imageDraft) await attachDraftImage("vacancy", v.imageDraft, res.vacancy_id, session.userId);
-  // 0083: rozilik matni — "raqamim e'londa va Telegram kanalda ko'rinsin"; kanal posti raqamni faqat shu vaqt yozilgan
-  // bo'lsa ko'rsatadi (eski roziliklarda kanal yo'q edi). Egasining o'z RLS huquqi; 0083 qo'llanmagan bo'lsa — xato
-  // e'tiborsiz, e'lon kanalga raqamsiz chiqadi. Kanalga yuborish (after → tick) bundan keyin.
-  await supabase.from("vacancy_contacts").update({ channel_phone_at: v.showPhone ? new Date().toISOString() : null }).eq("vacancy_id", res.vacancy_id);
-  const info = await settle("vacancy", res.vacancy_id, res.state);
-  if (await blockedNow(session.userId)) {
-    revalidatePath("/", "layout");
-    return { ok: false, error: "blocked" };
-  }
-  after(async () => {
-    if (info.state === "active" || info.state === "listed") await postListingNow("vacancy", res.vacancy_id);
-    await trackServer("post_publish", session.userId, { entity: "vacancy", source: v.source ?? "manual", state: info.state });
-    if (v.professionNodeId) await ensureProfessionImagesSafe([v.professionNodeId], 1);
-    await runBackgroundTickSafe({ moderation: 3, matchJobs: 10, telegram: 50, budgetMs: 25_000 });
-  });
+  const res = await publishVacancyAs(await createClient(), session.userId, parsed.data);
   updateTag(PUBLIC_FEED_TAG);
   revalidatePath("/", "layout");
-  return { ok: true, data: { ...info, vacancyId: res.vacancy_id, slug: res.slug } };
+  return res;
 }
 
 /** "Qayta ko'rib chiqishni so'rash" — xato rad etilgan e'lon moderator navbatiga */

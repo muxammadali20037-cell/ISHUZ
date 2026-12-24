@@ -118,8 +118,9 @@ export function botMenuKeyboard(t: TFunction, channelUrl: string | null = getSer
 // ---------------------------------------------------------------------------
 
 async function loadSession(ctx: BotCtx): Promise<Session | null> {
-  const { data } = await ctx.admin.from("bot_sessions").select("profile_id, step, data").eq("telegram_user_id", ctx.from.id).maybeSingle();
-  if (!data?.profile_id) return null;
+  const { data } = await ctx.admin.from("bot_sessions").select("profile_id, flow, step, data").eq("telegram_user_id", ctx.from.id).maybeSingle();
+  // boshqa oqim (bot orqali vakansiya, xizmat e'loni yoki qidirish — 0113) — CV sessiyasi emas
+  if (!data?.profile_id || (data.flow && data.flow !== "cv")) return null;
   const raw = data.data as unknown as Partial<SessionData> | null;
   if (!raw?.draft || !raw.flow) return null;
   return {
@@ -144,8 +145,8 @@ async function clearSession(ctx: BotCtx) {
 }
 
 export async function hasActiveSession(ctx: BotCtx): Promise<boolean> {
-  const { data } = await ctx.admin.from("bot_sessions").select("step").eq("telegram_user_id", ctx.from.id).maybeSingle();
-  return !!data;
+  const { data } = await ctx.admin.from("bot_sessions").select("flow").eq("telegram_user_id", ctx.from.id).maybeSingle();
+  return !!data && (!data.flow || data.flow === "cv");
 }
 
 async function workerOf(ctx: BotCtx, profileId: string) {

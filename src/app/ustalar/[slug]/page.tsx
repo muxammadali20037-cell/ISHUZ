@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { BadgeCheck, Clock, Eye, MapPin, ShieldAlert, Star } from "lucide-react";
+import { ShareListingButton } from "@/components/shared/share-listing";
 import { getT } from "@/lib/i18n/server";
 import { getRegions, getDistricts } from "@/lib/reference";
 import { initials, formatRelative } from "@/lib/format/core";
@@ -376,6 +377,10 @@ export default async function MasterDetailPage({ params }: { params: Params }) {
               </>
             )}
           </div>
+          {/* ega (2026-12-24): e'lonni ulashish — usta o'zi ham, mijoz ham (demo e'londa yo'q) */}
+          {!m.is_demo ? (
+            <ShareListingButton kind="master" path={`/ustalar/${m.slug}`} title={m.title} where={own ? "owner" : "detail"} className="h-12 w-full text-base" />
+          ) : null}
           <ul className="space-y-1 text-sm text-muted-foreground">
             <li className="flex items-center gap-1.5">
               <MapPin className="size-4" aria-hidden />{" "}

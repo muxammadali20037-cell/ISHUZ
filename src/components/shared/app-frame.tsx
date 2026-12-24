@@ -136,6 +136,7 @@ export function AppFrame({
             counts={chrome.top.counts}
             user={chrome.top.user}
             social={chrome.social}
+            bot={chrome.top.bot}
           />
         ) : null}
         {/* pastki qism bo'lsa — pastki menyu uchun joy o'sha yerda (aks holda kontent ostida) */}

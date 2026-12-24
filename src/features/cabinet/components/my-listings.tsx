@@ -185,6 +185,7 @@ export async function MyListingsSection({
                       canPause={w.status === "listed"}
                       canResume={w.completed && (b === "paused" || b === "finished")}
                       finish={w.status === "listed" ? { as: "job", workerId: w.primary ? undefined : w.id } : undefined}
+                      sharePath={w.completed && b === "active" && w.status === "listed" ? `/listing/${w.id}` : undefined}
                     />
                   }
                 >
@@ -236,6 +237,7 @@ export async function MyListingsSection({
                     canPause={v.status === "active"}
                     canResume={v.status === "paused" || b === "finished"}
                     finish={v.status === "active" || v.status === "paused" || v.status === "pending_review" ? { as: "worker" } : undefined}
+                    sharePath={v.status === "active" ? `/jobs/${v.slug}` : undefined}
                   />
                 }
               >
@@ -290,6 +292,7 @@ export async function MyListingsSection({
                       editHref="/ustalar/kabinet"
                       canPause={m.status === "active"}
                       canResume={m.status === "hidden"}
+                      sharePath={m.status === "active" ? `/ustalar/${m.slug}` : undefined}
                     />
                   }
                 >

@@ -300,5 +300,31 @@
     "m": "Normal",
     "l": "Large",
     "xl": "Extra large"
+  },
+  "help": {
+    "button": "Help",
+    "title": "Need help?",
+    "desc": "If you have a question or a problem, call us or write on Telegram.",
+    "phone_label": "Support number",
+    "call": "Call",
+    "channel": "Our Telegram channel",
+    "channel_aria": "Our Telegram channel — new jobs every day",
+    "bot": "Post an ad via the Telegram bot",
+    "feedback": "Send a suggestion or complaint"
+  },
+  "share": {
+    "button": "Share",
+    "button_owner": "Share the ad",
+    "title_worker": "Share the ad",
+    "title_master": "Share the service ad",
+    "desc": "Send the link to Telegram groups and friends — more people will see it.",
+    "telegram": "Send on Telegram",
+    "other": "Via another app",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "text_worker": "Job seeker ad: {title}",
+    "text_master": "Service: {title}",
+    "title_vacancy": "Share the vacancy",
+    "text_vacancy": "Vacancy: {title}"
   }
 }

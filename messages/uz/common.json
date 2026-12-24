@@ -300,5 +300,31 @@
     "m": "Oddiy",
     "l": "Katta",
     "xl": "Juda katta"
+  },
+  "help": {
+    "button": "Yordam",
+    "title": "Yordam kerakmi?",
+    "desc": "Savolingiz yoki muammo bo'lsa — qo'ng'iroq qiling yoki Telegram'da yozing.",
+    "phone_label": "Qo'llab-quvvatlash raqami",
+    "call": "Qo'ng'iroq qilish",
+    "channel": "Telegram kanalimiz",
+    "channel_aria": "Telegram kanalimiz — har kuni yangi vakansiyalar",
+    "bot": "Telegram bot orqali e'lon berish",
+    "feedback": "Taklif yoki shikoyat yozish"
+  },
+  "share": {
+    "button": "Ulashish",
+    "button_owner": "E'lonni ulashish",
+    "title_worker": "E'lonni ulashish",
+    "title_master": "Xizmat e'lonini ulashish",
+    "desc": "Havolani Telegram guruhlar va tanishlarga yuboring — ko'proq odam ko'radi.",
+    "telegram": "Telegram'da yuborish",
+    "other": "Boshqa ilova orqali",
+    "copy": "Havolani nusxalash",
+    "copied": "Havola nusxalandi",
+    "text_worker": "Ishchi e'loni: {title}",
+    "text_master": "Xizmat: {title}",
+    "title_vacancy": "Vakansiyani ulashish",
+    "text_vacancy": "Vakansiya: {title}"
   }
 }

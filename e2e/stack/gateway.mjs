@@ -250,6 +250,13 @@ const ESKIZ_TOKEN = "e2e-eskiz-token";
 const eskizSms = [];
 let eskizReject = null;
 let eskizLogins = 0;
+/**
+ * Soxta Telegram Bot API (TELEGRAM_API_BASE=http://localhost:<port>/tgapi; bot orqali e'lon berish, 2026-12-24): har so'rov
+ * xotirada yoziladi, javob — Telegram kabi { ok: true, result: { message_id } }. GET /tgapi/__e2e/log?chat=<id> — chatga
+ * yuborilganlar (sendMessage/editMessageText/...), POST /tgapi/__e2e/reset — tozalash.
+ */
+const tgLog = [];
+let tgMessageId = 1000;
 let lastTranscription = null;
 /** jonli tanish (Realtime, WebRTC): oxirgi qo'ng'iroq so'rovi (sessiya sozlamasi) — haqiqiy SDP javob yo'q, brauzer zaxira yo'lga o'tadi */
 let lastLiveCall = null;
@@ -323,6 +330,26 @@ async function handle(req, res) {
       res.end("v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=e2e\r\nt=0 0\r\n");
     });
     return;
+  }
+  // ---------- soxta Telegram Bot API ----------
+  if (url.startsWith("/tgapi/")) {
+    if (url.startsWith("/tgapi/__e2e/log") && req.method === "GET") {
+      const chat = new URL(url, "http://x").searchParams.get("chat");
+      return json(res, 200, { calls: tgLog.filter((c) => !chat || String(c.body.chat_id) === chat) });
+    }
+    if (url.startsWith("/tgapi/__e2e/reset") && req.method === "POST") {
+      tgLog.length = 0;
+      return json(res, 200, { ok: true });
+    }
+    const m = /^\/tgapi\/bot[^/]+\/(\w+)/.exec(url);
+    if (m && req.method === "POST") {
+      return void readJson(req).then((body) => {
+        const message_id = ++tgMessageId;
+        tgLog.push({ method: m[1], body, message_id });
+        json(res, 200, { ok: true, result: m[1] === "answerCallbackQuery" ? true : { message_id, chat: { id: body.chat_id } } });
+      });
+    }
+    return json(res, 404, { ok: false, description: "not found" });
   }
   // ---------- soxta Eskiz (SMS orqali kirish kodi; ega, 2026-12-23) ----------
   if (url.startsWith("/eskiz/")) {
