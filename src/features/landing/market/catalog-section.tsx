@@ -48,7 +48,7 @@ export async function PhotoCatalog({ media, counts, embedded = false }: { media:
         <li className={cn("flex", tail.cls)}>
           <div className="flex w-full flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
             <div className="flex flex-wrap items-start gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink" aria-hidden>
+              <span className="flex size-7 shrink-0 items-center justify-center text-primary-ink" aria-hidden>
                 <LayoutGrid className="size-5" />
               </span>
               <div className="min-w-0 flex-1">

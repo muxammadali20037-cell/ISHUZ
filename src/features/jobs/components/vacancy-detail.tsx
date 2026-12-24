@@ -205,7 +205,7 @@ export async function VacancyDetail({
             e'loni bilan bir xil): yorliq, sarlavha, maosh (katta, ko'k), holat; ish beruvchi qatori; asosiy shartlar ikki
             ustunda (yorliq ustida, qiymat ostida); amallar; pastda kichik raqamlar qatori. Hammasi haqiqiy ma'lumot.
           */}
-          <header className="overflow-hidden rounded-xl border border-border bg-card shadow-sm" data-vacancy-card>
+          <header className="overflow-hidden border-y border-border bg-card max-sm:-mx-4 sm:rounded-xl sm:border" data-vacancy-card>
             <div className="p-4 sm:p-6">
               <p className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-primary-ink">
                 {t("jobs.detail.kicker")}
@@ -313,16 +313,17 @@ export async function VacancyDetail({
           ) : null}
 
           {/* Bo'limlar: Vazifalar · Talablar · Sharoitlar · Manzil · Kompaniya — bitta kartada, ajratgichlar bilan; yuqorida havolalar */}
-          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+          {/* yangi dizayn (2026-12-24, 2-bosqich): telefonda kartasiz — ekran chetidan chetigacha, faqat ajratgich chiziqlar */}
+          <div className="overflow-hidden border-y border-border bg-card max-sm:-mx-4 sm:rounded-xl sm:border">
             {/* bo'limlar havolalari — namunadagidek ostiga chizilgan qator (tab ko'rinishi; bo'limlar baribir ochiq) */}
             <nav aria-label={t("jobs.detail.tabs_label")} className="border-b border-border">
               {/* hammasi ko'rinadi: sig'masa keyingi qatorga (ega skrinshoti, 2026-11-22: "Manzi…" kesilib qolardi) */}
-              <ul className="flex flex-wrap gap-x-5 px-4 sm:px-6">
+              <ul className="flex flex-wrap gap-x-3.5 px-4 sm:gap-x-5 sm:px-6">
                 {sections.map((sec) => (
                   <li key={sec.id} className="flex">
                     <a
                       href={`#${sec.id}`}
-                      className="-mb-px inline-flex min-h-12 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent text-base font-bold text-muted-foreground transition-colors hover:border-primary hover:text-primary-ink"
+                      className="-mb-px inline-flex min-h-12 shrink-0 items-center whitespace-nowrap border-b-2 border-transparent text-sm font-bold text-muted-foreground transition-colors hover:border-primary hover:text-primary-ink sm:text-base"
                     >
                       {sec.label}
                     </a>

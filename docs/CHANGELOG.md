@@ -1,5 +1,19 @@
 # O'zgarishlar jurnali
 
+## 2026-12-24 — Yangi dizayn, 2-bosqich: Xizmatlar, vakansiya, E'lonlarim, qidiruv; rangli ikonka kvadratlari olib tashlandi
+
+Ega (2026-12-23): «rangli ikonka kvadratlari» eng yoqmagani; bosh sahifadan keyin — qolgan bo'limlar ham shu uslubda.
+
+- **Butun ilova:** belgilar orqasidagi rangli (och ko'k, yashil, sariq…) kvadrat plitalar olib tashlandi — 33 fayl: profil
+  tugmalari, kasb tanlash, bo'sh holatlar, tezkor amallar, Xizmatlar va boshqalar. Qidiruv suhbatidagi tanlov qatorlari — har
+  qatorda boshqa rangli plita o'rniga bitta ingichka ko'k belgi.
+- **Xizmatlar (/ustalar):** bosh sahifa kabi — tepada rangli blok (savol, qidiruv, misollar) ekran chetidan chetigacha, ostida oq
+  varaq: 16 bo'lim ro'yxat qatorlarida (belgi, nomi, e'lonlar soni, «>»), kompyuterda — uch ustun.
+- **Vakansiya sahifasi:** telefonda kartasiz — ekran chetidan chetigacha, faqat ajratgich chiziqlar; bo'limlar havolalari
+  (Vazifalar · Talablar · Sharoitlar · Manzil · Kompaniya) telefonda bir qatorga sig'adi.
+- **E'lonlarim:** Faol · To'xtatilgan · Yakunlangan · Qoralama — ostiga chizilgan yorliqlar (ko'k plita o'rniga).
+- **Qidiruv suhbati:** orqadagi och ko'k dog'lar olib tashlandi — oq fon.
+
 ## 2026-12-24 — Bosh sahifa tepasi: kasb rasmlari, jonli e'lonlar, kasb kartochkalari
 
 Ega: «tepada bo'sh ko'k oyna o'rniga qiziqarli nimadir qo'yishimiz kerak — rasmmi, videomi?». Uchta namunadan (A — kasb

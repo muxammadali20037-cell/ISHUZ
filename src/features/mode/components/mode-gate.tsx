@@ -69,7 +69,7 @@ export function ModeGate({ variant, need, otherHref }: { variant: "search" | "po
           <ul className="space-y-4 px-5 py-5 sm:px-6">
             {points.map((Icon, i) => (
               <li key={i} className="flex items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-ink" aria-hidden>
+                <span className="flex size-7 shrink-0 items-center justify-center text-primary-ink" aria-hidden>
                   <Icon className="size-5" />
                 </span>
                 <span className="min-w-0 pt-0.5">

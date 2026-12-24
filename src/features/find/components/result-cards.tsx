@@ -481,7 +481,7 @@ export function JobCompactRow({ job }: { job: JobCardData }) {
   const place = usePlace();
   return (
     <Link href={`/jobs/${job.slug}`} prefetch={false} {...jobPreview(job, place(job, job.is_remote))} className={compactRow}>
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-ink" aria-hidden>
+      <span className="flex size-7 shrink-0 items-center justify-center text-primary-ink" aria-hidden>
         <CategoryIcon name={job.category_icon} className="size-6" />
       </span>
       <span className="min-w-0 flex-1">
@@ -504,7 +504,7 @@ export function WorkerCompactRow({ worker }: { worker: WorkerCardData }) {
   const listingPreview = useListingPreview();
   return (
     <Link href={`/listing/${worker.id}`} prefetch={false} {...listingPreview(worker, profession)} className={compactRow}>
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-ink" aria-hidden>
+      <span className="flex size-7 shrink-0 items-center justify-center text-primary-ink" aria-hidden>
         <CategoryIcon name={worker.category_icon} className="size-6" />
       </span>
       <span className="min-w-0 flex-1">

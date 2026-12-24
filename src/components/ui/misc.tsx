@@ -33,7 +33,7 @@ function EmptyState({
   return (
     <div className={cn("flex flex-col items-center justify-center rounded-2xl border border-dashed border-border px-6 py-12 text-center", className)}>
       {Icon ? (
-        <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink">
+        <div className="mb-4 flex size-12 items-center justify-center text-primary-ink">
           <Icon className="size-7" />
         </div>
       ) : null}

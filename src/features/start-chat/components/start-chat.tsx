@@ -238,7 +238,7 @@ function TypeOrSay() {
       className="press mt-2 flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-card px-4 py-2 text-left"
       data-guided-type-or-say
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-ink" aria-hidden>
+      <span className="grid size-7 shrink-0 place-items-center text-primary-ink" aria-hidden>
         <Mic className="size-5" />
       </span>
       <span className="min-w-0 flex-1 text-base font-semibold leading-snug">{t("easy.guided.type_or_say")}</span>

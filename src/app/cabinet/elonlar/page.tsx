@@ -74,7 +74,8 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
         </div>
 
         {/* yorliqlar: Faol · To'xtatilgan · Yakunlangan · Qoralama */}
-        <nav aria-label={t("easy.cabinet.buckets_label")} className="-mx-2 grid grid-cols-4 gap-0.5 rounded-xl bg-secondary p-0.5 sm:mx-0 sm:gap-1 sm:p-1" data-listing-buckets>
+        {/* yangi dizayn (2026-12-24, 2-bosqich): ostiga chizilgan yorliqlar — rangli plita o'rniga */}
+        <nav aria-label={t("easy.cabinet.buckets_label")} className="-mx-1 grid grid-cols-4 border-b border-border sm:mx-0" data-listing-buckets>
           {LISTING_BUCKETS.map((b) => {
             const active = b === bucket;
             const n = count(b);
@@ -87,12 +88,12 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
                 data-bucket-tab={b}
                 className={cn(
                   // to'rt yorliq bir qatorda: nom ustida, soni ostida; harf o'lchami ekran eniga qarab (320 px da 11 px) — nom kesilmaydi
-                  "press flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[clamp(11px,3.4vw,13px)] font-semibold leading-tight",
-                  active ? "bg-active text-active-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  "press -mb-px flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 border-b-2 px-0.5 py-1.5 text-[clamp(11px,3.4vw,13px)] font-semibold leading-tight",
+                  active ? "border-primary text-primary-ink" : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
                 <span className="max-w-full truncate">{t(`easy.cabinet.bucket_${b}`)}</span>
-                <span className={cn("rounded-md px-1.5 text-xs font-bold", active ? "bg-card/25 text-active-foreground" : "bg-card/70")}>{n}</span>
+                <span className={cn("rounded-md px-1.5 text-xs font-bold", active ? "bg-primary-soft text-primary-ink" : "bg-secondary")}>{n}</span>
               </Link>
             );
           })}
@@ -101,11 +102,11 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
         {askStillLooking ? <StillLookingCard count={listedWorkers} /> : null}
 
         {none ? (
-          <p className="rounded-2xl bg-secondary p-4 text-base text-muted-foreground" data-my-listings-empty>
+          <p className="rounded-2xl border border-dashed border-border p-4 text-base text-muted-foreground" data-my-listings-empty>
             {t("easy.cabinet.no_listings")}
           </p>
         ) : shownEmpty ? (
-          <p className="rounded-2xl bg-secondary p-4 text-base text-muted-foreground" data-bucket-empty>
+          <p className="rounded-2xl border border-dashed border-border p-4 text-base text-muted-foreground" data-bucket-empty>
             {t(`easy.cabinet.empty_${bucket}`)}
           </p>
         ) : (

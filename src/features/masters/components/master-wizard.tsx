@@ -358,7 +358,7 @@ export function MasterWizard({
                       data-suggest={sg.slug}
                       data-suggest-service={sg.service ?? ""}
                     >
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-ink" aria-hidden>
+                      <span className="grid size-7 shrink-0 place-items-center text-primary-ink" aria-hidden>
                         <CategoryIcon icon={c.icon} className="size-5" />
                       </span>
                       <span className="min-w-0 flex-1">

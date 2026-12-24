@@ -270,7 +270,7 @@ export function ListingImageDraft({
       {state === "ask" ? (
         <>
           <div className="flex items-start gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-ink" aria-hidden>
+            <span className="flex size-7 shrink-0 items-center justify-center text-primary-ink" aria-hidden>
               <ImagePlus className="size-6" />
             </span>
             <div className="min-w-0">

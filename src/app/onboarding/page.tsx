@@ -42,7 +42,7 @@ export default async function OnboardingPage() {
             ] as const
           ).map((c) => (
             <Link key={c.href} href={c.href} className="press group flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm hover:border-primary/50 active:scale-[0.98] sm:p-7">
-              <span className="flex size-12 items-center justify-center rounded-xl bg-primary-soft text-primary-ink" aria-hidden>
+              <span className="flex size-7 items-center justify-center text-primary-ink" aria-hidden>
                 <c.icon className="size-7" />
               </span>
               <span className="mt-5 text-xl font-bold sm:text-2xl">{c.title}</span>

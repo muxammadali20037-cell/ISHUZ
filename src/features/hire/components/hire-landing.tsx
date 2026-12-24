@@ -91,7 +91,7 @@ export async function HireLanding({ price, sector = null }: { price: "free" | "p
             <ul className="mt-4 space-y-4">
               {gets.map(({ icon: Icon, title, text }) => (
                 <li key={title} className="flex items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-ink" aria-hidden>
+                  <span className="flex size-7 shrink-0 items-center justify-center text-primary-ink" aria-hidden>
                     <Icon className="size-5" />
                   </span>
                   <span className="min-w-0 pt-0.5">

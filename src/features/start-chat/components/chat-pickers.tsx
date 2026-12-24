@@ -49,21 +49,12 @@ function Row({ items, icon, attr }: { items: PickItem[]; icon?: ReactNode; attr:
  * Ro'yxat ko'rinishi (ega, 2026-12-12: "oldingisi tursin, tuzilishi o'zgarsin" → "Ro'yxat, bir ustun"): har tanlov alohida
  * qator, o'ngda strelka, oralarida ingichka chiziq; oxirgi qator — "Hammasini ko'rish" (bo'lsa).
  */
-/** ro'yxatdagi belgilar foni — mayin, navbat bilan (ega, 2026-12-12 namunasi: har qatorda o'z rangli belgisi) */
-const ROW_TONES = [
-  "bg-primary-soft text-primary-ink",
-  "bg-success-soft text-success",
-  "bg-highlight-soft text-highlight-soft-foreground",
-  "bg-info-soft text-info",
-  "bg-warning-soft text-warning-foreground",
-];
-
 function ListRows({ items, attr, icon, tail }: { items: PickItem[]; attr: string; icon?: ReactNode; tail?: ReactNode }) {
   return (
     // ega (2026-12-12, namuna rasmi): "mayin" — oq karta, yumshoq soya; har tanlov alohida yumaloq qator, boshida rangli belgi
     <div className="rounded-2xl bg-card p-2.5 shadow-md ring-1 ring-border/60" data-choice-card>
       <ul className="space-y-2" data-choice-list {...{ [`data-${attr}s`]: "" }}>
-        {items.map((it, i) => (
+        {items.map((it) => (
           <li key={it.key}>
             <button
               type="button"
@@ -72,7 +63,8 @@ function ListRows({ items, attr, icon, tail }: { items: PickItem[]; attr: string
               {...{ [`data-${attr}`]: it.key }}
             >
               {it.icon ?? icon ? (
-                <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", ROW_TONES[i % ROW_TONES.length])} aria-hidden>
+                // yangi dizayn (2026-12-24, 2-bosqich; ega: «rangli ikonka kvadratlari» yoqmaydi): ingichka ko'k belgi, plitasiz
+                <span className="flex size-7 shrink-0 items-center justify-center text-primary-ink" aria-hidden>
                   {it.icon ?? icon}
                 </span>
               ) : null}
@@ -193,7 +185,7 @@ export function NextOption({
   );
   const inner = (
     <>
-      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5", primary ? "bg-primary-foreground/15" : "bg-primary-soft text-primary-ink")}>{icon}</span>
+      <span className={cn("flex size-7 shrink-0 items-center justify-center [&_svg]:size-5", primary ? "text-primary-foreground" : "text-primary-ink")}>{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-base font-extrabold leading-snug">{title}</span>
         <span className={cn("mt-0.5 block text-sm font-medium", primary ? "text-primary-foreground/80" : "text-muted-foreground")}>{sub}</span>

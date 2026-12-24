@@ -21,7 +21,7 @@ export function PinnedListing({ context }: { context: ConversationContext }) {
         // eslint-disable-next-line @next/next/no-img-element -- e'lonning tayyor rasmi (ochiq bucket), kichik ko'rinish
         <img src={context.image} alt="" width={96} height={96} loading="lazy" decoding="async" className="size-12 shrink-0 rounded-lg object-cover" />
       ) : (
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-ink" aria-hidden>
+        <span className="flex size-7 shrink-0 items-center justify-center text-primary-ink" aria-hidden>
           <Icon className="size-6" />
         </span>
       )}
