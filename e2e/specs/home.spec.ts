@@ -103,7 +103,7 @@ test("bosh sahifa kartalari: 360–1440 px da matn karta chetidan chiqmaydi (ikk
   expect(bad).toEqual([]);
 });
 
-test("bosh ekran (ega, 2026-12-18 — «shunaqa soddalashtir»): «Sizga nima kerak?» → uchta plitka → AI kartasi → «E'lon berish»; 320–1280 px da sig'adi", async ({ page, context }) => {
+test("bosh ekran (yangi dizayn, ega 2026-12-23 — C: ko'k blok, pasti A): «Sizga nima kerak?» va qidiruv → uchta qator → «E'lon berish»; 320–1280 px da sig'adi", async ({ page, context }) => {
   await asGuest(context);
   for (const mode of [null, "worker", "employer"] as const) {
     if (mode) await asMode(context, mode);
@@ -117,18 +117,19 @@ test("bosh ekran (ega, 2026-12-18 — «shunaqa soddalashtir»): «Sizga nima ke
       await expect(h1).toHaveText("Sizga nima kerak?");
       // oqim bilan kelgan kontent ko'rinadigan bo'lgach o'lchanadi (avval yashirin nusxada turadi)
       await expect(main.locator("[data-guided-starts]")).toBeVisible();
-      // tartib: sarlavha → uchta plitka (bir qatorda) → AI kartasi → «E'lon berish»; tezkor bo'limlar va hudud tanlash yo'q
+      // tartib (2026-12-23): ko'k blokda sarlavha va qidiruv → uchta yo'nalish qatori → «E'lon berish»; tezkor bo'limlar yo'q
       const box = async (sel: string) => (await main.locator(sel).first().boundingBox())!;
-      const [hb, seek, hire, svc, sb, post] = [
+      const [hb, sb, seek, hire, svc, post] = [
         await box("h1"),
+        await box("form[data-home-search]"),
         await box("[data-role-card='seek']"),
         await box("[data-role-card='hire']"),
         await box("[data-role-card='service']"),
-        await box("form[data-home-search]"),
         await box("[data-home-post]"),
       ];
-      expect(seek.y, at).toBeGreaterThan(hb.y + hb.height - 1);
-      // 2026-12-18 (ega: «plitkalar tushunarsiz»): har yo'nalish — izohli qator; telefonda ustma-ust, kompyuterda yonma-yon
+      expect(sb.y, at).toBeGreaterThan(hb.y + hb.height - 1);
+      expect(seek.y, at).toBeGreaterThan(sb.y + sb.height - 1);
+      // har yo'nalish — izohli qator; telefonda ustma-ust, kompyuterda yonma-yon
       if (width < 768) {
         expect(hire.y, at).toBeGreaterThan(seek.y + seek.height - 1);
         expect(svc.y, at).toBeGreaterThan(hire.y + hire.height - 1);
@@ -136,8 +137,18 @@ test("bosh ekran (ega, 2026-12-18 — «shunaqa soddalashtir»): «Sizga nima ke
         expect(Math.abs(hire.y - seek.y), at).toBeLessThan(2);
         expect(Math.abs(svc.y - seek.y), at).toBeLessThan(2);
       }
-      expect(sb.y, at).toBeGreaterThan(Math.max(seek.y + seek.height, hire.y + hire.height, svc.y + svc.height) - 1);
-      expect(post.y, at).toBeGreaterThan(sb.y + sb.height - 1);
+      expect(post.y, at).toBeGreaterThan(Math.max(seek.y + seek.height, hire.y + hire.height, svc.y + svc.height) - 1);
+      // sarlavha va qidiruv — ko'k blokda (oq yozuv), yo'nalishlarda rangli plita yo'q
+      const [heroBg, primaryColor] = await main.locator("[data-home-hero]").evaluate((el) => {
+        const probe = document.createElement("span");
+        probe.style.color = "var(--primary)";
+        document.body.append(probe);
+        const p = getComputedStyle(probe).color;
+        probe.remove();
+        return [getComputedStyle(el).backgroundColor, p];
+      });
+      expect(heroBg, at).toBe(primaryColor);
+      await expect(main.locator("[data-guided-starts] [class*='bg-primary-soft'][aria-hidden]"), at).toHaveCount(0);
       await expect(main.locator("[data-home-quick], [data-home-place], [data-role-post], [data-service-post]")).toHaveCount(0);
       // har qatorda nomi va izohi bor; nomi so'z o'rtasida bo'linmaydi (eng uzun so'z — bitta qatorda sig'adi)
       for (const [sel, hint] of [
@@ -158,31 +169,22 @@ test("bosh ekran (ega, 2026-12-18 — «shunaqa soddalashtir»): «Sizga nima ke
         });
         expect(ok, `${at} ${sel}`).toBe(true);
       }
-      // tanlangan rol — asosiy (ko'k) rang; mehmonda hech biri tanlanmagan (lekin «Ish kerak» ko'k — ega namunasi, 2026-12-19)
+      // tanlangan rol — nomi ko'k va «Tanlangan» belgisi (to'ldirilgan ko'k karta yo'q — 2026-12-23); mehmonda hech biri
       await expect(main.locator("[data-role-card][data-selected]"), at).toHaveCount(mode ? 1 : 0);
-      if (!mode) {
-        const [bg, primary] = await main.locator("[data-role-card='seek']").evaluate((el) => {
-          const probe = document.createElement("span");
-          probe.style.color = "var(--primary)";
-          document.body.append(probe);
-          const p = getComputedStyle(probe).color;
-          probe.remove();
-          return [getComputedStyle(el).backgroundColor, p];
-        });
-        expect(bg, at).toBe(primary);
-      }
+      await expect(main.locator("[data-role-selected]"), at).toHaveCount(mode ? 1 : 0);
       if (mode) {
         const sel = `[data-role-card='${mode === "worker" ? "seek" : "hire"}']`;
         await expect(main.locator(`${sel} [data-role-selected]`), at).toHaveText("Tanlangan");
-        const [bg, primary] = await main.locator(sel).evaluate((el) => {
+        const [color, ink, bg] = await main.locator(sel).evaluate((el) => {
           const probe = document.createElement("span");
-          probe.style.color = "var(--primary)";
+          probe.style.color = "var(--primary-ink)";
           document.body.append(probe);
           const p = getComputedStyle(probe).color;
           probe.remove();
-          return [getComputedStyle(el).backgroundColor, p];
+          return [getComputedStyle(el.querySelector("[data-tile-title]")!).color, p, getComputedStyle(el).backgroundColor];
         });
-        expect(bg, at).toBe(primary);
+        expect(color, at).toBe(ink);
+        expect(bg, at).toBe("rgba(0, 0, 0, 0)");
       }
       // bitta katta sariq «E'lon berish — bepul» (to'lov yoqilmagan): ish beruvchida — «Vakansiya joylash — bepul»
       await expect(main.locator("[data-home-post]"), at).toHaveText(mode === "employer" ? "Vakansiya joylash — bepul" : "E'lon berish — bepul");
@@ -257,7 +259,7 @@ test("bosh ekran kompyuterda keng (ega, 2026-11-23: «sahifa juda tor»), suhbat
   expect((await page.locator("main [data-start-chat]").boundingBox())!.width).toBeLessThanOrEqual(672 + 1);
 });
 
-test("bosh sahifa to'ri (ega, 2026-12-02, B — ixcham): kartalar tekis, rasm yoki soha belgisi sarlavha yonida, butun karta bosiladi, sichqoncha ustida ko'tariladi", async ({ page, context }) => {
+test("bosh sahifa e'lonlari (yangi dizayn, 2026-12-23 — A): «Yangi vakansiyalar» va «Hammasi», ixcham kartalar (rasmsiz, katta tugmalarsiz), bir xil balandlik, butun karta bosiladi", async ({ page, context }) => {
   const TITLE = "Nonvoyxonaga yordamchi (to'r sinovi)";
   const IMG = "https://example.invalid/listing-image.jpg";
   const [n] = await sql<{ id: string; category_id: string }>("select id, category_id from public.profession_nodes where name_uz = 'Nonvoy' and selectable limit 1");
@@ -286,22 +288,17 @@ test("bosh sahifa to'ri (ega, 2026-12-02, B — ixcham): kartalar tekis, rasm yo
     const cards = grid.locator("[data-ai-card]");
     await expect(cards.filter({ hasText: TITLE })).toHaveCount(1);
     expect(await cards.count()).toBeGreaterThanOrEqual(3);
-    // har kartada kichik plita: rasmi borida — rasm, qolganlarida — soha belgisi; katta banner yo'q; birinchi qatordagi
-    // kartalar bir xil balandlikda
-    await expect(cards.filter({ hasText: TITLE }).locator("[data-ai-card-thumb] img")).toHaveAttribute("src", IMG);
-    await expect(cards.filter({ hasNotText: TITLE }).first().locator("[data-ai-card-thumb] svg")).toHaveCount(1);
-    await expect(grid.locator("figure")).toHaveCount(0);
-    expect(await cards.locator("[data-ai-card-thumb]").count()).toBe(await cards.count());
+    // sarlavha va «Hammasi» havolasi; kartalar ixcham — rasm, banner, «Bog'lanish»/«Batafsil» tugmalari yo'q
+    await expect(page.locator("main [data-home-latest='jobs'] h2")).toHaveText("Yangi vakansiyalar");
+    await expect(page.locator("main [data-home-all]")).toHaveText("Hammasi");
+    await expect(cards.locator("[data-ai-card-thumb], img, figure")).toHaveCount(0);
+    await expect(cards.filter({ hasText: TITLE }).locator("a")).toHaveCount(1);
+    await expect(cards.first()).toHaveAttribute("data-compact-card", "true");
     const heights = await cards.evaluateAll((els) => els.slice(0, 3).map((e) => Math.round(e.getBoundingClientRect().height)));
     expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
-    // sichqoncha ustida — karta yengil ko'tariladi
     const card = cards.filter({ hasText: TITLE });
-    await card.hover();
-    // silliq (ega, 2026-12-02): siljish ham, soya ham, kichrayish ham o'tish bilan — sakramaydi
-    const tp = await card.evaluate((e) => getComputedStyle(e).transitionProperty);
-    for (const prop of ["translate", "scale", "box-shadow", "border-color"]) expect(tp).toContain(prop);
-    // Tailwind v4: siljish — alohida `translate` xossasi (transform emas)
-    await expect.poll(() => card.evaluate((e) => getComputedStyle(e).translate)).not.toBe("none");
+    // sichqoncha ustida — chegara ko'karadi (silliq)
+    expect(await card.evaluate((e) => getComputedStyle(e).transitionProperty)).toContain("border-color");
     // kartaning istalgan joyi (bu yerda — joy qatori ustidan) e'lonni ochadi: sarlavha havolasi butun kartani qoplaydi
     const [cb, pb] = [await card.boundingBox(), await card.locator("[data-ai-card-place]").boundingBox()];
     await card.click({ position: { x: pb!.x - cb!.x + 40, y: pb!.y - cb!.y + pb!.height / 2 } });

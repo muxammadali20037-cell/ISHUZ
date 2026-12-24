@@ -2157,7 +2157,7 @@
       "region_label": "Hudud",
       "search": "Qidirish",
       "post": "E'lon berish",
-      "latest_jobs": "Eng yangi vakansiyalar",
+      "latest_jobs": "Yangi vakansiyalar",
       "latest_workers": "Yangi ishchilar",
       "all_jobs": "Barcha vakansiyalar ({count})",
       "all_workers": "Barcha ishchilar ({count})",
@@ -2199,7 +2199,8 @@
       "hello": "Assalomu alaykum!",
       "search_title": "Nima qidiryapsiz?",
       "post_free": "E'lon berish — bepul",
-      "hire_post_free": "Vakansiya joylash — bepul"
+      "hire_post_free": "Vakansiya joylash — bepul",
+      "all_short": "Hammasi"
     },
     "ask_post_license": "Haydovchilik guvohnomangiz qaysi toifada?",
     "ask_post_car": "Shaxsiy mashinangiz bormi?",

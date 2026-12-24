@@ -2157,8 +2157,8 @@
       "region_label": "Region",
       "search": "Search",
       "post": "Post an ad",
-      "latest_jobs": "Latest jobs",
-      "latest_workers": "New workers",
+      "latest_jobs": "New jobs",
+      "latest_workers": "New candidates",
       "all_jobs": "All jobs ({count})",
       "all_workers": "All workers ({count})",
       "students": "For students",
@@ -2199,7 +2199,8 @@
       "hello": "Hello!",
       "search_title": "What are you looking for?",
       "post_free": "Post an ad — free",
-      "hire_post_free": "Post a vacancy — free"
+      "hire_post_free": "Post a vacancy — free",
+      "all_short": "See all"
     },
     "ask_post_license": "Which driving licence category do you have?",
     "ask_post_car": "Do you have your own car?",

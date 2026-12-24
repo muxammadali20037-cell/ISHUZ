@@ -90,7 +90,7 @@ function BottomNavView({ counts, find: urlFind }: { counts?: Counts; find: strin
   return (
     <nav
       // ega (2026-12-12, namuna): mayin — tepasi yumaloq, yumshoq soya (globals.css .nav-soft)
-      className="bottom-nav nav-soft fixed inset-x-0 bottom-0 z-40 rounded-t-2xl border-t border-border/60 bg-card md:hidden"
+      className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card md:hidden"
       style={{ paddingBottom: "var(--safe-bottom)" }}
       aria-label={t("common.nav.main_label")}
       data-app-tabs
@@ -120,19 +120,11 @@ function BottomNavView({ counts, find: urlFind }: { counts?: Counts; find: strin
                   active ? "font-semibold text-primary-ink" : "font-medium text-muted-foreground hover:text-foreground",
                 )}
               >
-                <span
-                  className={cn(
-                    "flex h-8 w-12 items-center justify-center rounded-xl transition-colors",
-                    // faol: ish izlovchida — och ko'k plita va ko'k belgi, ish beruvchida — to'q ko'k plita va oq belgi
-                    // (ega, 2026-12-15; tokenlar: --active / --active-foreground, globals.css)
-                    active ? "bg-active text-active-foreground shadow-sm" : undefined,
-                  )}
-                  aria-hidden
-                >
-                  <item.icon className="size-5" strokeWidth={active ? 2.25 : 1.75} />
+                {/* 2026-12-23 (yangi dizayn): plitasiz va chiziqsiz — faol bo'lim belgisi va nomi ko'k, qolganlari kulrang */}
+                <span className="flex h-8 w-12 items-center justify-center" aria-hidden>
+                  <item.icon className="size-6" strokeWidth={active ? 2.2 : 1.7} />
                 </span>
                 <span className="max-w-full truncate tracking-tight">{t(item.labelKey)}</span>
-                {active ? <span className="absolute inset-x-4 bottom-0.5 h-0.5 rounded-full bg-primary" aria-hidden /> : null}
                 {badge ? (
                   <span className="absolute left-1/2 top-1.5 ml-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-2xs font-bold text-destructive-foreground">
                     {badge > 99 ? "99+" : badge}
