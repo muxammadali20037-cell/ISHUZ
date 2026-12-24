@@ -17,6 +17,7 @@ import { publishMasterQuick } from "../actions";
 import { DictationPanel, MicButton } from "@/features/voice/voice-button";
 import { useDictation } from "@/features/voice/use-dictation";
 import { understandMasterQuery } from "../understand";
+import { wantsJob, workerListingHref } from "../trade";
 import { suggestServices, type Suggestion } from "../suggest";
 import type { CatalogGroup, CatalogService } from "../catalog";
 import type { MasterCategory } from "../types";
@@ -50,8 +51,14 @@ export function MasterWizard({
   regions,
   districts,
   defaults,
+  fromWorker = false,
+  workerHref = workerListingHref(),
   imageEnabled = false,
 }: {
+  /** «Ish qidiryapman»da usta kasbi tanlangan (trade.ts) — nima uchun bu yerdaligi va qaytish yo'li ko'rsatiladi */
+  fromWorker?: boolean;
+  /** «Ish qidiryapman» e'loniga qaytish havolasi */
+  workerHref?: string;
   userId: string;
   categories: MasterCategory[];
   /** bo'limlar (endi oynada ro'yxat ko'rsatilmaydi — moslik uchun qabul qilinadi) */
@@ -258,8 +265,18 @@ export function MasterWizard({
     title = t("masters.wizard.q_category");
     hint = preset && !query ? t("masters.guide.preset_hint", { category: name(preset) }) : t("masters.guide.service_hint");
     const presetServices = preset && !query ? servicesOf(preset.id).slice(0, PRESET_MAX) : [];
+    const jobHint = !fromWorker && wantsJob(query);
     body = (
       <div className="space-y-4">
+        {fromWorker ? (
+          <div className="rounded-2xl border border-primary/30 bg-primary-soft/40 p-4" role="note" data-master-from-worker>
+            <p className="text-base font-bold leading-snug">{t("masters.guide.from_worker_title")}</p>
+            <p className="mt-1 text-base text-foreground/80">{t("masters.guide.from_worker_desc")}</p>
+            <Link href={workerHref} className="press mt-2 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-primary-ink underline-offset-4 hover:underline" data-master-want-job>
+              {t("masters.guide.want_job")} <ChevronRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+        ) : null}
         <form
           role="search"
           onSubmit={(e) => {
@@ -314,6 +331,15 @@ export function MasterWizard({
           </div>
         </form>
 
+        {jobHint ? (
+          <div className="rounded-2xl border border-highlight/60 bg-highlight/15 p-4" role="note" data-master-job-hint>
+            <p className="text-base font-bold leading-snug">{t("masters.guide.job_hint_title")}</p>
+            <p className="mt-1 text-base text-foreground/80">{t("masters.guide.job_hint_desc")}</p>
+            <Link href={workerHref} className="press mt-3 inline-flex min-h-12 items-center gap-2 rounded-xl bg-highlight px-4 text-base font-bold text-highlight-foreground hover:bg-highlight-hover" data-master-to-worker>
+              {t("masters.guide.job_hint_button")} <ArrowRight className="size-5" aria-hidden />
+            </Link>
+          </div>
+        ) : null}
         {query.length >= 2 ? (
           <section id="master-type-results" aria-live="polite" className="space-y-2" data-master-suggest>
             <p className="text-sm font-semibold text-muted-foreground">
@@ -363,6 +389,15 @@ export function MasterWizard({
         ) : presetServices.length && preset ? (
           // bo'lim sahifasidan kelgan — shu bo'limning xizmatlari tugma bo'lib (yozish shart emas)
           choices(presetServices.map((s) => ({ key: s, label: s, run: () => pick(preset, s), on: s === service })))
+        ) : null}
+        {/* ikki e'lon bir-biriga bog'liq (ega, 2026-12-24): ish qidirayotgan — «Ish qidiryapman»ga */}
+        {!fromWorker && !jobHint ? (
+          <p className="pt-2 text-base text-muted-foreground" data-master-job-link>
+            {t("masters.guide.job_link_q")}{" "}
+            <Link href={workerHref} className="font-semibold text-primary-ink underline underline-offset-4">
+              {t("masters.guide.job_link")}
+            </Link>
+          </p>
         ) : null}
       </div>
     );

@@ -10,6 +10,7 @@ import { understandMasterQuery } from "./understand";
 import { serviceTerms, type CatalogService } from "./catalog";
 import { getServiceCatalog, type ServiceResolution } from "./service-search";
 import { normalizeMasterSlug } from "./slug";
+import { SERVICE_TRADES } from "./trade";
 import {
   MASTER_PAGE_SIZE,
   type MasterCategory,
@@ -44,6 +45,28 @@ export const getMasterCategories = cache(
     }
   },
 );
+
+/** «Ish qidiryapman»da usta kasbi tanlansa — xizmat e'loniga (trade.ts): kasb tuguni id → xizmat bo'limi slug */
+const loadServiceTrades = unstable_cache(
+  async (): Promise<Record<string, string>> => {
+    const { data, error } = await createPublicClient()
+      .from("profession_nodes")
+      .select("id, slug")
+      .in("slug", Object.keys(SERVICE_TRADES));
+    if (error) throw new Error(error.message);
+    return Object.fromEntries((data ?? []).map((n) => [n.id, SERVICE_TRADES[n.slug]!]));
+  },
+  ["ref:service_trades"],
+  REFERENCE_CACHE,
+);
+export const getServiceTrades = cache(async (): Promise<Record<string, string>> => {
+  try {
+    return await loadServiceTrades();
+  } catch (e) {
+    console.error("[masters] service trades", e instanceof Error ? e.message : e);
+    return {};
+  }
+});
 
 export const MASTERS_TAG = "masters";
 /** Kategoriya bo'yicha faol e'lonlar soni (demo bilan va demosiz) — 60 s kesh; moderatsiya/joylash updateTag bilan yangilaydi */

@@ -11,6 +11,8 @@ import { WorkerPost } from "@/features/post/components/worker-post";
 import { getListingDays, getPostViewer, getSimpleListingFeatures, getWorkerPrefill } from "@/features/post/queries";
 import { getMode } from "@/features/mode/server";
 import { ModeGate } from "@/features/mode/components/mode-gate";
+import { MASTERS_ENABLED } from "@/features/masters/flags";
+import { getServiceTrades } from "@/features/masters/queries";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -42,7 +44,9 @@ export default async function PostWorkerPage({ searchParams }: { searchParams: P
       </Shell>
     );
   }
-  const [categories, regions, districts, viewer, prefill, days, features] = await Promise.all([
+  // usta kasbi tanlansa — xizmat e'loniga; ?keep=1 — xizmatdan «Yo'q, men ishga kirmoqchiman» bilan qaytgan
+  const switchToService = MASTERS_ENABLED && !listingParam && params.keep !== "1";
+  const [categories, regions, districts, viewer, prefill, days, features, serviceTrades] = await Promise.all([
     getCategories(),
     getRegions(),
     getDistricts(),
@@ -50,6 +54,7 @@ export default async function PostWorkerPage({ searchParams }: { searchParams: P
     getWorkerPrefill(session, { listingId: listingParam, newListing }),
     getListingDays(),
     getSimpleListingFeatures(),
+    switchToService ? getServiceTrades() : null,
   ]);
   // begona yoki yo'q e'lon; kirmagan mehmon — avval kirish (keyin shu e'longa qaytadi)
   if (listingParam && !session) redirect(`/auth?next=${encodeURIComponent(`/post/worker?listing=${listingParam}`)}`);
@@ -69,6 +74,7 @@ export default async function PostWorkerPage({ searchParams }: { searchParams: P
           listingId={listingParam}
           newListing={newListing}
           imageEnabled={listingImageEnabled()}
+          serviceTrades={serviceTrades}
         />
       </Suspense>
     </Shell>

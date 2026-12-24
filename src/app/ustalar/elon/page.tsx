@@ -8,6 +8,7 @@ import { MasterWizard } from "@/features/masters/components/master-wizard";
 import { getMasterCategories } from "@/features/masters/queries";
 import { getServiceCatalog } from "@/features/masters/service-search";
 import { listingImageEnabled } from "@/features/listing-image/server";
+import { workerListingHref } from "@/features/masters/trade";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -18,23 +19,29 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * /ustalar/elon — yangi usta e'loni, oynama-oyna (kirish shart; ?k=<kategoriya> — oldindan tanlangan, xizmatdan boshlanadi).
+ * /ustalar/elon — yangi usta e'loni, oynama-oyna (kirish shart; ?k=<kategoriya> — oldindan tanlangan, xizmatdan boshlanadi;
+ * &from=worker — «Ish qidiryapman»da usta kasbi tanlangan, tushuntirish va «ishga kirmoqchiman» qaytishi bilan).
  * Joylash — darhol avtomatik tekshiruv bilan; toza bo'lsa katalogda shu zahoti (ega, 2026-11-17). Tahrirlash — /ustalar/elon/[id].
  */
 export default async function MasterNewListingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ k?: string }>;
+  searchParams: Promise<{ k?: string; from?: string; w?: string }>;
 }) {
-  const session = await requireSession("/ustalar/elon");
-  const [{ t }, categories, regions, districts, viewer, sp, catalog] = await Promise.all(
+  const sp = await searchParams;
+  const k = typeof sp.k === "string" ? sp.k : null;
+  // «Ish qidiryapman»dan usta kasbi bilan kelgan (trade.ts) — kirishdan keyin ham shu yerga
+  const fromWorker = sp.from === "worker";
+  const fromNew = fromWorker && sp.w === "new";
+  const back = new URLSearchParams({ ...(k ? { k } : {}), ...(fromWorker ? { from: "worker" } : {}), ...(fromNew ? { w: "new" } : {}) }).toString();
+  const session = await requireSession(`/ustalar/elon${back ? `?${back}` : ""}`);
+  const [{ t }, categories, regions, districts, viewer, catalog] = await Promise.all(
     [
       getT(),
       getMasterCategories(),
       getRegions(),
       getDistricts(),
       getPostViewer(session),
-      searchParams,
       getServiceCatalog(),
     ],
   );
@@ -53,8 +60,10 @@ export default async function MasterNewListingPage({
               firstName: session.profile.first_name ?? "",
               lastName: session.profile.last_name ?? "",
               phone: viewer.phone,
-              category: typeof sp.k === "string" ? sp.k : null,
+              category: k,
             }}
+            fromWorker={fromWorker}
+            workerHref={workerListingHref(fromNew)}
             imageEnabled={listingImageEnabled()}
           />
         ) : (
