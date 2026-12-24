@@ -8,49 +8,12 @@ import { PUBLIC_FEED_TAG } from "@/lib/supabase/public";
 import { getSession } from "@/features/auth/session";
 import type { ActionResult } from "@/features/auth/actions";
 import { errorCode } from "@/lib/utils";
-import { ensureProfessionImagesSafe } from "@/lib/profession-images/server";
 import { allowRate } from "@/lib/rate-limit";
-import { moderateNow } from "@/features/moderation/service";
-import { runBackgroundTickSafe } from "@/features/notifications/tick";
-import { postListingNow } from "@/features/telegram-channel/autopost";
 import { trackServer } from "@/features/analytics/server";
 import { toListingStateInfo, type ListingStateInfo } from "./types";
-import { keptWorkerFields, type ExistingWorker } from "./keep";
 import { vacancyListingSchema, workerListingSchema } from "./schema";
 import { finalizeVacancyPhoto } from "./photo-finalize";
-import { publishVacancyAs } from "./publish-core";
-import { attachDraftImage } from "@/features/listing-image/server";
-
-type Entity = "vacancy" | "worker";
-
-/**
- * Joylashdan keyin: tekshiruv kutilayotgan bo'lsa — darhol (vaqt cheklangan) moderatsiya, so'ng haqiqiy holat.
- * Ulgurmasa e'lon "tekshiruvda" qoladi va fon navbati davom ettiradi. Matching va Telegram — fonda (after).
- */
-async function settle(entity: Entity, id: string, state: string): Promise<ListingStateInfo> {
-  const supabase = await createClient();
-  if (state === "moderation_pending" && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    await moderateNow(entity, id, 12_000).catch(() => null);
-  }
-  const { data } = await supabase.rpc("my_listing_state", { p_entity: entity, p_id: id });
-  return data ? toListingStateInfo(data) : toListingStateInfo({ state });
-}
-
-/** Moderatsiya muallifni bloklagan bo'lsa (og'ir qoidabuzarlik) — joylash "bloklangan" bilan tugaydi */
-async function blockedNow(userId: string): Promise<boolean> {
-  const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("is_blocked").eq("id", userId).maybeSingle();
-  return !!data?.is_blocked;
-}
-
-/** Mavjud ishchi e'lonining batafsil qiymatlari (qisqa forma ularni jim almashtirmasligi uchun) */
-async function loadExistingWorker(supabase: Awaited<ReturnType<typeof createClient>>, workerId: string): Promise<ExistingWorker | null> {
-  const [{ data: w }, { data: pref }] = await Promise.all([
-    supabase.from("worker_profiles").select("profession_node_id, custom_profession, headline, experience_level, remote_preference").eq("id", workerId).maybeSingle(),
-    supabase.from("worker_preferences").select("schedules").eq("worker_id", workerId).maybeSingle(),
-  ]);
-  return w ? { ...w, schedules: pref?.schedules ?? null } : null;
-}
+import { publishVacancyAs, publishWorkerAs } from "./publish-core";
 
 /**
  * Ishchi e'lonini saqlash va joylash (bitta tranzaksiya — `save_simple_worker_listing`), so'ng majburiy moderatsiya.
@@ -64,63 +27,14 @@ export async function publishWorkerListing(input: unknown): Promise<ActionResult
   if (!session) return { ok: false, error: "not_authenticated" };
   if (session.profile.is_blocked) return { ok: false, error: "blocked" };
   if (!(await allowRate(`publish:${session.userId}`, 20, 3600))) return { ok: false, error: "rate_limited" };
-  const v = parsed.data;
-  const supabase = await createClient();
-  // qisqa forma o'zgartirmagan batafsil qiymatlar (aniq tajriba, sarlavha, jadvallar, "any") saqlanadi; yangi e'londa — yo'q
-  const targetId = v.newListing ? null : (v.workerId ?? session.workerId);
-  const existing = targetId ? await loadExistingWorker(supabase, targetId) : null;
-  const kept = keptWorkerFields(existing, {
-    professionNodeId: v.professionNodeId,
-    customText: v.customProfession?.text ?? null,
-    headline: v.headline ?? v.customProfession?.text ?? null,
-    experience: v.experience,
-    schedule: v.schedule,
-    remoteOk: v.remoteOk,
-  });
-  const { data, error } = await supabase.rpc("save_simple_worker_listing", {
-    p: {
-      profession_node_id: v.professionNodeId,
-      custom_profession: v.customProfession?.text ?? null,
-      category_id: v.customProfession?.categoryId ?? null,
-      headline: kept.headline,
-      remote_preference: kept.remote_preference,
-      region_id: v.regionId,
-      district_id: v.districtId,
-      remote: v.remoteOk,
-      first_name: v.firstName,
-      last_name: v.lastName,
-      about: v.about,
-      experience_level: kept.experience_level,
-      salary_expected: v.salary,
-      schedule: kept.schedule,
-      show_phone: v.showPhone,
-      // 0081: qo'lda yozilgan raqam(lar) e'londa (2026-11-18: majburiy)
-      listing_phone: v.listingPhone,
-      listing_phone2: v.listingPhone2 && v.listingPhone2 !== v.listingPhone ? v.listingPhone2 : null,
-      // 0086: bir kishida bir nechta e'lon
-      worker_id: v.workerId ?? null,
-      new_listing: v.newListing ?? false,
-    },
-  });
-  if (error || !data) return { ok: false, error: errorCode(error) };
-  const res = data as { worker_id: string; state: string };
-  // tekshirish sahifasida tanlangan AI rasm — e'longa (kanal posti undan keyin, rasm bilan chiqadi)
-  if (v.imageDraft) await attachDraftImage("worker", v.imageDraft, res.worker_id, session.userId);
-  const info = await settle("worker", res.worker_id, res.state);
-  if (await blockedNow(session.userId)) {
-    revalidatePath("/", "layout");
-    return { ok: false, error: "blocked" };
+  const res = await publishWorkerAs(await createClient(), session.userId, parsed.data, { currentWorkerId: session.workerId });
+  if (!res.ok) {
+    if (res.error === "blocked") revalidatePath("/", "layout");
+    return res;
   }
-  after(async () => {
-    // kanalga — darhol (qayta joylangan e'lon ham, kuniga bir marta); fon navbati og'ir bo'lsa kanal kutib qolmasin
-    if (info.state === "listed") await postListingNow("worker", res.worker_id);
-    await trackServer("post_publish", session.userId, { entity: "worker", source: v.source ?? "manual", state: info.state });
-    if (v.professionNodeId) await ensureProfessionImagesSafe([v.professionNodeId], 1);
-    await runBackgroundTickSafe({ moderation: 3, matchJobs: 10, telegram: 50, budgetMs: 25_000 });
-  });
   updateTag(PUBLIC_FEED_TAG);
   revalidatePath("/", "layout");
-  return { ok: true, data: { ...info, workerId: res.worker_id } };
+  return res;
 }
 
 /**

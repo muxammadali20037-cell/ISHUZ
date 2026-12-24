@@ -9,7 +9,7 @@ import { serviceFromText } from "@/features/masters/trade";
  * maosh) qayta so'ralmaydi — keyingi savol har doim «birinchi javobsiz savol»; har savolda «2/6» va «⬅️ Orqaga».
  */
 
-export type PostFlow = "vacancy" | "master" | "find";
+export type PostFlow = "vacancy" | "master" | "find" | "worker";
 
 export interface VacancyDraft {
   title: string | null;
@@ -38,6 +38,27 @@ export interface MasterDraft {
   regionId: string | null;
   districtId: string | null;
   districtChosen: boolean;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+}
+
+/** «O'zim haqimda e'lon» (ilovadagi ishchi e'loni kabi; ega, 2026-12-24: «CV deb turmasin, xohlagancha e'lon bersin») */
+export type WorkerExperience = "none" | "lt1" | "1_3" | "3plus";
+
+export interface WorkerDraft {
+  title: string | null;
+  professionNodeId: string | null;
+  custom: { text: string; categoryId: string | null } | null;
+  regionId: string | null;
+  districtId: string | null;
+  districtChosen: boolean;
+  experience: WorkerExperience | null;
+  /** maosh bo'yicha javob berildi (son yoki «kelishiladi» — null) */
+  salaryChosen: boolean;
+  salary: number | null;
+  /** o'zi haqida — o'tkazib yuborilsa "" (qisqa matn o'zi yoziladi) */
+  about: string | null;
   firstName: string | null;
   lastName: string | null;
   phone: string | null;
@@ -78,12 +99,29 @@ export const emptyMaster = (): MasterDraft => ({
   phone: null,
 });
 
+export const emptyWorker = (): WorkerDraft => ({
+  title: null,
+  professionNodeId: null,
+  custom: null,
+  regionId: null,
+  districtId: null,
+  districtChosen: false,
+  experience: null,
+  salaryChosen: false,
+  salary: null,
+  about: null,
+  firstName: null,
+  lastName: null,
+  phone: null,
+});
+
 export const emptyFind = (): FindDraft => ({ query: null, categorySlug: null, regionSlug: null, regionChosen: false });
 
 export type VacancyStep = "what" | "category" | "region" | "district" | "salary" | "about" | "who" | "org" | "phone" | "review";
 export type MasterStep = "what" | "category" | "region" | "district" | "name" | "phone" | "review";
 export type FindStep = "what" | "region" | "results";
-export type PostStep = VacancyStep | MasterStep | FindStep;
+export type WorkerStep = "what" | "category" | "region" | "district" | "experience" | "salary" | "about" | "name" | "phone" | "review";
+export type PostStep = VacancyStep | MasterStep | FindStep | WorkerStep;
 
 /** hudud tumanlari (tumani yo'q hudud — tuman so'ralmaydi) */
 export type HasDistricts = (regionId: string) => boolean;
@@ -112,6 +150,39 @@ export function nextMasterStep(d: MasterDraft, hasDistricts: HasDistricts): Mast
   if (!d.firstName) return "name";
   if (!d.phone) return "phone";
   return "review";
+}
+
+/** ishchi e'loni: kasb → joy → tajriba → kutilgan maosh → o'zi haqida → ism → telefon (ilovadagi forma tartibi) */
+export function nextWorkerStep(d: WorkerDraft, hasDistricts: HasDistricts): WorkerStep {
+  if (!d.professionNodeId && !d.custom) return "what";
+  if (d.custom && !d.custom.categoryId) return "category";
+  if (!d.regionId) return "region";
+  if (!d.districtChosen && hasDistricts(d.regionId)) return "district";
+  if (!d.experience) return "experience";
+  if (!d.salaryChosen) return "salary";
+  if (d.about === null) return "about";
+  if (!d.firstName) return "name";
+  if (!d.phone) return "phone";
+  return "review";
+}
+
+export function workerSteps(d: WorkerDraft, hasDistricts: HasDistricts, askName: boolean): WorkerStep[] {
+  const out: WorkerStep[] = ["what"];
+  if (d.custom) out.push("category");
+  out.push("region");
+  if (!d.regionId || hasDistricts(d.regionId)) out.push("district");
+  out.push("experience", "salary", "about");
+  if (askName) out.push("name");
+  out.push("phone");
+  return out;
+}
+
+/** kutilgan maosh tugmalari (bitta son, oyiga) */
+export const WORKER_SALARY_PRESETS = [2_000_000, 3_000_000, 4_000_000, 5_000_000, 7_000_000, 10_000_000] as const;
+
+/** e'londagi tajriba (oy) → ishchi e'loni darajasi */
+export function workerExperienceOf(months: 0 | 12 | 36 | null): WorkerExperience | null {
+  return months === null ? null : months === 0 ? "none" : months === 36 ? "3plus" : "1_3";
 }
 
 export function nextFindStep(d: FindDraft): FindStep {

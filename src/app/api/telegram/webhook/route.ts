@@ -12,8 +12,8 @@ import { ensureTelegramProfile, normalizeContactPhone } from "@/features/auth/te
 import { WEB_LOGIN_CALLBACK, WEB_LOGIN_START_PREFIX, WEB_LOGIN_TOKEN, sha256hex } from "@/features/auth/telegram-web-login";
 import { createSiteHandoff } from "@/features/auth/telegram-web-handoff";
 import { safeInternalPath } from "@/lib/security/safe-path";
-import { botMenuKeyboard, continueAfterPhone, handleBotCallback, handleBotText, sendCvPdf, sendLanguagePicker, sendMatchingJobs, startCv, type BotCtx } from "@/features/bot/cv-bot";
-import { continuePostAfterContact, handlePostCallback, handlePostCaption, handlePostText, sendStartMenu } from "@/features/bot/post-bot";
+import { continueAfterPhone, handleBotCallback, handleBotText, sendCvPdf, sendLanguagePicker, sendMatchingJobs, type BotCtx } from "@/features/bot/cv-bot";
+import { continuePostAfterContact, handlePostCallback, handlePostCaption, handlePostText, sendStartMenu, startWorkerAd } from "@/features/bot/post-bot";
 import { STILL_LOOKING_CALLBACK, handleStillLookingCallback } from "@/features/notifications/still-looking";
 import { logSecurityEvent } from "@/lib/security/events";
 import { reportError } from "@/lib/monitoring";
@@ -251,9 +251,11 @@ export async function POST(req: NextRequest) {
       }
       const ctx: BotCtx = { admin, from: callback.from, chatId: chat.id, locale, t };
       // bot orqali e'lon berish / xizmat qidirish (2026-12-24)
-      if (callback.data.startsWith("p:")) {
+      // eski «CV tuzish» / «Qaytadan to'ldirish» tugmalari — endi «O'zim haqimda e'lon» (ega, 2026-12-24: «CV deb turmasin»)
+      const data = callback.data === "menu:cv" || callback.data === "cv:restart" ? "p:go:worker" : callback.data;
+      if (data.startsWith("p:")) {
         try {
-          await handlePostCallback(ctx, callback.data, callback.message?.message_id ?? null);
+          await handlePostCallback(ctx, data, callback.message?.message_id ?? null);
         } finally {
           await answerCallback(callback.id);
         }
@@ -365,13 +367,15 @@ export async function POST(req: NextRequest) {
       await sendTelegramMessage(chatId, tt("phone_linked", { phone: formatPhone(phone) }), removeKeyboard);
       // CV oxirgi savolda (telefon) turgan bo'lsa — CV tugatiladi va PDF yuboriladi
       if (await continueAfterPhone(bot)) return NextResponse.json({ ok: true, contact: "linked", cv: true });
-      await sendTelegramMessage(chatId, tt("hint"), botMenuKeyboard(t));
+      // raqam ulandi — yangi bosh menyu (e'lon berish, ish va xizmat qidirish)
+      await sendStartMenu(bot);
       return NextResponse.json({ ok: true, contact: "linked" });
     }
 
     // ---------- bot ichida CV / ishlar ----------
     if (command?.name === "cv") {
-      await startCv(bot);
+      // /cv — yangi «O'zim haqimda e'lon» (CV so'rovnomasi emas)
+      await startWorkerAd(bot);
       return NextResponse.json({ ok: true, command: "cv" });
     }
     if (command?.name === "jobs") {

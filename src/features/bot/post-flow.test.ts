@@ -8,6 +8,10 @@ import {
   emptyFind,
   emptyMaster,
   emptyVacancy,
+  emptyWorker,
+  nextWorkerStep,
+  workerExperienceOf,
+  workerSteps,
   masterSteps,
   nextFindStep,
   nextMasterStep,
@@ -202,5 +206,41 @@ Telegram: @baraka_admin
     expect(c).toContain("«Baraka» do'koniga tajribali sotuvchi kerak!");
     expect(c).toContain("⏰ Ish vaqti: 9:00 dan 18:00 gacha");
     expect(c.split("\n")).toHaveLength(5);
+  });
+});
+
+describe("bot orqali «O'zim haqimda e'lon» (ishchi e'loni)", () => {
+  it("kasb → joy → tuman → tajriba → maosh → o'zi haqida → ism → telefon → tekshirish", () => {
+    const d = emptyWorker();
+    expect(nextWorkerStep(d, withDistricts)).toBe("what");
+    Object.assign(d, { professionNodeId: "p", title: "Haydovchi" });
+    expect(nextWorkerStep(d, withDistricts)).toBe("region");
+    d.regionId = "r";
+    expect(nextWorkerStep(d, withDistricts)).toBe("district");
+    d.districtChosen = true;
+    expect(nextWorkerStep(d, withDistricts)).toBe("experience");
+    d.experience = "1_3";
+    expect(nextWorkerStep(d, withDistricts)).toBe("salary");
+    d.salaryChosen = true;
+    expect(nextWorkerStep(d, withDistricts)).toBe("about");
+    d.about = "";
+    expect(nextWorkerStep(d, withDistricts)).toBe("name");
+    Object.assign(d, { firstName: "Anvar", lastName: "" });
+    expect(nextWorkerStep(d, withDistricts)).toBe("phone");
+    d.phone = "+998901234567";
+    expect(nextWorkerStep(d, withDistricts)).toBe("review");
+  });
+
+  it("qadamlar soni: ism ma'lum bo'lsa so'ralmaydi, tumansiz hududda tuman yo'q", () => {
+    const d = { ...emptyWorker(), regionId: "no-districts" };
+    expect(workerSteps(d, withDistricts, false)).toEqual(["what", "region", "experience", "salary", "about", "phone"]);
+    expect(workerSteps(emptyWorker(), withDistricts, true)).toHaveLength(8);
+  });
+
+  it("e'londagi tajriba → daraja", () => {
+    expect(workerExperienceOf(null)).toBeNull();
+    expect(workerExperienceOf(0)).toBe("none");
+    expect(workerExperienceOf(12)).toBe("1_3");
+    expect(workerExperienceOf(36)).toBe("3plus");
   });
 });

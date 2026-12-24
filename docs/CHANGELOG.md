@@ -1,5 +1,21 @@
 # O'zgarishlar jurnali
 
+## 2026-12-24 — Botda «O'zim haqimda e'lon» — ilovadagi kabi, CV'siz
+
+Ega: «ko'pchilik CV nimaligini bilmaydi… «O'zim haqimda e'lon berish»ni bossa ilovada qanday bo'lsa, bu yerda ham xuddi shunday
+bo'lsin; «CV bor» deb turmasin, umuman aloqasi yo'q — xohlagancha e'lon bersin».
+
+- **«O'zim haqimda e'lon berish»** endi CV so'rovnomasi (11 savol) emas — ilovadagi ishchi e'loni: kasb → viloyat → tuman →
+  tajriba → kutilgan maosh → o'zi haqida (ixtiyoriy) → ism (ma'lum bo'lsa so'ralmaydi) → telefon → tekshirish → joylash.
+- Har safar yangi e'lon: boshqa kasbga — alohida e'lon (shu kasb va hududda bo'lsa — o'sha yangilanadi). Joylangach «➕ Yana
+  e'lon berish».
+- «Sizda CV bor», «Keling, professional CV tuzamiz», «CV (PDF)» tugmalari bot menyularidan olindi; /cv buyrug'i va eski «CV
+  tuzish» tugmalari ham yangi e'longa olib keladi. «Mos vakansiyalarni ko'rish»da e'lon bo'lmasa — «Avval o'zingiz haqingizda e'lon
+  bering».
+- «Tayyor e'lonim bor»da ish izlovchining e'loni ham shu yerda to'ldiriladi (kasb, joy, tajriba, maosh, raqam matndan).
+- Ilovadagi va botdagi ishchi e'loni bitta yo'ldan joylanadi (publishWorkerAs) — moderatsiya, kanal, statistika bir xil.
+- Bazada: `0114` — bot suhbati turiga «worker» qo'shildi.
+
 ## 2026-12-24 — Botda «Tayyor e'lonim bor»
 
 Ega: «tayyor e'lonim bor degan tugma ham qo'sh — o'zini e'loni bo'lsa tashlaydi, tekshiriladi, joylanadi; o'zing tekshirib
