@@ -117,11 +117,11 @@ export function HeroLive({ promise }: { promise: Promise<HomeLatest | null> }) {
                 href={it.href}
                 prefetch={false}
                 tabIndex={k >= items.length ? -1 : undefined}
-                className="press block max-w-64 rounded-2xl bg-primary-foreground/12 px-3.5 py-2 ring-1 ring-inset ring-primary-foreground/25 hover:bg-primary-foreground/20"
+                className="press block max-w-64 rounded-2xl bg-primary-hover px-3.5 py-2 ring-1 ring-inset ring-primary-foreground/20 hover:bg-primary-hover/80"
                 data-hero-live-item
               >
                 <span className="block truncate text-sm font-bold">{it.title}</span>
-                {it.meta ? <span className="block truncate text-xs text-primary-foreground/90">{it.meta}</span> : null}
+                {it.meta ? <span className="block truncate text-xs text-primary-foreground">{it.meta}</span> : null}
               </Link>
             </li>
           ))}
