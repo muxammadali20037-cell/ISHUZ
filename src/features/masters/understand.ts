@@ -90,12 +90,13 @@ export interface MasterQuery {
   rest: string[];
 }
 
-/** Yozilgan gap → kategoriya (eng yuqori ball) va qolgan so'zlar. `allowed` — mavjud kategoriyalar (bazada) */
-export function understandMasterQuery(text: string, allowed?: readonly string[]): MasterQuery {
+function wordsOf(text: string): string[] {
   const norm = normalizeText(text).replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
-  if (!norm) return { category: null, rest: [] };
-  const words = norm.split(" ").filter((w) => w.length >= 2);
-  const used = new Set<number>();
+  return norm ? norm.split(" ").filter((w) => w.length >= 2) : [];
+}
+
+/** eng mos kategoriya va moslik kuchi (3 — aynan, 2.5 — qo'shimcha bilan, 2 — qisqartma, 1.5 — imlo xatosi) */
+function bestCategory(words: string[], allowed: readonly string[] | undefined, used: Set<number>): { slug: string; score: number } | null {
   let best: { slug: string; score: number } | null = null;
   for (const [slug, keys] of Object.entries(WORDS)) {
     if (allowed && !allowed.includes(slug)) continue;
@@ -123,8 +124,23 @@ export function understandMasterQuery(text: string, allowed?: readonly string[])
     }
     if (score > 0 && (!best || score > best.score)) best = { slug, score };
   }
+  return best;
+}
+
+/** Yozilgan gap → kategoriya (eng yuqori ball) va qolgan so'zlar. `allowed` — mavjud kategoriyalar (bazada) */
+export function understandMasterQuery(text: string, allowed?: readonly string[]): MasterQuery {
+  const words = wordsOf(text);
+  if (!words.length) return { category: null, rest: [] };
+  const used = new Set<number>();
+  const best = bestCategory(words, allowed, used);
   const category = best?.slug ?? null;
   // ishlatilgan so'zlar boshqa kategoriyaga tegishli bo'lishi mumkin — qolganlari faqat topilgan kategoriyaga mos kelmaganlar
   const rest = words.filter((w, i) => !FILLER.has(w) && w.length >= 3 && !(category && used.has(i) && (WORDS[category] ?? []).some((k) => normalizeText(k).split(" ").some((p) => wordHit(w, p) > 0))));
   return { category, rest };
+}
+
+/** Kategoriya va moslik kuchi — faqat ishonchli moslik kerak bo'lganda (masalan, kasb nomidan xizmatni tanish) */
+export function masterCategoryScore(text: string, allowed?: readonly string[]): { category: string | null; score: number } {
+  const best = bestCategory(wordsOf(text), allowed, new Set());
+  return { category: best?.slug ?? null, score: best?.score ?? 0 };
 }

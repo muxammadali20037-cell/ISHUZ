@@ -393,6 +393,14 @@
     "more_about": "Description added",
     "more_photos_n": "Photos: {count}",
     "about_label": "About you and your work",
-    "about_placeholder": "For example: 8 years of experience, I give a warranty, I also work on weekends."
+    "about_placeholder": "For example: 8 years of experience, I give a warranty, I also work on weekends.",
+    "from_worker_title": "You're a tradesperson — your ad goes to Services",
+    "from_worker_desc": "Clients will find you and call you themselves. Answer a few questions and your ad is ready.",
+    "want_job": "No, I'm looking for a job",
+    "job_hint_title": "Looking for a job?",
+    "job_hint_desc": "Employers see “Looking for a job” ads and contact you themselves.",
+    "job_hint_button": "Post a “Looking for a job” ad",
+    "job_link_q": "Looking for a job?",
+    "job_link": "Post a “Looking for a job” ad"
   }
 }

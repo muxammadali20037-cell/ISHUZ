@@ -1,5 +1,19 @@
 # O'zgarishlar jurnali
 
+## 2026-12-24 — «Ish qidiryapman» ↔ «Xizmatlar»: usta kasbi o'zi xizmatga o'tadi
+
+Ega: «oddiy ish kerak deb e'lon joylaydi-ku; xizmat joylamoqchi bo'lsa — avtomat xizmatga o'tib ketsin: masalan, men
+santexnikman — xizmat bo'lib joylansin; ikkalasini bir-biri bilan bog'la».
+
+- **«Ish qidiryapman»da usta kasbi tanlansa** (santexnik, elektrik, konditsioner, maishiy texnika, kompyuter/telefon, mebel,
+  qulf, kafel/suvoq/gipsokarton, bo'yoqchi, payvandchi, tom, avto usta, gilam yuvish/klining — 110 kasb, `masters/trade.ts`)
+  — darhol «Xizmat e'loni»ga, bo'lim oldindan tanlangan. U yerda: «Siz usta ekansiz — e'loningiz «Xizmatlar»ga joylanadi» va
+  «Yo'q, men ishga kirmoqchiman» (qaytadi, kasb saqlangan, qayta o'tkazilmaydi). Ishga kiradigan kasblar (sotuvchi, haydovchi,
+  oshpaz, farrosh, qorovul, tikuvchi, quruvchi, zavod elektrigi…) — avvalgidek «Ish qidiryapman»da. O'z e'lonini tahrirlayotgan
+  — o'tkazilmaydi.
+- **Xizmat e'lonida** pastda «Ish qidiryapsizmi? «Ish qidiryapman» e'lonini bering»; «ish kerak», «ishga kiraman», «ищу работу»
+  deb yozsa — sariq oyna «Ishga kirmoqchimisiz?» va o'tish tugmasi.
+
 ## 2026-12-23 — Yangi dizayn, 1-bosqich: bosh sahifa (C + A)
 
 Ega: «dizayni umuman yoqmaydi, oddiy multfilm bo'lib qolgan». Tanlovi: «zamonaviy, toza»; eng yoqmagani — rangli ikonka
