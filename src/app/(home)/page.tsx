@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import { INTRO_COOKIE } from "@/features/start-chat/intro";
 import { listingImageEnabled } from "@/features/listing-image/server";
 import { homeData } from "@/features/start-chat/home";
+import { getHeroImages } from "@/features/start-chat/hero";
 import { getMode } from "@/features/mode/server";
 import { SiteFooter } from "@/features/landing/market/site-footer";
 import { BRAND } from "@/config/brand";
@@ -40,7 +41,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     for (const k of ["q", "post", "region"] as const) if (typeof params[k] === "string") qs.set(k, params[k]);
     redirect(`/chat?${qs}`);
   }
-  const home = await homeData(mode, session, (name) => jar.get(name)?.value);
+  // tepadagi ko'k oyna o'rniga — kasb rasmlari (ega, 2026-12-24: «rasmmi, videomi?» → «A, B, C ni birlashtirib chiqar»)
+  const [home, heroImages] = await Promise.all([homeData(mode, session, (name) => jar.get(name)?.value), getHeroImages()]);
   const introSeen = jar.get(INTRO_COOKIE)?.value === "1";
   return (
     <Shell footer={<SiteFooter compact={!!session} />}>
@@ -48,7 +50,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <SiteJsonLd />
       {home ? (
         // Bosh sahifa (2026-11-23): faqat bosh ekran — qidiruv va tugmalar "Qidiruv" (/chat) da yangi suhbat ochadi
-        <StartHome mode={mode} home={home} introSeen={introSeen} />
+        <StartHome mode={mode} home={home} introSeen={introSeen} heroImages={heroImages} />
       ) : (
         // bosh ekran ma'lumoti o'qilmadi (texnik xato) — avvalgi chat ekrani, sahifa yiqilmaydi
         <StartChatLazy mode={mode} owner={session?.userId ?? "guest"} imageEnabled={listingImageEnabled()} home={null} />

@@ -337,3 +337,40 @@ test("tezlik (2026-12-03): lug'at sahifa HTML'i ichida kelmaydi — alohida, bir
   const bodies = await Promise.all(scripts.map((u) => request.get(u).then((r) => r.text())));
   expect(bodies.some((b) => b.includes("data-guided-thread")), "suhbat kodi yuklanmagan").toBe(false);
 });
+
+test("bosh sahifa tepasi (ega, 2026-12-24: «A, B, C ni birlashtirib chiqar»): jonli e'lonlar qatori — jami soni, haqiqiy e'lonlar, bosilsa e'lon ochiladi", async ({ page, context }) => {
+  const TITLE = "Choyxonaga ofitsiant (jonli qator sinovi)";
+  const [r] = await sql<{ id: string }>("select id from public.regions where slug = 'tashkent_city'");
+  const [v] = await sql<{ id: string; slug: string }>(
+    `insert into public.vacancies (owner_profile_id, title, region_id, description, status, salary_from, salary_type, published_at, expires_at)
+     values ($1, $2, $3, 'Choyxonaga ofitsiant kerak, ish vaqti 10:00 dan 22:00 gacha', 'active', 4500000, 'monthly', now(), now() + interval '10 days')
+     returning id, slug`,
+    [USERS.employer, TITLE, r!.id],
+  );
+  try {
+    await asGuest(context);
+    await asMode(context, "worker");
+    await context.addCookies([{ name: "ib_intro_v", value: "1", url: "http://localhost:3300" }]);
+    await page.goto("/");
+    const live = page.locator("[data-home-hero] [data-hero-live]");
+    await expect(live).toContainText(/^Hozir \d+ ta vakansiya — har kuni yangilari/);
+    // ro'yxat ikki marta (cheksiz surilish uchun) — ikkinchi nusxa ekran o'quvchidan va Tab'dan yashirin
+    const item = live.locator("li:not([aria-hidden]) [data-hero-live-item]").filter({ hasText: TITLE });
+    await expect(item).toHaveCount(1);
+    await expect(item).toContainText("4.5 mln");
+    await expect(live.locator("li[aria-hidden] a").first()).toHaveAttribute("tabindex", "-1");
+    // qidiruv ostida, uchta qatordan oldin (ko'k blok ichida)
+    const [sb, lb, rb] = [await page.locator("[data-home-search]").boundingBox(), await live.boundingBox(), await page.locator("[data-guided-starts]").boundingBox()];
+    expect(lb!.y).toBeGreaterThan(sb!.y + sb!.height - 1);
+    expect(rb!.y).toBeGreaterThan(lb!.y + lb!.height - 1);
+    // «kamroq harakat» tanlanganda — qator surilmaydi (nusxasiz, qo'lda suriladi); bosilsa e'lon ochiladi
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect(live.locator("li[aria-hidden]")).toHaveCount(0);
+    await expect(live.locator("ul")).not.toHaveClass(/hero-marquee/);
+    await item.click();
+    await expect(page).toHaveURL(new RegExp(`/jobs/${v!.slug}$`));
+  } finally {
+    await sql("delete from public.vacancies where id = $1", [v!.id]);
+  }
+});

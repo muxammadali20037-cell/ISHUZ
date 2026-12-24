@@ -1,8 +1,8 @@
 {
  "note": "node scripts/gen-client-i18n-keys.mjs — qo'lda o'zgartirilmaydi",
- "clientFiles": 709,
- "keys": 4101,
- "of": 6556,
+ "clientFiles": 711,
+ "keys": 4103,
+ "of": 6558,
  "literals": [
   "ai.analyze",
   "ai.analyzing",
@@ -624,6 +624,8 @@
   "easy.guided.home.card_hire_post",
   "easy.guided.home.card_selected",
   "easy.guided.home.hello",
+  "easy.guided.home.hero_live_jobs",
+  "easy.guided.home.hero_live_workers",
   "easy.guided.home.hire_post_free",
   "easy.guided.home.latest_jobs",
   "easy.guided.home.latest_workers",

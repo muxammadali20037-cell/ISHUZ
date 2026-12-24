@@ -1,5 +1,17 @@
 # O'zgarishlar jurnali
 
+## 2026-12-24 — Bosh sahifa tepasi: kasb rasmlari, jonli e'lonlar, kasb kartochkalari
+
+Ega: «tepada bo'sh ko'k oyna o'rniga qiziqarli nimadir qo'yishimiz kerak — rasmmi, videomi?». Uchta namunadan (A — kasb
+rasmlari fonda, B — jonli e'lonlar, C — kasb kartochkalari): «hammasini, A B C ni birlashtirib chiqar».
+
+- **Fonda kasb rasmlari** (sotuvchi, oshpaz, haydovchi, santexnik, quruvchi, tikuvchi…) — har 5 soniyada almashadi, sekin
+  yaqinlashadi (video kabi, lekin rasm — yengil; faqat joriy va keyingi rasm yuklanadi). Burchakda kasb nomi — bosilsa qidiriladi.
+  Rasmlar — tayyor kasb rasmlari (yangi rasm yaratilmaydi); bittasi ham bo'lmasa — oddiy ko'k blok.
+- **Qidiruv ostida jonli qator:** «Hozir N ta vakansiya — har kuni yangilari» va eng yangi haqiqiy e'lonlar o'zi suriladi (ish
+  beruvchida — ishchilar); bosilsa e'lon ochiladi. «Kamroq harakat» tanlangan telefonda — surilmaydi.
+- **Kasb kartochkalari:** rasmli kichik kartochkalar (yon tomonga suriladi), bosilsa o'sha kasb qidiriladi.
+- Video qo'yilmadi: har ochilishda 1–2 MB yuklanib saytni sekinlashtirardi; rasmlar almashinuvi xuddi shunday ko'rinadi.
 ## 2026-12-24 — «Ish qidiryapman» ↔ «Xizmatlar»: usta kasbi o'zi xizmatga o'tadi
 
 Ega: «oddiy ish kerak deb e'lon joylaydi-ku; xizmat joylamoqchi bo'lsa — avtomat xizmatga o'tib ketsin: masalan, men

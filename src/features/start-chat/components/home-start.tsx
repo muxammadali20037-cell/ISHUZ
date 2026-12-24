@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { Suspense, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { BriefcaseBusiness, ChevronRight, Loader2, Plus, Search, UsersRound, Wrench, type LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
@@ -13,6 +13,9 @@ import { MASTERS_ENABLED } from "@/features/masters/flags";
 import { DictationPanel, MicButton } from "@/features/voice/voice-button";
 import { useDictation } from "@/features/voice/use-dictation";
 import { Button } from "@/components/ui/button";
+import { HeroCards, HeroLive, HeroPhotos } from "./home-hero";
+import type { HeroImage } from "../hero";
+import type { HomeLatest } from "../home";
 
 const noopSubscribe = () => () => {};
 
@@ -56,7 +59,13 @@ export function HomeStart({
   latest,
   introSeen,
   postFree = false,
+  hero = null,
 }: {
+  /**
+   * tepadagi blok (ega, 2026-12-24: «A, B, C ni birlashtirib chiqar»): fonda kasb rasmlari, qidiruv ostida jonli e'lonlar
+   * qatori va kasb kartochkalari. Rasm yo'q — oddiy ko'k blok; e'lon yo'q — qator ko'rinmaydi
+   */
+  hero?: { images: HeroImage[]; latest: Promise<HomeLatest | null> } | null;
   act: HomeActions;
   mode: QuickMode;
   /** tanlangan rol (ilova rejimi); yo'q — mehmon, rol tanlanmagan */
@@ -83,6 +92,11 @@ export function HomeStart({
   const jobs = mode === "jobs";
   const chosen = places.find((p) => p.value === initialPlace) ?? places[0];
   const hint = t(jobs ? "easy.guided.home.ai_placeholder_jobs" : "easy.guided.home.ai_placeholder_workers");
+  const photos = hero?.images.length ? hero.images : null;
+  /** rasmdagi kasbni bosdi — o'sha kasb qidiriladi */
+  const pick = (name: string) => {
+    if (chosen) act.find(name, chosen);
+  };
 
   return (
     <div className="flex flex-1 flex-col pb-5" data-guided-empty data-home-start={mode}>
@@ -91,7 +105,15 @@ export function HomeStart({
         tepada ko'k blok (salom, savol, qidiruv), ostida oq varaq — uchta yo'nalish qatori (rangli plitalarsiz, ingichka
         belgilar), sariq «E'lon berish», yangi e'lonlar ixcham kartalarda. Telefonda ko'k blok ekran chetidan chetigacha.
       */}
-      <section aria-labelledby="home-need" className="-mx-4 bg-primary px-4 pb-12 pt-6 text-primary-foreground sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-5 lg:rounded-2xl lg:px-10 lg:pb-10 lg:pt-9" data-home-hero>
+      <section
+        aria-labelledby="home-need"
+        className={cn(
+          "relative isolate -mx-4 overflow-hidden bg-primary px-4 pb-12 pt-6 text-primary-foreground sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-5 lg:rounded-2xl lg:px-10 lg:pb-10 lg:pt-9",
+          photos && "pt-24 sm:pt-32 lg:pt-36",
+        )}
+        data-home-hero={photos ? "photos" : ""}
+      >
+        {photos ? <HeroPhotos images={photos} onPick={pick} /> : null}
         <p className="text-base font-semibold text-primary-foreground" data-home-hello>
           {t("easy.guided.home.hello")}
         </p>
@@ -163,6 +185,12 @@ export function HomeStart({
             </button>
           </div>
         </form>
+        {hero ? (
+          <Suspense fallback={null}>
+            <HeroLive promise={hero.latest} />
+          </Suspense>
+        ) : null}
+        {photos ? <HeroCards images={photos} onPick={pick} /> : null}
       </section>
 
       {/* oq varaq ko'k blok ustiga chiqib turadi (telefonda); kompyuterda — oddiy oraliq */}

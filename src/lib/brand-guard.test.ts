@@ -25,6 +25,10 @@ const ALLOW: Record<string, { rules: Rule[]; why: string }> = {
   "features/start-chat/components/start-tile.tsx": { rules: ["blur"], why: "ega (2026-11-23, 2026-11-27): bosh sahifa va kirish menyusidagi \"Ishchi qidiryapman / Ish qidiryapman / E'lon berish\" — oynali tugmalar va ichidagi xira nur dog'lari" },
   "features/admin/components/mfa-form.tsx": { rules: ["white"], why: "QR kod faqat oq fonda o'qiladi" },
   "features/workers/components/portfolio-gallery.tsx": { rules: ["white"], why: "to'liq ekranli qora foto ko'rgich (mavzudan mustaqil)" },
+  "features/start-chat/components/home-hero.tsx": {
+    rules: ["gradient"],
+    why: "ega (2026-12-24: «A, B, C ni birlashtirib chiqar»): bosh sahifa tepasida kasb rasmlari — ustidagi matn o'qilishi uchun ko'k/qora parda (bezak emas)",
+  },
   "features/stories/components/story-viewer.tsx": {
     rules: ["white", "gradient"],
     why: "to'liq ekranli qora hikoya ko'rgich (Instagram'dagidek): foto/video ustidagi matn uchun qora parda — mavzudan mustaqil",
