@@ -67,7 +67,7 @@ export function HeroPhotos({ images, onPick }: { images: HeroImage[]; onPick: (q
       <button
         type="button"
         onClick={() => onPick(name(cur))}
-        className="press absolute right-3 top-3 inline-flex min-h-9 items-center gap-1 rounded-full bg-foreground/45 px-3 text-sm font-semibold text-primary-foreground backdrop-blur-sm hover:bg-foreground/60 sm:right-5 sm:top-5"
+        className="press absolute right-3 top-3 inline-flex min-h-9 items-center gap-1 rounded-full bg-foreground/55 px-3 text-sm font-semibold text-primary-foreground hover:bg-foreground/70 sm:right-5 sm:top-5"
         data-hero-photo-name
       >
         {name(cur)} <ChevronRight className="size-4" aria-hidden />

@@ -1,6 +1,6 @@
 {
  "note": "node scripts/gen-client-i18n-keys.mjs — qo'lda o'zgartirilmaydi",
- "clientFiles": 711,
+ "clientFiles": 710,
  "keys": 4095,
  "of": 6550,
  "literals": [
