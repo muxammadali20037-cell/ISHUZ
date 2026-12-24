@@ -12,7 +12,8 @@ import { postListingNow } from "@/features/telegram-channel/autopost";
 import { trackServer } from "@/features/analytics/server";
 import { attachDraftImage } from "@/features/listing-image/server";
 import { toListingStateInfo, type ListingStateInfo } from "./types";
-import type { VacancyListingInput } from "./schema";
+import type { VacancyListingInput, WorkerListingInput } from "./schema";
+import { keptWorkerFields, type ExistingWorker } from "./keep";
 import { finalizeVacancyPhoto } from "./photo-finalize";
 
 /** foydalanuvchining o'z huquqi bilan ishlaydigan mijoz: saytda — cookie sessiyasi, botda — bot/user-client */
@@ -22,12 +23,87 @@ type Db = SupabaseClient<Database>;
  * Joylashdan keyin: tekshiruv kutilayotgan bo'lsa — darhol (vaqt cheklangan) moderatsiya, so'ng haqiqiy holat.
  * Ulgurmasa e'lon "tekshiruvda" qoladi va fon navbati davom ettiradi.
  */
-async function settleWith(db: Db, id: string, state: string): Promise<ListingStateInfo> {
+async function settleWith(db: Db, id: string, state: string, entity: "vacancy" | "worker" = "vacancy"): Promise<ListingStateInfo> {
   if (state === "moderation_pending" && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    await moderateNow("vacancy", id, 12_000).catch(() => null);
+    await moderateNow(entity, id, 12_000).catch(() => null);
   }
-  const { data } = await db.rpc("my_listing_state", { p_entity: "vacancy", p_id: id });
+  const { data } = await db.rpc("my_listing_state", { p_entity: entity, p_id: id });
   return data ? toListingStateInfo(data) : toListingStateInfo({ state });
+}
+
+/** Mavjud ishchi e'lonining batafsil qiymatlari (qisqa forma ularni jim almashtirmasligi uchun) */
+async function loadExistingWorker(db: Db, workerId: string): Promise<ExistingWorker | null> {
+  const [{ data: w }, { data: pref }] = await Promise.all([
+    db.from("worker_profiles").select("profession_node_id, custom_profession, headline, experience_level, remote_preference").eq("id", workerId).maybeSingle(),
+    db.from("worker_preferences").select("schedules").eq("worker_id", workerId).maybeSingle(),
+  ]);
+  return w ? { ...w, schedules: pref?.schedules ?? null } : null;
+}
+
+/**
+ * Ishchi e'lonini joylash — saytdagi «O'zim haqimda e'lon» va Telegram bot uchun umumiy (2026-12-24, ega: «botda ham ilovadagi
+ * kabi bo'lsin, xohlagancha e'lon bersin»). `save_simple_worker_listing` (bitta tranzaksiya) → AI rasm → moderatsiya →
+ * kanal/statistika/fon (after). `currentWorkerId` — sessiyadagi asosiy e'lon (yangi e'lon emas, tahrir bo'lsa).
+ * Kesh yangilash — chaqiruvchida.
+ */
+export async function publishWorkerAs(
+  db: Db,
+  userId: string,
+  v: WorkerListingInput,
+  opts: { currentWorkerId?: string | null; source?: string } = {},
+): Promise<ActionResult<ListingStateInfo & { workerId: string }>> {
+  // qisqa forma o'zgartirmagan batafsil qiymatlar (aniq tajriba, sarlavha, jadvallar, "any") saqlanadi; yangi e'londa — yo'q
+  const targetId = v.newListing ? null : (v.workerId ?? opts.currentWorkerId ?? null);
+  const existing = targetId ? await loadExistingWorker(db, targetId) : null;
+  const kept = keptWorkerFields(existing, {
+    professionNodeId: v.professionNodeId,
+    customText: v.customProfession?.text ?? null,
+    headline: v.headline ?? v.customProfession?.text ?? null,
+    experience: v.experience,
+    schedule: v.schedule,
+    remoteOk: v.remoteOk,
+  });
+  const { data, error } = await db.rpc("save_simple_worker_listing", {
+    p: {
+      profession_node_id: v.professionNodeId,
+      custom_profession: v.customProfession?.text ?? null,
+      category_id: v.customProfession?.categoryId ?? null,
+      headline: kept.headline,
+      remote_preference: kept.remote_preference,
+      region_id: v.regionId,
+      district_id: v.districtId,
+      remote: v.remoteOk,
+      first_name: v.firstName,
+      last_name: v.lastName,
+      about: v.about,
+      experience_level: kept.experience_level,
+      salary_expected: v.salary,
+      schedule: kept.schedule,
+      show_phone: v.showPhone,
+      // 0081: qo'lda yozilgan raqam(lar) e'londa (2026-11-18: majburiy)
+      listing_phone: v.listingPhone,
+      listing_phone2: v.listingPhone2 && v.listingPhone2 !== v.listingPhone ? v.listingPhone2 : null,
+      // 0086: bir kishida bir nechta e'lon
+      worker_id: v.workerId ?? null,
+      new_listing: v.newListing ?? false,
+    },
+  });
+  if (error || !data) return { ok: false, error: errorCode(error) };
+  const res = data as { worker_id: string; state: string };
+  // tekshirish sahifasida tanlangan AI rasm — e'longa (kanal posti undan keyin, rasm bilan chiqadi)
+  if (v.imageDraft) await attachDraftImage("worker", v.imageDraft, res.worker_id, userId);
+  const info = await settleWith(db, res.worker_id, res.state, "worker");
+  // moderatsiya muallifni bloklagan bo'lsa (og'ir qoidabuzarlik) — joylash "bloklangan" bilan tugaydi
+  const { data: prof } = await db.from("profiles").select("is_blocked").eq("id", userId).maybeSingle();
+  if (prof?.is_blocked) return { ok: false, error: "blocked" };
+  after(async () => {
+    // kanalga — darhol (qayta joylangan e'lon ham, kuniga bir marta); fon navbati og'ir bo'lsa kanal kutib qolmasin
+    if (info.state === "listed") await postListingNow("worker", res.worker_id);
+    await trackServer("post_publish", userId, { entity: "worker", source: opts.source ?? v.source ?? "manual", state: info.state });
+    if (v.professionNodeId) await ensureProfessionImagesSafe([v.professionNodeId], 1);
+    await runBackgroundTickSafe({ moderation: 3, matchJobs: 10, telegram: 50, budgetMs: 25_000 });
+  });
+  return { ok: true, data: { ...info, workerId: res.worker_id } };
 }
 
 async function currentVacancyPhoto(db: Db, vacancyId: string): Promise<string | null> {

@@ -101,13 +101,10 @@ export function botMenuKeyboard(t: TFunction, channelUrl: string | null = getSer
     inline_keyboard: [
       [{ text: t("bot.menu.app"), web_app: { url: webAppUrl("/") } }],
       [
-        { text: t("bot.menu.cv"), callback_data: "menu:cv" },
+        { text: t("bot.menu.cv"), callback_data: "p:go:worker" },
         { text: t("bot.menu.jobs"), callback_data: "menu:jobs" },
       ],
-      [
-        { text: t("bot.menu.pdf"), callback_data: "menu:pdf" },
-        { text: t("bot.menu.lang"), callback_data: "menu:lang" },
-      ],
+      [{ text: t("bot.menu.lang"), callback_data: "menu:lang" }],
       ...(channelUrl?.startsWith("https://") ? [[{ text: t("bot.menu.channel"), url: channelUrl }]] : []),
     ],
   };
@@ -412,7 +409,9 @@ async function applyLanguage(ctx: BotCtx, locale: Locale, target: LangTarget, me
   const next: BotCtx = { ...ctx, locale, t: makeT(locale) };
   if (messageId) await editBotMessage(ctx.chatId, messageId, escapeHtml(next.t("bot.lang.changed")));
   if (target === "menu") {
-    await sendBotMessage(ctx.chatId, b(next, "menu.title"), botMenuKeyboard(next.t));
+    // yangi bosh menyu (e'lon berish, ish va xizmat qidirish — post-bot); eski CV menyusi emas
+    const { sendStartMenu } = await import("./post-bot");
+    await sendStartMenu(next);
     return;
   }
   await startCv(next, { force: target === "cvr", langChosen: true });
@@ -792,7 +791,7 @@ export async function sendCvPdf(ctx: BotCtx) {
   const profileId = await ensureTelegramProfile(ctx.admin, ctx.from, ctx.locale);
   const worker = await workerOf(ctx, profileId);
   if (!worker?.onboarding_completed_at) {
-    await sendBotMessage(ctx.chatId, b(ctx, "cv.no_cv"), { inline_keyboard: [[{ text: ctx.t("bot.menu.cv"), callback_data: "cv:restart" }]] });
+    await sendBotMessage(ctx.chatId, b(ctx, "post.need_ad"), { inline_keyboard: [[{ text: ctx.t("bot.post.job_cv"), callback_data: "p:go:worker" }]] });
     return;
   }
   const { data: allowed } = await ctx.admin.rpc("check_rate_limit", { p_key: `botpdf:${ctx.from.id}`, p_limit: 10, p_window_seconds: 3600 });
@@ -812,7 +811,7 @@ export async function sendMatchingJobs(ctx: BotCtx, offset: number) {
   const profileId = await ensureTelegramProfile(ctx.admin, ctx.from, ctx.locale);
   const worker = await workerOf(ctx, profileId);
   if (!worker?.onboarding_completed_at) {
-    await sendBotMessage(ctx.chatId, b(ctx, "cv.no_cv"), { inline_keyboard: [[{ text: ctx.t("bot.menu.cv"), callback_data: "cv:restart" }]] });
+    await sendBotMessage(ctx.chatId, b(ctx, "post.need_ad"), { inline_keyboard: [[{ text: ctx.t("bot.post.job_cv"), callback_data: "p:go:worker" }]] });
     return;
   }
   const { data, error } = await ctx.admin.rpc("bot_matching_vacancies", { p_worker_id: worker.id, p_limit: JOBS_PAGE, p_offset: offset });
@@ -857,7 +856,7 @@ async function createJobAlert(ctx: BotCtx) {
     .eq("is_primary", true)
     .maybeSingle();
   if (!w?.category) {
-    await sendBotMessage(ctx.chatId, b(ctx, "cv.no_cv"), { inline_keyboard: [[{ text: ctx.t("bot.menu.cv"), callback_data: "cv:restart" }]] });
+    await sendBotMessage(ctx.chatId, b(ctx, "post.need_ad"), { inline_keyboard: [[{ text: ctx.t("bot.post.job_cv"), callback_data: "p:go:worker" }]] });
     return;
   }
   const query = serializeJobsSearchParams({ category: w.category.slug, subcategory: w.subcategory?.slug ?? null, region: w.region?.slug ?? null });
