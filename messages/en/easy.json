@@ -2200,7 +2200,9 @@
       "search_title": "What are you looking for?",
       "post_free": "Post an ad — free",
       "hire_post_free": "Post a vacancy — free",
-      "all_short": "See all"
+      "all_short": "See all",
+      "hero_live_jobs": "Jobs right now: {count} — new ones every day",
+      "hero_live_workers": "Worker profiles right now: {count} — new ones every day"
     },
     "ask_post_license": "Which driving licence category do you have?",
     "ask_post_car": "Do you have your own car?",

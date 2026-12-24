@@ -13,6 +13,8 @@ import type { HomeData } from "../home";
 import { HOME_WIDTH, vacancyHref } from "../links";
 import { HomeStart, type HomeActions } from "./home-start";
 import { Latest } from "./card-list";
+import type { HeroVariant } from "../hero-variant";
+import type { HeroImage } from "../hero";
 
 /*
  * Bosh sahifa ("/") — alohida fayl (2026-12-03, tezlik): avval start-chat.tsx ichida edi va bosh sahifa butun suhbat kodini
@@ -24,7 +26,18 @@ import { Latest } from "./card-list";
  * Qidiruv, "Ish qidiryapman" / "Ishchi qidiryapman" va "E'lon berish" — "Qidiruv" (/chat) bo'limida yangi suhbat bo'lib
  * davom etadi (?from=home). Shunda "Bosh sahifa" har doim bosh ekranni, "Qidiruv" esa oxirgi suhbatni ochadi.
  */
-export function StartHome({ mode, home, introSeen = false }: { mode: AppMode | null; home: HomeData; introSeen?: boolean }) {
+export function StartHome({
+  mode,
+  home,
+  introSeen = false,
+  hero = null,
+}: {
+  mode: AppMode | null;
+  home: HomeData;
+  introSeen?: boolean;
+  /** tepadagi ko'k oyna namunasi (?hero=a|b|c — ega tanlaguncha) */
+  hero?: { variant: HeroVariant; images: HeroImage[] } | null;
+}) {
   const router = useRouter();
   const { t } = useT();
   const [going, setGoing] = useState(false);
@@ -114,6 +127,7 @@ export function StartHome({ mode, home, introSeen = false }: { mode: AppMode | n
           action="/chat"
           introSeen={introSeen}
           postFree={home.postFree}
+          hero={hero ? { ...hero, latest: home.latest } : null}
           latest={
             <Suspense fallback={null}>
               <Latest promise={home.latest} />

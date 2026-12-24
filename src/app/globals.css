@@ -1169,3 +1169,15 @@ html[data-fs="xl"] { font-size: 125%; }
 /* pastki menyu yozuvlari kattalashganda sig'sin (belgi plitasi + nomi) */
 html[data-fs="l"] { --tabbar-height: 62px; }
 html[data-fs="xl"] { --tabbar-height: 68px; }
+
+/*
+ * Bosh sahifa tepasi (ega, 2026-12-24: «ko'k oyna o'rniga qiziqarli nimadir — rasmmi, videomi?», home-hero.tsx):
+ * kasb rasmi sekin yaqinlashadi (video kabi, lekin rasm — yengil); eng yangi e'lonlar qatori o'zi suriladi.
+ */
+@keyframes hero-zoom { from { transform: scale(1); } to { transform: scale(1.08); } }
+.hero-zoom { animation: hero-zoom 6s ease-out both; }
+@keyframes hero-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.hero-marquee { animation: hero-marquee 45s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-zoom, .hero-marquee { animation: none; }
+}

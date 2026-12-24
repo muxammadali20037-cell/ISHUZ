@@ -2200,7 +2200,9 @@
       "search_title": "Nima qidiryapsiz?",
       "post_free": "E'lon berish — bepul",
       "hire_post_free": "Vakansiya joylash — bepul",
-      "all_short": "Hammasi"
+      "all_short": "Hammasi",
+      "hero_live_jobs": "Hozir {count} ta vakansiya — har kuni yangilari",
+      "hero_live_workers": "Hozir {count} ta ishchi e'loni — har kuni yangilari"
     },
     "ask_post_license": "Haydovchilik guvohnomangiz qaysi toifada?",
     "ask_post_car": "Shaxsiy mashinangiz bormi?",
