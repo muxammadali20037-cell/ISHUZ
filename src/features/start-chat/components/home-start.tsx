@@ -91,7 +91,7 @@ export function HomeStart({
         tepada ko'k blok (salom, savol, qidiruv), ostida oq varaq — uchta yo'nalish qatori (rangli plitalarsiz, ingichka
         belgilar), sariq «E'lon berish», yangi e'lonlar ixcham kartalarda. Telefonda ko'k blok ekran chetidan chetigacha.
       */}
-      <section aria-labelledby="home-need" className="-mx-4 bg-primary px-4 pb-12 pt-6 text-primary-foreground sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-5 lg:rounded-3xl lg:px-10 lg:pb-10 lg:pt-9" data-home-hero>
+      <section aria-labelledby="home-need" className="-mx-4 bg-primary px-4 pb-12 pt-6 text-primary-foreground sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-5 lg:rounded-2xl lg:px-10 lg:pb-10 lg:pt-9" data-home-hero>
         <p className="text-base font-semibold text-primary-foreground" data-home-hello>
           {t("easy.guided.home.hello")}
         </p>
@@ -166,7 +166,7 @@ export function HomeStart({
       </section>
 
       {/* oq varaq ko'k blok ustiga chiqib turadi (telefonda); kompyuterda — oddiy oraliq */}
-      <div className="relative -mx-4 -mt-6 flex flex-col gap-5 rounded-t-3xl bg-background px-4 pt-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-6 lg:rounded-none lg:px-0 lg:pt-0">
+      <div className="relative -mx-4 -mt-6 flex flex-col gap-5 rounded-t-2xl bg-background px-4 pt-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-6 lg:rounded-none lg:px-0 lg:pt-0">
         {/*
           uchta yo'nalish — ro'yxat qatorlari (ega, 2026-12-23: rangli plitalar yoqmaydi): ingichka ko'k belgi, nomi va izohi, «>».
           Tanlangan rol — nomi ko'k va «Tanlangan» belgisi. Telefonda ustma-ust (chiziq bilan ajratilgan), kompyuterda yonma-yon.

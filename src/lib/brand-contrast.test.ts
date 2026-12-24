@@ -119,8 +119,8 @@ describe("UI elementlari kontrasti (≥ 3:1)", () => {
 describe("5.0 palitrasi (2026-11-16, ega \"ko'k-oq\" dizayni; docs/DESIGN_SYSTEM.md)", () => {
   const raw = (name: string) => css.match(new RegExp(`:root\\s*\\{[^}]*--${name}:\\s*([^;]+);`))?.[1]?.trim();
   it("talabdagi tokenlar o'z joyida (oklch)", () => {
-    // 2026-12-15 (ega, «Final UX redesign»): ish izlovchi — och ko'k fon va och ko'k faol holat
-    expect(raw("background")).toBe("oklch(0.975 0.013 240)");
+    // 2026-12-23 (ega: «multfilm bo'lib qolgan» → «zamonaviy, toza»): fon oq; 2026-12-15 dan beri och ko'k edi
+    expect(raw("background")).toBe("oklch(1 0 0)");
     expect(raw("foreground")).toBe("oklch(0.2 0.03 260)");
     expect(raw("card")).toBe("oklch(1 0 0)");
     expect(raw("primary")).toBe("oklch(0.52 0.2 260)");

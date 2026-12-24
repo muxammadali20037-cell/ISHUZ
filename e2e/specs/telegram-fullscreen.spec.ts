@@ -72,9 +72,9 @@ test.describe("Telegram Mini App: to'liq ekran", () => {
     const names = (await calls(page)).map((c) => c.name);
     expect(names).toEqual(expect.arrayContaining(["ready", "expand", "requestFullscreen", "disableVerticalSwipes"]));
     const colors = Object.fromEntries((await calls(page)).filter((c) => c.arg).map((c) => [c.name, c.arg]));
-    // 5.0: tokenlar oklch da — Telegram'ga hex bo'lib boradi (karta oklch(1 0 0); fon — 2026-12-15 dan ish izlovchining
-    // och ko'k foni oklch(0.975 0.013 240))
-    expect(colors).toEqual({ setHeaderColor: "#ffffff", setBackgroundColor: "#eff8ff", setBottomBarColor: "#ffffff" });
+    // 5.0: tokenlar oklch da — Telegram'ga hex bo'lib boradi (karta oklch(1 0 0); fon — 2026-12-23 dan oq, yangi dizayn;
+    // oldin ish izlovchining och ko'k foni edi)
+    expect(colors).toEqual({ setHeaderColor: "#ffffff", setBackgroundColor: "#ffffff", setBottomBarColor: "#ffffff" });
 
     // sarlavha: tizim paneli (24) + Telegram tugmalari (46) ostidan; pastki menyu: tizim chizig'i (20) ustida
     const header = page.locator("header").first();
