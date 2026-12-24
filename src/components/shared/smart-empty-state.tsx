@@ -34,7 +34,7 @@ export function SmartEmptyState({
   return (
     <div className={cn("rounded-2xl border border-dashed border-border px-4 py-8 sm:px-6", className)}>
       <div className="flex flex-col items-center text-center">
-        <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink">
+        <div className="mb-3 flex size-12 items-center justify-center text-primary-ink">
           <Icon className="size-7" />
         </div>
         <h3 className="text-base font-semibold">{title}</h3>

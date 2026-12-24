@@ -268,7 +268,7 @@ function GeoCard({ hasGeo }: { hasGeo: boolean }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
       <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink">
+        <span className="flex size-7 shrink-0 items-center justify-center text-primary-ink">
           <MapPin className="size-5" />
         </span>
         <div className="min-w-0 flex-1">

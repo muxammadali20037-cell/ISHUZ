@@ -116,7 +116,7 @@ export async function MarketHero({ stats, counts, media, ai = false }: { stats: 
           ) : null}
           {employers ? (
             <div className="absolute -right-4 top-8 flex items-center gap-3 rounded-xl border border-border bg-card p-3 pr-4 shadow-lg">
-              <span className="flex size-10 items-center justify-center rounded-lg bg-primary-soft text-primary-ink" aria-hidden>
+              <span className="flex size-7 items-center justify-center text-primary-ink" aria-hidden>
                 <BriefcaseBusiness className="size-5" />
               </span>
               <span>

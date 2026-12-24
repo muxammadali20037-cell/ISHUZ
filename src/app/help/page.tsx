@@ -24,7 +24,7 @@ export default async function HelpPage() {
     <Shell>
       <div className="container-narrow space-y-7 py-5 sm:py-8">
         <header className="flex items-start gap-4">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink">
+          <span className="flex size-12 shrink-0 items-center justify-center text-primary-ink">
             <LifeBuoy className="size-7" />
           </span>
           <div>

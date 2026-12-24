@@ -26,7 +26,7 @@ export async function SimilarVacancies({ vacancy }: { vacancy: VacancyDetail }) 
           return (
             <li key={v.id}>
               <Link href={`/jobs/${v.slug}`} className="press flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 hover:border-primary/50">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-base font-extrabold uppercase text-primary-ink" aria-hidden>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-base font-extrabold uppercase text-foreground/70" aria-hidden>
                   {(v.company_name ?? v.title).trim().slice(0, 1)}
                 </span>
                 <span className="min-w-0 flex-1">

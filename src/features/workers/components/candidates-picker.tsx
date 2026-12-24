@@ -34,7 +34,7 @@ export async function CandidatesPicker({ vacancies }: { vacancies: MyVacancy[] }
             {vacancies.map((v) => (
               <li key={v.id}>
                 <Link href={`/workers?vacancy=${v.id}`} className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card p-4 transition-shadow hover:shadow-md">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink">
+                  <div className="flex size-7 shrink-0 items-center justify-center text-primary-ink">
                     <Briefcase className="size-5" />
                   </div>
                   <div className="min-w-0 flex-1">

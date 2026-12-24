@@ -84,7 +84,7 @@ export async function DirectionBrowser({
             d.count === 0 && !active && "opacity-70",
           )}
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink">
+          <span className="flex size-7 shrink-0 items-center justify-center text-primary-ink">
             <CategoryIcon name={d.icon ?? category.icon} className="size-5" />
           </span>
           <span className="min-w-0 flex-1">

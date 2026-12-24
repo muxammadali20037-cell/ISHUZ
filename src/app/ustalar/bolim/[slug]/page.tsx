@@ -50,7 +50,7 @@ export default async function MasterGroupPage({ params }: { params: Params }) {
           <ChevronLeft className="size-5" aria-hidden /> {t("masters.catalog.group_back")}
         </Link>
         <div className="flex items-center gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary-ink" aria-hidden>
+          <span className="grid size-7 shrink-0 place-items-center text-primary-ink" aria-hidden>
             <CategoryIcon icon={group.icon} className="size-6" />
           </span>
           <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{name(group)}</h1>
@@ -71,7 +71,7 @@ export default async function MasterGroupPage({ params }: { params: Params }) {
             return (
               <li key={c.id} className="rounded-2xl border border-border bg-card p-4 shadow-sm" data-category={c.slug}>
                 <div className="flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-ink" aria-hidden>
+                  <span className="grid size-7 shrink-0 place-items-center text-primary-ink" aria-hidden>
                     <CategoryIcon icon={c.icon} className="size-5" />
                   </span>
                   <div className="min-w-0 flex-1">

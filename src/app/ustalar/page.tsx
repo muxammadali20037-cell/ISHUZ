@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, ChevronRight, Plus } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { localeAlternates } from "@/lib/seo";
 import { MastersShell } from "@/features/masters/components/masters-shell";
@@ -57,12 +57,16 @@ export default async function MastersHomePage() {
 
   return (
     <MastersShell search={false}>
-      <div className="container-wide space-y-8 py-4 sm:py-6">
-        <section className="rounded-2xl bg-primary px-4 py-6 text-primary-foreground sm:px-8 sm:py-10" data-masters-hero>
+      {/*
+        Yangi dizayn (2026-12-24, bosh sahifa kabi — C + A): tepada rangli blok ekran chetidan chetigacha (savol, qidiruv,
+        misollar), ostida oq varaq — bo'limlar ro'yxat qatorlarida (ingichka belgi, nomi, e'lonlar soni, «>»; rangli plitalarsiz).
+      */}
+      <div className="container-wide pb-8 lg:py-6">
+        <section className="-mx-4 bg-primary px-4 pb-12 pt-6 text-primary-foreground sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-2xl lg:px-10 lg:pb-10 lg:pt-9" data-masters-hero>
           <div className="max-w-2xl">
-            <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("masters.catalog.hero_title")}</h1>
-            <p className="mt-2 text-base text-primary-foreground/90 sm:text-lg">{t("masters.catalog.hero_sub")}</p>
-            <div className="mt-5">
+            <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-tight sm:text-4xl">{t("masters.catalog.hero_title")}</h1>
+            <p className="mt-1.5 text-base text-primary-foreground sm:text-lg">{t("masters.catalog.hero_sub")}</p>
+            <div className="mt-4">
               <ServiceSearchBox />
             </div>
             {/* misollar: telefonda bitta qator (suriladi), kattada — o'raladi */}
@@ -82,29 +86,29 @@ export default async function MastersHomePage() {
           </div>
         </section>
 
+        <div className="relative -mx-4 -mt-6 space-y-8 rounded-t-2xl bg-background px-4 pt-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-8 lg:rounded-none lg:px-0 lg:pt-0">
         <section aria-labelledby="masters-groups">
-          <h2 id="masters-groups" className="text-xl font-bold">
+          <h2 id="masters-groups" className="sr-only lg:not-sr-only lg:text-xl lg:font-bold">
             {t("masters.catalog.groups_title")}
           </h2>
-          <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4" data-masters-groups>
+          <ul className="grid grid-cols-1 md:grid-cols-2 md:gap-x-8 lg:mt-2 lg:grid-cols-3" data-masters-groups>
             {groups.map(({ group, items }) => {
               const n = items.reduce((sum, c) => sum + (counts?.[c.id]?.active ?? 0), 0);
               return (
-                <li key={group.id} className="flex min-w-0">
+                <li key={group.id} className="flex min-w-0 border-b border-border">
                   <Link
                     href={`/ustalar/bolim/${group.slug}`}
-                    className="press flex min-h-24 w-full min-w-0 flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-3 hover:border-primary/50"
+                    className="press group flex min-h-16 w-full min-w-0 items-center gap-3.5 py-3"
                     data-group={group.slug}
                   >
-                    <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary-ink" aria-hidden>
-                      <CategoryIcon icon={group.icon} className="size-5" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-base font-bold leading-snug [overflow-wrap:anywhere]">{name(group)}</span>
+                    <CategoryIcon icon={group.icon} className="size-6 shrink-0 text-primary-ink" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-base font-bold leading-snug group-hover:text-primary-ink [overflow-wrap:anywhere]">{name(group)}</span>
                       <span className="block text-sm text-muted-foreground">
                         {n ? t("masters.catalog.group_count", { count: n }) : t("masters.catalog.group_none")}
                       </span>
                     </span>
+                    <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                   </Link>
                 </li>
               );
@@ -175,6 +179,7 @@ export default async function MastersHomePage() {
             {t("masters.demo_note")}
           </p>
         ) : null}
+        </div>
       </div>
     </MastersShell>
   );

@@ -85,7 +85,7 @@ export default async function ForEmployersPage() {
             {steps.map((s, i) => (
               <li key={s.title} className="rounded-2xl border border-border bg-card p-5">
                 <span className="flex items-center gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-primary-soft text-primary-ink">
+                  <span className="flex size-7 items-center justify-center text-primary-ink">
                     <s.icon className="size-5" aria-hidden />
                   </span>
                   <span className="text-sm font-bold text-muted-foreground">{t("welcome.employers.step_n", { n: i + 1 })}</span>

@@ -100,7 +100,7 @@ export default async function DemoVacancyPage({ params }: { params: Params }) {
             {steps.map(({ href, icon: Icon, title: label, desc }) => (
               <li key={href}>
                 <Link href={href} prefetch={false} className="press flex min-h-16 items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 hover:border-primary/40">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-ink" aria-hidden>
+                  <span className="flex size-7 shrink-0 items-center justify-center text-primary-ink" aria-hidden>
                     <Icon className="size-5" />
                   </span>
                   <span className="min-w-0 flex-1">

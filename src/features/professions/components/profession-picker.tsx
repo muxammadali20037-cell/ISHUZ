@@ -315,7 +315,7 @@ export function ProfessionPicker({
                       }}
                       className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/50 hover:bg-primary-soft/40"
                     >
-                      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink">
+                      <span className="flex size-7 shrink-0 items-center justify-center text-primary-ink">
                         <CategoryIcon name={h.icon ?? sec?.icon} className="size-5" />
                       </span>
                       <span className="min-w-0 flex-1">
