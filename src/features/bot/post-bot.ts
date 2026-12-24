@@ -35,8 +35,12 @@ import type { BotCtx } from "./cv-bot";
 import {
   SALARY_PRESETS,
   capitalize,
+  classifyAd,
+  cleanAdText,
   cleanLine,
   detectIntent,
+  experienceInText,
+  orgInText,
   emptyFind,
   emptyMaster,
   emptyVacancy,
@@ -47,7 +51,9 @@ import {
   parseName,
   parseSalaryRange,
   parseUzPhone,
+  phoneInText,
   progressOf,
+  salaryInText,
   vacancySteps,
   type FindDraft,
   type Intent,
@@ -82,8 +88,10 @@ type Session = {
     /** tekshirish sahifasidan o'zgartirish: shu maydon javob berilgach yana tekshirishga */
     edit?: boolean;
     page?: number;
-    /** variantlar ko'rsatilgan gap («shu nom bilan» tanlansa — o'sha) */
+    /** variantlar ko'rsatilgan gap («shu nom bilan» tanlansa — o'sha); «Tayyor e'lon» turi so'ralganda — e'lon matni */
     pending?: string;
+    /** «Tayyor e'lonim bor»: keyingi xabar — e'lon matni */
+    paste?: boolean;
   };
 };
 
@@ -118,6 +126,8 @@ export async function sendStartMenu(ctx: BotCtx, opts: { welcome?: boolean } = {
     ...(MASTERS_ENABLED
       ? [[{ text: ctx.t("bot.post.go_ad"), callback_data: "p:go:ad" }], [{ text: ctx.t("bot.post.go_find"), callback_data: "p:go:find" }]]
       : []),
+    // ega (2026-12-24): «tayyor e'lonim bor» — matnni tashlaydi, bot o'zi o'qib, tekshirib joylaydi
+    [{ text: ctx.t("bot.post.go_ready"), callback_data: "p:go:ready" }],
     [{ text: ctx.t("bot.menu.app"), web_app: { url: webAppUrl("/") } }],
     [
       ...(channel?.startsWith("https://") ? [{ text: ctx.t("bot.post.channel"), url: channel }] : []),
@@ -151,11 +161,11 @@ async function loadSession(ctx: BotCtx): Promise<Session | null> {
   return {
     flow: data.flow,
     profileId: data.profile_id,
-    data: { msg: raw.msg ?? null, q: raw.q ?? "", opts: raw.opts ?? [], ref: raw.ref ?? crypto.randomUUID(), v: raw.v, m: raw.m, f: raw.f, edit: raw.edit, page: raw.page, pending: raw.pending },
+    data: { msg: raw.msg ?? null, q: raw.q ?? "", opts: raw.opts ?? [], ref: raw.ref ?? crypto.randomUUID(), v: raw.v, m: raw.m, f: raw.f, edit: raw.edit, page: raw.page, pending: raw.pending, paste: raw.paste },
   };
 }
 
-async function saveSession(ctx: BotCtx, s: Session, step: PostStep) {
+async function saveSession(ctx: BotCtx, s: Session, step: PostStep | "paste") {
   const { error } = await ctx.admin.from("bot_sessions").upsert(
     { telegram_user_id: ctx.from.id, profile_id: s.profileId, flow: s.flow, step, data: s.data as unknown as NonNullable<Json>, updated_at: new Date().toISOString() },
     { onConflict: "telegram_user_id" },
@@ -420,6 +430,10 @@ export async function handlePostText(ctx: BotCtx, text: string): Promise<boolean
       await handlePostCallback(ctx, NAV_CANCEL, null);
       return true;
     }
+    if (s.data.paste) {
+      await answerReady(ctx, s, text);
+      return true;
+    }
     const { hasDistricts } = await regionsWithDistricts();
     await answerText(ctx, s, stepOf(s, hasDistricts), text);
     return true;
@@ -434,6 +448,152 @@ async function startIntent(ctx: BotCtx, intent: Intent, firstText?: string) {
   if (intent === "job") return sendJobMenu(ctx);
   if ((intent === "ad" || intent === "find") && !MASTERS_ENABLED) return sendStartMenu(ctx);
   return begin(ctx, intent === "hire" ? "vacancy" : intent === "ad" ? "master" : "find", firstText);
+}
+
+/** rasm + izoh bo'lib tashlangan tayyor e'lon (izoh — e'lon matni); boshqa paytda rasm izohi e'tiborsiz */
+export async function handlePostCaption(ctx: BotCtx, caption: string): Promise<boolean> {
+  const s = await loadSession(ctx);
+  if (!s?.data.paste) return false;
+  await answerReady(ctx, s, caption);
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// «Tayyor e'lonim bor» (ega, 2026-12-24: «o'zini e'loni bo'lsa tashlaydi, tekshiriladi, joylanadi — o'zing tekshirib
+// joylaydigan qil»): matn tashlanadi → bot turi, kasb, joy, maosh, raqam va tavsifni o'zi oladi → faqat yetishmagani
+// so'raladi → tekshirish → joylash (moderatsiya — saytdagidek, publish-core)
+// ---------------------------------------------------------------------------
+
+async function beginReady(ctx: BotCtx) {
+  let profileId: string;
+  try {
+    profileId = await ensureTelegramProfile(ctx.admin, ctx.from, ctx.locale);
+  } catch (e) {
+    if (e instanceof AccountBlockedError) {
+      await sendBotMessage(ctx.chatId, escapeHtml(ctx.t("common.errors.blocked")));
+      return;
+    }
+    throw e;
+  }
+  const s: Session = { flow: "vacancy", profileId, data: { msg: null, q: "", opts: [], ref: crypto.randomUUID(), v: emptyVacancy(), paste: true } };
+  await askReady(ctx, s);
+}
+
+async function askReady(ctx: BotCtx, s: Session) {
+  s.data.q = b(ctx, "r_ask");
+  s.data.msg = await sendBotMessage(ctx.chatId, `${s.data.q}\n<i>${b(ctx, "r_ask_hint")}</i>`, {
+    inline_keyboard: [[{ text: ctx.t("bot.post.cancel"), callback_data: NAV_CANCEL }]],
+  });
+  await saveSession(ctx, s, "paste");
+}
+
+async function answerReady(ctx: BotCtx, s: Session, raw: string) {
+  const text = raw.replace(/\r/g, "").trim().slice(0, 4000);
+  if (text.replace(/\s+/g, " ").length < 15) {
+    await sendBotMessage(ctx.chatId, b(ctx, "r_short"));
+    return;
+  }
+  const kind = classifyAd(normalizeText(text));
+  if (kind === "job") {
+    // ish izlovchining o'zi haqidagi e'loni — rezyume suhbatiga
+    await answered(ctx, s, b(ctx, "r_got"));
+    await clearSession(ctx);
+    await sendBotMessage(ctx.chatId, b(ctx, "r_seeker"), {
+      inline_keyboard: [[{ text: ctx.t("bot.post.job_cv"), callback_data: "menu:cv" }], [{ text: ctx.t("bot.post.menu"), callback_data: "p:menu" }]],
+    });
+    return;
+  }
+  if (!kind) {
+    await answered(ctx, s, b(ctx, "r_got"));
+    s.data.pending = text;
+    s.data.q = b(ctx, "r_kind");
+    s.data.msg = await sendBotMessage(
+      ctx.chatId,
+      s.data.q,
+      nav(ctx, [[{ text: ctx.t("bot.post.r_kind_hire"), callback_data: "p:rk:hire" }], ...(MASTERS_ENABLED ? [[{ text: ctx.t("bot.post.r_kind_ad"), callback_data: "p:rk:ad" }]] : [])], false),
+    );
+    await saveSession(ctx, s, "paste");
+    return;
+  }
+  if (kind === "ad" && !MASTERS_ENABLED) return fillReady(ctx, s, text, "hire");
+  await answered(ctx, s, b(ctx, "r_got"));
+  return fillReady(ctx, s, text, kind);
+}
+
+async function fillReady(ctx: BotCtx, s: Session, text: string, kind: "hire" | "ad") {
+  if (s.data.pending && s.data.msg) await answered(ctx, s, escapeHtml(ctx.t(kind === "hire" ? "bot.post.r_kind_hire" : "bot.post.r_kind_ad")));
+  s.data.paste = false;
+  s.data.pending = undefined;
+  s.data.msg = null;
+  const [dict, k] = await Promise.all([getSearchDictionary(), s.profileId ? known(ctx, s.profileId) : null]);
+  const cleaned = cleanAdText(text);
+  const place = await placeFrom(understandQuery(cleaned.slice(0, 600), dict), null);
+  const phone = phoneInText(text);
+  const name = k?.name ?? k?.telegramName ?? null;
+  const fullName = name ? [name.first, name.last].filter(Boolean).join(" ") : null;
+  const found: string[] = [];
+
+  if (kind === "ad") {
+    s.flow = "master";
+    const m = (s.data.m = emptyMaster());
+    s.data.v = undefined;
+    if (name) Object.assign(m, { firstName: name.first, lastName: name.last });
+    if (place?.regionId) Object.assign(m, { regionId: place.regionId, districtId: place.districtId, districtChosen: place.districtChosen });
+    m.phone = phone;
+    await sendFound(ctx, s, cleaned, place, phone, null);
+    // xizmat turi: e'lonning boshidan (ro'yxatdagi xizmatlar taklif qilinadi); topilmasa — «Qanday xizmat?» so'raladi
+    const query = cleanLine(cleaned, 200);
+    const [cats, catalog] = await Promise.all([getMasterCategories(), getServiceCatalog()]);
+    const entries = cats.map((c) => ({ slug: c.slug, name: nm(ctx, c), services: catalog.services.filter((x) => x.category_id === c.id).map((x) => nm(ctx, x)) }));
+    if (query.length >= 2 && suggestServices(query, entries, 5).length) return answerText(ctx, s, "what", query);
+    return ask(ctx, s);
+  }
+
+  s.flow = "vacancy";
+  const d = (s.data.v = emptyVacancy());
+  if (place?.regionId) Object.assign(d, { regionId: place.regionId, districtId: place.districtId, districtChosen: place.districtChosen });
+  const sal = salaryInText(text);
+  if (sal) Object.assign(d, sal.negotiable ? { negotiable: true, salaryFrom: null, salaryTo: null } : { negotiable: false, salaryFrom: sal.from, salaryTo: sal.to });
+  d.phone = phone;
+  d.description = cleaned.length >= 10 ? cleaned : "";
+  const exp = experienceInText(text);
+  if (exp !== null) d.experienceMonths = exp;
+  // kim e'lon berdi: e'londa tashkilot nomi bo'lsa («Baraka» do'koni, … MChJ) — kompaniya, aks holda shaxs (ismi profil yoki
+  // Telegram'dan); tekshirish sahifasida «O'zgartirish» bilan tuzatiladi
+  const org = orgInText(text);
+  if (org) Object.assign(d, { employerType: "company", orgName: org });
+  else if (fullName) Object.assign(d, { employerType: "person", orgName: fullName });
+  // kasb: e'lonning boshidan (sarlavha va birinchi qatorlar)
+  const head = cleaned.split("\n").slice(0, 4).join(" ").slice(0, 300);
+  const pf = await professionFrom(head, []);
+  if (pf.one) {
+    const last = pf.one.trail.at(-1);
+    d.professionNodeId = pf.one.id;
+    d.title = last ? nm(ctx, last) : capitalize(head);
+    found.push(d.title);
+  }
+  await sendFound(ctx, s, cleaned, place, phone, found[0] ?? null);
+  if (!pf.one && pf.options.length) return answerText(ctx, s, "what", head);
+  return ask(ctx, s);
+}
+
+/** «E'londan oldim»: topilgan narsalar ro'yxati — odam nimani tushunganini ko'radi, qolgani so'raladi */
+async function sendFound(ctx: BotCtx, s: Session, cleaned: string, place: Awaited<ReturnType<typeof placeFrom>>, phone: string | null, title: string | null) {
+  const lines: string[] = [];
+  if (title) lines.push(`💼 <b>${escapeHtml(title)}</b>`);
+  if (place?.regionId) {
+    const [regions, districts] = await Promise.all([getRegions(), getDistricts()]);
+    const district = place.districtId ? districts.find((x) => x.id === place.districtId) : null;
+    const region = regions.find((r) => r.id === place.regionId);
+    const where = district ? nm(ctx, district) : region ? nm(ctx, region) : null;
+    if (where) lines.push(`📍 ${escapeHtml(where)}`);
+  }
+  if (s.flow === "vacancy" && s.data.v?.negotiable !== null && s.data.v) lines.push(`💰 ${escapeHtml(salaryText(ctx, s.data.v))}`);
+  if (s.flow === "vacancy" && s.data.v?.experienceMonths) lines.push(`🎓 ${b(ctx, s.data.v.experienceMonths === 36 ? "exp_36" : "exp_12")}`);
+  if (s.flow === "vacancy" && s.data.v?.employerType === "company" && s.data.v.orgName) lines.push(`🏢 ${escapeHtml(s.data.v.orgName)}`);
+  if (phone) lines.push(`📞 ${formatUzPhone(phone)}`);
+  if (s.flow === "vacancy" && cleaned.length >= 10) lines.push(`📝 ${b(ctx, "r_found_about")}`);
+  await sendBotMessage(ctx.chatId, lines.length ? `${b(ctx, "r_found")}\n${lines.join("\n")}` : b(ctx, "r_found_none"));
 }
 
 const HAS_MONEY = /\d\s*(mln|million|ming|so['ʻ’`]?m|млн|тыс|сум|m\b)/i;
@@ -499,6 +659,8 @@ async function answerText(ctx: BotCtx, s: Session, step: PostStep, raw: string) 
         const v = text.replace(/[ \t]+/g, " ").slice(0, 2000);
         if (v.length < 10) return reject("v_about_short");
         d.description = v;
+        const exp = experienceInText(v);
+        if (exp !== null) d.experienceMonths = exp;
         await answered(ctx, s, escapeHtml(v.length > 80 ? `${v.slice(0, 80)}…` : v));
         return proceed(ctx, s);
       }
@@ -630,9 +792,10 @@ export async function continuePostAfterContact(ctx: BotCtx, phone: string): Prom
 /** «p:…» tugmasi. Faqat joriy savol xabaridagi tugmalar ishlaydi (eski xabarlardagilar — e'tiborsiz). */
 export async function handlePostCallback(ctx: BotCtx, data: string, messageId: number | null): Promise<void> {
   if (data === "p:menu") return sendStartMenu(ctx);
-  const go = /^p:go:(hire|job|ad|find)$/.exec(data);
+  const go = /^p:go:(hire|job|ad|find|ready)$/.exec(data);
   if (go) {
     await clearSession(ctx);
+    if (go[1] === "ready") return beginReady(ctx);
     return startIntent(ctx, go[1] as Intent);
   }
   if (data === "p:fresh") {
@@ -643,9 +806,13 @@ export async function handlePostCallback(ctx: BotCtx, data: string, messageId: n
   if (!s) return sendStartMenu(ctx);
   if (data === "p:resume") {
     s.data.msg = null;
+    if (s.data.paste) return askReady(ctx, s);
     return ask(ctx, s);
   }
   if (messageId && s.data.msg && messageId !== s.data.msg) return;
+  // «Tayyor e'lon» turi tushunilmadi — o'zi tanladi
+  const rk = /^p:rk:(hire|ad)$/.exec(data);
+  if (rk && s.data.paste && s.data.pending) return fillReady(ctx, s, s.data.pending, rk[1] as "hire" | "ad");
   if (data === NAV_CANCEL) {
     await answered(ctx, s, b(ctx, "cancelled_short"));
     await clearSession(ctx);
@@ -893,7 +1060,8 @@ async function review(ctx: BotCtx, s: Session) {
       `💼 <b>${escapeHtml(d.title ?? "")}</b>`,
       `📍 ${escapeHtml(place(d.regionId, d.districtId, "bot.post.whole_region_short"))}`,
       `💰 ${escapeHtml(salaryText(ctx, d))}`,
-      `👤 ${escapeHtml(d.orgName ?? "")}`,
+      ...(d.experienceMonths ? [`🎓 ${b(ctx, d.experienceMonths === 36 ? "exp_36" : "exp_12")}`] : []),
+      `${d.employerType === "company" ? "🏢" : "👤"} ${escapeHtml(d.orgName ?? "")}`,
       `📞 ${escapeHtml(formatUzPhone(d.phone ?? ""))}`,
       `📝 ${escapeHtml(desc.length > 300 ? `${desc.slice(0, 300)}…` : desc)}`,
     ].join("\n");
@@ -992,7 +1160,7 @@ async function publish(ctx: BotCtx, s: Session) {
       salaryTo: d.negotiable ? null : d.salaryTo,
       schedule: null,
       salaryType: "monthly",
-      experienceMonths: 0,
+      experienceMonths: d.experienceMonths ?? 0,
       showPhone: true,
     });
     if (!parsed.success) return fail("validation");

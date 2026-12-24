@@ -13,7 +13,7 @@ import { WEB_LOGIN_CALLBACK, WEB_LOGIN_START_PREFIX, WEB_LOGIN_TOKEN, sha256hex 
 import { createSiteHandoff } from "@/features/auth/telegram-web-handoff";
 import { safeInternalPath } from "@/lib/security/safe-path";
 import { botMenuKeyboard, continueAfterPhone, handleBotCallback, handleBotText, sendCvPdf, sendLanguagePicker, sendMatchingJobs, startCv, type BotCtx } from "@/features/bot/cv-bot";
-import { continuePostAfterContact, handlePostCallback, handlePostText, sendStartMenu } from "@/features/bot/post-bot";
+import { continuePostAfterContact, handlePostCallback, handlePostCaption, handlePostText, sendStartMenu } from "@/features/bot/post-bot";
 import { STILL_LOOKING_CALLBACK, handleStillLookingCallback } from "@/features/notifications/still-looking";
 import { logSecurityEvent } from "@/lib/security/events";
 import { reportError } from "@/lib/monitoring";
@@ -389,6 +389,8 @@ export async function POST(req: NextRequest) {
     if (!command && message.text && (await handleBotText(bot, message.text))) return NextResponse.json({ ok: true, cv: true });
     // bot orqali e'lon berish: joriy savolning javobi yoki menyusiz yozilgan gap («sotuvchi kerak», «usta kerak», «ish kerak»)
     if (!command && message.text && (await handlePostText(bot, message.text))) return NextResponse.json({ ok: true, post: true });
+    // «Tayyor e'lonim bor»: e'lon rasm bilan tashlansa — izohi e'lon matni (boshqa paytda rasm izohiga menyu chiqmaydi)
+    if (!message.text && message.caption && (await handlePostCaption(bot, message.caption))) return NextResponse.json({ ok: true, post: true });
 
     // ---------- /start va boshqa matnlar ----------
     // ega (2026-12-24): /start bosilishi bilan — «Ishchi qidiryapman», «Ish qidiryapman», «Xizmatimni reklama qilmoqchiman»,

@@ -1,5 +1,19 @@
 # O'zgarishlar jurnali
 
+## 2026-12-24 — Botda «Tayyor e'lonim bor»
+
+Ega: «tayyor e'lonim bor degan tugma ham qo'sh — o'zini e'loni bo'lsa tashlaydi, tekshiriladi, joylanadi; o'zing tekshirib
+joylaydigan qil».
+
+- **/start menyusida «📋 Tayyor e'lonim bor»:** e'lon matnini nusxalab tashlaydi yoki boshqa chatdan uzatadi (rasm bilan bo'lsa —
+  rasm ostidagi yozuvdan o'qiladi).
+- Bot o'zi topadi: turi (vakansiya, xizmat reklamasi yoki ish izlovchining o'zi haqida), kasb, joy, maosh («Oylik: 4 000 000
+  so'm», «3-5 mln», «kelishiladi»), raqam (+998 90 123-45-67, 90-123-45-67, (93) 1234567), tashkilot nomi («Baraka» do'koni,
+  … MChJ). «📋 E'loningizdan oldim» deb ko'rsatadi, faqat yetishmaganini so'raydi, keyin «Tekshiring» → «Joylash».
+- Tavsif — e'lonning o'z matni: raqamlar, havolalar, @manzillar va #teglar olib tashlanadi (raqam alohida maydonda).
+- Tekshiruv saytdagidek: taqiqlangan kasb va moderatsiya, kanalga chiqarish.
+- Ish izlovchining o'zi haqidagi e'loni — rezyume suhbatiga yo'naltiriladi; turi tushunilmasa — «Bu qanday e'lon?» deb so'raladi.
+
 ## 2026-12-24 — Telegram bot orqali e'lon berish; tepada Telegram va «Yordam»; e'lonlarni ulashish
 
 Ega: «telegram bot orqali e'lon berishni qo'shishimiz kerak… start bosishi bilan ishchi qidiryapman, ish qidiryapman, xizmatimni

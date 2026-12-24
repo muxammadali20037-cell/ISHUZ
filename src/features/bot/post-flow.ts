@@ -28,6 +28,8 @@ export interface VacancyDraft {
   employerType: "person" | "company" | null;
   orgName: string | null;
   phone: string | null;
+  /** tajriba (e'londa yoki «ish haqida»da aytilgan bo'lsa; aytilmasa — talab yo'q) */
+  experienceMonths?: 0 | 12 | 36;
 }
 
 export interface MasterDraft {
@@ -246,5 +248,112 @@ export function detectIntent(norm: string): Intent | null {
   if (HIRE.test(norm)) return "hire";
   // «… kerak» (kasb + kerak): usta kasbi bo'lsa — usta qidirish («santexnik kerak»), aks holda — ishchi qidirish («oshpaz kerak»)
   if (NEED.test(norm)) return serviceFromText(norm) ? "find" : "hire";
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// «Tayyor e'lonim bor» (ega, 2026-12-24: «o'zini e'loni bo'lsa tashlaydi, tekshiriladi, joylanadi — o'zing tekshirib
+// joylaydigan qil»): nusxalab tashlangan e'lon matnidan turi, raqam, maosh va toza tavsif
+// ---------------------------------------------------------------------------
+
+const AD_SEEKER = /\b(ish (qidir|izla)|ishga kiraman|ish kerak edi|rezyume|rezume|ishchu rabot|ishu rabot)/;
+const AD_VACANCY =
+  /\b(vakansiya|ishchi(lar)? kerak|xodim(lar)? kerak|hodim(lar)? kerak|ishga (olinadi|olamiz|qabul|taklif|chaqir|odam)|qabul qilinadi|talablar|oylik|maosh|ish haqi|zarplata|zp\b|trebuet|ish vaqti|ish grafigi|grafik)/;
+const AD_SERVICE = /\b(xizmat|buyurtma|kafolat|chaqiruv|arzon narx|uslug|na dom|zakaz)/;
+
+/**
+ * Tayyor e'lon turi (normallashtirilgan, lotin): ish izlovchi («ish qidiryapman») → job; vakansiya belgisi (oylik, «… kerak»,
+ * «ishga olinadi») → hire; xizmat («xizmatlar», «buyurtma») → ad. «Ishga olinadi» — vakansiya (detectIntent'dagi «ishga olin»
+ * ish izlovchi gapi uchun, bu yerda avval tekshiriladi). Tushunilmasa — null (bot so'raydi).
+ */
+export function classifyAd(norm: string): "hire" | "job" | "ad" | null {
+  if (AD_SEEKER.test(norm)) return "job";
+  if (AD_VACANCY.test(norm)) return "hire";
+  if (AD_SERVICE.test(norm)) return "ad";
+  const i = detectIntent(norm);
+  return i === "find" ? "ad" : i;
+}
+
+const PHONE_IN_TEXT = /(?:\+?\s*998[\s\-().]*)?\(?\d{2}\)?[\s\-.]*\d{3}[\s\-.]*\d{2}[\s\-.]*\d{2}(?!\d)/g;
+
+/** matndagi birinchi O'zbekiston raqami (+998 90 123 45 67, 90-123-45-67, (90) 1234567 …) */
+export function phoneInText(text: string): string | null {
+  for (const m of text.matchAll(PHONE_IN_TEXT)) {
+    const p = parseUzPhone(m[0]);
+    if (p) return p;
+  }
+  return null;
+}
+
+const MONEY_LINE = /(mln|million|млн|миллион|ming|минг|тыс|so['ʻ’`]?m|сум|сўм|\bsum\b|oylik|maosh|ish haqi|зарплата|зп|kelish|келиш|договор)/i;
+const MONEY_PART =
+  /\d[\d\s'’.,]*(?:\s*(?:mln|million|млн|ming|минг|тыс)\.?)?(?:\s*(?:[-–—]|dan|до|gacha)\s*\d[\d\s'’.,]*)?\s*(?:mln|million|млн|миллион|ming|минг|тыс\.?|so['ʻ’`]?m|сум|сўм|\bsum\b)/gi;
+
+/** e'londagi maosh: pul so'zi bor qatordan («💰 Oylik: 4 000 000 so'm», «Maosh 3-5 mln», «kelishiladi») */
+export function salaryInText(text: string): ReturnType<typeof parseSalaryRange> {
+  for (const line of text.split(/\n/)) {
+    if (!MONEY_LINE.test(line)) continue;
+    if (NEGOTIABLE.test(line) && !/\d/.test(line)) return { negotiable: true };
+    for (const m of line.matchAll(MONEY_PART)) {
+      const r = parseSalaryRange(m[0]);
+      if (r && !r.negotiable) return r;
+    }
+    const whole = parseSalaryRange(line.replace(/^[^\d]*?(oylik|maosh|ish haqi|зарплата|зп)\s*:?/i, ""));
+    if (whole) return whole;
+  }
+  return null;
+}
+
+/** «Tel: 90 …», «Murojaat uchun 90 …» — yorliq ham raqam bilan birga olib tashlanadi */
+const LABELED_PHONE = new RegExp(
+  `(?:tel(?:efon)?|тел(?:ефон)?|raqam|murojaat(?: uchun)?|aloqa(?: uchun)?|bog['ʻ’‘\`]?lanish(?: uchun)?|для связи|звоните)\\s*[:.\\-–]?\\s*(?=(?:\\+?\\s*998|\\(?\\d{2}\\)?[\\s\\-.]*\\d{3}))`,
+  "gi",
+);
+
+const BIZ = "(?:do['ʻ’‘`]?kon|magazin|kafe|restoran|choyxona|oshxona|supermarket|market|salon|klinika|apteka|dorixona|o['ʻ’‘`]?quv markaz|firma|kompaniya|mchj|zavod|fabrika|sexi?|mehmonxona|hotel|avtosalon|avtoservis|servis)";
+const QUOTED_ORG = new RegExp(`[«"“]([^»"”\\n]{2,40})[»"”]\\s*${BIZ}`, "i");
+const LEGAL_ORG = /[«"“]?([\p{Lu}][\p{L}\d'’ -]{1,30}?)[»"”]?\s+(?:MChJ|OOO|ООО|XK|AJ)\b/u;
+
+/** e'londagi tashkilot nomi: «Baraka» do'koni, "Oila" choyxonasi, Baraka MChJ — topilmasa null (tasodifiy qo'shtirnoq emas) */
+export function orgInText(text: string): string | null {
+  const q = QUOTED_ORG.exec(text) ?? LEGAL_ORG.exec(text);
+  const name = q?.[1]?.replace(/\s+/g, " ").trim();
+  return name && name.length >= 2 ? name.slice(0, 60) : null;
+}
+
+const LABEL_ONLY =
+  /^(tel(efon)?|telefon raqam|raqam|telegram|telegramm|tg|instagram|телеграм|aloqa|aloqa uchun|murojaat( uchun)?|bog'lanish( uchun)?|kontakt(lar)?|admin|manzil uchun|тел(ефон)?|контакт(ы)?|для связи|звонить|связь)\s*[:\-–]?$/i;
+
+/**
+ * Tavsifga: havolalar, @manzillar, #teglar va raqamlar olib tashlanadi (raqam alohida maydonda, kanalda ham shu ko'rinadi),
+ * faqat «Tel:» qolgan qatorlar tushadi; qolgan matn o'zgarmaydi.
+ */
+export function cleanAdText(text: string): string {
+  const lines = text
+    .replace(/\r/g, "")
+    .replace(/https?:\/\/\S+|\bt\.me\/\S+|\bwww\.\S+/gi, "")
+    .replace(LABELED_PHONE, "")
+    .replace(PHONE_IN_TEXT, "")
+    .replace(/(^|[\s(])@[A-Za-z0-9_]{4,}/g, "$1")
+    .replace(/#[\p{L}\d_]+/gu, "")
+    .split("\n")
+    .map((l) => l.replace(/[ \t]+/g, " ").trim())
+    .filter((l) => {
+      const bare = l.replace(/[^\p{L}\p{N}'ʻ’`:\- ]/gu, "").trim();
+      return bare.length > 0 && !LABEL_ONLY.test(bare);
+    });
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").slice(0, 2000).trim();
+}
+
+/**
+ * Tajriba talabi matndan: «tajriba 3 yildan» → 36, «tajribali», «tajriba 1 yil», «опыт» → 12, «tajriba shart emas» → 0.
+ * Aytilmagan — null (saytdagi kabi talab yo'q). «Tajriba kerak emas» deb yolg'on ko'rsatilmasin (ega: tajribali sotuvchi).
+ */
+export function experienceInText(text: string): 0 | 12 | 36 | null {
+  const t = text.toLowerCase().replace(/[ʻ’‘`]/g, "'");
+  if (/tajriba(siz| shart emas| talab qilinmaydi| kerak emas| muhim emas)|без опыта|опыт не (нужен|обязателен)/.test(t)) return 0;
+  const years = /(?:tajriba|staj|опыт|стаж)[^\d\n]{0,25}(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?(yil|год|лет)/.exec(t) ?? /(\d{1,2})\s*(?:yil|год|лет)[^\n]{0,12}(?:tajriba|staj|опыт|стаж)/.exec(t);
+  if (years) return Number(years[1]) >= 3 ? 36 : 12;
+  if (/tajribali|tajriba(si)? (bor|talab|kerak|bo'lishi|shart)|опыт(ом)? работы|с опытом|опыт обязателен/.test(t)) return 12;
   return null;
 }
