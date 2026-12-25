@@ -2680,9 +2680,14 @@
     "edu_secondary_special": "O'rta maxsus",
     "edu_secondary": "O'rta",
     "edu_none": "Talab etilmaydi",
-    "open_source": "{host}'da ko'rish va bog'lanish",
+    "open_source": "Telefon raqamini ko'rish ({host})",
     "source_note": "Bu vakansiya {host} — Milliy vakansiyalar bazasidan olingan. Ish beruvchining telefoni va ariza berish — o'sha saytda.",
     "post_cta": "Ish beruvchilar sizga o'zi qo'ng'iroq qilishini xohlaysizmi? O'zingiz haqingizda bepul e'lon joylang — bir daqiqa, kirish shart emas.",
-    "yatt": "Yakka tartibdagi tadbirkor"
+    "yatt": "Yakka tartibdagi tadbirkor",
+    "contact": "Bog'lanish",
+    "how_title": "Ish beruvchi bilan qanday bog'lanaman?",
+    "how_1": "Pastdagi ko'k tugmani bosing — {host}'dagi shu vakansiya ochiladi.",
+    "how_2": "U yerda «Bog'lanish uchun ma'lumotlarni ko'rish» tugmasini bosing.",
+    "how_3": "OneID orqali kiring — ish beruvchining telefon raqami chiqadi."
   }
 }

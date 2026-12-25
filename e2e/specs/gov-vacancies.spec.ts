@@ -71,12 +71,15 @@ test("ro'yxat va sahifa: manba havolasi, telefon yo'q", async ({ page }) => {
   await expect(page.locator(`[data-gov-card='${driverId}']`)).toBeVisible();
   await expect(page.locator("[data-gov-card]")).toHaveCount(1);
   await expect(page.locator("[data-gov-summary]")).toContainText("Toshkent shahri");
-  await page.locator(`[data-gov-card='${driverId}']`).getByRole("link").first().click();
-  await expect(page).toHaveURL(new RegExp(`/davlat-vakansiya/${driverId}$`));
+  // kartadagi «Bog'lanish» — vakansiya sahifasidagi qadamlarga
+  await page.locator(`[data-gov-card='${driverId}'] [data-gov-contact]`).click();
+  await expect(page).toHaveURL(new RegExp(`/davlat-vakansiya/${driverId}#boglanish$`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Haydovchi");
   await expect(page.locator("article")).toContainText("Yo'lovchilarni belgilangan yo'nalishda tashish");
   await expect(page.locator("article")).toContainText("O'rta maxsus");
   await expect(page.locator("article")).toContainText("3 yil");
+  await expect(page.locator("[data-gov-steps] li")).toHaveCount(3);
+  await expect(page.locator("[data-gov-steps]")).toContainText("OneID");
   const open = page.locator("[data-gov-open] a, a[data-gov-open]").first();
   await expect(open).toHaveAttribute("href", `https://ish.mehnat.uz/vacancies/${driverExternal}`);
   await expect(open).toHaveAttribute("target", "_blank");
