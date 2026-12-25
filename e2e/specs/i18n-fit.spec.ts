@@ -66,7 +66,7 @@ test("ru, 360 px: chat sarlavhasi to'liq ko'rinadi (kesilmaydi); <html lang> —
   await page.goto("/");
   // 2026-11-21: bosh sahifa — chat (rejim almashtirgichi yo'q)
   const h1 = page.getByRole("heading", { level: 1 });
-  await expect(h1).toHaveText("Что вам нужно?");
+  await expect(h1).toHaveText("Какая работа вам нужна?");
   expect(await fits(h1), "sarlavha").toBe(true);
   // bosh ekran (2026-11-23): qidiruv qatori va tugmalar ham ruscha
   await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", /^Например: /);

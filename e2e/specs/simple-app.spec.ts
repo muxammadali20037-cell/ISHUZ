@@ -89,7 +89,7 @@ test("kirgan foydalanuvchi: «/» — Bosh sahifa (qidiruv qatori, rolga qarab t
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
   const home = page.locator("main [data-start-home]");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga nima kerak?");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga qanday ish kerak?");
   // 2026-12-18 (ega: «shunaqa soddalashtir»): uchta plitka — Ish qidiryapman · Ishchi kerak · Xizmatlar; ostida bitta «E'lon berish»
   await expect(home.locator("[data-role-card]")).toHaveCount(3);
   // 2026-12-19 (ega namunasi): Ish kerak · Ishchi kerak · Usta kerak
@@ -112,7 +112,7 @@ test("kirgan foydalanuvchi: «/» — Bosh sahifa (qidiruv qatori, rolga qarab t
   await asMode(context, "employer");
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga nima kerak?");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga qanday kasb egasi kerak?");
   await expect(page.locator("[data-home-q]")).toHaveAttribute("placeholder", /^Masalan: /);
   await page.goto("/chat");
   await expect(page.locator("#start-chat-text")).toHaveAttribute("placeholder", "Masalan: sotuvchi kerak");
@@ -122,7 +122,7 @@ test("mehmon uchun «/» — darhol bosh ekran (yo'naltirishsiz); /chat — suhb
   await asGuest(context);
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga nima kerak?");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga qanday ish kerak?");
   // ega (2026-12-13): «Qidiruv» — ChatGPT kabi suhbat oynasi, bosh sahifaning nusxasi emas
   await page.goto("/chat");
   await expect(page.locator("[data-guided-welcome] [data-guided-ai='welcome']")).toContainText("Nima qidiryapsiz?");

@@ -58,7 +58,7 @@ test("mehmon: bosh sahifa — darhol chat: sarlavha, qidiruv qatori va uchta tug
   await asGuest(context);
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga nima kerak?");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sizga qanday ish kerak?");
   // ega (2026-11-22): "ish qidiryapman / ishchi qidiryapman"; 2026-12-18: uchta plitka va bitta «E'lon berish»
   await expect(page.locator("[data-guided-start='jobs']")).toContainText("Ish kerak");
   await expect(page.locator("[data-guided-start='workers']")).toContainText("Ishchi kerak");

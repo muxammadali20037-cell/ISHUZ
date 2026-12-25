@@ -40,6 +40,22 @@ test("tepada: Telegram kanal va «Yordam» — raqam, qo'ng'iroq, kanal; tor tel
   await expect(page.getByRole("banner").getByText("topdim")).toBeVisible();
   expect(await noSideScroll(page)).toBe(true);
 
+  // 390 px, kirill va rus tilida ham nom qisqarmaydi (ega skrinshoti, 2026-12-25: «Ish topd…»)
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const loc of ["oz", "ru"]) {
+    await context.addCookies([{ name: "ishuz_locale", value: loc, url: page.url() }]);
+    await page.goto("/");
+    await expect(page.locator("[data-bar-telegram]")).toBeVisible();
+    const size = await page.evaluate(() => {
+      const logo = [...document.querySelectorAll("[data-bar-logo]")].find((e) => (e as HTMLElement).offsetWidth > 0);
+      const name = logo?.querySelector("[data-bar-name] span") as HTMLElement | null;
+      return name ? { shown: name.clientWidth, needed: name.scrollWidth } : null;
+    });
+    expect(size && size.needed <= size.shown, `${loc}: ${JSON.stringify(size)}`).toBe(true);
+  }
+  await context.clearCookies({ name: "ishuz_locale" });
+  await page.setViewportSize({ width: 360, height: 780 });
+
   // kirgan foydalanuvchi: panel baribir bir qatorga sig'adi
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");

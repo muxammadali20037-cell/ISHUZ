@@ -7,7 +7,7 @@ import { USERS, asGuest, asMode, loginAs, sql } from "../support";
  * kasblar katalogi, yangi vakansiyalar ro'yxati va raqamlar olib tashlandi — ularning testlari ham.
  */
 
-const HOME_H1 = "Sizga nima kerak?";
+const HOME_H1 = "Sizga qanday ish kerak?";
 
 async function seed() {
   await sql("delete from public.vacancies where owner_profile_id = $1", [USERS.employer]);

@@ -2202,7 +2202,9 @@
       "hire_post_free": "Vakansiya joylash — bepul",
       "all_short": "Hammasi",
       "hero_live_jobs": "Hozir {count} ta vakansiya — har kuni yangilari",
-      "hero_live_workers": "Hozir {count} ta ishchi e'loni — har kuni yangilari"
+      "hero_live_workers": "Hozir {count} ta ishchi e'loni — har kuni yangilari",
+      "need_title_jobs": "Sizga qanday ish kerak?",
+      "need_title_workers": "Sizga qanday kasb egasi kerak?"
     },
     "ask_post_license": "Haydovchilik guvohnomangiz qaysi toifada?",
     "ask_post_car": "Shaxsiy mashinangiz bormi?",
