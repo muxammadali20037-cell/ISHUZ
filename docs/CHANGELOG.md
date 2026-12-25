@@ -1,5 +1,24 @@
 # O'zgarishlar jurnali
 
+## 2026-12-25 — Davlat bazasidagi vakansiyalar (ish.mehnat.uz) saytda
+
+Ega: «ko'pchilik ish beruvchilar yo'qligi uchun chiqib ketyapti — qayerdan bo'lsa ham ish beruvchilarni topishimiz kerak»;
+vazirlik bilan gaplashib ruxsat olgan. ish.mehnat.uz sharti: «Materiallardan foydalanganda ish.mehnat.uz saytiga havola
+berilishi shart».
+
+Holat: saytda 8 ta faol vakansiya va 327 ta ishchi e'loni; 14 kunda 1949 ta ish qidiruvi, 600 tasi natijasiz.
+ish.mehnat.uz'da oxirgi 90 kunda ~10 800 ta vakansiya.
+
+- **Import** (`0116_gov_vacancies`): `gov_vacancies` — bir xillari (tashkilot + lavozim + tuman) bitta kartaga
+  («3 ta o'rin»), nomlar lotinga o'giriladi (`uz_cyr_to_lat`), hudud SOATO bo'yicha, kasb katalogdagi aniq nom/sinonim bo'yicha.
+  Faqat token bilan chaqiriladigan RPC'lar (`gov_import_batch / finish / details`); token xeshi `gov_import_tokens`'da.
+- **Olib keluvchi** — `scripts/gov-sync/fetcher.cjs`: ish.mehnat.uz chet el IP'larini bloklaydi (Vercel'dan ulanib
+  bo'lmaydi), shuning uchun O'zbekiston ichida ishlaydi (brauzerda yoki Node bilan UZ serverda). Telefon, email, rahbar ismi,
+  yakka tartibdagi tadbirkorning ismi va JShShIR'i yuborilmaydi va saqlanmaydi.
+- **Ko'rinishi**: qidiruv natijalarida (bizda yo'q bo'lsa — tepada), bosh sahifa chatida, `/davlat-vakansiyalar` ro'yxati va
+  `/davlat-vakansiya/[id]` sahifasi. Har kartada «Manba: ish.mehnat.uz»; sahifada «ish.mehnat.uz'da ko'rish va bog'lanish»
+  (bog'lanish ma'lumoti u yerda ham faqat kirganlarga) va o'zi haqida e'lon taklifi. Sahifalar indekslanmaydi (takror kontent).
+
 ## 2026-12-25 — Chat: kasbni qayta so'ramaydi, yaqin kasblarni taklif qiladi; jinsi, yoshi, maoshi
 
 Ega: «yozdimku qanday ish qilayotganimni — «E'lon joylash»ni bossam yana so'rayapti, yozganlarimni tushunmayapti; nimaga

@@ -20,6 +20,8 @@ import { familyOf, wordsRelatedTo, type FamilyCategory } from "./families";
 import type { JobCardData } from "./components/result-cards";
 import type { WorkerRow } from "./queries";
 import { fixManagerTypos } from "./manager-family";
+import { searchGov } from "@/features/gov-vacancies/queries";
+import { govListHref } from "@/features/gov-vacancies/format";
 import { NO_FILTERS, type QuickAnswers, type QuickFilters, type QuickForm, type QuickList, type QuickMode, type QuickOption, type QuickResult, type QuickSaveState } from "./quick-types";
 
 /**
@@ -297,9 +299,20 @@ export async function runQuick(input: { mode: QuickMode; answers: QuickAnswers; 
     }
   }
 
+  // davlat bazasidan (ish.mehnat.uz, 0116): ish qidirishda, kasb yoki so'z bo'yicha (butun soha — yo'q), masofaviy va kunlik — yo'q
+  const govOn = mode === "jobs" && !categoryRef && !where.place.remote && f.pay !== "daily" && !f.schedule && !f.noexp;
+  const govText = node ? null : words[0] ?? null;
+  const govP = govOn && (node || govText || !text)
+    ? searchGov({ nodeId: node?.id ?? null, text: govText, regionId: where.place.regionId, districtId: where.place.districtId, salaryMin: salary, limit: main.list.total ? 3 : 5 }).catch(() => ({ ok: false as const }))
+    : Promise.resolve({ ok: false as const });
+
   // AI e'lon rasmlari (bor bo'lsa) — asosiy ro'yxat va o'xshashlar uchun bitta so'rov
   const listed = [...main.list.jobs, ...main.list.workers, ...(similar ? [...similar.jobs, ...similar.workers] : [])].map((x) => x.id);
-  const [savedIds, aiImages] = await Promise.all([savedP, getListingImageUrls(kind, listed)]);
+  const [savedIds, aiImages, govRes] = await Promise.all([savedP, getListingImageUrls(kind, listed), govP]);
+  const gov =
+    govRes.ok && govRes.items.length
+      ? { items: govRes.items, total: govRes.total, href: govListHref({ nodeId: node?.id ?? null, q: govText ?? "", region: where.regionSlug, districtId: where.place.districtId }) }
+      : null;
   if (!input.prefetch) void trackServer("ai_find", session?.userId ?? null, { source: "quick", mode, results: main.list.total, similar: similar?.total ?? 0, save });
   const professionLabel = node ? name(node.trail.at(-1)!) : categoryRef ? name(categoryRef) : text || (mode === "jobs" ? t("easy.quick.any_job") : t("easy.quick.any_worker"));
   return {
@@ -320,6 +333,7 @@ export async function runQuick(input: { mode: QuickMode; answers: QuickAnswers; 
       saved: [...savedIds],
       save,
       similar: similar ? { ...similar, aiImages } : null,
+      gov,
     },
   };
 }

@@ -1,3 +1,4 @@
+import type { GovCardData } from "@/features/gov-vacancies/queries";
 import type { JobCardData } from "./components/result-cards";
 import type { FamilyCategory } from "./families";
 import type { WorkerRow } from "./queries";
@@ -104,4 +105,6 @@ export interface QuickResult extends QuickList {
   save: QuickSaveState;
   /** aynan so'ralgani yo'q — shunga yaqin kasblar (yoki shu kasb boshqa hududlarda) */
   similar: (QuickList & { kind: "near" | "elsewhere"; saved: string[] }) | null;
+  /** davlat bazasidan (ish.mehnat.uz) — faqat ish qidirishda; bo'lmasa yoki o'chirilgan bo'lsa null */
+  gov?: { items: GovCardData[]; total: number; href: string } | null;
 }

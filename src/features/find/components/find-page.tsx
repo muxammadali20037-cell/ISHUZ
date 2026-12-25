@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { GovList } from "@/features/gov-vacancies/components/gov-card";
+import { govListHref } from "@/features/gov-vacancies/format";
+import { searchGov, type GovResult } from "@/features/gov-vacancies/queries";
 import Form from "next/form";
 import { Suspense, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Search, X } from "lucide-react";
@@ -154,14 +157,23 @@ export async function FindResultsView({
   // qaysi kartalar saqlangan ("Saqlash" belgisi holati bilan) va qaysiga ariza yuborilgan (kartada holati)
   const session = await getSession();
   const ids = res.ok ? res.items.map((i) => i.id) : [];
-  const [saved, applied, sectionCounts, { aiButton }] = await Promise.all([
+  // davlat bazasidagi vakansiyalar (ish.mehnat.uz, 0116): faqat ish qidirishda, 1-sahifada, ma'lumoti bor filtrlar bilan
+  // (masofaviy, kunlik haq, grafik, tajriba, ish beruvchi turi — davlat bazasida yo'q yoki boshqa ma'noda)
+  const govOn = isJobs && res.ok && params.page === 1 && !remote && params.pay !== "daily" && !params.schedule && !params.noexp && !params.exp && !params.etype && !params.top && !params.mass;
+  const govLimit = res.ok && res.items.length ? 6 : 10;
+  const [saved, applied, sectionCounts, { aiButton }, gov] = await Promise.all([
     savedIdSet(session, isJobs ? "vacancy" : "worker", ids),
     isJobs ? myApplicationStatuses(session?.workerId ?? null, ids) : Promise.resolve(new Map<string, never>()),
     // bo'lim filtrlari (0066) bazada bormi — bo'lmasa filtr oynasi ularni taklif qilmaydi (keshlangan, butun O'zbekiston)
     text ? Promise.resolve(null) : isJobs ? getJobSections(null, null) : getWorkerSections(null, null),
     getHomeSettings(),
+    govOn
+      ? searchGov({ nodeId: node?.id ?? null, text: node ? null : text ? params.q : null, regionId: region?.id ?? null, districtId: district?.id ?? null, salaryMin: params.salary, limit: govLimit })
+      : Promise.resolve<GovResult>({ ok: false }),
   ]);
   const sectionsOk = sectionCounts !== null;
+  const govItems = gov.ok ? gov.items : [];
+  const govHref = govListHref({ nodeId: node?.id ?? null, q: node ? "" : text ? params.q : "", region: region?.slug ?? null, districtId: district?.id ?? null });
 
   // "Butun O'zbekiston" bo'yicha ham bo'sh — "bu hududda" deyilmaydi va hududni o'zgartirish taklif qilinmaydi
   const wholeCountry = !region && !remote;
@@ -260,6 +272,11 @@ export async function FindResultsView({
 
       <ActiveFilters params={params} hasProfession={!!node || !!text} />
 
+      {/* bizda topilmadi, davlat bazasida bor — avval o'sha vakansiyalar, keyin «topilmadi» bloki (xabar olish, e'lon joylash) */}
+      {govItems.length && res.ok && !res.items.length && params.page === 1 ? (
+        <GovList items={govItems} total={gov.ok ? gov.total : 0} href={govHref} title={t("easy.gov.section_title_none")} />
+      ) : null}
+
       {!res.ok ? (
         <section role="alert" className="space-y-4 rounded-2xl border-2 border-warning/40 bg-warning-soft p-6 text-center">
           <h2 className="text-2xl font-bold">{t("easy.search.error_title")}</h2>
@@ -345,8 +362,12 @@ export async function FindResultsView({
         </section>
       )}
 
-      {/* ish topilmadi: ostida namuna e'lonlar (tanlangan kasb sohasidan) — alohida blok, "Namuna" belgisi bilan */}
-      {isJobs && res.ok && !res.items.length && params.page === 1 ? (
+      {/* davlat bazasidan (ish.mehnat.uz) — alohida blok, manba havolasi bilan; o'z e'lonlarimizdan keyin */}
+      {govItems.length && res.ok && res.items.length ? <GovList items={govItems} total={gov.ok ? gov.total : 0} href={govHref} className="pt-2" /> : null}
+
+      {/* ish topilmadi: ostida namuna e'lonlar (tanlangan kasb sohasidan) — alohida blok, "Namuna" belgisi bilan; davlat
+          bazasidan haqiqiy vakansiyalar bo'lsa — namuna kerak emas */}
+      {isJobs && res.ok && !res.items.length && params.page === 1 && !govItems.length ? (
         <DemoVacanciesBlock category={node?.categorySlug ?? null} region={params.region && params.region !== "all" ? params.region : null} limit={4} columns="2xl:grid-cols-2 3xl:grid-cols-3 4xl:grid-cols-4" />
       ) : null}
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { GovChatList } from "@/features/gov-vacancies/components/gov-card";
+import { GOV_SOURCE_HOST } from "@/features/gov-vacancies/format";
 import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, BellRing, BriefcaseBusiness, Check, ChevronDown, ClipboardList, List, Loader2, MapPin, Mic, PenLine, Phone, Plus, RotateCcw, UsersRound, Wrench } from "lucide-react";
@@ -641,6 +643,8 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
             </Link>
           </Button>
         ) : null}
+        {/* davlat bazasidan (ish.mehnat.uz) — bizdagilardan keyin, manba bilan */}
+        {jobs && r.gov?.items.length ? <GovChatList gov={r.gov} intro={t("easy.gov.chat_found", { count: r.gov.total, host: GOV_SOURCE_HOST })} /> : null}
         {/* «E'lon berish» — e'lonlar ostida alohida ajralib (ega, 2026-12-12): ish izlovchi — o'zi haqida (shu chatda, kasb va
             viloyat bilan), ish beruvchi — vakansiya yordamchisi */}
         {latest ? (
@@ -685,6 +689,8 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
     <Ai kind="none">
       <Say>{jobs ? t("easy.guided.none_jobs") : t("easy.guided.none_workers")}</Say>
       {summary}
+      {/* bizda yo'q, davlat bazasida bor (ish.mehnat.uz) — avval shular */}
+      {jobs && r.gov?.items.length ? <GovChatList gov={r.gov} intro={t("easy.gov.chat_none_but_gov", { count: r.gov.total, host: GOV_SOURCE_HOST })} /> : null}
       {r.save === "saved" || r.save === "exists" ? (
         <p className="flex gap-2 rounded-2xl bg-primary-soft px-3 py-2.5 text-base text-primary-ink" role="status" data-guided-alert="saved">
           <BellRing className="mt-0.5 size-5 shrink-0" aria-hidden /> {t("easy.quick.saved")}
