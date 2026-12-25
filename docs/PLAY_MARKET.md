@@ -94,67 +94,92 @@ Do'kon sahifasidagi ikona, banner va skrinshotlar — `docs/play-store` (2026-12
 
 **Create app** → nom: `Ish topdim` → til: o'zbek → App (not game) → Free.
 
-### Do'kon sahifasi (Main store listing)
+### Do'kon sahifasi (Main store listing) — ASO, 2026-12-25
 
-**O'zbekcha** (asosiy):
+Play do'kon sahifasida **o'zbek tili yo'q** (qo'llab-quvvatlanadigan tillar ro'yxatida `uz` mavjud emas). Shuning uchun
+asosiy til **ru-RU** sahifasiga o'zbekcha (lotin + kirill) va ruscha matn birga yoziladi — Google qidiruvi matnni tilidan
+qat'i nazar indekslaydi, o'zbekcha telefonli foydalanuvchilar ham asosiy (ru-RU) sahifani ko'radi. Ingliz tilidagi
+telefonlar uchun alohida **en-US** tarjima.
 
-- **Nom (30 belgigacha):** `Ish topdim: ish va ishchi topish`
-- **Qisqa tavsif (80):** `Ish va vakansiyalar: AI bilan rezyume, sizga mos ishlar, bir bosishda ariza.`
-- **To'liq tavsif:**
+Kalit so'zlar saytdagi haqiqiy qidiruvlardan olindi (`search_logs`, `master_search_logs`, 60 kun): kunlik ish, haydovchi,
+sotuvchi, oshpaz, qo'riqchi, talabalar uchun ish, call-markaz operatori; xizmatlar — santexnik, konditsioner tozalash,
+repetitor, to'yga osh damlash. Rus tilida yozadiganlar ko'pincha lotinda yozadi («podrabotka na den», «vse professii»).
+
+Qoidalar (Google Play Metadata policy): bir so'zni ketma-ket takrorlamang, «№1», «eng yaxshi», «mashhur» kabi reyting
+so'zlarini yozmang, qisqa tavsifni to'liq tavsifda takrorlamang. Sarlavha — 30, qisqa tavsif — 80, to'liq — 4000 belgi.
+
+**ru-RU (asosiy)**
+
+- **Nom (29/30):** `Ish topdim: vakansiya va usta`
+- **Qisqa tavsif (79/80):** `Ish, vakansiya va usta topish. Работа и услуги по всему Узбекистану — бесплатно`
+- **To'liq tavsif (2295/4000):**
 
 ```
-«Ish topdim» — O'zbekistonda ish qidiruvchilar va ish beruvchilarni bir necha daqiqada bog'laydigan platforma.
+Ish topdim — O'zbekistonda ish, vakansiya, ishchi va usta topish uchun bepul ilova. Nima kerakligini bitta gap bilan yozing yoki ovoz bilan ayting: sun'iy intellekt (AI) mos e'lonlarni darhol topib beradi.
 
-ISH QIDIRUVCHILAR UCHUN
-• Rezyume bir necha soniyada: o'zingiz haqingizda oddiy tilda yozing — AI hammasini joy-joyiga qo'yadi.
-• Telegram botda ham CV tuzish mumkin: tugmalarni bosasiz, tayyor PDF rezyume chatga keladi.
-• Oddiy tilda qidiruv: «Chilonzorda kassir 5 mln» — tizim o'zi filtrlarga aylantiradi.
-• Har bir vakansiya sizga qanchalik mosligi sabablari bilan ko'rsatiladi.
-• Bir bosishda ariza, suhbatga taklif va yangi mos ishlar haqida Telegram'da xabar.
-• Aqlli AI qidiruv: qanday ish kerakligini o'z so'zingiz bilan yozing — mos vakansiya chiqishi bilan xabar keladi.
+ISH QIDIRAYOTGANLAR UCHUN
+• Barcha viloyatlarda ish: Toshkent, Samarqand, Farg'ona, Andijon, Namangan, Buxoro va boshqa shaharlar.
+• Kunlik ish, yarim kunlik ish, talabalar uchun ish va doimiy ish.
+• Mashhur kasblar: haydovchi, sotuvchi, kassir, oshpaz, ofitsiant, qo'riqchi, call-markaz operatori, yuklovchi, quruvchi, payvandchi, elektrik, hamshira, o'qituvchi, buxgalter.
+• Mos ish topilmasa — «Xabar olish» tugmasini bosing, yangi vakansiya chiqishi bilan xabar beramiz.
+• Ish beruvchiga bir bosishda qo'ng'iroq qiling yoki yozing.
 
 ISH BERUVCHILAR UCHUN
-• Vakansiya bitta gapdan: AI chiroyli e'lon tayyorlaydi va sifatini tekshiradi.
-• Eng mos nomzodlar birinchi — arizalar moslik bo'yicha saralanadi.
-• Suhbatga bir bosishda chaqirish, izohlar, ommaviy saralash.
+• Ishchi kerakmi? Vakansiyani bepul joylang: bir necha savolga javob bering, e'lonni AI o'zi tayyorlaydi.
+• Xodim, sotuvchi, haydovchi yoki kunlik ishchini tez toping.
 
-XAVFSIZ
-• Telefon raqamingiz faqat ruxsatingiz bilan ko'rinadi.
-• Shubhali e'lonlar avtomatik tekshiriladi.
-• Tasdiqlangan kompaniyalar belgisi.
+USTA VA XIZMATLAR
+• 16 bo'lim va 250 dan ortiq xizmat: santexnik, elektrik, konditsioner tozalash, uy ta'miri, mebel yig'ish, repetitor, to'yga osh damlash va boshqalar.
+• Muammoni o'z so'zingiz bilan yozing («kranimdan suv oqyapti») — ilova kerakli ustani topadi.
+• Usta yoki xizmat ko'rsatuvchimisiz? Xizmatingizni joylang va mijoz toping.
 
-O'zbek (lotin va kirill), rus va ingliz tillarida. Vakansiyalarni ko'rish, qidirish va ariza yuborish — bepul.
+QULAY VA XAVFSIZ
+• Telefon raqam (SMS), Telegram yoki Google orqali kirish.
+• Telefon raqamingiz faqat siz ruxsat berganda ko'rinadi.
+• O'zbek (lotin va kirill), rus va ingliz tillarida.
+
+Иш топдим — Ўзбекистонда иш, вакансия ва уста топиш учун бепул илова. Иш ёки ишчи керак бўлса, бир гап билан ёзинг.
+
+РАБОТА И ВАКАНСИИ В УЗБЕКИСТАНЕ
+Ish topdim — бесплатное приложение для поиска работы, вакансий, сотрудников и мастеров. Напишите одной фразой или скажите голосом, что нужно, — ИИ сразу подберёт подходящие объявления.
+• Работа в Ташкенте и во всех регионах: подработка на день, частичная занятость, работа для студентов, постоянная работа.
+• Водитель, продавец, кассир, повар, официант, охранник, оператор call-центра, грузчик, строитель, сварщик.
+• Работодателям: разместите вакансию бесплатно — объявление составит ИИ.
+• Мастера и услуги: сантехник, электрик, чистка кондиционера, ремонт, репетитор и другие.
+• Уведомим, когда появится подходящая вакансия.
+• Ваш номер телефона виден только с вашего разрешения.
 ```
 
-**Ruscha** (Add translation → Russian):
+**en-US (tarjima)**
 
-- **Nom:** `Ish topdim: поиск работы`
-- **Qisqa tavsif:** `Работа и вакансии: резюме с ИИ, подходящие вакансии, отклик в одно касание.`
-- **To'liq tavsif:**
+- **Nom (30/30):** `Ish topdim: jobs in Uzbekistan`
+- **Qisqa tavsif (77/80):** `Find jobs, workers and local services in Uzbekistan. Post a vacancy for free.`
+- **To'liq tavsif (1070/4000):**
 
 ```
-«Ish topdim» — платформа, которая за несколько минут соединяет соискателей и работодателей в Узбекистане.
+Ish topdim is a free app to find jobs, vacancies, workers and local service providers in Uzbekistan. Describe what you need in one sentence or by voice, and the AI assistant shows matching listings right away.
 
-ДЛЯ СОИСКАТЕЛЕЙ
-• Резюме за секунды: напишите о себе простыми словами — ИИ всё заполнит сам.
-• Резюме можно составить и в Telegram-боте: нажимаете кнопки — готовое PDF-резюме приходит в чат.
-• Поиск простыми словами: «кассир Чиланзар 5 млн» — система сама настроит фильтры.
-• Для каждой вакансии видно, насколько она вам подходит и почему.
-• Отклик в одно касание, приглашения на собеседование и новые вакансии — уведомления в Telegram.
-• Умный ИИ-поиск: опишите своими словами, какая работа нужна, — уведомим, как только появится подходящая вакансия.
+FOR JOB SEEKERS
+• Jobs in Tashkent and every region: daily work, part-time, student jobs and full-time positions.
+• Driver, sales assistant, cashier, cook, waiter, security guard, call-center operator, loader, builder, welder, nurse, teacher, accountant.
+• No match yet? Tap "Notify me" and we will tell you when a new vacancy appears.
 
-ДЛЯ РАБОТОДАТЕЛЕЙ
-• Вакансия из одной фразы: ИИ составит красивое объявление и проверит его качество.
-• Лучшие кандидаты первыми — отклики отсортированы по соответствию.
-• Приглашение на собеседование в одно касание, заметки, массовая сортировка.
+FOR EMPLOYERS
+• Post a vacancy for free. Answer a few questions and the AI writes the listing for you.
 
-БЕЗОПАСНО
-• Ваш номер виден только с вашего разрешения.
-• Подозрительные вакансии проверяются автоматически.
-• Значок проверенной компании.
+SERVICES
+• 16 sections and 250+ services: plumber, electrician, AC cleaning, home repair, furniture assembly, tutors, wedding plov and more.
+• Describe the problem in your own words and the app finds the right specialist.
 
-На узбекском (латиница и кириллица), русском и английском языках. Просмотр вакансий, поиск и отклики — бесплатно.
+SAFE AND SIMPLE
+• Sign in with your phone number (SMS), Telegram or Google.
+• Your phone number is shown only with your permission.
+• Available in Uzbek (Latin and Cyrillic), Russian and English.
 ```
+
+Qidiruvdagi o'rin matndan tashqari o'rnatishlar soni, baholar (yulduzcha va sharhlar) va ilovani o'chirmay ishlatishga
+ham bog'liq. «ish» kabi bitta umumiy so'zda katta ilovalar bilan raqobat bor, shuning uchun avval aniqroq qidiruvlarda
+(«kunlik ish», «vakansiya», «ishchi kerak», «santexnik») ko'tariladi.
 
 **Grafika:** ikona `docs/play-store/icon-512.png`, feature graphic `feature-graphic-uz.png` (ruscha tarjimaga — `-ru`),
 telefon skrinshotlari `screenshots-uz/01…06.jpg` (ruscha tarjimaga — `screenshots-ru`).
