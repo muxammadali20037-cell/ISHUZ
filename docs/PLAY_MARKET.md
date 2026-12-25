@@ -112,7 +112,7 @@ so'zlarini yozmang, qisqa tavsifni to'liq tavsifda takrorlamang. Sarlavha — 30
 
 - **Nom (29/30):** `Ish topdim: vakansiya va usta`
 - **Qisqa tavsif (79/80):** `Ish, vakansiya va usta topish. Работа и услуги по всему Узбекистану — бесплатно`
-- **To'liq tavsif (2295/4000):**
+- **To'liq tavsif (2287/4000):**
 
 ```
 Ish topdim — O'zbekistonda ish, vakansiya, ishchi va usta topish uchun bepul ilova. Nima kerakligini bitta gap bilan yozing yoki ovoz bilan ayting: sun'iy intellekt (AI) mos e'lonlarni darhol topib beradi.
@@ -120,7 +120,7 @@ Ish topdim — O'zbekistonda ish, vakansiya, ishchi va usta topish uchun bepul i
 ISH QIDIRAYOTGANLAR UCHUN
 • Barcha viloyatlarda ish: Toshkent, Samarqand, Farg'ona, Andijon, Namangan, Buxoro va boshqa shaharlar.
 • Kunlik ish, yarim kunlik ish, talabalar uchun ish va doimiy ish.
-• Mashhur kasblar: haydovchi, sotuvchi, kassir, oshpaz, ofitsiant, qo'riqchi, call-markaz operatori, yuklovchi, quruvchi, payvandchi, elektrik, hamshira, o'qituvchi, buxgalter.
+• Kasblar: haydovchi, sotuvchi, kassir, oshpaz, ofitsiant, qo'riqchi, call-markaz operatori, yuklovchi, quruvchi, payvandchi, elektrik, hamshira, o'qituvchi, buxgalter.
 • Mos ish topilmasa — «Xabar olish» tugmasini bosing, yangi vakansiya chiqishi bilan xabar beramiz.
 • Ish beruvchiga bir bosishda qo'ng'iroq qiling yoki yozing.
 
