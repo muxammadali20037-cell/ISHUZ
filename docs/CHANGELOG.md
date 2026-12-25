@@ -1,5 +1,21 @@
 # O'zgarishlar jurnali
 
+## 2026-12-25 — Chat: kasbni qayta so'ramaydi, yaqin kasblarni taklif qiladi; jinsi, yoshi, maoshi
+
+Ega: «yozdimku qanday ish qilayotganimni — «E'lon joylash»ni bossam yana so'rayapti, yozganlarimni tushunmayapti; nimaga
+yoshimni, jinsimni, kutilayotgan maoshni so'ramadi». Tanlovi: «Har doim so'rasin».
+
+- **Qidiruvdan e'longa** — «Hozircha bunday bo'sh ish o'rni yo'q» ostidagi «E'lon joylash» endi qidiruvdagi kasb va viloyatni
+  o'zi bilan olib o'tadi: «Qanday ish qilasiz?» qayta so'ralmaydi (kasb aniq bo'lsa).
+- **«Tushunmadim» o'rniga taklif** — kasb aniq topilmasa (masalan «biznes avtomatlashtiraman»), chat eng yaqin kasblarni tugma
+  qilib beradi: «Shulardan qaysi biri sizga to'g'ri keladi? To'g'ri kelmasa — kasbingizni boshqacha yozing.» Umuman ma'nosiz
+  matnda — avvalgidek qayta so'raydi.
+- **Telefondan keyin** — jinsi (Erkak / Ayol), yoshi va kutilayotgan maosh (2–10 mln tugmalari yoki «Kelishiladi», yozsa ham
+  bo'ladi: «4 mln»). Har birida «O'tkazib yuborish» («yo'q», «kerak emas» ham tushuniladi); o'tkazilgani kartadagi
+  «Qo'shimcha» ro'yxatida qoladi.
+- **Maosh saqlanadi** — `worker_preferences.salary_expected`; kartada «Kutilayotgan maosh: 4 000 000 so'm».
+- Maosh matnini o'qish (`parseSalaryRange`) bot va chat uchun bitta joyda: `src/features/post/salary-text.ts`.
+
 ## 2026-12-25 — Kirmasdan e'lon joylash; «Telegram bot orqali joylash»; joylangach kanal va bot
 
 Ega: «kirish so'ralganda ko'p odam tashlab chiqib ketyapti — kirmasdan joylay versin; «E'lon joylash»ni bossa Telegram bot orqali

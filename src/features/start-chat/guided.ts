@@ -14,7 +14,7 @@ import type { AppMode } from "@/features/mode/mode";
 import { NO_FILTERS, type QuickForm, type QuickOption } from "@/features/find/quick-types";
 import { answerPlace, chatStepName, draftFromForm, isAnyProfession, nextAsk, withPlace, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, type AiPart, type Ask, type Draft, type Msg, type Role } from "./guided-logic";
 import type { ChatProfession } from "./actions";
-import { isPostAsk, matchRegion, nextPostAsk, parseExperience, parseName, parsePhone, postAnswers, postDraftFromForm, postExtraKey, withProfession, type PostAsk, type PostDraft } from "./post-logic";
+import { isPostAsk, isSkipAnswer, matchRegion, nextPostAsk, parseExperience, parseName, parsePhone, parseSalaryAnswer, postAnswers, postDraftFromForm, postExtraKey, withProfession, type PostAsk, type PostDraft } from "./post-logic";
 import type { DraftImage } from "@/features/listing-image/components/listing-image-draft";
 import { WORKER_EXTRA_OPTIONS, parseWorkerAge, parseWorkerExtra, parseWorkerGender, type WorkerExtraKey, type WorkerGender } from "@/features/post/requirements";
 import { formatNotes } from "@/features/post/notes";
@@ -386,7 +386,7 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
   /** "Qanday ish qilasiz?" — yozilgan kasb tushuniladi (guruh bo'lsa — "aynan qaysi biri?" tugmalari) */
   const answerPostProfession = (q: string, d: PostDraft, mid: number) => {
     const run = ++runRef.current;
-    quickPostPrepare({ text: q }).then(
+    quickPostPrepare({ text: q, answering: true }).then(
       (res) => {
         if (runRef.current !== run) return;
         if (!res.ok) return replace(mid, { kind: "error", message: errorText(res.error) });
@@ -436,6 +436,16 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
       const x = parseExperience(q);
       return x ? postNext({ ...d, experience: x }, mid) : postRetry("post_experience", mid);
     }
+    // jinsi, yoshi, maosh — «yo'q», «kerak emas» yozilsa o'tkazib yuboriladi (2026-12-25)
+    if ((a === "post_gender" || a === "post_age" || a === "post_salary") && isSkipAnswer(q)) {
+      return postNext({ ...d, skipped: [...(d.skipped ?? []), a] }, mid);
+    }
+    // kutilayotgan maosh: «3 mln», «4 000 000», «kelishiladi»
+    if (a === "post_salary") {
+      const sal = parseSalaryAnswer(q);
+      if (!sal) return postRetry("post_salary", mid);
+      return postNext("salary" in sal ? { ...d, salary: sal.salary } : { ...d, salary: null, skipped: [...(d.skipped ?? []), a] }, mid);
+    }
     // jinsi ("erkak", "ayolman") va yoshi ("28", "1998") — e'londa birinchi band (ega, 2026-11-24)
     if (a === "post_gender") {
       const g = parseWorkerGender(q);
@@ -475,6 +485,11 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
   };
   const pickPostExtra = (key: WorkerExtraKey, value: string, label: string) => pickPost({ extras: { ...post?.extras, [key]: value } }, label);
   const pickPostGender = (g: WorkerGender, label: string) => pickPost({ gender: g }, label);
+  /** kutilayotgan maosh tugmasi; null — «Kelishiladi» */
+  const pickPostSalary = (salary: number | null, label: string) =>
+    pickPost(salary === null ? { salary: null, skipped: [...(post?.skipped ?? []), "post_salary"] } : { salary }, label);
+  /** «O'tkazib yuborish» (jinsi, yoshi, maosh) — qayta so'ralmaydi, kartadagi «Qo'shimcha»da qoladi */
+  const skipPostAsk = (a: PostAsk, label: string) => pickPost({ skipped: [...(post?.skipped ?? []), a] }, label);
   const pickPostRegion = (opt: QuickOption) => pickPost({ regionId: opt.value, districtId: null }, opt.label);
   const pickPostExperience = (x: PostExperience, label: string) => pickPost({ experience: x }, label);
   /** izoh savolida tayyor variantni belgilash / olib tashlash */
@@ -838,6 +853,8 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
     pickPostExperience,
     pickPostExtra,
     pickPostGender,
+    pickPostSalary,
+    skipPostAsk,
     askPostMore,
     setPostImage,
     markPostImageAuto,

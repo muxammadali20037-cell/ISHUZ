@@ -38,7 +38,8 @@ async function guard(): Promise<{ ok: true; session: Awaited<ReturnType<typeof g
   return { ok: true, session };
 }
 
-const prepareSchema = z.object({ text: z.string().trim().max(MESSAGE_MAX_CHARS) });
+/** answering — «Qanday ish qilasiz?» savoliga javob (yaqin kasblar taklif qilinadi) */
+const prepareSchema = z.object({ text: z.string().trim().max(MESSAGE_MAX_CHARS), answering: z.boolean().optional() });
 
 export async function quickPostPrepare(input: unknown): Promise<Out<PostUnderstood>> {
   const parsed = prepareSchema.safeParse(input);
@@ -46,7 +47,7 @@ export async function quickPostPrepare(input: unknown): Promise<Out<PostUndersto
   const g = await guard();
   if (!g.ok) return g;
   try {
-    return { ok: true, data: await preparePost({ text: parsed.data.text, session: g.session }) };
+    return { ok: true, data: await preparePost({ text: parsed.data.text, session: g.session, answering: parsed.data.answering }) };
   } catch (e) {
     console.error(JSON.stringify({ quick_post_prepare_error: e instanceof Error ? e.message.slice(0, 160) : "error" }));
     return { ok: false, error: "search_failed" };
@@ -75,6 +76,8 @@ const answersSchema = z.object({
   /** jinsi va yoshi — e'londa birinchi ✅ band; profilda jinsi bo'lmasa — u ham yoziladi */
   gender: z.enum(["male", "female"]).nullable().optional(),
   age: z.number().int().min(14).max(80).nullable().optional(),
+  /** kutilayotgan oylik, so'm (ega, 2026-12-25: «kutilayotgan maoshni so'ramadi») */
+  salary: z.number().int().min(100_000).max(1_000_000_000).nullable().optional(),
 });
 
 /** "Tasdiqlash": e'lon qanday ko'rinishi (joylanadigan matnning o'zi) */
@@ -105,8 +108,8 @@ function toWorkerInput(a: z.infer<typeof answersSchema>, preview: PostPreview) {
     lastName: a.lastName,
     about: preview.about.slice(0, 1000),
     experience: a.experience,
-    // ega: "oylik maosh kerak emas"
-    salary: null,
+    // kutilayotgan oylik — chatda so'raladi (ega, 2026-12-25); aytilmagan yoki «Kelishiladi» — yo'q
+    salary: a.salary ?? null,
     schedule: null,
     // ish beruvchilar qo'ng'iroq qilishi uchun (oynada aytiladi). 0081 dan keyin e'londa qo'lda yozilgan raqam(lar)
     // ko'rsatiladi va hisob raqamining ko'rinishi o'zgarmaydi; 0081 qo'llanmagan bazada — avvalgidek hisob raqami.

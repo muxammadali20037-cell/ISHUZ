@@ -1928,7 +1928,8 @@
     "preview_phones": "Siz yozgan ikkala raqam e'loningizda bo'ladi — ish beruvchilar ularni ochib, qo'ng'iroq qiladi",
     "q_notes": "Qo'shimcha izoh",
     "notes_placeholder": "O'zingiz yozing: o'z mashinam bor, tungi smenada ham ishlayman…",
-    "about_noexp": "{profession} sifatida ish qidiryapman. Hudud: {place}."
+    "about_noexp": "{profession} sifatida ish qidiryapman. Hudud: {place}.",
+    "suggest_question": "Shulardan qaysi biri sizga to'g'ri keladi? To'g'ri kelmasa — kasbingizni boshqacha yozing."
   },
   "channel_prompt": {
     "title": "Telegram kanalimizga qo'shiling",
@@ -2544,7 +2545,8 @@
       "experience": "Tajribangiz",
       "gender": "Jinsingiz",
       "age": "Yoshingiz",
-      "note": "Izoh (masalan: o'z mashinam bor)"
+      "note": "Izoh (masalan: o'z mashinam bor)",
+      "salary": "Kutilayotgan maosh"
     },
     "top": {
       "all_jobs": "Barcha bo'sh ish o'rinlari",
@@ -2552,7 +2554,14 @@
       "post": "E'lon berish",
       "post_vacancy": "Vakansiya joylash"
     },
-    "type_or_say": "Pastdagi oynaga yozing yoki mikrofonni bosib ayting"
+    "type_or_say": "Pastdagi oynaga yozing yoki mikrofonni bosib ayting",
+    "ask_post_salary": "Qancha oylik maosh kutyapsiz? Tugmani bosing yoki yozing — masalan: 3 mln.",
+    "ask_post_salary_retry": "Maoshni raqam bilan yozing — masalan: 3 mln yoki 4 000 000. Yoki «Kelishiladi»ni bosing.",
+    "salary_preset": "{amount} mln so'm",
+    "salary_negotiable": "Kelishiladi",
+    "post_skip": "O'tkazib yuborish",
+    "post_salary_line": "Kutilayotgan maosh: {amount} so'm",
+    "placeholder_post_salary": "Masalan: 3 mln"
   },
   "intro": {
     "title": "Ish topdim qanday ishlaydi",

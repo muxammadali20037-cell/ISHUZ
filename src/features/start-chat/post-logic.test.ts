@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchRegion, nextPostAsk, optionalPostAsks, parseExperience, parseName, parsePhone, postAnswers, postDraftFromForm, withProfession, type PostDraft } from "./post-logic";
+import { isSkipAnswer, matchRegion, nextPostAsk, optionalPostAsks, parseExperience, parseName, parsePhone, parseSalaryAnswer, postAnswers, postDraftFromForm, withProfession, type PostDraft } from "./post-logic";
 
 const full: PostDraft = {
   profession: { id: "11111111-1111-4111-8111-111111111111", name: "Oshpaz" },
@@ -15,23 +15,31 @@ const full: PostDraft = {
   said: "",
   gender: "male",
   age: 30,
+  salary: 4_000_000,
 };
 
-describe("chatda e'lon: 3 majburiy savol (2026-12-16), qolgani — kartada ixtiyoriy", () => {
-  it("kasb → viloyat → (ism, hisobda bo'lmasa) → telefon → tayyor", () => {
+describe("chatda e'lon: kasb, viloyat, telefon, keyin jinsi, yosh, maosh (2026-12-25); qolgani — kartada ixtiyoriy", () => {
+  it("kasb → viloyat → (ism, hisobda bo'lmasa) → telefon → jinsi → yosh → maosh → tayyor", () => {
     expect(nextPostAsk({ ...full, profession: null, regionId: null })).toBe("post_profession");
     expect(nextPostAsk({ ...full, regionId: null })).toBe("post_region");
     expect(nextPostAsk({ ...full, firstName: "" })).toBe("post_name");
     expect(nextPostAsk({ ...full, phone: null })).toBe("post_phone");
+    // ega (2026-12-25): «nimaga yoshimni, jinsimni, kutilayotgan maoshni so'ramadi» — telefondan keyin so'raladi
+    expect(nextPostAsk({ ...full, gender: null, age: null, salary: null })).toBe("post_gender");
+    expect(nextPostAsk({ ...full, age: null, salary: null })).toBe("post_age");
+    expect(nextPostAsk({ ...full, salary: null })).toBe("post_salary");
     expect(nextPostAsk(full)).toBeNull();
-    // tajriba, izoh, jinsi, yosh — so'ralmaydi (ixtiyoriy)
-    expect(nextPostAsk({ ...full, experience: null, notes: null, gender: null, age: null })).toBeNull();
+    // «O'tkazib yuborish» — qayta so'ralmaydi
+    expect(nextPostAsk({ ...full, gender: null, age: null, salary: null, skipped: ["post_gender", "post_age", "post_salary"] })).toBeNull();
+    expect(nextPostAsk({ ...full, gender: null, age: null, skipped: ["post_gender"] })).toBe("post_age");
+    // tajriba, izoh — so'ralmaydi (ixtiyoriy)
+    expect(nextPostAsk({ ...full, experience: null, notes: null })).toBeNull();
   });
-  it("ixtiyoriylari: kasbga xoslari avval, keyin tajriba, jinsi, yosh, izoh; javob berilgani — ro'yxatda yo'q", () => {
+  it("ixtiyoriylari: kasbga xoslari avval, keyin tajriba, jinsi, yosh, maosh, izoh; javob berilgani — ro'yxatda yo'q", () => {
     const driver = { id: full.profession!.id, name: "Haydovchi", extraKeys: ["license", "car"] as ("license" | "car")[] };
-    const bare = { ...full, profession: driver, experience: null, notes: null, gender: null, age: null };
-    expect(optionalPostAsks(bare)).toEqual(["post_license", "post_car", "post_experience", "post_gender", "post_age", "post_note"]);
-    expect(optionalPostAsks({ ...bare, extras: { license: "C" }, experience: "1_3", notes: [] })).toEqual(["post_car", "post_gender", "post_age", "post_note"]);
+    const bare = { ...full, profession: driver, experience: null, notes: null, gender: null, age: null, salary: null };
+    expect(optionalPostAsks(bare)).toEqual(["post_license", "post_car", "post_experience", "post_gender", "post_age", "post_salary", "post_note"]);
+    expect(optionalPostAsks({ ...bare, extras: { license: "C" }, experience: "1_3", notes: [], salary: 3_000_000 })).toEqual(["post_car", "post_gender", "post_age", "post_note"]);
     expect(optionalPostAsks(full)).toEqual([]);
     // kasbga xos savollar endi majburiy emas
     expect(nextPostAsk({ ...full, profession: driver })).toBeNull();
@@ -89,14 +97,34 @@ describe("chatda e'lon: 3 majburiy savol (2026-12-16), qolgani — kartada ixtiy
       notes: ["Obed tekin"],
       gender: "male",
       age: 30,
+      salary: 4_000_000,
     });
-    expect(postAnswers({ ...full, experience: null, notes: null, gender: null, age: null })).toMatchObject({
+    const skipped: PostDraft["skipped"] = ["post_gender", "post_age", "post_salary"];
+    expect(postAnswers({ ...full, experience: null, notes: null, gender: null, age: null, salary: null, skipped })).toMatchObject({
       experience: null,
       notes: [],
       gender: null,
       age: null,
+      salary: null,
     });
+    // jinsi, yosh, maosh hali so'ralmagan — karta hali yo'q
+    expect(postAnswers({ ...full, gender: null })).toBeNull();
     expect(postAnswers({ ...full, phone: null })).toBeNull();
+  });
+});
+
+describe("maosh va «o'tkazib yuborish» javoblari (2026-12-25)", () => {
+  it("maosh", () => {
+    expect(parseSalaryAnswer("3 mln")).toEqual({ salary: 3_000_000 });
+    expect(parseSalaryAnswer("4 000 000")).toEqual({ salary: 4_000_000 });
+    expect(parseSalaryAnswer("5")).toEqual({ salary: 5_000_000 });
+    expect(parseSalaryAnswer("800 ming")).toEqual({ salary: 800_000 });
+    expect(parseSalaryAnswer("kelishiladi")).toEqual({ negotiable: true });
+    expect(parseSalaryAnswer("bilmadim")).toBeNull();
+  });
+  it("o'tkazib yuborish", () => {
+    for (const q of ["yo'q", "Yoq", "kerak emas", "o'tkazib yuborish", "нет", "пропустить", "-"]) expect(isSkipAnswer(q)).toBe(true);
+    for (const q of ["erkak", "25", "yoqimli ish", "3 mln"]) expect(isSkipAnswer(q)).toBe(false);
   });
 });
 

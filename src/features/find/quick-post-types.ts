@@ -71,6 +71,8 @@ export interface PostAnswers {
   extras?: WorkerExtras;
   /** jinsi va yoshi (ega, 2026-11-24) — e'londa birinchi ✅ band ("Erkak, 28 yosh") */
   gender?: "male" | "female" | null;
+  /** kutilayotgan oylik, so'm (ega, 2026-12-25) — e'londagi «Kutilayotgan maosh» */
+  salary?: number | null;
   age?: number | null;
 }
 

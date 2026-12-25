@@ -1,4 +1,5 @@
 import { normalizeText } from "@/features/search/understand";
+import { parseSalaryRange } from "@/features/post/salary-text";
 import { normalizePhone } from "@/lib/format/phone";
 import type { QuickOption } from "@/features/find/quick-types";
 import type { DraftImage } from "@/features/listing-image/components/listing-image-draft";
@@ -15,9 +16,9 @@ import { WORKER_EXTRA_KEYS, parseWorkerAge, pickWorkerExtras, type WorkerExtraKe
 
 /** Kasbga xos savollar (ega, 2026-11-24: "ishchiga ham", keyin "hamma kasblardan"): katalog — requirements.ts */
 export type PostExtraAsk = `post_${WorkerExtraKey}`;
-export type PostAsk = "post_profession" | "post_which" | PostExtraAsk | "post_region" | "post_name" | "post_gender" | "post_age" | "post_experience" | "post_note" | "post_phone";
+export type PostAsk = "post_profession" | "post_which" | PostExtraAsk | "post_region" | "post_name" | "post_gender" | "post_age" | "post_salary" | "post_experience" | "post_note" | "post_phone";
 
-export const POST_ASKS: readonly PostAsk[] = ["post_profession", "post_which", ...WORKER_EXTRA_KEYS.map((k) => `post_${k}` as const), "post_region", "post_name", "post_gender", "post_age", "post_experience", "post_note", "post_phone"];
+export const POST_ASKS: readonly PostAsk[] = ["post_profession", "post_which", ...WORKER_EXTRA_KEYS.map((k) => `post_${k}` as const), "post_region", "post_name", "post_gender", "post_age", "post_salary", "post_experience", "post_note", "post_phone"];
 
 /** "post_license" → "license" */
 export function postExtraKey(a: PostAsk): WorkerExtraKey | null {
@@ -48,6 +49,10 @@ export interface PostDraft {
   /** jinsi va yoshi (ega, 2026-11-24: "kanalga jinsi, yoshi kelmayapti") — e'londa birinchi ✅ band */
   gender: WorkerGender | null;
   age: number | null;
+  /** kutilayotgan oylik (so'm, ega 2026-12-25: «kutilayotgan maoshni so'ramadi»); null — aytilmagan yoki «Kelishiladi» */
+  salary?: number | null;
+  /** «O'tkazib yuborish» bosilgan savollar (jinsi, yoshi, maosh) — qayta so'ralmaydi, kartadagi «Qo'shimcha»da qoladi */
+  skipped?: PostAsk[];
   /** foydalanuvchining birinchi gapi (kasb keyin tanlansa ham undagi "mashinam bor" olinadi) */
   said: string;
   /**
@@ -86,19 +91,26 @@ export function postDraftFromForm(form: PostForm): PostDraft {
     gender: null,
     // "28 yoshli haydovchiman" — yosh so'ralmaydi
     age: ageFromSaid(form.text),
+    salary: null,
+    skipped: [],
   };
 }
 
 /**
- * Keyingi MAJBURIY savol yoki null — e'lon tayyor (karta ko'rsatiladi). 2026-12-16 (ega: "e'lon berish qiyin — qisqartirish,
- * soddalashtirish"; tanlovi: «3 qadam, telefon 100% so'ralsin»): kasb → viloyat → telefon (ism — faqat hisobda bo'lmasa).
- * Kasbga xos savollar, jinsi, yoshi, tajriba, izoh — ixtiyoriy: kartadagi «Qo'shimcha» (optionalPostAsks).
+ * Keyingi savol yoki null — e'lon tayyor (karta ko'rsatiladi). 2026-12-16 (ega: «3 qadam, telefon 100% so'ralsin»): kasb →
+ * viloyat → telefon (ism — faqat hisobda bo'lmasa). 2026-12-25 (ega: «nimaga yoshimni, jinsimni, kutilayotgan maoshni
+ * so'ramadi»; tanlovi: «har doim so'rasin»): telefondan keyin — jinsi, yoshi, maosh; har birida «O'tkazib yuborish».
+ * Kasbga xos savollar, tajriba, izoh — kartadagi «Qo'shimcha» (optionalPostAsks).
  */
 export function nextPostAsk(d: PostDraft): Exclude<PostAsk, "post_which"> | null {
   if (!d.profession) return "post_profession";
   if (!d.regionId) return "post_region";
   if (d.firstName.trim().length < 2) return "post_name";
   if (!d.phone) return "post_phone";
+  const skipped = d.skipped ?? [];
+  if (!d.gender && !skipped.includes("post_gender")) return "post_gender";
+  if (!d.age && !skipped.includes("post_age")) return "post_age";
+  if (d.salary == null && !skipped.includes("post_salary")) return "post_salary";
   return null;
 }
 
@@ -110,6 +122,7 @@ export function optionalPostAsks(d: PostDraft): PostAsk[] {
     ...(d.experience ? [] : (["post_experience"] as const)),
     ...(d.gender ? [] : (["post_gender"] as const)),
     ...(d.age ? [] : (["post_age"] as const)),
+    ...(d.salary != null ? [] : (["post_salary"] as const)),
     ...(d.notes?.length ? [] : (["post_note"] as const)),
   ];
 }
@@ -131,7 +144,22 @@ export function postAnswers(d: PostDraft): PostAnswers | null {
     ...(Object.keys(d.extras).length ? { extras: d.extras } : {}),
     gender: d.gender,
     age: d.age,
+    salary: d.salary ?? null,
   };
+}
+
+/** jinsi, yoshi, maosh savolida «yo'q», «kerak emas», «o'tkazib yuborish» — o'tkazib yuborish */
+const SKIP_ANSWER = /^\s*(?:(?:yo['ʻ’`]?q|yoq|нет|йўқ|skip)(?!\p{L})|kerak\s*emas|керак\s*эмас|не\s*надо|o['ʻ’`]?tkaz|otkaz|пропуст|aytma)/iu;
+export function isSkipAnswer(q: string): boolean {
+  return SKIP_ANSWER.test(q) || q.trim() === "-";
+}
+
+/** kutilayotgan maosh javobi: «3 mln», «4 000 000», «kelishiladi» → son yoki «kelishiladi»; tushunilmasa — null */
+export function parseSalaryAnswer(q: string): { salary: number } | { negotiable: true } | null {
+  const r = parseSalaryRange(q);
+  if (!r) return null;
+  if (r.negotiable) return { negotiable: true };
+  return r.from != null ? { salary: r.from } : null;
 }
 
 /** Birinchi gapdagi yosh ("28 yoshli", "25 yoshdaman") — faqat "yosh" so'zi bilan (boshqa raqamlar emas) */

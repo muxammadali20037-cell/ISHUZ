@@ -182,6 +182,24 @@ export async function homeSearch(page: Page, text: string, region?: string) {
 }
 
 /** Chatga yozish: bosh ekranda — qidiruv qatoridan (birinchi xabar), suhbat boshlangach — pastdagi yozish maydonidan */
+/**
+ * Chatdagi ishchi e'lonida telefondan keyingi jinsi, yosh, maosh savollari (ega, 2026-12-25) — o'tkazib yuboriladi
+ * («O'tkazib yuborish», «O'tkazib yuborish», «Kelishiladi»), keyin tayyor karta.
+ */
+export async function skipPostPersonal(page: Page) {
+  const last = page.locator("[data-guided-ai]").last();
+  const idle = () => expect(page.locator("[data-guided-ai='thinking'], [data-guided-ai='searching']")).toHaveCount(0, { timeout: 20_000 });
+  await expect(last).toHaveAttribute("data-guided-ai", "post-gender");
+  await last.locator("[data-post-skip='post_gender']").click();
+  await idle();
+  await expect(last).toHaveAttribute("data-guided-ai", "post-age");
+  await last.locator("[data-post-skip='post_age']").click();
+  await idle();
+  await expect(last).toHaveAttribute("data-guided-ai", "post-salary");
+  await last.locator("[data-post-salary='negotiable']").click();
+  await idle();
+}
+
 export async function chatSend(page: Page, text: string) {
   const home = page.locator("form[data-home-search][data-hydrated]");
   const box = page.locator("form[data-hydrated] #start-chat-text");
