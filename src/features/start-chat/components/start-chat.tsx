@@ -6,6 +6,7 @@ import { ArrowDown, ArrowRight, BellRing, BriefcaseBusiness, Check, ChevronDown,
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { formatMoneyInput } from "@/features/post/money";
 import { TelegramLinks } from "@/components/shared/telegram-links";
 import { GuestPublishExtras } from "@/features/post/components/guest-publish-extras";
 import { GuestManageHint } from "@/features/post/components/guest-manage-hint";
@@ -18,7 +19,7 @@ import type { AppMode } from "@/features/mode/mode";
 import { vacancyHref } from "../links";
 import { CardList } from "./card-list";
 import { useGuidedChat, type AiPart, type GuidedChat, type Msg, type Role } from "../guided";
-import { alertLoginHref } from "../guided-logic";
+import { alertLoginHref, type Draft } from "../guided-logic";
 import { track } from "@/features/analytics/client";
 import { ChoicePicker, NextOption, PlaceIcon } from "./chat-pickers";
 import { chatProfessionsWithListings, type ChatProfessionCount } from "../actions";
@@ -656,7 +657,7 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
                 sub={t("easy.guided.next_post_worker_sub")}
                 disabled={chat.pending}
                 onClick={() =>
-                  part.draft.guided
+                  part.draft.guided || knownProfession(part.draft)
                     ? chat.chooseNext("post", part.draft, part.mode, t("easy.guided.next_post_worker"))
                     : chat.beginPost(part.query, t("easy.finder.empty_post_worker"))
                 }
@@ -714,7 +715,8 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
               disabled={chat.pending}
               // ega (2026-12-12): "mos ish chiqmasa — «…bo'sh ish o'rni yo'q ekan, o'zingiz haqingizda e'lon joylang, ish
               // beruvchilar siz bilan bog'lanadi» deb «E'lon joylash» tugmasini chiqar"
-              onClick={() => chat.beginPost(part.query, t("easy.guided.post_link"))}
+              // qidiruvda tushunilgan kasb va joy bilan (ega, 2026-12-25: «yozdimku qanday ish qidiryotganimni — yana so'rayapti»)
+              onClick={() => (knownProfession(part.draft) ? chat.chooseNext("post", part.draft, part.mode, t("easy.guided.post_link")) : chat.beginPost(part.query, t("easy.guided.post_link")))}
               data-quick-post="worker"
             >
               <Plus className="size-5" aria-hidden /> {t("easy.guided.post_link")}
@@ -804,6 +806,31 @@ function Pills({ items, attr }: { items: { key: string; label: string; onClick: 
         </li>
       ))}
     </ul>
+  );
+}
+
+/** qidiruvda aniq kasb tushunilgan («Biznes analitik») — e'lon shu kasb bilan boshlanadi, qayta so'ralmaydi */
+function knownProfession(d: Draft): boolean {
+  return !!d.profession.trim() && !d.anyProfession && !!d.nodeId;
+}
+
+/** chatdagi kutilayotgan maosh tugmalari (oyiga, so'm) */
+const CHAT_SALARY_PRESETS = [2_000_000, 3_000_000, 4_000_000, 5_000_000, 7_000_000, 10_000_000] as const;
+
+/** jinsi, yoshi savolida «O'tkazib yuborish» (2026-12-25: so'raladi, lekin majburiy emas) */
+function SkipAsk({ chat, ask }: { chat: GuidedChat; ask: "post_gender" | "post_age" }) {
+  const { t } = useT();
+  const label = t("easy.guided.post_skip");
+  return (
+    <button
+      type="button"
+      disabled={chat.pending}
+      onClick={() => chat.skipPostAsk(ask, label)}
+      className="press inline-flex min-h-11 items-center px-2 text-base font-semibold text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+      data-post-skip={ask}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -898,6 +925,7 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
               })}
             />
           ) : null}
+          {open ? <SkipAsk chat={chat} ask="post_gender" /> : null}
         </Ai>
       );
     case "post_age":
@@ -905,6 +933,27 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
         <Ai kind={kind}>
           {intro}
           <Say>{part.retry ? t("easy.guided.ask_post_age_retry") : t("easy.guided.ask_post_age")}</Say>
+          {open ? <SkipAsk chat={chat} ask="post_age" /> : null}
+        </Ai>
+      );
+    case "post_salary":
+      // kutilayotgan oylik (ega, 2026-12-25) — tugma yoki yozib («3 mln», «4 000 000»); «Kelishiladi» — maoshsiz
+      return (
+        <Ai kind={kind}>
+          {intro}
+          <Say>{part.retry ? t("easy.guided.ask_post_salary_retry") : t("easy.guided.ask_post_salary")}</Say>
+          {open ? (
+            <Pills
+              attr="salary"
+              items={[
+                ...CHAT_SALARY_PRESETS.map((n) => {
+                  const label = t("easy.guided.salary_preset", { amount: String(n / 1_000_000) });
+                  return { key: String(n), label, onClick: () => chat.pickPostSalary(n, label) };
+                }),
+                { key: "negotiable", label: t("easy.guided.salary_negotiable"), onClick: () => chat.pickPostSalary(null, t("easy.guided.salary_negotiable")) },
+              ]}
+            />
+          ) : null}
         </Ai>
       );
     case "post_experience":
@@ -1014,6 +1063,11 @@ function PostPreviewCard({ part, chat, open }: { part: Extract<AiPart, { kind: "
         </p>
         {/* izoh bandlari (✅) — yashil belgili ro'yxat bo'lib */}
         <VacancyDescription text={p.about} className="text-base [overflow-wrap:anywhere]" />
+        {p.answers.salary ? (
+          <p className="inline-flex rounded-md bg-primary-soft px-2.5 py-1 text-sm font-bold text-primary-ink" data-post-salary>
+            {t("easy.guided.post_salary_line", { amount: formatMoneyInput(String(p.answers.salary)) })}
+          </p>
+        ) : null}
         <p className="flex items-center gap-2 text-base font-semibold" data-post-phone>
           <Phone className="size-4 shrink-0 text-primary-ink" aria-hidden />
           {maskPhone(formatPhone(p.answers.phone))}

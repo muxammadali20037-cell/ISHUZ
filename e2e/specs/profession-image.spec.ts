@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { USERS, asMode, chatSend, gatewayUrl, loginAs, sql, stack } from "../support";
+import { USERS, asMode, chatSend, gatewayUrl, loginAs, skipPostPersonal, sql, stack } from "../support";
 
 /**
  * Kasb rasmi (ega, 2026-11-27: "har bitta kasbga rasm yaratib olsak, birinchi qo'yib chiqsin — oddiy rasmni tanlab
@@ -48,6 +48,7 @@ async function workerPostToPreview(page: Page) {
   await settled(page);
   await chatSend(page, "90 123 45 67");
   await settled(page);
+  await skipPostPersonal(page);
   const preview = lastAi(page);
   await expect(preview).toHaveAttribute("data-guided-ai", "post-preview");
   return preview;

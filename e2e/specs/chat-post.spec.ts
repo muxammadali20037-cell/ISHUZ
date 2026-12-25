@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { USERS, asGuest, asMode, chatSend, loginAs, sql } from "../support";
+import { USERS, asGuest, asMode, chatSend, loginAs, skipPostPersonal, sql } from "../support";
 
 /**
  * 3-bosqich (master prompt; ega, 2026-11-21: "kasb, viloyat, ism, tajriba — tajriba bormi degan joyiga yozsin; raqamingizni
@@ -37,7 +37,7 @@ async function addMore(page: Page, ask: string) {
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", ask.replace("_", "-"));
 }
 
-test("kirgan ish izlovchi: «o'zim haqimda e'lon» → kasb → viloyat → telefon → karta (3 savol); qolgani — «Qo'shimcha»dan; «Joylash» va rozilik → joylandi", async ({ page, context }) => {
+test("kirgan ish izlovchi: «o'zim haqimda e'lon» → kasb → viloyat → telefon → jinsi → yosh → maosh → karta; qolgani — «Qo'shimcha»dan; «Joylash» va rozilik → joylandi", async ({ page, context }) => {
   test.setTimeout(120_000);
   await sql("delete from public.worker_profiles where profile_id = $1", [USERS.workerB]);
   // rasm yaratish hisobi — faqat shu test (oldingi speclar ham shu foydalanuvchi bilan yaratgan bo'lishi mumkin)
@@ -80,29 +80,40 @@ test("kirgan ish izlovchi: «o'zim haqimda e'lon» → kasb → viloyat → tele
   await send(page, "90 123 45 67");
   await settled(page);
 
-  // 3 savoldan keyin — tayyor karta; tajriba aytilmagan — matnda u haqida gap yo'q (o'ylab topilmaydi)
+  // ega (2026-12-25: «nimaga yoshimni, jinsimni, kutilayotgan maoshni so'ramadi»): telefondan keyin — jinsi, yoshi, maosh
+  // (har birida «O'tkazib yuborish»; maoshda — «Kelishiladi»)
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-gender");
+  await expect(lastAi(page)).toContainText("Siz erkakmisiz yoki ayol?");
+  await expect(lastAi(page).locator("[data-post-skip='post_gender']")).toHaveText("O'tkazib yuborish");
+  await lastAi(page).locator("[data-post-gender='male']").click();
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-age");
+  await expect(box(page)).toHaveAttribute("inputmode", "numeric");
+  await send(page, "yoshim ko'p");
+  await expect(lastAi(page)).toContainText("Yoshingizni raqam bilan yozing");
+  await send(page, "28");
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-salary");
+  await expect(lastAi(page)).toContainText("Qancha oylik maosh kutyapsiz?");
+  await expect(lastAi(page).locator("[data-post-salary]")).toHaveText(["2 mln so'm", "3 mln so'm", "4 mln so'm", "5 mln so'm", "7 mln so'm", "10 mln so'm", "Kelishiladi"]);
+  await send(page, "bilmadim");
+  await expect(lastAi(page)).toContainText("Maoshni raqam bilan yozing");
+  await send(page, "4 mln");
+  await settled(page);
+
+  // tayyor karta; tajriba aytilmagan — matnda u haqida gap yo'q (o'ylab topilmaydi); maosh — alohida qator
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-preview");
   await expect(lastAi(page).locator("[data-post-card]")).toContainText("Oshpaz sifatida ish qidiryapman. Hudud: Toshkent shahri.");
-  await expect(lastAi(page).locator("[data-post-card] [data-notes-list]")).toHaveCount(0);
-  // «Qo'shimcha (ixtiyoriy)»: kasbga xosi avval, keyin tajriba, jinsi, yoshi, izoh
-  expect(await moreAsks(page)).toEqual(["post_venue", "post_experience", "post_gender", "post_age", "post_note"]);
+  await expect(lastAi(page).locator("[data-post-card] [data-post-salary]")).toHaveText("Kutilayotgan maosh: 4 000 000 so'm");
+  // «Qo'shimcha (ixtiyoriy)»: kasbga xosi avval, keyin tajriba, izoh (jinsi, yosh, maosh — javob berilgan)
+  expect(await moreAsks(page)).toEqual(["post_venue", "post_experience", "post_note"]);
   await expect(lastAi(page).locator("[data-post-more='post_venue']")).toHaveText("Qayerda ishlamoqchisiz?");
 
   // bittasini qo'shsa — savol chatda, javobdan keyin yana tayyor karta (qo'shilgani ro'yxatdan chiqadi)
   await addMore(page, "post_venue");
   await lastAi(page).locator("[data-post-wx-venue='restaurant']").click();
   await settled(page);
-  expect(await moreAsks(page)).toEqual(["post_experience", "post_gender", "post_age", "post_note"]);
-  await addMore(page, "post_gender");
-  await expect(lastAi(page)).toContainText("Siz erkakmisiz yoki ayol?");
-  await lastAi(page).locator("[data-post-gender='male']").click();
-  await settled(page);
-  await addMore(page, "post_age");
-  await expect(box(page)).toHaveAttribute("inputmode", "numeric");
-  await send(page, "yoshim ko'p");
-  await expect(lastAi(page)).toContainText("Yoshingizni raqam bilan yozing");
-  await send(page, "28");
-  await settled(page);
+  expect(await moreAsks(page)).toEqual(["post_experience", "post_note"]);
   // tajriba — yoziladi (tushunilmasa — qayta)
   await addMore(page, "post_experience");
   await expect(lastAi(page)).toContainText("Tajribangiz bormi?");
@@ -163,6 +174,9 @@ test("kirgan ish izlovchi: «o'zim haqimda e'lon» → kasb → viloyat → tele
   expect(phones.map((p) => p.phone)).toContain("+998901234567");
   const [wp] = await sql<{ about: string }>("select about from public.worker_profiles where profile_id = $1", [USERS.workerB]);
   expect(wp!.about).toMatch(/\n\n✅ Erkak, 28 yosh\n✅ Restoranda ishlamoqchiman\n✅ O'z mashinam bor\n✅ Tungi smenada ham ishlayman\n✅ Rus tilini bilaman$/);
+  // kutilayotgan maosh e'longa yozildi
+  const [pref] = await sql<{ salary: number }>("select salary_expected as salary from public.worker_preferences where worker_id in (select id from public.worker_profiles where profile_id = $1)", [USERS.workerB]);
+  expect(pref!.salary).toBe(4_000_000);
 });
 
 test("kasbga qarab savol (ega, 2026-11-24: «ishchiga ham»): «C toifa haydovchiman» — toifa gapdan; mashina — «Qo'shimcha»da tugma; usta — asboblar (yozib javob); e'londa ✅", async ({ page, context }) => {
@@ -184,21 +198,25 @@ test("kasbga qarab savol (ega, 2026-11-24: «ishchiga ham»): «C toifa haydovch
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-phone");
   await send(page, "90 123 45 67");
   await settled(page);
+  // jinsi — yozib ham ("erkak"), yoshi — tug'ilgan yil bilan ham; maosh — «kelishiladi» deb yozsa ham bo'ladi
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-gender");
+  await send(page, "erkak");
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-age");
+  await send(page, String(new Date().getFullYear() - 35));
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-salary");
+  await send(page, "kelishiladi");
+  await settled(page);
   // guvohnoma toifasi gapda aytildi — e'londa bor, «Qo'shimcha»da yo'q; mashina — bor
-  await expect(lastAi(page).locator("[data-post-card] [data-notes-list] li")).toHaveText(["Haydovchilik guvohnomasi: C toifa"]);
+  await expect(lastAi(page).locator("[data-post-card] [data-notes-list] li")).toHaveText(["Erkak, 35 yosh", "Haydovchilik guvohnomasi: C toifa"]);
+  await expect(lastAi(page).locator("[data-post-card] [data-post-salary]")).toHaveCount(0);
   expect((await moreAsks(page))[0]).toBe("post_car");
   expect(await moreAsks(page)).not.toContain("post_license");
   await addMore(page, "post_car");
   await expect(lastAi(page)).toContainText("Shaxsiy mashinangiz bormi?");
   await expect(box(page)).toHaveAttribute("placeholder", "Ha yoki yo'q");
   await lastAi(page).locator("[data-post-wx-car='yes']").click();
-  await settled(page);
-  // jinsi — yozib ham ("erkak"), yoshi — tug'ilgan yil bilan ham
-  await addMore(page, "post_gender");
-  await send(page, "erkak");
-  await settled(page);
-  await addMore(page, "post_age");
-  await send(page, String(new Date().getFullYear() - 35));
   await settled(page);
   const card = lastAi(page).locator("[data-post-card]");
   await expect(card.locator("[data-notes-list] li")).toHaveText(["Erkak, 35 yosh", "Haydovchilik guvohnomasi: C toifa", "Shaxsiy mashinam bor"]);
@@ -214,6 +232,17 @@ test("kasbga qarab savol (ega, 2026-11-24: «ishchiga ham»): «C toifa haydovch
   await settled(page);
   await send(page, "90 123 45 67");
   await settled(page);
+  // jinsi — «O'tkazib yuborish», yosh — «yo'q» deb yozsa ham o'tkaziladi, maosh — «Kelishiladi» tugmasi
+  await lastAi(page).locator("[data-post-skip='post_gender']").click();
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-age");
+  await send(page, "yo'q");
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-salary");
+  await lastAi(page).locator("[data-post-salary='negotiable']").click();
+  await settled(page);
+  // o'tkazilganlari — kartadagi «Qo'shimcha»da qoladi
+  expect(await moreAsks(page)).toEqual(expect.arrayContaining(["post_gender", "post_age", "post_salary"]));
   await addMore(page, "post_tools");
   await expect(lastAi(page)).toContainText("O'z asboblaringiz bormi?");
   await send(page, "bilmadim");
@@ -249,6 +278,7 @@ test("mehmon: gapda kasb aytilgan — so'ralmaydi; ism yoziladi; «Kirib joylang
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-phone");
   await send(page, "+998 90 123 45 67");
   await settled(page);
+  await skipPostPersonal(page);
   // «Qo'shimcha»dan tajriba — tugma bilan; izohsiz ham bo'ladi ("yo'q" deb yozsa ham)
   await addMore(page, "post_experience");
   await lastAi(page).locator("[data-post-exp='3plus']").click();

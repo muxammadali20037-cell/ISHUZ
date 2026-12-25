@@ -99,7 +99,7 @@ async function selectableNode(id: string): Promise<NodeFull | null> {
 }
 
 /** Yozilgan matn → boshqa mavzu (qisqa javob), variantlar yoki tayyor oyna */
-export async function preparePost(input: { text: string; session: SessionContext | null }): Promise<PostUnderstood> {
+export async function preparePost(input: { text: string; session: SessionContext | null; answering?: boolean }): Promise<PostUnderstood> {
   const { t, name } = await getT();
   const text = input.text.trim();
   // hisobdagi ism va telefon — tushunish bilan bir vaqtda (ketma-ket kutilmaydi)
@@ -133,10 +133,12 @@ export async function preparePost(input: { text: string; session: SessionContext
       groups = [];
     }
   }
+  let near: Awaited<ReturnType<typeof professionFrom>>["options"] = [];
   if (!profession && !groups.length) {
     const regions = await getRegions();
     const said = r.regionSlug ? regions.find((x) => x.slug === r.regionSlug) : undefined;
     const res = await professionFrom(text, said ? [said.name_uz, said.name_ru] : []);
+    near = res.options;
     const one = res.one ? await selectableNode(res.one.id) : null;
     // "menejerman" — barcha menejerlar (ko'p so'raladiganlari birinchi), nomi gapda bo'lmasa ham: "Aynan qanday menejersiz?"
     const options = res.family ? res.options : res.options.filter((o) => professionMentioned(spelled, namesOf(o), normalizeText));
@@ -144,6 +146,27 @@ export async function preparePost(input: { text: string; session: SessionContext
     else if (options.length) {
       groups = [{ title: null, items: options.map((o) => ({ id: o.id, name: name(o) })) }];
       if (res.family) group = t(`easy.family.${res.family}`);
+    }
+  }
+
+  // kasb topildi, lekin nomi gapda yo'q («biznes avtomatlashtiraman» → «Biznes analitik»; ega, 2026-12-25: «tushunmayapti,
+  // yana so'rayapti»): o'zi tanlanmaydi — eng yaqinlari tugma bo'lib taklif qilinadi; to'g'ri kelmasa — boshqacha yozadi.
+  // Faqat kasb savoliga javobda yoki gap ish haqida bo'lsa («bugun havo zo'r» — taklif yo'q)
+  let suggested = false;
+  if (!profession && !groups.length && (input.answering || hasJobIntent(text))) {
+    const seen = new Set<string>();
+    const items: PostChoice[] = [];
+    const add = (c: PostChoice) => {
+      if (seen.has(c.id) || items.length >= 6) return;
+      seen.add(c.id);
+      items.push(c);
+    };
+    if (hit?.selectable) add({ id: hit.id, name: name(hit) });
+    else if (hit) for (const g of await groupOptions(hit.id)) for (const c of g.items.slice(0, 4)) add(c);
+    for (const o of near) add({ id: o.id, name: name(o) });
+    if (items.length) {
+      groups = [{ title: null, items }];
+      suggested = true;
     }
   }
 
@@ -163,7 +186,7 @@ export async function preparePost(input: { text: string; session: SessionContext
   }
   // aniq kasb ("Oshpaz") — qo'shimcha savolsiz (ega, 2026-11-23: "faqat guruhlarda so'rasin": shifokor, o'qituvchi)
   const form = { ...(await baseForm(text, viewerP, { regionSlug: r.regionSlug, districtId: r.districtId })), profession };
-  if (groups.length) return { kind: "options", question: whichQuestion(t, group, node?.name_uz), groups, form };
+  if (groups.length) return { kind: "options", question: suggested ? t("easy.post_ai.suggest_question") : whichQuestion(t, group, node?.name_uz), groups, form };
   return { kind: "form", form };
 }
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { asGuest, asMode, chatSend, gatewayUrl, pickProfession, pickWholeRegion, next, formReady, sql } from "../support";
+import { asGuest, asMode, chatSend, gatewayUrl, pickProfession, pickWholeRegion, next, formReady, skipPostPersonal, sql } from "../support";
 
 /**
  * Kirmasdan e'lon joylash (ega, 2026-12-25: «kirish so'ralganda ko'p odam tashlab chiqib ketyapti — kirmasdan joylay versin;
@@ -53,6 +53,7 @@ test("mehmon chatda: «Joylash» — kirmasdan joylanadi, «Telegram kanalimiz»
   await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-phone");
   await chatSend(page, "+998 90 123 45 67");
   await settled(page);
+  await skipPostPersonal(page);
 
   const preview = lastAi(page);
   await expect(preview).toHaveAttribute("data-guided-ai", "post-preview");

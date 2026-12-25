@@ -1928,7 +1928,8 @@
     "preview_phones": "Both numbers you entered go on your listing — employers unlock them and call you",
     "q_notes": "Extra notes",
     "notes_placeholder": "Write your own: I have a car, can work night shifts…",
-    "about_noexp": "Looking for work as: {profession}. Area: {place}."
+    "about_noexp": "Looking for work as: {profession}. Area: {place}.",
+    "suggest_question": "Which of these fits you? If none does — describe your profession differently."
   },
   "channel_prompt": {
     "title": "Join our Telegram channel",
@@ -2544,7 +2545,8 @@
       "experience": "Your experience",
       "gender": "Your gender",
       "age": "Your age",
-      "note": "A note (for example: I have my own car)"
+      "note": "A note (for example: I have my own car)",
+      "salary": "Expected salary"
     },
     "top": {
       "all_jobs": "All vacancies",
@@ -2552,7 +2554,14 @@
       "post": "Post an ad",
       "post_vacancy": "Post a vacancy"
     },
-    "type_or_say": "Type in the box below or tap the microphone and say it"
+    "type_or_say": "Type in the box below or tap the microphone and say it",
+    "ask_post_salary": "What monthly salary do you expect? Tap a button or type it — e.g. 3 mln.",
+    "ask_post_salary_retry": "Type the salary as a number — e.g. 3 mln or 4 000 000. Or tap “Negotiable”.",
+    "salary_preset": "{amount}M UZS",
+    "salary_negotiable": "Negotiable",
+    "post_skip": "Skip",
+    "post_salary_line": "Expected salary: {amount} UZS",
+    "placeholder_post_salary": "E.g. 3 mln"
   },
   "intro": {
     "title": "How Ish topdim works",
