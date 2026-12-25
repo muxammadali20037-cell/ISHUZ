@@ -197,8 +197,10 @@ begin
   where x.person or x.c <> '';
   get diagnostics n_items = row_count;
 
+  -- `where true`: Supabase (pg_safeupdate) WHERE'siz UPDATE'ni rad etadi
   update _gov_src set gk = left(
-    (case when person then 'p' else coalesce(tin, '') end) || '|' || public.gov_title_key(public.uz_cyr_to_lat(t)) || '|' || coalesce(s7, ''), 400);
+    (case when person then 'p' else coalesce(tin, '') end) || '|' || public.gov_title_key(public.uz_cyr_to_lat(t)) || '|' || coalesce(s7, ''), 400)
+  where true;
 
   insert into public.gov_vacancies as g (source, group_key, external_id, title, title_lat, title_ru, company_name, company_lat,
                                          company_tin, company_person, soato7, region_id, district_id, salary, rate, date_start, active, last_run, last_seen_at)
@@ -234,26 +236,42 @@ end $$;
 revoke execute on function public.gov_import_batch(text, text, jsonb) from public;
 grant execute on function public.gov_import_batch(text, text, jsonb) to anon, authenticated;
 
--- Kasb moslash: lavozim nomi (lotin, toifa raqamisiz) katalogdagi nom/sinonimga aynan mos kelsa (score >= 3)
+-- Kasb moslash: lavozim nomi (lotin yoki ruscha, toifa raqamisiz) katalogdagi nom/sinonimga AYNAN teng bo'lsa — bu
+-- search_profession_nodes'dagi score >= 3 bilan bir xil, lekin bitta to'plamli so'rov (har nom uchun alohida qidiruv
+-- anon so'rov vaqt chegarasiga sig'masdi). Bir nechta tugun mos kelsa — tanlanadigani, keyin chuqurrog'i.
 create or replace function public.gov_map_nodes(p_limit int default 1500)
 returns int language plpgsql volatile security definer set search_path = public, extensions, pg_temp as $$
 declare
-  r record;
-  hit uuid;
-  n int := 0;
+  n int;
 begin
-  for r in
-    select distinct g.title_lat, g.title_ru from public.gov_vacancies g where not g.node_checked limit greatest(1, least(p_limit, 5000))
-  loop
-    select h.id into hit from public.search_profession_nodes(public.gov_title_clean(r.title_lat), null, 1) h where h.score >= 3;
-    if hit is null and r.title_ru is not null then
-      select h.id into hit from public.search_profession_nodes(public.gov_title_clean(r.title_ru), null, 1) h where h.score >= 3;
-    end if;
-    update public.gov_vacancies set node_id = hit, node_checked = true
-     where not node_checked and title_lat = r.title_lat and title_ru is not distinct from r.title_ru;
-    n := n + 1;
-    hit := null;
-  end loop;
+  with names as (
+    select n.id, n.selectable, n.depth, public.normalize_search_text(x) as nm
+    from public.profession_nodes n,
+         unnest(array[n.name_uz, n.name_ru, coalesce(n.name_en, '')] || coalesce(n.aliases, '{}'::text[])) as x
+    where n.is_active and coalesce(x, '') <> ''
+  ),
+  todo as (
+    select g.id,
+           public.normalize_search_text(public.gov_title_clean(g.title_lat)) as a,
+           public.normalize_search_text(public.gov_title_clean(coalesce(g.title_ru, ''))) as b
+    from public.gov_vacancies g where not g.node_checked
+    limit greatest(1, least(coalesce(p_limit, 1500), 20000))
+  ),
+  hits as (
+    select distinct on (t.id) t.id, h.node
+    from todo t
+    join lateral (
+      select nm.id as node, nm.selectable, nm.depth from names nm where nm.nm = t.a
+      union all
+      select nm.id, nm.selectable, nm.depth from names nm where t.b <> '' and nm.nm = t.b
+    ) h on true
+    order by t.id, h.selectable desc, h.depth desc
+  )
+  update public.gov_vacancies g
+     set node_id = h.node, node_checked = true
+    from todo t left join hits h on h.id = t.id
+   where g.id = t.id;
+  get diagnostics n = row_count;
   return n;
 end $$;
 revoke execute on function public.gov_map_nodes(int) from public, anon, authenticated;
@@ -282,7 +300,7 @@ begin
     delete from public.gov_vacancy_items where run <> p_run;
   end if;
 
-  mapped := public.gov_map_nodes(1500);
+  mapped := public.gov_map_nodes(20000);
 
   return jsonb_build_object(
     'active', (select count(*) from public.gov_vacancies where active),
