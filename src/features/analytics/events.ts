@@ -87,6 +87,8 @@ export const SERVER_EVENTS = [
   "ai_draft_started",
   "ai_draft_prepared",
   "ai_find",
+  // davlat bazasidagi vakansiyada «Bog'lanish» bosildi (0117): raqam bormidi — found
+  "gov_phone_reveal",
   "search_submit",
   "search_error",
   "subscription_on",

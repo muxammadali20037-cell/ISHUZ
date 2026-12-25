@@ -12,7 +12,7 @@
  *   1) oxirgi `days` kundagi vakansiyalar ro'yxati (500 tadan, eng yangisidan) → gov_import_batch (bir xillari bazada birlashadi);
  *   2) gov_import_finish — oyna to'liq o'tilgan bo'lsa, ko'rinmay qolganlar yopiladi; kasb moslash;
  *   3) yangi guruhlarning batafsil matni (`details` tagacha) → gov_import_details.
- * Telefon, email, rahbar ismi YUBORILMAYDI (faqat ro'yxatdagi va matn maydonlari).
+ * Email, rahbar ismi, tashkilot reyestridagi raqam YUBORILMAYDI; vakansiyaga yozilgan aloqa raqami — ha (0117).
  */
 
 const API = "https://ishapi.mehnat.uz/api/v1";
@@ -55,7 +55,10 @@ function listItem(v) {
   };
 }
 
-/** Batafsil → import qatori (telefon / email / rahbar ismi yo'q) */
+/**
+ * Batafsil → import qatori. Telefon — faqat ish beruvchi vakansiyaga yozgan aloqa raqami (`phones`, ko'pi bilan 3); tashkilot
+ * reyestridagi raqam, email va rahbar ismi yuborilmaydi.
+ */
 function detailItem(id, d) {
   const ai = (d && d.additional_info) || {};
   const langs = Array.isArray(ai.forigen_languages) ? ai.forigen_languages.filter((x) => typeof x === "string").join(", ") : "";
@@ -75,6 +78,7 @@ function detailItem(id, d) {
     hide_salary: typeof d.hide_salary === "boolean" ? String(d.hide_salary) : "",
     date_stop: typeof d.date_stop === "string" ? d.date_stop.slice(0, 10) : "",
     active: typeof d.active === "boolean" ? String(d.active) : "",
+    phones: Array.isArray(d.phones) ? d.phones.filter((x) => typeof x === "string").slice(0, 3) : [],
   };
 }
 

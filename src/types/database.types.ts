@@ -7541,6 +7541,7 @@ export type Database = {
         }[];
       };
       claim_guest_listings: { Args: { p_guest: string; p_owner: string }; Returns: Json };
+      gov_vacancy_phones_public: { Args: { p_id: number }; Returns: string[] | null };
       search_gov_vacancies: {
         Args: { p_node_id?: string | null; p_text?: string | null; p_region_id?: string | null; p_district_id?: string | null; p_limit?: number; p_offset?: number; p_salary_min?: number | null };
         Returns: {

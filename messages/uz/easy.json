@@ -2680,16 +2680,21 @@
     "edu_secondary_special": "O'rta maxsus",
     "edu_secondary": "O'rta",
     "edu_none": "Talab etilmaydi",
-    "open_source": "Telefon raqamini ko'rish ({host})",
     "source_note": "Bu vakansiya {host} — Milliy vakansiyalar bazasidan olingan. Ish beruvchining telefoni va ariza berish — o'sha saytda.",
     "post_cta": "Ish beruvchilar sizga o'zi qo'ng'iroq qilishini xohlaysizmi? O'zingiz haqingizda bepul e'lon joylang — bir daqiqa, kirish shart emas.",
     "yatt": "Yakka tartibdagi tadbirkor",
     "contact": "Bog'lanish",
-    "how_title": "Ish beruvchi bilan qanday bog'lanaman?",
-    "how_1": "Pastdagi ko'k tugmani bosing — {host}'dagi shu vakansiya ochiladi.",
+    "how_title": "Raqam chiqmasa — {host}'da qanday topiladi?",
+    "how_1": "«{host}'da ko'rish» tugmasini bosing — shu vakansiya ochiladi.",
     "how_2": "U yerda «Bog'lanish uchun ma'lumotlarni ko'rish» tugmasini bosing.",
     "how_3": "OneID orqali kiring — ish beruvchining telefon raqami chiqadi.",
     "more_banner": "Davlat bazasida ({host}) yana {count} ta vakansiya",
-    "more_see": "Ko'rish"
+    "more_see": "Ko'rish",
+    "tile_title": "Davlat tashkilotlarida ish",
+    "tile_count": "{count} ta",
+    "contact_title": "Ish beruvchi bilan bog'lanish",
+    "show_phone": "Telefon raqamini ko'rsatish",
+    "open_site": "{host}'da ko'rish",
+    "no_phone": "Bu vakansiyaning raqami bizda yo'q. {host}'da ko'ring — u yerda OneID bilan kirgach chiqadi."
   }
 }

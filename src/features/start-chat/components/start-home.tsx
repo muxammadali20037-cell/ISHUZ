@@ -30,12 +30,15 @@ export function StartHome({
   home,
   introSeen = false,
   heroImages = [],
+  govTotal = 0,
 }: {
   mode: AppMode | null;
   home: HomeData;
   introSeen?: boolean;
   /** tepadagi blok fonidagi va kartochkalaridagi kasb rasmlari (hero.ts) */
   heroImages?: HeroImage[];
+  /** davlat bazasidagi (ish.mehnat.uz) faol vakansiyalar soni — kartochkalar qatorida alohida panel */
+  govTotal?: number;
 }) {
   const router = useRouter();
   const { t } = useT();
@@ -126,7 +129,7 @@ export function StartHome({
           action="/chat"
           introSeen={introSeen}
           postFree={home.postFree}
-          hero={{ images: heroImages, latest: home.latest }}
+          hero={{ images: heroImages, latest: home.latest, govTotal }}
           latest={
             <Suspense fallback={null}>
               <Latest promise={home.latest} />

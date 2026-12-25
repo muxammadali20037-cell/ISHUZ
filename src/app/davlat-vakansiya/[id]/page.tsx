@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, ExternalLink, Landmark, MapPin, Phone, Plus, UsersRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, Landmark, MapPin, Phone, Plus, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GOV_SOURCE_HOST, govEducation, govListHref, govSourceUrl, isBoilerplate } from "@/features/gov-vacancies/format";
+import { GOV_SOURCE_HOST, govEducation, govListHref, isBoilerplate } from "@/features/gov-vacancies/format";
+import { GovContact } from "@/features/gov-vacancies/components/gov-card";
 import { getGov } from "@/features/gov-vacancies/queries";
 import { getT } from "@/lib/i18n/server";
 import { formatDayMonth, formatMoney } from "@/lib/format/core";
@@ -111,25 +112,24 @@ export default async function GovVacancyPage({ params }: Props) {
         )}
 
         <div className="space-y-3 border-t border-border pt-4" id="boglanish">
-          {/* ish.mehnat.uz telefonni faqat kirgan foydalanuvchiga ko'rsatadi — qadamlar aniq yozilsin (ega: «adashib qolmaydimi») */}
           <h2 className="flex items-center gap-2 text-lg font-bold">
-            <Phone className="size-5 text-primary-ink" aria-hidden /> {t("easy.gov.how_title")}
+            <Phone className="size-5 text-primary-ink" aria-hidden /> {t("easy.gov.contact_title")}
           </h2>
-          <ol className="space-y-1.5 text-base" data-gov-steps>
-            {[t("easy.gov.how_1", { host: GOV_SOURCE_HOST }), t("easy.gov.how_2"), t("easy.gov.how_3")].map((step, i) => (
-              <li key={step} className="flex gap-2.5">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary-ink" aria-hidden>
-                  {i + 1}
-                </span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-          <Button asChild size="xl" fullWidth className="h-auto min-h-14 whitespace-normal py-3 text-lg" data-gov-open>
-            <a href={govSourceUrl(job.externalId)} target="_blank" rel="noopener nofollow">
-              {t("easy.gov.open_source", { host: GOV_SOURCE_HOST })} <ExternalLink className="size-5 shrink-0" aria-hidden />
-            </a>
-          </Button>
+          {/* raqam — bosilganda (0117); bazada bo'lmasa — ish.mehnat.uz'dagi sahifa va qanday topish qadamlari */}
+          <GovContact id={job.id} externalId={job.externalId} page />
+          <details className="rounded-xl bg-secondary/60 p-3 text-base" data-gov-steps-box>
+            <summary className="cursor-pointer font-semibold">{t("easy.gov.how_title", { host: GOV_SOURCE_HOST })}</summary>
+            <ol className="mt-2 space-y-1.5" data-gov-steps>
+              {[t("easy.gov.how_1", { host: GOV_SOURCE_HOST }), t("easy.gov.how_2"), t("easy.gov.how_3")].map((step, i) => (
+                <li key={step} className="flex gap-2.5">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary-ink" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </details>
           <p className="text-sm text-muted-foreground">{t("easy.gov.source_note", { host: GOV_SOURCE_HOST })}</p>
         </div>
       </article>

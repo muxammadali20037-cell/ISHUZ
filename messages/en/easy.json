@@ -2680,16 +2680,21 @@
     "edu_secondary_special": "Vocational",
     "edu_secondary": "Secondary",
     "edu_none": "Not required",
-    "open_source": "See the phone number ({host})",
     "source_note": "This vacancy comes from {host} — the National vacancy database. The employer's phone and applying are on that site.",
     "post_cta": "Want employers to call you? Post a free ad about yourself — one minute, no sign-in needed.",
     "yatt": "Sole proprietor",
     "contact": "Contact",
-    "how_title": "How do I contact the employer?",
-    "how_1": "Tap the blue button below — this vacancy opens on {host}.",
+    "how_title": "No number — how to find it on {host}?",
+    "how_1": "Tap “View on {host}” — this vacancy opens.",
     "how_2": "There, tap “View contact details”.",
     "how_3": "Sign in with OneID — the employer's phone number appears.",
     "more_banner": "{count} more vacancies in the state database ({host})",
-    "more_see": "View"
+    "more_see": "View",
+    "tile_title": "Jobs in state organisations",
+    "tile_count": "{count}",
+    "contact_title": "Contact the employer",
+    "show_phone": "Show phone number",
+    "open_site": "View on {host}",
+    "no_phone": "We don't have this vacancy's number. See it on {host} — it appears after signing in with OneID."
   }
 }

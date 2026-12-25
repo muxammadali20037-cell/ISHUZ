@@ -65,7 +65,7 @@ export function HomeStart({
    * tepadagi blok (ega, 2026-12-24: «A, B, C ni birlashtirib chiqar»): fonda kasb rasmlari, qidiruv ostida jonli e'lonlar
    * qatori va kasb kartochkalari. Rasm yo'q — oddiy ko'k blok; e'lon yo'q — qator ko'rinmaydi
    */
-  hero?: { images: HeroImage[]; latest: Promise<HomeLatest | null> } | null;
+  hero?: { images: HeroImage[]; latest: Promise<HomeLatest | null>; govTotal?: number } | null;
   act: HomeActions;
   mode: QuickMode;
   /** tanlangan rol (ilova rejimi); yo'q — mehmon, rol tanlanmagan */
@@ -191,7 +191,7 @@ export function HomeStart({
             <HeroLive promise={hero.latest} />
           </Suspense>
         ) : null}
-        {photos ? <HeroCards images={photos} onPick={pick} /> : null}
+        {photos || (jobs && hero?.govTotal) ? <HeroCards images={photos ?? []} onPick={pick} govTotal={jobs ? (hero?.govTotal ?? 0) : 0} /> : null}
       </section>
 
       {/* oq varaq ko'k blok ustiga chiqib turadi (telefonda); kompyuterda — oddiy oraliq */}
