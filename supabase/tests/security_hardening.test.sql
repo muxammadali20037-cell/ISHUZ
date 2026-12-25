@@ -154,13 +154,15 @@ select pg_temp.ok((select public.admin_security_overview(24) ? 'recent'), 'B: ad
 -- 0097: master_listing_is_active (faqat ha/yo'q: e'lon faolmi), master_reviews_public (faol e'lon sharhlari, muallif "Ism F.")
 -- 0101: vacancy_slug_redirect, company_slug_redirect, master_slug_redirect — eski manzil → hozirgi ommaviy manzil (faqat slug)
 -- 0111: master_search (master_listings_public kabi telefonsiz ro'yxat + reyting), master_popular_services (faqat xizmat va son, kamida 3)
+-- 0116: gov_import_batch / finish / details / need_details — davlat bazasi (ish.mehnat.uz) importi; har biri avval token xeshini
+--       tekshiradi (gov_import_tokens, muddatli), tokensiz — 42501. O'zbekistondagi olib keluvchi anon kaliti bilan chaqiradi
 select pg_temp.superuser();
 select pg_temp.ok((
   select coalesce(string_agg(p.proname, ',' order by p.proname), '')
   from pg_proc p
   where p.pronamespace = 'public'::regnamespace and p.prosecdef and p.prorettype <> 'trigger'::regtype
     and has_function_privilege('anon', p.oid, 'execute')
-) = 'ai_alerts_paid,api_pre_request,billing_enabled,can_edit_vacancy,can_view_worker,company_slug_redirect,compute_match,current_worker_id,demo_vacancies_public,demo_vacancy_public,has_admin_permission,is_active_user,is_admin,is_allowed_media_url,is_company_member,listings_paid,master_category_counts,master_listing_is_active,master_listing_public,master_listings_public,master_popular_services,master_reviews_public,master_search,master_slug_redirect,notification_open,profile_rating,public_tariffs,record_vacancy_view,salary_insight,simple_search_vacancies,simple_search_vacancies_v2,simple_search_vacancies_v3,simple_search_workers,simple_search_workers_v2,simple_vacancy_phone,simple_worker_listing,tariff_of,tariffs_enabled,vacancy_public_stub,vacancy_section_counts,vacancy_slug_redirect,worker_section_counts',
+) = 'ai_alerts_paid,api_pre_request,billing_enabled,can_edit_vacancy,can_view_worker,company_slug_redirect,compute_match,current_worker_id,demo_vacancies_public,demo_vacancy_public,gov_import_batch,gov_import_details,gov_import_finish,gov_import_need_details,has_admin_permission,is_active_user,is_admin,is_allowed_media_url,is_company_member,listings_paid,master_category_counts,master_listing_is_active,master_listing_public,master_listings_public,master_popular_services,master_reviews_public,master_search,master_slug_redirect,notification_open,profile_rating,public_tariffs,record_vacancy_view,salary_insight,simple_search_vacancies,simple_search_vacancies_v2,simple_search_vacancies_v3,simple_search_workers,simple_search_workers_v2,simple_vacancy_phone,simple_worker_listing,tariff_of,tariffs_enabled,vacancy_public_stub,vacancy_section_counts,vacancy_slug_redirect,worker_section_counts',
   'B: anon uchun ochiq SECURITY DEFINER funksiyalar faqat ruxsat etilgan ro''yxat');
 
 -- ===================================================================================
