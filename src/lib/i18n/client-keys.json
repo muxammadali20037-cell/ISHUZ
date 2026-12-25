@@ -1,8 +1,8 @@
 {
  "note": "node scripts/gen-client-i18n-keys.mjs — qo'lda o'zgartirilmaydi",
  "clientFiles": 729,
- "keys": 4162,
- "of": 6645,
+ "keys": 4161,
+ "of": 6644,
  "literals": [
   "ai.analyze",
   "ai.analyzing",
@@ -641,7 +641,6 @@
   "easy.gov.show_phone",
   "easy.gov.slots",
   "easy.gov.source_short",
-  "easy.gov.tile_count",
   "easy.gov.tile_title",
   "easy.gov.yatt",
   "easy.guided.alert_login_button",

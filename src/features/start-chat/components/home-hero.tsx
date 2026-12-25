@@ -141,18 +141,22 @@ export function HeroCards({ images, onPick, govTotal = 0 }: { images: HeroImage[
   return (
     <ul className="-mx-4 mt-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden" data-hero-cards>
       {gov ? (
+        // ega (25.12, skrinshot): «joylashuv xunuk» — katta qora belgi ikki qatorga tushib, so'z o'rtasidan bo'linardi. Endi
+        // boshqa kartochkalar kabi: pastda nom (so'z bo'linmaydi), tepada kichik son, o'rtada bino belgisi
         <li className="w-[29%] shrink-0 snap-start sm:w-32 lg:w-auto">
           <Link
             href="/davlat-vakansiyalar"
             prefetch={false}
-            className="press group relative flex aspect-square w-full flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-highlight to-highlight-hover p-2.5 text-highlight-foreground ring-1 ring-inset ring-primary-foreground/25"
+            className="press group relative block aspect-square w-full overflow-hidden rounded-2xl bg-gradient-to-br from-highlight to-highlight-hover text-highlight-foreground ring-1 ring-inset ring-primary-foreground/25"
             data-hero-gov
           >
-            <span className="flex items-start justify-between gap-1">
-              <Landmark className="size-8 shrink-0 transition-transform duration-300 group-hover:scale-110" strokeWidth={2} aria-hidden />
-              <span className="rounded-full bg-highlight-foreground/90 px-1.5 py-0.5 text-2xs font-bold text-highlight">{t("easy.gov.tile_count", { count: formatMoney(govTotal, locale, { withCurrency: false }) })}</span>
+            <Landmark className="absolute right-1.5 top-1.5 size-1/2 text-highlight-foreground/15 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.75} aria-hidden />
+            <span className="absolute left-2 top-2 whitespace-nowrap rounded-full bg-highlight-foreground px-2 py-0.5 text-xs font-extrabold tabular text-highlight" data-hero-gov-count>
+              {formatMoney(govTotal, locale, { withCurrency: false })}
             </span>
-            <span className="text-left text-sm font-extrabold leading-tight">{t("easy.gov.tile_title")}</span>
+            <span className="absolute inset-x-0 bottom-0 px-2 pb-1.5 text-left text-sm font-extrabold leading-tight [overflow-wrap:normal] [word-break:keep-all]">
+              {t("easy.gov.tile_title")}
+            </span>
           </Link>
         </li>
       ) : null}

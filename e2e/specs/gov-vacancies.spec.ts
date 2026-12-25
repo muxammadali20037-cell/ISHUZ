@@ -162,8 +162,8 @@ test("bosh sahifa: kartochkalar qatorida «Davlat tashkilotlarida ish» paneli",
   await page.goto("/");
   const tile = page.locator("[data-hero-gov]");
   await expect(tile).toBeVisible();
-  await expect(tile).toContainText("Davlat tashkilotlarida ish");
-  await expect(tile).toContainText("4 ta");
+  await expect(tile).toContainText("Davlat idoralarida ish");
+  await expect(tile.locator("[data-hero-gov-count]")).toHaveText("4");
   await tile.click();
   await expect(page).toHaveURL(/\/davlat-vakansiyalar$/);
 });
