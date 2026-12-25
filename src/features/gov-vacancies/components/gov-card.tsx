@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Landmark, MapPin, UsersRound } from "lucide-react";
+import { ArrowRight, CalendarDays, Landmark, MapPin, Phone, UsersRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { formatDayMonth, formatMoney } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
@@ -52,9 +52,21 @@ export function GovCard({ job }: { job: GovCardData }) {
           </li>
         ) : null}
       </ul>
-      <p className="mt-2 text-xs font-semibold text-muted-foreground" data-gov-source>
-        {t("easy.gov.source_short", { host: GOV_SOURCE_HOST })}
-      </p>
+      {/* bog'lanish yo'li ko'rinib tursin (ega, 2026-12-25: «ish qidirganlar bog'lanish tugmasini topolmay adashib qolmaydimi»):
+          vakansiya sahifasida — qanday bog'lanish qadamlari va ish.mehnat.uz'dagi telefonga havola */}
+      <div className="mt-2.5 flex items-center justify-between gap-3">
+        <p className="min-w-0 truncate text-xs font-semibold text-muted-foreground" data-gov-source>
+          {t("easy.gov.source_short", { host: GOV_SOURCE_HOST })}
+        </p>
+        <Link
+          href={`/davlat-vakansiya/${job.id}#boglanish`}
+          prefetch={false}
+          className="relative z-10 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-sm font-bold text-primary-foreground hover:bg-primary-hover"
+          data-gov-contact
+        >
+          <Phone className="size-4" aria-hidden /> {t("easy.gov.contact")}
+        </Link>
+      </div>
     </article>
   );
 }

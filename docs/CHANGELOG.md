@@ -18,6 +18,10 @@ ish.mehnat.uz'da oxirgi 90 kunda ~10 800 ta vakansiya.
 - **Ko'rinishi**: qidiruv natijalarida (bizda yo'q bo'lsa — tepada), bosh sahifa chatida, `/davlat-vakansiyalar` ro'yxati va
   `/davlat-vakansiya/[id]` sahifasi. Har kartada «Manba: ish.mehnat.uz»; sahifada «ish.mehnat.uz'da ko'rish va bog'lanish»
   (bog'lanish ma'lumoti u yerda ham faqat kirganlarga) va o'zi haqida e'lon taklifi. Sahifalar indekslanmaydi (takror kontent).
+- **Bog'lanish yo'li** (ega: «ish qidirganlar bog'lanish tugmasini topolmay adashib qolmaydimi»): har kartada ko'k
+  «Bog'lanish» tugmasi → vakansiya sahifasidagi «Ish beruvchi bilan qanday bog'lanaman?» (3 qadam: ish.mehnat.uz'da
+  «Bog'lanish uchun ma'lumotlarni ko'rish» → OneID bilan kirish) va «Telefon raqamini ko'rish (ish.mehnat.uz)» tugmasi.
+  Telefon raqamlari saytda ko'rsatilmaydi: ish.mehnat.uz ularni faqat kirganlarga ochadi (ko'pi xodimlarning shaxsiy raqami).
 
 ## 2026-12-25 — Chat: kasbni qayta so'ramaydi, yaqin kasblarni taklif qiladi; jinsi, yoshi, maoshi
 

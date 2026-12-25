@@ -2680,9 +2680,14 @@
     "edu_secondary_special": "Vocational",
     "edu_secondary": "Secondary",
     "edu_none": "Not required",
-    "open_source": "View on {host} and contact",
+    "open_source": "See the phone number ({host})",
     "source_note": "This vacancy comes from {host} — the National vacancy database. The employer's phone and applying are on that site.",
     "post_cta": "Want employers to call you? Post a free ad about yourself — one minute, no sign-in needed.",
-    "yatt": "Sole proprietor"
+    "yatt": "Sole proprietor",
+    "contact": "Contact",
+    "how_title": "How do I contact the employer?",
+    "how_1": "Tap the blue button below — this vacancy opens on {host}.",
+    "how_2": "There, tap “View contact details”.",
+    "how_3": "Sign in with OneID — the employer's phone number appears."
   }
 }

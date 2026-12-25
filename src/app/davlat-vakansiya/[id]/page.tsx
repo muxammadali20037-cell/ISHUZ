@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, ExternalLink, Landmark, MapPin, Plus, UsersRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, ExternalLink, Landmark, MapPin, Phone, Plus, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GOV_SOURCE_HOST, govEducation, govListHref, govSourceUrl, isBoilerplate } from "@/features/gov-vacancies/format";
 import { getGov } from "@/features/gov-vacancies/queries";
@@ -110,7 +110,21 @@ export default async function GovVacancyPage({ params }: Props) {
           ) : null,
         )}
 
-        <div className="space-y-2 border-t border-border pt-4">
+        <div className="space-y-3 border-t border-border pt-4" id="boglanish">
+          {/* ish.mehnat.uz telefonni faqat kirgan foydalanuvchiga ko'rsatadi — qadamlar aniq yozilsin (ega: «adashib qolmaydimi») */}
+          <h2 className="flex items-center gap-2 text-lg font-bold">
+            <Phone className="size-5 text-primary-ink" aria-hidden /> {t("easy.gov.how_title")}
+          </h2>
+          <ol className="space-y-1.5 text-base" data-gov-steps>
+            {[t("easy.gov.how_1", { host: GOV_SOURCE_HOST }), t("easy.gov.how_2"), t("easy.gov.how_3")].map((step, i) => (
+              <li key={step} className="flex gap-2.5">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary-ink" aria-hidden>
+                  {i + 1}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
           <Button asChild size="xl" fullWidth className="h-auto min-h-14 whitespace-normal py-3 text-lg" data-gov-open>
             <a href={govSourceUrl(job.externalId)} target="_blank" rel="noopener nofollow">
               {t("easy.gov.open_source", { host: GOV_SOURCE_HOST })} <ExternalLink className="size-5 shrink-0" aria-hidden />
