@@ -1,8 +1,8 @@
 {
  "note": "node scripts/gen-client-i18n-keys.mjs — qo'lda o'zgartirilmaydi",
  "clientFiles": 728,
- "keys": 4154,
- "of": 6638,
+ "keys": 4156,
+ "of": 6640,
  "literals": [
   "ai.analyze",
   "ai.analyzing",
@@ -630,6 +630,8 @@
   "easy.gov.chat_found",
   "easy.gov.chat_none_but_gov",
   "easy.gov.contact",
+  "easy.gov.more_banner",
+  "easy.gov.more_see",
   "easy.gov.salary",
   "easy.gov.section_sub",
   "easy.gov.section_title",

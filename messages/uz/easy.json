@@ -2688,6 +2688,8 @@
     "how_title": "Ish beruvchi bilan qanday bog'lanaman?",
     "how_1": "Pastdagi ko'k tugmani bosing — {host}'dagi shu vakansiya ochiladi.",
     "how_2": "U yerda «Bog'lanish uchun ma'lumotlarni ko'rish» tugmasini bosing.",
-    "how_3": "OneID orqali kiring — ish beruvchining telefon raqami chiqadi."
+    "how_3": "OneID orqali kiring — ish beruvchining telefon raqami chiqadi.",
+    "more_banner": "Davlat bazasida ({host}) yana {count} ta vakansiya",
+    "more_see": "Ko'rish"
   }
 }

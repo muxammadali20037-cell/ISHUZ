@@ -2688,6 +2688,8 @@
     "how_title": "How do I contact the employer?",
     "how_1": "Tap the blue button below — this vacancy opens on {host}.",
     "how_2": "There, tap “View contact details”.",
-    "how_3": "Sign in with OneID — the employer's phone number appears."
+    "how_3": "Sign in with OneID — the employer's phone number appears.",
+    "more_banner": "{count} more vacancies in the state database ({host})",
+    "more_see": "View"
   }
 }

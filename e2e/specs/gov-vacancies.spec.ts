@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { asGuest, asMode, chatSend, sql } from "../support";
+import { USERS, asGuest, asMode, chatSend, sql } from "../support";
 
 /**
  * Ega (2026-12-25): «ko'pchilik ish beruvchilar yo'qligi uchun chiqib ketyapti — qayerdan bo'lsa ham ish beruvchilarni topishimiz
@@ -110,4 +110,28 @@ test("qidiruv sahifasi: davlat bazasi bloki (kasb bo'yicha)", async ({ page }) =
   await expect(list).toContainText("Tikuvchi");
   await expect(list).toContainText("Andijon Tikuv Fabrikasi");
   await expect(list).not.toContainText("Haydovchi");
+});
+
+test("«Barcha bo'sh ish o'rinlari»: tepada ko'k qator — davlat bazasidagilar bo'limiga", async ({ page }) => {
+  // bizda bitta faol vakansiya bo'lsin — davlat bazasidagilar uning ostida, tepada ko'k qator
+  const TITLE = "Haydovchi (GOV E2E)";
+  await sql(`insert into public.employer_profiles (profile_id, employer_type, display_name, onboarding_completed_at) values ($1, 'person', 'Dilnoza opa', now()) on conflict (profile_id) do nothing`, [USERS.employer]);
+  await sql(
+    `insert into public.vacancies (owner_profile_id, title, region_id, description, status, salary_from, salary_to, salary_type, published_at, expires_at)
+     select $1, $2, r.id, 'Sinov e''loni: shahar ichida yuk tashish, B toifa', 'active', 5000000, 7000000, 'monthly', now(), now() + interval '10 days'
+     from public.regions r where r.slug = 'tashkent_city'`,
+    [USERS.employer, TITLE],
+  );
+  try {
+    await page.goto("/search?mode=jobs&any=1&region=all");
+    await expect(page.getByText(TITLE)).toBeVisible();
+    const more = page.locator("[data-gov-more]");
+    await expect(more).toBeVisible();
+    await expect(more).toContainText("ish.mehnat.uz");
+    await more.click();
+    await expect(page).toHaveURL(/#davlat$/);
+    await expect(page.locator("#davlat")).toBeInViewport();
+  } finally {
+    await sql("delete from public.vacancies where title = $1", [TITLE]);
+  }
 });

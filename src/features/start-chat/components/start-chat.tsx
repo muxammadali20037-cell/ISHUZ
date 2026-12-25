@@ -1,6 +1,6 @@
 "use client";
 
-import { GovChatList } from "@/features/gov-vacancies/components/gov-card";
+import { GovChatList, GovMoreBanner } from "@/features/gov-vacancies/components/gov-card";
 import { GOV_SOURCE_HOST } from "@/features/gov-vacancies/format";
 import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -630,6 +630,8 @@ function Results({ part, chat, latest }: { part: Extract<AiPart, { kind: "result
       <Ai kind="results">
         <Say>{jobs ? t("easy.guided.found_jobs", { count: r.total }) : t("easy.guided.found_workers", { count: r.total })}</Say>
         {summary}
+        {/* davlat bazasidagilar kartalar ostida — tepada ular borligi aytiladi */}
+        {jobs && r.gov?.items.length ? <GovMoreBanner total={r.gov.total} href={r.gov.href} /> : null}
         <CardList list={r} saved={r.saved} limit={shown} />
         {loaded > shown ? (
           // «Barchasini ko'rish · N ta» — avval yuklanganlari shu yerda ochiladi; ko'p bo'lsa keyin ro'yxat sahifasiga havola

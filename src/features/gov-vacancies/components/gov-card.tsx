@@ -76,7 +76,7 @@ export function GovList({ items, total, href, title, className, columns = "2xl:g
   const { t } = useT();
   if (!items.length) return null;
   return (
-    <section className={cn("space-y-3", className)} data-gov-list aria-labelledby="gov-list-title">
+    <section id="davlat" className={cn("scroll-mt-32 space-y-3", className)} data-gov-list aria-labelledby="gov-list-title">
       <div>
         <h2 id="gov-list-title" className="flex items-center gap-2 text-xl font-bold">
           <Landmark className="size-5 shrink-0 text-primary-ink" aria-hidden />
@@ -123,5 +123,28 @@ export function GovChatList({ gov, intro }: { gov: { items: GovCardData[]; total
         </Link>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * Ko'k qator — o'z natijalarimiz tepasida (ega, 2026-12-25: «qayerda ko'rinadi u vakansiyalar, qani» — pastda qolib ketardi):
+ * «Davlat bazasida (ish.mehnat.uz) yana N ta vakansiya · Ko'rish». `href` — sahifadagi bo'lim (#davlat) yoki ro'yxat sahifasi.
+ */
+export function GovMoreBanner({ total, href }: { total: number; href: string }) {
+  const { t } = useT();
+  if (total <= 0) return null;
+  return (
+    <Link
+      href={href}
+      prefetch={false}
+      className="flex min-h-12 items-center gap-2.5 rounded-xl border border-primary/25 bg-primary-soft px-3.5 py-2 text-base font-semibold text-primary-ink hover:bg-primary/15"
+      data-gov-more
+    >
+      <Landmark className="size-5 shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1">{t("easy.gov.more_banner", { count: total, host: GOV_SOURCE_HOST })}</span>
+      <span className="inline-flex shrink-0 items-center gap-1 font-bold">
+        {t("easy.gov.more_see")} <ArrowRight className="size-4" aria-hidden />
+      </span>
+    </Link>
   );
 }
