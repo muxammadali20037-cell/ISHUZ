@@ -46,12 +46,12 @@ test("tepada: Telegram kanal va «Yordam» — raqam, qo'ng'iroq, kanal; tor tel
     await context.addCookies([{ name: "ishuz_locale", value: loc, url: page.url() }]);
     await page.goto("/");
     await expect(page.locator("[data-bar-telegram]")).toBeVisible();
-    const fits = await page.evaluate(() => {
+    const size = await page.evaluate(() => {
       const logo = [...document.querySelectorAll("[data-bar-logo]")].find((e) => (e as HTMLElement).offsetWidth > 0);
       const name = logo?.querySelector("[data-bar-name] span") as HTMLElement | null;
-      return !!name && name.scrollWidth <= name.clientWidth;
+      return name ? { shown: name.clientWidth, needed: name.scrollWidth } : null;
     });
-    expect(fits, loc).toBe(true);
+    expect(size && size.needed <= size.shown, `${loc}: ${JSON.stringify(size)}`).toBe(true);
   }
   await context.clearCookies({ name: "ishuz_locale" });
   await page.setViewportSize({ width: 360, height: 780 });

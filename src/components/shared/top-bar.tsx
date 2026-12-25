@@ -173,7 +173,7 @@ export function TopBar({ role, counts, mode = null, user, site = null, menu = nu
             </>
           ) : (
             <>
-              <Button asChild variant="soft" className="h-11 rounded-full bg-secondary px-2.5 font-bold text-primary-ink hover:bg-primary-soft sm:px-4" data-tour="login">
+              <Button asChild variant="soft" className="h-11 rounded-full bg-secondary px-2 font-bold text-primary-ink hover:bg-primary-soft sm:px-4" data-tour="login">
                 <LoginLink>{t("common.nav.login")}</LoginLink>
               </Button>
               {site ? (
