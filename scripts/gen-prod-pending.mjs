@@ -15,7 +15,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const APPLIED_UNTIL = 116;
+export const APPLIED_UNTIL = 117;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MIGRATIONS = join(root, "supabase/migrations");

@@ -22,6 +22,16 @@ ish.mehnat.uz'da oxirgi 90 kunda ~10 800 ta vakansiya.
   «Bog'lanish» tugmasi → vakansiya sahifasidagi «Ish beruvchi bilan qanday bog'lanaman?» (3 qadam: ish.mehnat.uz'da
   «Bog'lanish uchun ma'lumotlarni ko'rish» → OneID bilan kirish) va «Telefon raqamini ko'rish (ish.mehnat.uz)» tugmasi.
   Telefon raqamlari saytda ko'rsatilmaydi: ish.mehnat.uz ularni faqat kirganlarga ochadi (ko'pi xodimlarning shaxsiy raqami).
+- **Tepada ko'k qator** (ega: «qayerda ko'rinadi u vakansiyalar, qani» — o'z e'lonlarimiz ostida qolib ketardi): qidiruv
+  natijalari va chatda o'z e'lonlarimiz bo'lsa — eng tepada «Davlat bazasida (ish.mehnat.uz) yana N ta vakansiya · Ko'rish»
+  (qidiruvda — sahifadagi bo'limga, chatda — ro'yxat sahifasiga).
+- **Telefon raqami** (`0117`, ega: «telefon nomerlarni ham chiqarib qo'y — bog'lanish bossa telefon nomeri bilan saytga olib
+  boradigan tugma chiqsin»; vazirlik bilan gaplashib ruxsat olgan): ish beruvchi vakansiyaga yozgan aloqa raqami
+  (`gov_vacancy_phones`, jadval yopiq). «Bog'lanish» bosilganda — yashil «+998 …» (qo'ng'iroq) va «ish.mehnat.uz'da ko'rish»;
+  raqam HTML'da oldindan bo'lmaydi (`gov_vacancy_phones_public`, faqat bitta faol vakansiya). Raqam yo'q — ish.mehnat.uz'da
+  qanday topish. Tashkilot reyestridagi raqam, email, rahbar ismi olinmaydi. Statistika: `gov_phone_reveal`.
+- **Bosh sahifa**: kasb rasmlari qatorida birinchi — sariq «Davlat tashkilotlarida ish · N ta» paneli (`/davlat-vakansiyalar`).
+- **Chat**: uzun tashkilot nomi davlat vakansiyasi kartasini ekrandan chiqarib yuborardi (ega skrinshoti) — tuzatildi.
 
 ## 2026-12-25 — Chat: kasbni qayta so'ramaydi, yaqin kasblarni taklif qiladi; jinsi, yoshi, maoshi
 

@@ -141,3 +141,16 @@ export async function getGov(id: number): Promise<GovDetail | null> {
     hideSalary: d.hide_salary === true,
   };
 }
+
+/**
+ * Faol davlat vakansiyalari soni (bosh sahifadagi «Davlat tashkilotlarida ish» kartochkasi). Kesh yo'q: qisman indeks bo'yicha
+ * sanash millisekundlar, import esa son o'zgarganini darhol ko'rsatsin. Xato — 0 (kartochka ko'rinmaydi).
+ */
+export async function getGovTotal(): Promise<number> {
+  try {
+    const { count, error } = await createPublicClient().from("gov_vacancies").select("id", { count: "exact", head: true }).eq("active", true);
+    return error ? 0 : (count ?? 0);
+  } catch {
+    return 0;
+  }
+}

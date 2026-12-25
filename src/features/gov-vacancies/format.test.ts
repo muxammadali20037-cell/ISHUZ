@@ -76,7 +76,7 @@ describe("fetcher: faqat ruxsat etilgan maydonlar yuboriladi", () => {
     expect(out).toMatchObject({ c: "", tin: "", p: 1 });
     expect(JSON.stringify(out)).not.toMatch(/FAMILIYA|33101861380013/);
   });
-  it("batafsil: telefon, email, rahbar ismi yo'q", () => {
+  it("batafsil: vakansiya aloqa raqami bor; email, rahbar ismi, reyestr raqami yo'q", () => {
     const out = fetcher.detailItem(5, {
       position_duties: "a",
       phones: ["+998901234567"],
@@ -86,8 +86,9 @@ describe("fetcher: faqat ruxsat etilgan maydonlar yuboriladi", () => {
       district: { name_uz_ln: "Chinoz tumani" },
       hide_salary: true,
     });
-    const text = JSON.stringify(out);
-    expect(text).not.toMatch(/998|@|Familiya/);
+    const { phones, ...rest } = out as { phones: string[] };
+    expect(phones).toEqual(["+998901234567"]);
+    expect(JSON.stringify(rest)).not.toMatch(/998|@|Familiya/);
     expect(out).toMatchObject({ id: 5, duties: "a", experience: "2", languages: "ru, uz", education: "В/О", district: "Chinoz tumani", hide_salary: "true" });
   });
 });

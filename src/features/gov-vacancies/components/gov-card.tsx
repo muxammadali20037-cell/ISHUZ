@@ -1,11 +1,13 @@
 "use client";
 
+import { useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Landmark, MapPin, Phone, UsersRound } from "lucide-react";
+import { ArrowRight, CalendarDays, ExternalLink, Landmark, Loader2, MapPin, Phone, UsersRound } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
-import { formatDayMonth, formatMoney } from "@/lib/format/core";
+import { formatDayMonth, formatMoney, formatPhone, telHref } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
-import { GOV_SOURCE_HOST } from "../format";
+import { GOV_SOURCE_HOST, govSourceUrl } from "../format";
+import { govPhones } from "../actions";
 import type { GovCardData } from "../queries";
 
 const cardCls =
@@ -19,7 +21,7 @@ const stretched = "after:absolute after:inset-0 after:rounded-2xl after:content-
 export function GovCard({ job }: { job: GovCardData }) {
   const { t, locale } = useT();
   return (
-    <article className={cardCls} data-gov-card={job.id}>
+    <article className={cn(cardCls, "min-w-0")} data-gov-card={job.id}>
       <h3 className="line-clamp-2 break-words text-lg font-bold leading-snug">
         <Link href={`/davlat-vakansiya/${job.id}`} prefetch={false} className={stretched}>
           {job.title}
@@ -52,21 +54,8 @@ export function GovCard({ job }: { job: GovCardData }) {
           </li>
         ) : null}
       </ul>
-      {/* bog'lanish yo'li ko'rinib tursin (ega, 2026-12-25: «ish qidirganlar bog'lanish tugmasini topolmay adashib qolmaydimi»):
-          vakansiya sahifasida — qanday bog'lanish qadamlari va ish.mehnat.uz'dagi telefonga havola */}
-      <div className="mt-2.5 flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-xs font-semibold text-muted-foreground" data-gov-source>
-          {t("easy.gov.source_short", { host: GOV_SOURCE_HOST })}
-        </p>
-        <Link
-          href={`/davlat-vakansiya/${job.id}#boglanish`}
-          prefetch={false}
-          className="relative z-10 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-sm font-bold text-primary-foreground hover:bg-primary-hover"
-          data-gov-contact
-        >
-          <Phone className="size-4" aria-hidden /> {t("easy.gov.contact")}
-        </Link>
-      </div>
+      {/* bog'lanish (ega, 2026-12-25: «bog'lanish bossa telefon nomeri bilan saytga olib boradigan tugma chiqsin») */}
+      <GovContact id={job.id} externalId={job.externalId} />
     </article>
   );
 }
@@ -76,7 +65,7 @@ export function GovList({ items, total, href, title, className, columns = "2xl:g
   const { t } = useT();
   if (!items.length) return null;
   return (
-    <section className={cn("space-y-3", className)} data-gov-list aria-labelledby="gov-list-title">
+    <section id="davlat" className={cn("scroll-mt-32 space-y-3", className)} data-gov-list aria-labelledby="gov-list-title">
       <div>
         <h2 id="gov-list-title" className="flex items-center gap-2 text-xl font-bold">
           <Landmark className="size-5 shrink-0 text-primary-ink" aria-hidden />
@@ -105,14 +94,15 @@ export function GovChatList({ gov, intro }: { gov: { items: GovCardData[]; total
   const { t } = useT();
   if (!gov.items.length) return null;
   return (
-    <section className="space-y-2" data-guided-gov>
+    // chat pufagi kengligini kontent belgilaydi — uzun tashkilot nomi kartani ekrandan chiqarib yubormasin (ega skrinshoti, 25.12)
+    <section className="w-full min-w-0 max-w-full space-y-2" data-guided-gov>
       <h3 className="flex items-start gap-2 text-base font-bold">
         <Landmark className="mt-0.5 size-5 shrink-0 text-primary-ink" aria-hidden />
         <span>{intro}</span>
       </h3>
-      <ul className="grid gap-2.5">
+      <ul className="grid min-w-0 grid-cols-1 gap-2.5">
         {gov.items.map((job) => (
-          <li key={job.id}>
+          <li key={job.id} className="min-w-0">
             <GovCard job={job} />
           </li>
         ))}
@@ -123,5 +113,109 @@ export function GovChatList({ gov, intro }: { gov: { items: GovCardData[]; total
         </Link>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * Ko'k qator — o'z natijalarimiz tepasida (ega, 2026-12-25: «qayerda ko'rinadi u vakansiyalar, qani» — pastda qolib ketardi):
+ * «Davlat bazasida (ish.mehnat.uz) yana N ta vakansiya · Ko'rish». `href` — sahifadagi bo'lim (#davlat) yoki ro'yxat sahifasi.
+ */
+export function GovMoreBanner({ total, href }: { total: number; href: string }) {
+  const { t } = useT();
+  if (total <= 0) return null;
+  return (
+    <Link
+      href={href}
+      prefetch={false}
+      className="flex min-h-12 items-center gap-2.5 rounded-xl border border-primary/25 bg-primary-soft px-3.5 py-2 text-base font-semibold text-primary-ink hover:bg-primary/15"
+      data-gov-more
+    >
+      <Landmark className="size-5 shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1">{t("easy.gov.more_banner", { count: total, host: GOV_SOURCE_HOST })}</span>
+      <span className="inline-flex shrink-0 items-center gap-1 font-bold">
+        {t("easy.gov.more_see")} <ArrowRight className="size-4" aria-hidden />
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * «Bog'lanish»: bosilganda ish beruvchining raqami (0117, faqat shu vakansiya, faqat bosilganda) — «Qo'ng'iroq qilish» tugmasi va
+ * ish.mehnat.uz'dagi sahifaga havola. Raqam bazada yo'q — qanday topish yo'li (ish.mehnat.uz'da OneID bilan kirish).
+ * `page` — vakansiya sahifasida: katta tugmalar, qadamlar.
+ */
+export function GovContact({ id, externalId, page = false }: { id: number; externalId: number; page?: boolean }) {
+  const { t } = useT();
+  const [phones, setPhones] = useState<string[] | null>(null);
+  const [pending, start] = useTransition();
+  const open = () => start(async () => setPhones(await govPhones(id).catch(() => [])));
+  const source = (
+    <a
+      href={govSourceUrl(externalId)}
+      target="_blank"
+      rel="noopener nofollow"
+      className={cn(
+        "relative z-10 inline-flex items-center justify-center gap-2 rounded-xl border border-border-strong bg-card text-center font-semibold text-primary-ink hover:bg-secondary",
+        page ? "min-h-14 w-full px-4 py-2.5 text-lg" : "min-h-11 w-full px-3 py-2 text-sm",
+      )}
+      data-gov-open
+    >
+      {t("easy.gov.open_site", { host: GOV_SOURCE_HOST })} <ExternalLink className="size-4 shrink-0" aria-hidden />
+    </a>
+  );
+  if (phones === null) {
+    return page ? (
+      <div className="grid gap-2">
+        <button
+          type="button"
+          onClick={open}
+          disabled={pending}
+          className="press inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 text-lg font-bold text-success-foreground hover:bg-success/90 disabled:opacity-70"
+          data-gov-contact
+        >
+          {pending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Phone className="size-5" aria-hidden />} {t("easy.gov.show_phone")}
+        </button>
+        {source}
+      </div>
+    ) : (
+      <div className="mt-2.5 flex items-center justify-between gap-3">
+        <p className="min-w-0 truncate text-xs font-semibold text-muted-foreground" data-gov-source>
+          {t("easy.gov.source_short", { host: GOV_SOURCE_HOST })}
+        </p>
+        <button
+          type="button"
+          onClick={open}
+          disabled={pending}
+          className="press relative z-10 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-sm font-bold text-primary-foreground hover:bg-primary-hover disabled:opacity-70"
+          data-gov-contact
+        >
+          {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Phone className="size-4" aria-hidden />} {t("easy.gov.contact")}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className={cn("relative z-10 grid gap-2", page ? "" : "mt-2.5")} role="status" data-gov-phones={phones.length}>
+      {phones.map((p) => (
+        <a
+          key={p}
+          href={telHref(p)}
+          className={cn(
+            "press inline-flex items-center justify-center gap-2 rounded-xl bg-success font-bold text-success-foreground hover:bg-success/90",
+            page ? "min-h-14 px-4 text-xl" : "min-h-12 px-3 text-lg",
+          )}
+          data-gov-tel
+        >
+          <Phone className="size-5 shrink-0" aria-hidden /> {formatPhone(p)}
+        </a>
+      ))}
+      {!phones.length ? <p className="text-sm text-muted-foreground">{t("easy.gov.no_phone", { host: GOV_SOURCE_HOST })}</p> : null}
+      {source}
+      {!page ? (
+        <p className="truncate text-xs font-semibold text-muted-foreground" data-gov-source>
+          {t("easy.gov.source_short", { host: GOV_SOURCE_HOST })}
+        </p>
+      ) : null}
+    </div>
   );
 }

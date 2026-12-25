@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GovList } from "@/features/gov-vacancies/components/gov-card";
+import { GovList, GovMoreBanner } from "@/features/gov-vacancies/components/gov-card";
 import { govListHref } from "@/features/gov-vacancies/format";
 import { searchGov, type GovResult } from "@/features/gov-vacancies/queries";
 import Form from "next/form";
@@ -271,6 +271,9 @@ export async function FindResultsView({
           </div>
 
       <ActiveFilters params={params} hasProfession={!!node || !!text} />
+
+      {/* o'z natijalarimiz bor — davlat bazasidagilar pastda; tepada ko'k qator ular borligini ko'rsatadi */}
+      {govItems.length && res.ok && res.items.length && gov.ok ? <GovMoreBanner total={gov.total} href="#davlat" /> : null}
 
       {/* bizda topilmadi, davlat bazasida bor — avval o'sha vakansiyalar, keyin «topilmadi» bloki (xabar olish, e'lon joylash) */}
       {govItems.length && res.ok && !res.items.length && params.page === 1 ? (

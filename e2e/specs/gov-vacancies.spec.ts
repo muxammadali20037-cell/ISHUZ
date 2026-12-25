@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { asGuest, asMode, chatSend, sql } from "../support";
+import { USERS, asGuest, asMode, chatSend, sql } from "../support";
 
 /**
  * Ega (2026-12-25): «ko'pchilik ish beruvchilar yo'qligi uchun chiqib ketyapti — qayerdan bo'lsa ham ish beruvchilarni topishimiz
@@ -24,7 +24,7 @@ test.beforeAll(async () => {
   const items = [
     // bir tashkilot, bir lavozim, bir tuman — bitta karta, «3 ta o'rin»
     ...[9100001, 9100002, 9100003].map((id) => ({ id, t: "Ҳайдовчи", tr: "Водитель", c: '"TOSHKENT AVTOBUS PARKI" MCHJ', tin: "300000001", s7: tash!.soato, sal: "4200000.00", rate: "1.00", d: today })),
-    { id: 9100010, t: "Тикувчи", c: "ANDIJON TIKUV FABRIKASI", tin: "300000002", s7: andijan!.soato, sal: "2500000", rate: "1.00", d: today },
+    { id: 9100010, t: "Тикувчи", c: "ANDIJON TIKUV FABRIKASI MAS'ULIYATI CHEKLANGAN JAMIYAT XORIJIY KORXONASI FILIALI", tin: "300000002", s7: andijan!.soato, sal: "2500000", rate: "1.00", d: today },
     { id: 9100020, t: "Бошланғич синф ўқитувчиси", c: "3-son maktab", tin: "300000003", s7: andijan!.soato, sal: "3105636", rate: "1.00", d: today },
     // yakka tartibdagi tadbirkor: olib keluvchi ismi va JShShIR'ni yubormaydi; kelib qolsa ham saqlanmaydi
     { id: 9100030, t: "Ошпаз", c: "TESTOV TEST TESTOVICH", tin: "31234567890123", s7: andijan!.soato, sal: "2000000", rate: "1.00", d: today },
@@ -33,7 +33,10 @@ test.beforeAll(async () => {
   await sql("select public.gov_import_finish($1, $2, true)", [TOKEN, "e2erun00000001"]);
   await sql("select public.gov_import_details($1, $2::jsonb)", [
     TOKEN,
-    JSON.stringify([{ id: 9100003, duties: "Йўловчиларни белгиланган йўналишда ташиш", requirements: "D тоифали ҳайдовчилик гувоҳномаси", conditions: "Иш кунлари: душанба–шанба", education: "ССПО", experience: "3", languages: "uz, ru", hide_salary: "false" }]),
+    JSON.stringify([
+      { id: 9100003, duties: "Йўловчиларни белгиланган йўналишда ташиш", requirements: "D тоифали ҳайдовчилик гувоҳномаси", conditions: "Иш кунлари: душанба–шанба", education: "ССПО", experience: "3", languages: "uz, ru", hide_salary: "false", phones: ["+998 (71) 200-00-01"] },
+      { id: 9100010, phones: [] },
+    ]),
   ]);
   const [row] = await sql<{ id: number; external_id: number }>("select id, external_id from public.gov_vacancies where title_lat = 'Haydovchi'");
   driverId = Number(row!.id);
@@ -58,7 +61,7 @@ test("import: bir xillari birlashadi, lotinga o'giriladi, kasb va hudud moslanad
   await expect(sql("select public.gov_import_batch('wrong-token-0123456789abcdefghijklmn', 'e2erun00000002', '[]'::jsonb)")).rejects.toThrow(/forbidden/);
 });
 
-test("ro'yxat va sahifa: manba havolasi, telefon yo'q", async ({ page }) => {
+test("ro'yxat va sahifa: manba havolasi; raqam — faqat «Bog'lanish» bosilganda", async ({ page }) => {
   await page.goto("/davlat-vakansiyalar");
   const card = page.locator(`[data-gov-card='${driverId}']`);
   await expect(card).toContainText("Haydovchi");
@@ -71,19 +74,36 @@ test("ro'yxat va sahifa: manba havolasi, telefon yo'q", async ({ page }) => {
   await expect(page.locator(`[data-gov-card='${driverId}']`)).toBeVisible();
   await expect(page.locator("[data-gov-card]")).toHaveCount(1);
   await expect(page.locator("[data-gov-summary]")).toContainText("Toshkent shahri");
-  // kartadagi «Bog'lanish» — vakansiya sahifasidagi qadamlarga
-  await page.locator(`[data-gov-card='${driverId}'] [data-gov-contact]`).click();
-  await expect(page).toHaveURL(new RegExp(`/davlat-vakansiya/${driverId}#boglanish$`));
+  // kartadagi «Bog'lanish» — raqam (bosilganda) va ish.mehnat.uz'dagi sahifa (ega: «telefon nomeri bilan saytga olib boradigan tugma»)
+  const driverCard = page.locator(`[data-gov-card='${driverId}']`);
+  await expect(driverCard.locator("a[href^='tel:']")).toHaveCount(0);
+  await driverCard.locator("[data-gov-contact]").click();
+  await expect(driverCard.locator("[data-gov-tel]")).toHaveText(/\+998 71 200 00 01/);
+  await expect(driverCard.locator("[data-gov-tel]")).toHaveAttribute("href", "tel:+998712000001");
+  await expect(driverCard.locator("[data-gov-open]")).toHaveAttribute("href", `https://ish.mehnat.uz/vacancies/${driverExternal}`);
+
+  // vakansiya sahifasi: raqam bosilganda; qadamlar (raqam chiqmasa)
+  await page.goto(`/davlat-vakansiya/${driverId}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Haydovchi");
   await expect(page.locator("article")).toContainText("Yo'lovchilarni belgilangan yo'nalishda tashish");
   await expect(page.locator("article")).toContainText("O'rta maxsus");
   await expect(page.locator("article")).toContainText("3 yil");
   await expect(page.locator("[data-gov-steps] li")).toHaveCount(3);
   await expect(page.locator("[data-gov-steps]")).toContainText("OneID");
-  const open = page.locator("[data-gov-open] a, a[data-gov-open]").first();
+  const open = page.locator("[data-gov-open]").first();
   await expect(open).toHaveAttribute("href", `https://ish.mehnat.uz/vacancies/${driverExternal}`);
   await expect(open).toHaveAttribute("target", "_blank");
   await expect(page.locator("a[href^='tel:']")).toHaveCount(0);
+  await page.locator("[data-gov-contact]").click();
+  await expect(page.locator("[data-gov-tel]")).toHaveText(/\+998 71 200 00 01/);
+
+  // raqami yo'q vakansiya — «raqam bizda yo'q», ish.mehnat.uz havolasi
+  const [sew] = await sql<{ id: number }>("select id from public.gov_vacancies where title_lat = 'Tikuvchi'");
+  await page.goto(`/davlat-vakansiya/${sew!.id}`);
+  await page.locator("[data-gov-contact]").click();
+  await expect(page.locator("[data-gov-phones='0']")).toContainText("ish.mehnat.uz");
+  await expect(page.locator("[data-gov-tel]")).toHaveCount(0);
+
   const robots = await page.locator("meta[name='robots']").getAttribute("content");
   expect(robots).toContain("noindex");
 });
@@ -110,4 +130,56 @@ test("qidiruv sahifasi: davlat bazasi bloki (kasb bo'yicha)", async ({ page }) =
   await expect(list).toContainText("Tikuvchi");
   await expect(list).toContainText("Andijon Tikuv Fabrikasi");
   await expect(list).not.toContainText("Haydovchi");
+});
+
+test("«Barcha bo'sh ish o'rinlari»: tepada ko'k qator — davlat bazasidagilar bo'limiga", async ({ page }) => {
+  // bizda bitta faol vakansiya bo'lsin — davlat bazasidagilar uning ostida, tepada ko'k qator
+  const TITLE = "Haydovchi (GOV E2E)";
+  await sql(`insert into public.employer_profiles (profile_id, employer_type, display_name, onboarding_completed_at) values ($1, 'person', 'Dilnoza opa', now()) on conflict (profile_id) do nothing`, [USERS.employer]);
+  await sql(
+    `insert into public.vacancies (owner_profile_id, title, region_id, description, status, salary_from, salary_to, salary_type, published_at, expires_at)
+     select $1, $2, r.id, 'Sinov e''loni: shahar ichida yuk tashish, B toifa', 'active', 5000000, 7000000, 'monthly', now(), now() + interval '10 days'
+     from public.regions r where r.slug = 'tashkent_city'`,
+    [USERS.employer, TITLE],
+  );
+  try {
+    await page.goto("/search?mode=jobs&any=1&region=all");
+    await expect(page.getByText(TITLE)).toBeVisible();
+    const more = page.locator("[data-gov-more]");
+    await expect(more).toBeVisible();
+    await expect(more).toContainText("ish.mehnat.uz");
+    await more.click();
+    await expect(page).toHaveURL(/#davlat$/);
+    await expect(page.locator("#davlat")).toBeInViewport();
+  } finally {
+    await sql("delete from public.vacancies where title = $1", [TITLE]);
+  }
+});
+
+test("bosh sahifa: kartochkalar qatorida «Davlat tashkilotlarida ish» paneli", async ({ page, context }) => {
+  await asGuest(context);
+  await asMode(context, "worker");
+  await page.goto("/");
+  const tile = page.locator("[data-hero-gov]");
+  await expect(tile).toBeVisible();
+  await expect(tile).toContainText("Davlat tashkilotlarida ish");
+  await expect(tile).toContainText("4 ta");
+  await tile.click();
+  await expect(page).toHaveURL(/\/davlat-vakansiyalar$/);
+});
+
+test("chat: uzun tashkilot nomi kartani ekrandan chiqarmaydi", async ({ page, context }) => {
+  test.setTimeout(60_000);
+  await asGuest(context);
+  await asMode(context, "worker");
+  await context.clearCookies({ name: "ib_place" });
+  await page.goto("/");
+  await chatSend(page, "tikuvchi ishi kerak");
+  await settled(page);
+  const card = lastAi(page).locator("[data-guided-gov] [data-gov-card]").first();
+  await expect(card).toBeVisible();
+  const vw = page.viewportSize()!.width;
+  const box = (await card.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(vw);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });

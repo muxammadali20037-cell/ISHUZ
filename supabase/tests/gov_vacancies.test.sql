@@ -1,5 +1,6 @@
 -- 0116 · Davlat bazasidagi vakansiyalar (ish.mehnat.uz): import faqat token bilan; token va bo'laklar jadvali yopiq;
--- ommaga faqat faol qatorlar; yakka tartibdagi tadbirkorning ismi va JShShIR saqlanmaydi; bir xillari birlashadi.
+-- ommaga faqat faol qatorlar; yakka tartibdagi tadbirkorning ismi va JShShIR saqlanmaydi; bir xillari birlashadi;
+-- 0117: aloqa raqami faqat bitta faol vakansiya uchun, bosilganda.
 \set ON_ERROR_STOP on
 \set QUIET on
 
@@ -68,5 +69,12 @@ select pg_temp.ok((select count(*) from public.gov_vacancies) = 1, 'anon faqat f
 select pg_temp.ok((select count(*) from public.search_gov_vacancies(null, 'haydovchi', null, null, 10, 0)) = 1, 'qidiruv: lotin so''z');
 select pg_temp.ok((select count(*) from public.search_gov_vacancies(null, 'водитель', null, null, 10, 0)) = 1, 'qidiruv: ruscha so''z');
 select pg_temp.ok((select count(*) from public.search_gov_vacancies(null, 'oshpaz', null, null, 10, 0)) = 0, 'yopilgani qidiruvda yo''q');
+
+-- 0117: ish beruvchining aloqa raqami — faqat bosilganda (bitta faol vakansiya), jadval yopiq
+select pg_temp.ok((select public.gov_import_details('sql-test-token-0123456789abcdefghij', '[{"id": 5, "phones": ["+998 (71) 200-00-01", "712000001", "abc"]}]'::jsonb)) = 1, 'batafsil + raqam');
+select pg_temp.ok((select public.gov_vacancy_phones_public((select id from public.gov_vacancies where title_lat = 'Haydovchi'))) = array['+998712000001'], 'raqam: bitta, +998 ko''rinishida');
+select pg_temp.fails($$select * from public.gov_vacancy_phones$$, 'raqamlar jadvali yopiq', '42501');
+select pg_temp.superuser();
+select pg_temp.ok((select public.gov_vacancy_phones_public(g.id) is null from public.gov_vacancies g where g.title_lat = 'Tikuvchi'), 'yopilgan vakansiya raqami berilmaydi');
 
 rollback;

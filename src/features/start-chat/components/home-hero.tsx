@@ -3,11 +3,11 @@
 import { use, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Landmark } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { usePlace } from "@/features/find/components/result-cards";
-import { formatMoneyShort } from "@/lib/format/core";
+import { formatMoney, formatMoneyShort } from "@/lib/format/core";
 import type { HomeLatest } from "../home";
 import type { HeroImage } from "../hero";
 
@@ -132,13 +132,32 @@ export function HeroLive({ promise }: { promise: Promise<HomeLatest | null> }) {
 }
 
 /** C — qidiruv ostida: kasb rasmlari kartochkalari (yon tomonga suriladi), bosilsa — o'sha kasb qidiriladi */
-export function HeroCards({ images, onPick }: { images: HeroImage[]; onPick: (q: string) => void }) {
-  const { name } = useT();
-  if (!images.length) return null;
+export function HeroCards({ images, onPick, govTotal = 0 }: { images: HeroImage[]; onPick: (q: string) => void; govTotal?: number }) {
+  const { t, locale, name } = useT();
+  if (!images.length && govTotal <= 0) return null;
+  // davlat bazasidagi vakansiyalar — qatorda birinchi alohida panel (ega, 2026-12-25: «rasmlar qatorida davlat tashkilotlarida
+  // ish ma'nosida ko'rinib tursin»); rasm o'rnida bino belgisi (gerb emas), soni — haqiqiy (gov_vacancies)
+  const gov = govTotal > 0;
   return (
     <ul className="-mx-4 mt-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden" data-hero-cards>
-      {images.slice(0, 8).map((img, k) => (
-        <li key={img.url} className={cn("w-[29%] shrink-0 snap-start sm:w-32 lg:w-auto", k >= 6 && "lg:hidden")}>
+      {gov ? (
+        <li className="w-[29%] shrink-0 snap-start sm:w-32 lg:w-auto">
+          <Link
+            href="/davlat-vakansiyalar"
+            prefetch={false}
+            className="press group relative flex aspect-square w-full flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-highlight to-highlight-hover p-2.5 text-highlight-foreground ring-1 ring-inset ring-primary-foreground/25"
+            data-hero-gov
+          >
+            <span className="flex items-start justify-between gap-1">
+              <Landmark className="size-8 shrink-0 transition-transform duration-300 group-hover:scale-110" strokeWidth={2} aria-hidden />
+              <span className="rounded-full bg-highlight-foreground/90 px-1.5 py-0.5 text-2xs font-bold text-highlight">{t("easy.gov.tile_count", { count: formatMoney(govTotal, locale, { withCurrency: false }) })}</span>
+            </span>
+            <span className="text-left text-sm font-extrabold leading-tight">{t("easy.gov.tile_title")}</span>
+          </Link>
+        </li>
+      ) : null}
+      {images.slice(0, gov ? 7 : 8).map((img, k) => (
+        <li key={img.url} className={cn("w-[29%] shrink-0 snap-start sm:w-32 lg:w-auto", k >= (gov ? 5 : 6) && "lg:hidden")}>
           <button
             type="button"
             onClick={() => onPick(name(img))}
