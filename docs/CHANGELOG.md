@@ -33,7 +33,8 @@ ish.mehnat.uz'da oxirgi 90 kunda ~10 800 ta vakansiya.
 - **Bosh sahifa**: kasb rasmlari qatorida birinchi — sariq «Davlat tashkilotlarida ish · N ta» paneli (`/davlat-vakansiyalar`).
 - **Chat**: uzun tashkilot nomi davlat vakansiyasi kartasini ekrandan chiqarib yuborardi (ega skrinshoti) — tuzatildi.
 - **Tezlik** (`0118`): bosh sahifadagi «eng yangi e'lonlar» davlat bazasini so'ramaydi (u yerda ko'rsatilmaydi edi, har
-  ko'rishda bazaga ortiqcha so'rov); qidiruv faqat kerakli ustunlarni saralaydi (~100 ms va vaqtinchalik fayl o'rniga).
+  ko'rishda bazaga ortiqcha so'rov); `search_gov_vacancies` — faqat berilgan filtrlar (dinamik so'rov, qiymatlar USING bilan),
+  jami alohida `count(*)`: prod'da ~90 ms → 7–14 ms.
 
 ## 2026-12-25 — Chat: kasbni qayta so'ramaydi, yaqin kasblarni taklif qiladi; jinsi, yoshi, maoshi
 
