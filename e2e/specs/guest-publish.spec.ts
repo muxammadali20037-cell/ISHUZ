@@ -18,7 +18,12 @@ async function guestIds(): Promise<string[]> {
   return (await sql<{ id: string }>("select id from auth.users where email like 'guest\\_%@guest.ishuz.local'")).map((r) => r.id);
 }
 
+const GUESTS = "select id from auth.users where email like 'guest\\_%@guest.ishuz.local'";
+
 async function cleanup() {
+  // mehmon vakansiyalari va kompaniyalari (foydalanuvchi o'chirilsa — egasiz qolib, qidiruv testlariga ta'sir qiladi)
+  await sql(`delete from public.vacancies where owner_profile_id in (${GUESTS}) or company_id in (select id from public.companies where created_by in (${GUESTS}))`);
+  await sql(`delete from public.companies where created_by in (${GUESTS})`);
   await sql("delete from auth.users where email like 'guest\\_%@guest.ishuz.local'");
   await sql("delete from auth.users where id in (select profile_id from public.profile_contacts where phone = $1)", [PHONE]);
   await sql("delete from public.login_codes where phone = $1", [PHONE]);
