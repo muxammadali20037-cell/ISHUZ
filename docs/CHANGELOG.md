@@ -1,5 +1,13 @@
 # O'zgarishlar jurnali
 
+## 2026-12-25 — Bosh sahifa savoli: «qanday ish» / «qanday kasb egasi»
+
+Ega: «Sizga nima kerak? deb turmasdan — Sizga qanday kasb egasi kerak, Sizga qanday ish kerak degan ma'noda tursin».
+
+- Ko'k blokdagi savol endi kimga ko'rsatilayotganiga qarab: ish beruvchiga — «Sizga qanday kasb egasi kerak?», ish izlovchi va
+  mehmonga — «Sizga qanday ish kerak?» (4 tilda).
+- Tepadagi panel: kirill va rus tilida ham 390 px telefonda «Ish topdim» nomi to'liq sig'adi (avval «Ish topd…»).
+
 ## 2026-12-24 — Botda «O'zim haqimda e'lon» — ilovadagi kabi, CV'siz
 
 Ega: «ko'pchilik CV nimaligini bilmaydi… «O'zim haqimda e'lon berish»ni bossa ilovada qanday bo'lsa, bu yerda ham xuddi shunday

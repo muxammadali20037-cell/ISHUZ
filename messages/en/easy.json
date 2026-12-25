@@ -2202,7 +2202,9 @@
       "hire_post_free": "Post a vacancy — free",
       "all_short": "See all",
       "hero_live_jobs": "Jobs right now: {count} — new ones every day",
-      "hero_live_workers": "Worker profiles right now: {count} — new ones every day"
+      "hero_live_workers": "Worker profiles right now: {count} — new ones every day",
+      "need_title_jobs": "What job are you looking for?",
+      "need_title_workers": "Who do you need to hire?"
     },
     "ask_post_license": "Which driving licence category do you have?",
     "ask_post_car": "Do you have your own car?",

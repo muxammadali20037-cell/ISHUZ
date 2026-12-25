@@ -79,7 +79,7 @@ export function TopBar({ role, counts, mode = null, user, site = null, menu = nu
         <Link
           href="/"
           data-bar-logo
-          className="flex min-h-11 min-w-11 items-center justify-center gap-2 font-extrabold tracking-tight"
+          className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 font-extrabold sm:gap-2 tracking-tight"
           aria-label={BRAND.name}
         >
           <BrandMark className="size-9 shrink-0" sizes="36px" />
@@ -173,7 +173,7 @@ export function TopBar({ role, counts, mode = null, user, site = null, menu = nu
             </>
           ) : (
             <>
-              <Button asChild variant="soft" className="h-11 rounded-full bg-secondary px-3 font-bold text-primary-ink hover:bg-primary-soft sm:px-4" data-tour="login">
+              <Button asChild variant="soft" className="h-11 rounded-full bg-secondary px-2.5 font-bold text-primary-ink hover:bg-primary-soft sm:px-4" data-tour="login">
                 <LoginLink>{t("common.nav.login")}</LoginLink>
               </Button>
               {site ? (

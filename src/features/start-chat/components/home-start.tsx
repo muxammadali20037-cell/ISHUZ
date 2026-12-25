@@ -117,8 +117,9 @@ export function HomeStart({
         <p className="text-base font-semibold text-primary-foreground" data-home-hello>
           {t("easy.guided.home.hello")}
         </p>
+        {/* ega (2026-12-25): «Sizga nima kerak?» emas — ish beruvchiga «qanday kasb egasi», qolganlarga «qanday ish» */}
         <h1 id="home-need" className="mt-0.5 text-[1.75rem] font-extrabold leading-tight tracking-tight sm:text-4xl">
-          {t("easy.guided.home.need_title")}
+          {t(jobs ? "easy.guided.home.need_title_jobs" : "easy.guided.home.need_title_workers")}
         </h1>
 
         {/* qidiruv: bitta maydon — gap «Qidiruv» suhbatida davom etadi (kasb, joy, maosh matndan tushuniladi) */}

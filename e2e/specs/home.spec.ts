@@ -103,7 +103,7 @@ test("bosh sahifa kartalari: 360–1440 px da matn karta chetidan chiqmaydi (ikk
   expect(bad).toEqual([]);
 });
 
-test("bosh ekran (yangi dizayn, ega 2026-12-23 — C: ko'k blok, pasti A): «Sizga nima kerak?» va qidiruv → uchta qator → «E'lon berish»; 320–1280 px da sig'adi", async ({ page, context }) => {
+test("bosh ekran (yangi dizayn, ega 2026-12-23 — C: ko'k blok, pasti A): «Sizga qanday ish / kasb egasi kerak?» va qidiruv → uchta qator → «E'lon berish»; 320–1280 px da sig'adi", async ({ page, context }) => {
   await asGuest(context);
   for (const mode of [null, "worker", "employer"] as const) {
     if (mode) await asMode(context, mode);
@@ -114,7 +114,8 @@ test("bosh ekran (yangi dizayn, ega 2026-12-23 — C: ko'k blok, pasti A): «Siz
       await page.goto("/");
       const main = page.locator("main [data-start-chat]");
       const h1 = main.locator("h1");
-      await expect(h1).toHaveText("Sizga nima kerak?");
+      // ega (2026-12-25): ish beruvchiga «qanday kasb egasi», mehmon va ish izlovchiga «qanday ish»
+      await expect(h1).toHaveText(mode === "employer" ? "Sizga qanday kasb egasi kerak?" : "Sizga qanday ish kerak?");
       // oqim bilan kelgan kontent ko'rinadigan bo'lgach o'lchanadi (avval yashirin nusxada turadi)
       await expect(main.locator("[data-guided-starts]")).toBeVisible();
       // tartib (2026-12-23): ko'k blokda sarlavha va qidiruv → uchta yo'nalish qatori → «E'lon berish»; tezkor bo'limlar yo'q
