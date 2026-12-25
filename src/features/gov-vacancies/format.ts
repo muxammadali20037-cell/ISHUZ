@@ -102,7 +102,7 @@ export function parseGovListParams(sp: Record<string, string | string[] | undefi
   return {
     nodeId: UUID.test(p) ? p : null,
     q: one("q").slice(0, 80),
-    region: /^[a-z0-9-]{2,40}$/.test(region) ? region : null,
+    region: /^[a-z0-9_-]{2,40}$/.test(region) ? region : null,
     districtId: UUID.test(district) ? district : null,
     page: Number.isFinite(page) && page > 1 ? Math.min(page, 250) : 1,
   };

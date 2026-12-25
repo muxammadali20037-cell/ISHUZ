@@ -52,10 +52,10 @@ describe("isBoilerplate", () => {
 describe("govListHref / parseGovListParams", () => {
   it("bir-biriga mos", () => {
     const node = "0b5f6a2e-1111-4c4c-9d9d-123456789abc";
-    const href = govListHref({ nodeId: node, region: "andijan", page: 2 });
-    expect(href).toBe(`/davlat-vakansiyalar?p=${node}&region=andijan&page=2`);
+    const href = govListHref({ nodeId: node, region: "tashkent_city", page: 2 });
+    expect(href).toBe(`/davlat-vakansiyalar?p=${node}&region=tashkent_city&page=2`);
     const sp = Object.fromEntries(new URL(`https://x${href}`).searchParams);
-    expect(parseGovListParams(sp)).toEqual({ nodeId: node, q: "", region: "andijan", districtId: null, page: 2 });
+    expect(parseGovListParams(sp)).toEqual({ nodeId: node, q: "", region: "tashkent_city", districtId: null, page: 2 });
   });
   it("noto'g'ri qiymatlar tashlanadi", () => {
     expect(parseGovListParams({ p: "x", region: "A B", district: "1", page: "-3" })).toEqual({ nodeId: null, q: "", region: null, districtId: null, page: 1 });

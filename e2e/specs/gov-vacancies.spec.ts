@@ -66,7 +66,12 @@ test("ro'yxat va sahifa: manba havolasi, telefon yo'q", async ({ page }) => {
   await expect(card).toContainText("3 ta o'rin");
   await expect(card).toContainText("Toshkent Avtobus Parki");
   await expect(card.locator("[data-gov-source]")).toContainText("ish.mehnat.uz");
-  await card.getByRole("link").first().click();
+  // viloyat bo'yicha (slug pastki chiziqli: tashkent_city)
+  await page.goto("/davlat-vakansiyalar?region=tashkent_city");
+  await expect(page.locator(`[data-gov-card='${driverId}']`)).toBeVisible();
+  await expect(page.locator("[data-gov-card]")).toHaveCount(1);
+  await expect(page.locator("[data-gov-summary]")).toContainText("Toshkent shahri");
+  await page.locator(`[data-gov-card='${driverId}']`).getByRole("link").first().click();
   await expect(page).toHaveURL(new RegExp(`/davlat-vakansiya/${driverId}$`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Haydovchi");
   await expect(page.locator("article")).toContainText("Yo'lovchilarni belgilangan yo'nalishda tashish");

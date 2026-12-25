@@ -210,7 +210,7 @@ begin
          a.sal, a.rate, a.d, true, p_run, now()
   from (
     select gk, max(id) as id,
-           (array_agg(t order by id desc))[1] as t, (array_agg(tr order by id desc))[1] as tr,
+           (array_agg(t order by id desc))[1] as t, (array_agg(tr order by id desc) filter (where tr is not null))[1] as tr,
            (array_agg(c order by id desc))[1] as c, max(tin) as tin, bool_or(person) as person, max(s7) as s7,
            max(sal) as sal, max(rate) as rate, max(d) as d
     from _gov_src group by gk
