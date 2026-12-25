@@ -7456,6 +7456,7 @@ export type Database = {
           offers: number;
         }[];
       };
+      claim_guest_listings: { Args: { p_guest: string; p_owner: string }; Returns: Json };
       telegram_web_login_create: { Args: { p_token_hash: string; p_browser_hash: string; p_user_agent: string | null; p_next_path?: string | null }; Returns: string };
       telegram_web_login_preview: { Args: { p_token_hash: string }; Returns: { id: string | null; status: string; user_agent: string | null }[] };
       telegram_web_login_confirm: { Args: { p_id: string; p_telegram_user_id: number; p_profile_id: string }; Returns: string };

@@ -12,6 +12,12 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded
 vi.mock("@/features/auth/session", () => ({ getSession: async () => session.value }));
 vi.mock("@/lib/rate-limit", () => ({ allowRate: async () => store.rate }));
 vi.mock("@/features/post/actions", () => ({ publishWorkerListing: vi.fn() }));
+// kirmasdan joylash va botga havola (2026-12-25) — bu testda ishlatilmaydi
+vi.mock("@/features/post/publish-core", () => ({ publishWorkerAs: vi.fn() }));
+vi.mock("@/features/post/guest-owner", () => ({ runAsGuest: vi.fn() }));
+vi.mock("@/features/post/bot-handoff", () => ({ createBotPostLink: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
+vi.mock("@/lib/supabase/public", () => ({ PUBLIC_FEED_TAG: "feed" }));
 vi.mock("@/features/alerts/queries", () => ({ getAlertSubscriptions: vi.fn() }));
 vi.mock("@/lib/reference", () => ({ getRegions: vi.fn(async () => []) }));
 vi.mock("./quick-post-core", () => ({ buildPreview: vi.fn(), preparePost: vi.fn() }));

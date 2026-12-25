@@ -2605,7 +2605,14 @@
     "active_hint": "Qidiruvda ko'rinyapti",
     "share": "Ulashish",
     "view": "E'lonni ko'rish",
-    "link_copied": "Havola nusxalandi"
+    "link_copied": "Havola nusxalandi",
+    "tg_channel": "Telegram kanalimiz",
+    "tg_bot": "Telegram botimiz",
+    "via_bot": "Telegram bot orqali joylash",
+    "have_account": "Hisobingiz bormi?",
+    "login_and_post": "Kirib joylang",
+    "guest_note": "E'lonni keyin o'zgartirish yoki o'chirish uchun",
+    "guest_login": "hisobingizga kiring"
   },
   "family": {
     "manager": "menejer"

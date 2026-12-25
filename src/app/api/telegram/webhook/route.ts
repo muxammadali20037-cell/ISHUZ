@@ -13,7 +13,8 @@ import { WEB_LOGIN_CALLBACK, WEB_LOGIN_START_PREFIX, WEB_LOGIN_TOKEN, sha256hex 
 import { createSiteHandoff } from "@/features/auth/telegram-web-handoff";
 import { safeInternalPath } from "@/lib/security/safe-path";
 import { continueAfterPhone, handleBotCallback, handleBotText, sendCvPdf, sendLanguagePicker, sendMatchingJobs, type BotCtx } from "@/features/bot/cv-bot";
-import { continuePostAfterContact, handlePostCallback, handlePostCaption, handlePostText, sendStartMenu, startWorkerAd } from "@/features/bot/post-bot";
+import { continuePostAfterContact, handlePostCallback, handlePostCaption, handlePostText, publishSiteDraft, sendStartMenu, startWorkerAd } from "@/features/bot/post-bot";
+import { SITE_POST_START_PREFIX } from "@/features/post/bot-handoff";
 import { STILL_LOOKING_CALLBACK, handleStillLookingCallback } from "@/features/notifications/still-looking";
 import { logSecurityEvent } from "@/lib/security/events";
 import { reportError } from "@/lib/monitoring";
@@ -310,6 +311,12 @@ export async function POST(req: NextRequest) {
     if (account?.profiles?.is_blocked) {
       await sendTelegramMessage(chatId, escapeHtml(t("common.errors.blocked")));
       return NextResponse.json({ ok: true, ignored: "blocked" });
+    }
+
+    // ---------- /start gp_<kalit>: saytda to'ldirilgan e'lon — «Telegram bot orqali joylash» (2026-12-25) ----------
+    if (command?.name === "start" && command.param?.startsWith(SITE_POST_START_PREFIX)) {
+      await publishSiteDraft(bot, command.param.slice(SITE_POST_START_PREFIX.length));
+      return NextResponse.json({ ok: true, start: "site_post" });
     }
 
     // ---------- /start w_<token>: saytga kodsiz kirish (0085) ----------

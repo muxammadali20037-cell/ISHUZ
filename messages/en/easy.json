@@ -2605,7 +2605,14 @@
     "active_hint": "Visible in search",
     "share": "Share",
     "view": "View the ad",
-    "link_copied": "Link copied"
+    "link_copied": "Link copied",
+    "tg_channel": "Our Telegram channel",
+    "tg_bot": "Our Telegram bot",
+    "via_bot": "Post via Telegram bot",
+    "have_account": "Have an account?",
+    "login_and_post": "Log in and post",
+    "guest_note": "To edit or delete the listing later,",
+    "guest_login": "log in"
   },
   "family": {
     "manager": "manager"

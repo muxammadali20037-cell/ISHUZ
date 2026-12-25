@@ -15,8 +15,9 @@ export type UserDb = SupabaseClient<Database>;
  * kimning e'loni ekanini bilmaydi. Shuning uchun shu Telegram hisobiga bog'langan profil uchun qisqa sessiya ochiladi
  * (magic-link token_hash → verifyOtp; cookie'siz, xotirada), ish tugagach o'sha sessiya bekor qilinadi.
  * Profil faqat serverda aniqlanadi (telegram_user_id → profile_id), mijozdan kelgan id ishlatilmaydi.
+ * Saytdagi mehmon e'loni ham shundan (2026-12-25, guest-owner.ts): mehmon hisobining texnik manzili bor — `tgId` kerak emas.
  */
-export async function withUserClient<T>(admin: Admin, profileId: string, tgId: number, fn: (db: UserDb) => Promise<T>): Promise<T> {
+export async function withUserClient<T>(admin: Admin, profileId: string, tgId: number | undefined, fn: (db: UserDb) => Promise<T>): Promise<T> {
   const email = await ensureLoginEmail(admin, profileId, tgId);
   const db = createSupabaseClient<Database>(publicEnv.NEXT_PUBLIC_SUPABASE_URL, publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },

@@ -274,6 +274,7 @@
     "done_worker_pay": "💳 E'loningiz saqlandi: {title}. Hammaga ko'rinishi uchun ilovada to'lovni tasdiqlang.",
     "f_experience": "Tajriba",
     "need_ad": "Avval o'zingiz haqingizda e'lon bering — mos ishlarni shunga qarab topamiz. 1 daqiqa.",
-    "r_kind_job": "🙋 O'zim haqimda (ish qidiryapman)"
+    "r_kind_job": "🙋 O'zim haqimda (ish qidiryapman)",
+    "site_expired": "Bu havola eskirgan yoki allaqachon ishlatilgan. E'lonni saytda qayta joylang yoki shu yerda yangisini bering 👇"
   }
 }

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { claimGuestListings } from "@/features/post/guest-owner";
 import { allowRate } from "@/lib/rate-limit";
 import { clientIp, ipBucket, subjectHash } from "@/lib/security/request";
 import { logSecurityEvent } from "@/lib/security/events";
@@ -77,6 +78,8 @@ export async function GET(req: NextRequest) {
   if (isNew && locale && (LOCALES as readonly string[]).includes(locale)) patch.locale = locale as Database["public"]["Enums"]["app_locale"];
   if (Object.keys(patch).length) await admin.from("profiles").update(patch).eq("id", user.id);
 
+  // shu brauzerda kirmasdan joylangan e'lonlar (mehmon hisobi) — endi shu hisobga (2026-12-25)
+  await claimGuestListings(admin, user.id);
   await logSecurityEvent({ type: "auth.google_login", severity: "info", reason: isNew ? "new" : "returning", actorId: user.id, route: ROUTE }).catch(() => null);
   return go(req, to);
 }

@@ -96,6 +96,8 @@ export interface PostOutcome {
   matchesHref: string;
   /** "Mos ish chiqsa Telegram'da ham xabar" obunasi holati */
   alert: "active" | "needs_bot" | "off";
+  /** kirmasdan joylandi (mehmon hisobi, 2026-12-25): «Mening e'lonlarim» o'rniga — kirsa e'lon hisobiga o'tadi */
+  guest?: boolean;
 }
 
 /** Ism-familiya ko'rinishi e'londa: "Ali V." (familiya to'liq ko'rsatilmaydi) */

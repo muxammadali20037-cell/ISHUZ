@@ -2605,7 +2605,14 @@
     "active_hint": "Қидирувда кўриняпти",
     "share": "Улашиш",
     "view": "Эълонни кўриш",
-    "link_copied": "Ҳавола нусхаланди"
+    "link_copied": "Ҳавола нусхаланди",
+    "tg_channel": "Telegram каналимиз",
+    "tg_bot": "Telegram ботимиз",
+    "via_bot": "Telegram бот орқали жойлаш",
+    "have_account": "Ҳисобингиз борми?",
+    "login_and_post": "Кириб жойланг",
+    "guest_note": "Эълонни кейин ўзгартириш ёки ўчириш учун",
+    "guest_login": "ҳисобингизга киринг"
   },
   "family": {
     "manager": "менежер"

@@ -140,7 +140,8 @@ test("kirgan ish izlovchi: «o'zim haqimda e'lon» → kasb → viloyat → tele
   await expect(consent).not.toContainText(/to'la/i);
   // rozilik yozuvi — tugma ostida
   expect((await consent.boundingBox())!.y).toBeGreaterThan((await preview.locator("[data-post-publish]").boundingBox())!.y);
-  await expect(preview.locator("[data-post-login-note]")).toHaveCount(0);
+  // kirgan — mehmon tugmalari («Telegram bot orqali joylash», «Kirib joylang») yo'q
+  await expect(preview.locator("[data-guest-publish]")).toHaveCount(0);
   // e'lon rasmi kartalar orasida saqlanadi: «Qo'shimcha»dan keyingi har yangi kartada qayta yaratilmaydi (xarajat va kunlik
   // chegara — bir marta)
   const [gen] = await sql<{ n: number }>("select coalesce(sum(count), 0)::int as n from public.rate_limits where key = $1", [`listing_images:user:${USERS.workerB}`]);
@@ -224,7 +225,7 @@ test("kasbga qarab savol (ega, 2026-11-24: «ishchiga ham»): «C toifa haydovch
   await expect(lastAi(page).locator("[data-post-card] [data-notes-list] li")).toHaveText(["O'z asboblarim bor"]);
 });
 
-test("mehmon: gapda kasb aytilgan — so'ralmaydi; ism yoziladi; «Joylash» — bir marta kirib qaytadi va e'lon o'zi joylanadi (boshqa brauzerda ham)", async ({ page, context, browser }) => {
+test("mehmon: gapda kasb aytilgan — so'ralmaydi; ism yoziladi; «Kirib joylang» — bir marta kirib qaytadi va e'lon o'zi joylanadi (boshqa brauzerda ham)", async ({ page, context, browser }) => {
   test.setTimeout(90_000);
   await sql("delete from public.worker_profiles where profile_id = $1", [USERS.workerB]);
   await asGuest(context);
@@ -259,9 +260,9 @@ test("mehmon: gapda kasb aytilgan — so'ralmaydi; ism yoziladi; «Joylash» —
   await expect(preview).toHaveAttribute("data-guided-ai", "post-preview");
   await expect(preview.locator("[data-post-card]")).toContainText("Botir");
   await expect(preview.locator("[data-post-card]")).toContainText("Samarqand");
-  await expect(preview.locator("[data-post-login-note]")).toHaveText("Joylash uchun bir marta kirasiz — kirgach e'loningiz o'zi joylanadi, savollarga qayta javob bermaysiz.");
-
-  await preview.locator("[data-post-publish]").click();
+  // 2026-12-25: «Joylash» kirmasdan joylaydi (guest-publish.spec); hisobi borlar uchun — kichik «Kirib joylang» (avvalgi yo'l)
+  await expect(preview.locator("[data-post-via-bot]")).toHaveText("Telegram bot orqali joylash");
+  await preview.locator("[data-post-login-link]").click();
   await page.waitForURL(/\/auth/);
   const url = new URL(page.url());
   // javoblar serverda ham (0106): qaytish manzilida bir martalik kalit

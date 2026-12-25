@@ -83,6 +83,7 @@ export function VacancyGuide({
   onClassic,
   initialSentence = "",
   imageEnabled = false,
+  guestExtras = null,
 }: {
   /** AI e'lon rasmi sozlangan — oxirgi ekranda joylashdan oldin rasm (kirgan foydalanuvchiga) */
   imageEnabled?: boolean;
@@ -101,6 +102,8 @@ export function VacancyGuide({
   error: string | null;
   onPublish: () => void;
   onClassic: () => void;
+  /** mehmon (2026-12-25): «Joylash» ostida — «Telegram bot orqali joylash» va «Kirib joylang» */
+  guestExtras?: ReactNode;
 }) {
   const { t, name, tEnum, locale } = useT();
   const [started, setStarted] = useState(false);
@@ -882,8 +885,9 @@ export function VacancyGuide({
           onClick={() => (employerKnown ? onPublish() : open(draft.employerType ? "orgName" : "employerType")())}
           data-guide-publish
         >
-          {!pending ? <Check className="size-6" strokeWidth={3} aria-hidden /> : null} {viewer.loggedIn ? t("easy.wizard.publish") : t("easy.wizard.login_to_publish")}
+          {!pending ? <Check className="size-6" strokeWidth={3} aria-hidden /> : null} {t("easy.wizard.publish")}
         </Button>
+        {guestExtras}
       </div>
     );
   }

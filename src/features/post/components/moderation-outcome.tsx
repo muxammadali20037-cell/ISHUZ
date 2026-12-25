@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import { requestAppeal } from "../actions";
 import type { ListingStateInfo } from "../types";
 import { callAction } from "@/lib/action-call";
+import { TelegramLinks } from "@/components/shared/telegram-links";
+import { GuestManageHint } from "./guest-manage-hint";
 
 /**
  * Moderatsiya natijasi (joylash tugmasidan keyin): faqat haqiqiy holat.
@@ -23,6 +25,7 @@ export function ModerationOutcome({
   info,
   fieldLabels,
   onEdit,
+  guest = false,
   children,
 }: {
   entity: "vacancy" | "worker";
@@ -31,6 +34,8 @@ export function ModerationOutcome({
   /** maydon kaliti → foydalanuvchiga ko'rinadigan nom */
   fieldLabels: Record<string, string>;
   onEdit: () => void;
+  /** kirmasdan joylangan (mehmon, 2026-12-25): kabinet, tasdiqlash va qayta ko'rib chiqish — kirgandan keyin */
+  guest?: boolean;
   children?: ReactNode;
 }) {
   const { t } = useT();
@@ -75,21 +80,25 @@ export function ModerationOutcome({
             <Button size="xl" className="h-14 w-full text-lg" onClick={onEdit}>
               {t("easy.moderation.edit")}
             </Button>
-            {state.canAppeal ? (
+            {state.canAppeal && !guest ? (
               <Button size="xl" variant="outline" className="h-14 w-full text-lg" disabled={pending} onClick={appeal}>
                 {pending ? t("easy.wizard.saving") : t("easy.moderation.appeal")}
               </Button>
             ) : null}
           </>
         ) : null}
-        {verification ? (
+        {verification && !guest ? (
           <Button asChild size="xl" className="h-14 w-full text-lg">
             <Link href="/cabinet/verification">{t("easy.moderation.verify_cta")}</Link>
           </Button>
         ) : null}
-        <Button asChild size="xl" variant={rejected || verification ? "outline" : "default"} className="h-14 w-full text-lg">
-          <Link href="/cabinet">{t("easy.cabinet.title")}</Link>
-        </Button>
+        {guest ? null : (
+          <Button asChild size="xl" variant={rejected || verification ? "outline" : "default"} className="h-14 w-full text-lg">
+            <Link href="/cabinet">{t("easy.cabinet.title")}</Link>
+          </Button>
+        )}
+        <TelegramLinks />
+        {guest ? <GuestManageHint next="/cabinet" /> : null}
       </div>
     </div>
   );

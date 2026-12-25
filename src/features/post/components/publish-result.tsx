@@ -10,6 +10,8 @@ import { CheckoutPanel } from "@/features/billing/components/checkout-panel";
 import { cn } from "@/lib/utils";
 import { SalaryText } from "@/components/shared/salary-text";
 import type { Enums } from "@/types/database.types";
+import { TelegramLinks } from "@/components/shared/telegram-links";
+import { GuestManageHint } from "./guest-manage-hint";
 
 type Action = { label: string; href: string; primary?: boolean; icon?: ReactNode };
 
@@ -38,6 +40,7 @@ export function PublishResult({
   payment,
   listing,
   share,
+  guestNext,
   children,
 }: {
   tone: "success" | "review" | "payment";
@@ -48,6 +51,8 @@ export function PublishResult({
   listing?: PublishedListing | null;
   /** "Ulashish" — e'lonning ochiq sahifasi (faqat joylanganda) */
   share?: { path: string; text: string } | null;
+  /** kirmasdan joylangan (mehmon): «kirsangiz e'lon hisobingizga o'tadi» havolasi — kirgandan keyin shu sahifaga */
+  guestNext?: string | null;
   children?: ReactNode;
 }) {
   const { t } = useT();
@@ -142,6 +147,9 @@ export function PublishResult({
             ) : null}
           </div>
         ) : null}
+        {/* ega (2026-12-25): joylangach — «Telegram kanalimiz» va «Telegram botimiz» */}
+        <TelegramLinks />
+        {guestNext ? <GuestManageHint next={guestNext} /> : null}
       </div>
     </div>
   );

@@ -7,6 +7,12 @@ import { allowRate } from "@/lib/rate-limit";
 import { clientIp, ipBucket, subjectHash } from "@/lib/security/request";
 import { MESSAGE_MAX_CHARS } from "@/features/assistant/types";
 import { publishWorkerListing } from "@/features/post/actions";
+import { revalidatePath, updateTag } from "next/cache";
+import { PUBLIC_FEED_TAG } from "@/lib/supabase/public";
+import { workerListingSchema } from "@/features/post/schema";
+import { publishWorkerAs } from "@/features/post/publish-core";
+import { runAsGuest } from "@/features/post/guest-owner";
+import { createBotPostLink } from "@/features/post/bot-handoff";
 import { getAlertSubscriptions } from "@/features/alerts/queries";
 import { getRegions } from "@/lib/reference";
 import { buildPreview, preparePost } from "./quick-post-core";
@@ -86,17 +92,9 @@ export async function quickPostPreview(input: unknown): Promise<Out<PostPreview>
   }
 }
 
-/** "Joylash": kirgan foydalanuvchi uchun; natija — haqiqiy holat (joylandi / tekshiruvda / rad etildi / to'lov kerak) */
-export async function quickPostPublish(input: unknown): Promise<Out<PostOutcome>> {
-  const parsed = answersSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "validation" };
-  const session = await getSession();
-  if (!session) return { ok: false, error: "not_authenticated" };
-  if (session.profile.is_blocked) return { ok: false, error: "blocked" };
-  const preview = await buildPreview(session, parsed.data);
-  if (!preview) return { ok: false, error: "validation" };
-  const a = parsed.data;
-  const res = await publishWorkerListing({
+/** chat javoblari → ishchi e'loni (kirgan va mehmon uchun bir xil; botga o'tadigan e'lon ham shu) */
+function toWorkerInput(a: z.infer<typeof answersSchema>, preview: PostPreview) {
+  return {
     professionNodeId: a.professionId,
     customProfession: null,
     headline: preview.profession.slice(0, 80),
@@ -115,25 +113,43 @@ export async function quickPostPublish(input: unknown): Promise<Out<PostOutcome>
     showPhone: true,
     listingPhone: a.phone,
     listingPhone2: a.phone2 && a.phone2 !== a.phone ? a.phone2 : null,
-    source: "ai",
+    source: "ai" as const,
     imageDraft: a.imageDraft ?? null,
     // 0086 (ega, 2026-11-20: "menga faqat 1 ta e'lon joylay olyapman"): har joylash — yangi e'lon; shu kasb va hududda
     // e'loni bo'lsa — o'sha yangilanadi (takror e'lon bo'lmasin). Birinchi e'lon — asosiy.
     newListing: true,
-  });
-  if (!res.ok || !res.data) return { ok: false, error: res.ok ? "generic" : res.error };
-  // profilda jinsi yo'q bo'lsa — e'londa aytilgani yoziladi (ishchi qidiruvidagi "Jinsi" filtri uchun); bor bo'lsa — tegilmaydi
-  if (a.gender) {
-    const { error: gErr } = await (await createClient()).from("profiles").update({ gender: a.gender }).eq("id", session.userId).is("gender", null);
-    if (gErr) console.error("[quick-post] gender", gErr.code);
-  }
-  const [alerts, regions] = await Promise.all([getAlertSubscriptions(session).catch(() => null), getRegions()]);
+  };
+}
+
+async function matchesHrefFor(a: { professionId: string; regionId: string; districtId: string | null }): Promise<string> {
+  const regions = await getRegions();
   const matches = new URLSearchParams({ mode: "jobs", p: a.professionId });
   const slug = regions.find((r) => r.id === a.regionId)?.slug;
   if (slug) {
     matches.set("region", slug);
     matches.set("district", a.districtId ?? "all");
   }
+  return `/search?${matches.toString()}`;
+}
+
+/** "Joylash": kirgan foydalanuvchi uchun; natija — haqiqiy holat (joylandi / tekshiruvda / rad etildi / to'lov kerak) */
+export async function quickPostPublish(input: unknown): Promise<Out<PostOutcome>> {
+  const parsed = answersSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "validation" };
+  const session = await getSession();
+  if (!session) return { ok: false, error: "not_authenticated" };
+  if (session.profile.is_blocked) return { ok: false, error: "blocked" };
+  const preview = await buildPreview(session, parsed.data);
+  if (!preview) return { ok: false, error: "validation" };
+  const a = parsed.data;
+  const res = await publishWorkerListing(toWorkerInput(a, preview));
+  if (!res.ok || !res.data) return { ok: false, error: res.ok ? "generic" : res.error };
+  // profilda jinsi yo'q bo'lsa — e'londa aytilgani yoziladi (ishchi qidiruvidagi "Jinsi" filtri uchun); bor bo'lsa — tegilmaydi
+  if (a.gender) {
+    const { error: gErr } = await (await createClient()).from("profiles").update({ gender: a.gender }).eq("id", session.userId).is("gender", null);
+    if (gErr) console.error("[quick-post] gender", gErr.code);
+  }
+  const [alerts, matchesHref] = await Promise.all([getAlertSubscriptions(session).catch(() => null), matchesHrefFor(a)]);
   const alert = alerts?.subs.worker.status ?? "off";
   return {
     ok: true,
@@ -142,10 +158,62 @@ export async function quickPostPublish(input: unknown): Promise<Out<PostOutcome>
       info: { state: res.data.state, message: res.data.message, fields: res.data.fields, category: res.data.category, canAppeal: res.data.canAppeal },
       professionId: a.professionId,
       regionId: a.regionId,
-      matchesHref: `/search?${matches.toString()}`,
+      matchesHref,
       alert: alert === "active" || alert === "needs_bot" ? alert : "off",
     },
   };
+}
+
+/**
+ * "Joylash" — mehmon (ega, 2026-12-25: «kirmasdan joylay versin»): kirish so'ralmaydi, e'lon mehmon hisobi nomidan joylanadi
+ * (src/features/post/guest-owner.ts). Keyin shu brauzerda kirsa — e'lon o'z hisobiga o'tadi.
+ */
+export async function quickPostPublishGuest(input: unknown): Promise<Out<PostOutcome>> {
+  const parsed = answersSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "validation" };
+  const g = await guard();
+  if (!g.ok) return g;
+  if (g.session) return { ok: false, error: "already_authenticated" };
+  const preview = await buildPreview(null, parsed.data);
+  if (!preview) return { ok: false, error: "validation" };
+  const a = parsed.data;
+  const w = workerListingSchema.safeParse({ ...toWorkerInput(a, preview), imageDraft: null });
+  if (!w.success) return { ok: false, error: w.error.issues.some((i) => i.path[0] === "listingPhone") ? "phone_required" : "validation" };
+  const res = await runAsGuest({ firstName: a.firstName, lastName: a.lastName }, async (db, ownerId) => {
+    const out = await publishWorkerAs(db, ownerId, w.data, { source: "guest" });
+    if (out.ok && a.gender) await db.from("profiles").update({ gender: a.gender }).eq("id", ownerId).is("gender", null);
+    return out;
+  });
+  if (!res.ok || !res.data) return { ok: false, error: res.ok ? "generic" : res.error };
+  updateTag(PUBLIC_FEED_TAG);
+  revalidatePath("/", "layout");
+  return {
+    ok: true,
+    data: {
+      workerId: res.data.workerId,
+      info: { state: res.data.state, message: res.data.message, fields: res.data.fields, category: res.data.category, canAppeal: res.data.canAppeal },
+      professionId: a.professionId,
+      regionId: a.regionId,
+      matchesHref: await matchesHrefFor(a),
+      alert: "off",
+      guest: true,
+    },
+  };
+}
+
+/** «Telegram bot orqali joylash» (mehmon): e'lon botga havola bilan o'tadi, bot o'sha Telegram hisobi nomidan joylaydi */
+export async function quickPostBotLink(input: unknown): Promise<Out<{ url: string }>> {
+  const parsed = answersSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "validation" };
+  const g = await guard();
+  if (!g.ok) return g;
+  const preview = await buildPreview(g.session, parsed.data);
+  if (!preview) return { ok: false, error: "validation" };
+  const w = workerListingSchema.safeParse({ ...toWorkerInput(parsed.data, preview), imageDraft: null });
+  if (!w.success) return { ok: false, error: "validation" };
+  if (!(await allowRate(`bot_post_link:${subjectHash("ip", ipBucket(clientIp(await headers())))}`, 20, 3600))) return { ok: false, error: "rate_limited" };
+  const url = await createBotPostLink(createAdminClient(), { kind: "worker", input: w.data });
+  return url ? { ok: true, data: { url } } : { ok: false, error: "generic" };
 }
 
 /*
