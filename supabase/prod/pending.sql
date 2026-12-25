@@ -21,7 +21,7 @@ begin;
 -- ish.mehnat.uz'da 74 mingdan ortiq faol vakansiya.
 --
 -- Muhim: ish.mehnat.uz chet el IP'larini bloklaydi (Vercel fra1'dan TCP timeout). Shuning uchun ma'lumotni O'zbekistondagi
--- "olib keluvchi" (scripts/gov-sync/fetcher.js — egasining kompyuteridagi brauzer yoki keyin UZ server) oladi va shu yerdagi
+-- "olib keluvchi" (scripts/gov-sync/fetcher.cjs — egasining kompyuteridagi brauzer yoki keyin UZ server) oladi va shu yerdagi
 -- RPC'larga token bilan yuboradi:
 --   gov_import_batch(token, run, items)   — ro'yxat bo'lagi (≤1000): bir xillari (tashkilot + lavozim + tuman) birlashtiriladi
 --   gov_import_finish(token, run, complete) — o'rinlar soni; to'liq o'tilgan bo'lsa ko'rinmay qolganlar yopiladi; kasb moslash
