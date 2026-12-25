@@ -62,7 +62,7 @@ export async function homeData(
 async function homeLatest(mode: QuickMode, session: SessionContext | null): Promise<HomeLatest | null> {
   try {
     // prefetch: qidiruv saqlanmaydi va statistikaga yozilmaydi (foydalanuvchi hech narsa qidirmadi)
-    const res = await runQuick({ mode, answers: { profession: "", nodeId: null, place: "all", salary: null, filters: NO_FILTERS }, session, prefetch: true });
+    const res = await runQuick({ mode, answers: { profession: "", nodeId: null, place: "all", salary: null, filters: NO_FILTERS }, session, prefetch: true, gov: false });
     if (!res.ok || res.data.total === 0) return null;
     const r = res.data;
     const jobs = r.jobs.slice(0, LATEST);
