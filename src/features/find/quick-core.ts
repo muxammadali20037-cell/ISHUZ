@@ -166,7 +166,7 @@ function emptyList(href: string): QuickList {
  * yozilmaydi; topilmasa — o'xshashlar ham qidirilmaydi (bosilganda haqiqiy qidiruv o'zi qiladi).
  * Tezlik: kasb oldindan tushunilgan bo'lsa — qidiruv kasb ma'lumoti bilan bir vaqtda; o'xshashlar va saqlash — parallel.
  */
-export async function runQuick(input: { mode: QuickMode; answers: QuickAnswers; session: SessionContext | null; prefetch?: boolean }): Promise<{ ok: true; data: QuickResult } | { ok: false }> {
+export async function runQuick(input: { mode: QuickMode; answers: QuickAnswers; session: SessionContext | null; prefetch?: boolean; gov?: boolean }): Promise<{ ok: true; data: QuickResult } | { ok: false }> {
   const { mode, answers, session } = input;
   const { t, name, locale, tEnum } = await getT();
   const where = await resolvePlace(answers.place);
@@ -300,7 +300,8 @@ export async function runQuick(input: { mode: QuickMode; answers: QuickAnswers; 
   }
 
   // davlat bazasidan (ish.mehnat.uz, 0116): ish qidirishda, kasb yoki so'z bo'yicha (butun soha — yo'q), masofaviy va kunlik — yo'q
-  const govOn = mode === "jobs" && !categoryRef && !where.place.remote && f.pay !== "daily" && !f.schedule && !f.noexp;
+  // bosh sahifadagi «eng yangi e'lonlar» (gov: false) — davlat bazasidagilar u yerda ko'rsatilmaydi, so'ralmaydi ham
+  const govOn = input.gov !== false && mode === "jobs" && !categoryRef && !where.place.remote && f.pay !== "daily" && !f.schedule && !f.noexp;
   const govText = node ? null : words[0] ?? null;
   const govP = govOn && (node || govText || !text)
     ? searchGov({ nodeId: node?.id ?? null, text: govText, regionId: where.place.regionId, districtId: where.place.districtId, salaryMin: salary, limit: main.list.total ? 3 : 5 }).catch(() => ({ ok: false as const }))

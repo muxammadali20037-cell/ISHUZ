@@ -58,7 +58,7 @@ export async function searchGov(q: GovSearch): Promise<GovResult> {
   });
   if (error) {
     // jadval hali yo'q (migratsiya qo'llanmagan) — jim; boshqa xato — xabar
-    if (error.code !== "PGRST202" && error.code !== "42P01") void reportError(error, { where: "gov-search" });
+    if (error.code !== "PGRST202" && error.code !== "42P01") void reportError(new Error(`${error.code ?? "?"} ${error.message ?? ""}`.trim()), { where: "gov-search" });
     return { ok: false };
   }
   const { locale, t } = await getT();
