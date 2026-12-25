@@ -145,6 +145,10 @@ export async function startSessionForProfile(admin: AdminClient, profileId: stri
     const { error } = await admin.from("profiles").update({ active_role: mode }).eq("id", profileId);
     if (error) console.error("[auth] mode sync", error.message);
   }
+  // shu brauzerda kirmasdan joylangan e'lonlar (mehmon hisobi, 2026-12-25) — endi shu hisobga. Dinamik import: guest-owner
+  // bu moduldan AccountBlockedError oladi (aylana import bo'lmasin)
+  const { claimGuestListings } = await import("@/features/post/guest-owner");
+  await claimGuestListings(admin, profileId);
 }
 
 /**

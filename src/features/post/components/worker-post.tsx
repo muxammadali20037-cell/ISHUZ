@@ -22,6 +22,8 @@ import { ProfessionImage } from "@/components/shared/profession-image";
 import { celebrate } from "@/lib/celebrate";
 import { cn } from "@/lib/utils";
 import { publishWorkerListing } from "../actions";
+import { botPostLink, guestPublishWorker } from "../guest-actions";
+import { GuestPublishExtras } from "./guest-publish-extras";
 import { parseMoney } from "../money";
 import {
   EMPTY_PLACE,
@@ -180,7 +182,7 @@ export function WorkerPost({
   );
   const [pending, start] = useTransition();
   const [result, setResult] = useState<
-    (ListingStateInfo & { workerId: string; listing?: PublishedListing }) | null
+    (ListingStateInfo & { workerId: string; listing?: PublishedListing; guest?: boolean }) | null
   >(null);
   const [moreOpen, setMoreOpen] = useState(!!(draft.salary || draft.schedule));
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -309,6 +311,53 @@ export function WorkerPost({
     goTo(step + 1);
   };
 
+  const buildInput = () => ({
+    professionNodeId: draft.profession?.id ?? null,
+    customProfession: draft.profession ? null : (draft.custom ?? null),
+    headline: professionName,
+    regionId: draft.place.regionId!,
+    districtId: draft.place.districtId,
+    remoteOk: draft.remoteOk,
+    firstName: draft.firstName.trim(),
+    lastName: draft.lastName.trim(),
+    // jinsi va yoshi — e'londa birinchi ✅ band (ega, 2026-11-24 auditi: "kanalga jinsi, yoshi kelmayapti")
+    about: withPersonLine(draft.about.trim(), workerPersonLine(draft.gender, draft.ageText ? parseWorkerAge(draft.ageText) : null, t)),
+    experience: draft.experience!,
+    salary: parseMoney(draft.salary),
+    schedule: draft.schedule || null,
+    showPhone: true,
+    listingPhone: phone!,
+    source: draft.source ?? "manual",
+    workerId: listingId,
+    newListing,
+    // tekshirish sahifasida tanlangan AI rasm (ega, 2026-11-22: "ma'qul kelsa joylash")
+    imageDraft: imageEnabled ? (draft.image?.draft ?? null) : null,
+  });
+
+  /** «Hisobingiz bormi? Kirib joylang» — avvalgidek: javoblar saqlanadi, kirgach shu oynaga qaytadi */
+  const loginToPublishHref = (() => {
+    const q = new URLSearchParams({ next: `${path}step=${TOTAL}` });
+    if (phone) q.set("phone", phone);
+    return `/auth?${q.toString()}`;
+  })();
+
+  /** «Telegram bot orqali joylash» — to'liq to'ldirilgan bo'lsa havola, aks holda xato maydoni ko'rsatiladi */
+  const botLink = async (): Promise<{ url: string } | { error: string }> => {
+    const e = validate(TOTAL);
+    const bad = stepOf(e);
+    if (bad) {
+      goTo(bad);
+      setErrors({ ...e, form: t("easy.fields.fix_above") });
+      scrollToError();
+      return { error: t("easy.fields.fix_above") };
+    }
+    const res = await callAction(() => botPostLink("worker", buildInput()));
+    if (res.ok && res.data) return res.data;
+    const key = `easy.errors.${res.ok ? "generic" : res.error}`;
+    const msg = t(key);
+    return { error: msg === key ? t("easy.errors.generic") : msg };
+  };
+
   const publish = () => {
     const e = validate(TOTAL);
     const bad = stepOf(e);
@@ -318,38 +367,12 @@ export function WorkerPost({
       scrollToError();
       return;
     }
-    if (!viewer.loggedIn) {
-      prepareAuthHandoff({ step: TOTAL });
-      const q = new URLSearchParams({ next: `${path}step=${TOTAL}` });
-      if (phone) q.set("phone", phone);
-      router.push(`/auth?${q.toString()}`);
-      return;
-    }
+    // ega (2026-12-25): mehmon ham kirmasdan joylaydi — e'lon mehmon hisobi nomidan (kirsa — o'z hisobiga o'tadi)
+    const guest = !viewer.loggedIn;
+    if (guest) track("post_guest", { entity: "worker", to: "guest" });
     start(async () => {
-      const res = await callAction(() =>
-        publishWorkerListing({
-          professionNodeId: draft.profession?.id ?? null,
-          customProfession: draft.profession ? null : (draft.custom ?? null),
-          headline: professionName,
-          regionId: draft.place.regionId!,
-          districtId: draft.place.districtId,
-          remoteOk: draft.remoteOk,
-          firstName: draft.firstName.trim(),
-          lastName: draft.lastName.trim(),
-          // jinsi va yoshi — e'londa birinchi ✅ band (ega, 2026-11-24 auditi: "kanalga jinsi, yoshi kelmayapti")
-          about: withPersonLine(draft.about.trim(), workerPersonLine(draft.gender, draft.ageText ? parseWorkerAge(draft.ageText) : null, t)),
-          experience: draft.experience!,
-          salary: parseMoney(draft.salary),
-          schedule: draft.schedule || null,
-          showPhone: true,
-          listingPhone: phone!,
-          source: draft.source ?? "manual",
-          workerId: listingId,
-          newListing,
-          // tekshirish sahifasida tanlangan AI rasm (ega, 2026-11-22: "ma'qul kelsa joylash")
-          imageDraft: imageEnabled ? (draft.image?.draft ?? null) : null,
-        }),
-      );
+      const input = buildInput();
+      const res = await callAction(() => (guest ? guestPublishWorker(input) : publishWorkerListing(input)));
       if (!res.ok || !res.data) {
         const key = `easy.errors.${res.ok ? "generic" : res.error}`;
         const msg = t(key);
@@ -367,7 +390,7 @@ export function WorkerPost({
       };
       // rad etilsa — yozilgan ma'lumot saqlanib qoladi (tuzatib qayta yuborish uchun)
       if (res.data.state !== "rejected") clear();
-      setResult({ ...res.data, listing });
+      setResult({ ...res.data, listing, guest });
       if (res.data.state === "listed") celebrate();
       router.refresh();
     });
@@ -426,6 +449,7 @@ export function WorkerPost({
             photo: t("easy.moderation.photo"),
           }}
           onEdit={() => editFlagged(result.fields)}
+          guest={result.guest}
         />
       );
     }
@@ -449,6 +473,7 @@ export function WorkerPost({
               icon: <Eye className="size-5 shrink-0" aria-hidden />,
             },
           ]}
+          guestNext={result.guest ? "/cabinet/elonlar" : null}
         />
       );
     }
@@ -513,7 +538,7 @@ export function WorkerPost({
         step < TOTAL
           ? undefined
           : !viewer.loggedIn
-            ? t("easy.wizard.login_to_publish")
+            ? t("easy.wizard.publish")
             : existing
               ? t("easy.wizard.save_changes")
               : t("easy.wizard.publish")
@@ -880,14 +905,7 @@ export function WorkerPost({
           {/* 2026-11-18 (ega): raqam majburiy va hammaga ko'rinadi — tanlov belgisi o'rnida ochiq ogohlantirish */}
           <PhonePublicNote kind="worker" />
           {!viewer.loggedIn ? (
-            <div className="rounded-2xl border-2 border-primary/40 bg-primary-soft/50 p-4">
-              <p className="text-lg font-bold">
-                {t("easy.wizard.login_needed_title")}
-              </p>
-              <p className="mt-1 text-base">
-                {t("easy.wizard.login_needed_desc")}
-              </p>
-            </div>
+            <GuestPublishExtras getLink={botLink} loginHref={loginToPublishHref} onLogin={() => prepareAuthHandoff({ step: TOTAL })} disabled={pending} />
           ) : null}
           <FieldError message={errors.form} />
         </section>

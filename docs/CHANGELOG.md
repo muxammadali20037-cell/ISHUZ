@@ -1,5 +1,26 @@
 # O'zgarishlar jurnali
 
+## 2026-12-25 — Kirmasdan e'lon joylash; «Telegram bot orqali joylash»; joylangach kanal va bot
+
+Ega: «kirish so'ralganda ko'p odam tashlab chiqib ketyapti — kirmasdan joylay versin; «E'lon joylash»ni bossa Telegram bot orqali
+joylash tugmasi ham chiqsin; joylangach «E'loningiz joylandi», Telegram kanalimiz, Telegram botimiz deb chiqib tursin».
+
+Statistika (18–25 dekabr): e'lonni oxirigacha to'ldirgan 35 mehmondan faqat 8 tasi kirish tugmasini bosgan; Telegram orqali
+kirishni boshlaganlarning 59% i oxirigacha yetmagan.
+
+- **Kirmasdan joylash** — bosh sahifadagi chat, «O'zim haqimda e'lon» va vakansiya formasi: mehmon «Joylash»ni bossa e'lon darhol
+  joylanadi (moderatsiya va kanal — odatdagidek). E'lon yengil «mehmon hisobi» nomidan: brauzerda faqat httpOnly kalit (`ib_gp`),
+  sessiya yo'q. Shu brauzerdan keyingi e'lonlar ham shu hisobga. Cheklov: bitta IP'dan soatiga 8 ta e'lon, kuniga 12 ta yangi
+  mehmon hisobi.
+- **Keyin kirsa** (Telegram, Google yoki telefon) — shu brauzerdagi e'lonlari o'z hisobiga o'tadi, mehmon hisobi o'chiriladi
+  (`0115` — `claim_guest_listings`; hisobda ism bo'sh bo'lsa — e'londagi ism).
+- **«Telegram bot orqali joylash»** — «Joylash» ostida: to'ldirilgan e'lon botga o'tadi (`/start gp_…`, bir martalik, 1 kun) va
+  o'sha Telegram hisobi nomidan joylanadi. Kichik «Hisobingiz bormi? Kirib joylang» — avvalgi yo'l.
+- **Joylangach** — natija ekranlarida (chat, formalar, tekshiruvdagi e'lon) «Telegram kanalimiz» va «Telegram botimiz» tugmalari;
+  mehmonga «Mening e'lonlarim» o'rniga — «E'lonni keyin o'zgartirish yoki o'chirish uchun hisobingizga kiring». Bot ham
+  «E'loningiz joylandi» xabarida kanal tugmasini qo'shadi.
+- Usta (xizmat) e'loni — hozircha avvalgidek kirib joylanadi (ish namunalari rasmlari hisobga bog'langan).
+
 ## 2026-12-25 — Bosh sahifa savoli: «qanday ish» / «qanday kasb egasi»
 
 Ega: «Sizga nima kerak? deb turmasdan — Sizga qanday kasb egasi kerak, Sizga qanday ish kerak degan ma'noda tursin».

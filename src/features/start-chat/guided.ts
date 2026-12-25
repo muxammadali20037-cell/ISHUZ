@@ -7,7 +7,7 @@ import { MESSAGE_MAX_CHARS } from "@/features/assistant/types";
 import { quickPrepare, quickSearch } from "@/features/find/quick-actions";
 import { rememberPlace } from "@/features/find/place-actions";
 import { detectIntent, detectPostIntent, postTopic } from "@/features/find/intent";
-import { claimGuestPost, quickPostPrepare, quickPostPreview, quickPostPublish, stashGuestPost } from "@/features/find/quick-post-actions";
+import { claimGuestPost, quickPostBotLink, quickPostPrepare, quickPostPreview, quickPostPublish, quickPostPublishGuest, stashGuestPost } from "@/features/find/quick-post-actions";
 import type { PostAnswers, PostChoice, PostExperience, PostForm, PostPreview } from "@/features/find/quick-post-types";
 import { chooseMode } from "@/features/mode/actions";
 import type { AppMode } from "@/features/mode/mode";
@@ -532,7 +532,7 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
    * Joylash (kirgan): "Joylanmoqda…" → haqiqiy natija. `card` — kirib qaytgan mehmon: xato bo'lsa karta yana ochiladi
    * ("Joylash"ni o'zi bosadi). Joylangach — kanal oynasi uchun signal.
    */
-  const runPublish = (answers: PostAnswers, card?: PostPreview) => {
+  const runPublish = (answers: PostAnswers, card?: PostPreview, guest = false) => {
     const mid = id();
     const publishing: AiPart = { kind: "thinking", text: t("easy.guided.post_publishing") };
     setMsgs((cur) => [...cur, { id: mid, ai: publishing, at: Date.now() }].slice(-KEEP));
@@ -541,9 +541,14 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
       if (!card) return replace(mid, { kind: "error", message });
       setMsgs((cur) => [...cur.map((m) => (m.id === mid ? { ...m, ai: { kind: "error", message } as AiPart } : m)), { id: id(), ai: { kind: "post-preview", preview: card } as AiPart, at: Date.now() }].slice(-KEEP));
     };
-    quickPostPublish(answers).then(
+    (guest ? quickPostPublishGuest : quickPostPublish)(answers).then(
       (res) => {
         if (runRef.current !== run) return;
+        // mehmon deb o'ylagandik, lekin shu orada kirgan (boshqa oynada) — odatdagi joylash
+        if (guest && !res.ok && res.error === "already_authenticated") {
+          setMsgs((cur) => cur.filter((m) => m.id !== mid));
+          return runPublish(answers, card);
+        }
         if (!res.ok || !res.data) {
           // e'londagi raqam tekshiruvdan o'tmadi — raqam qayta so'raladi
           if (!res.ok && res.error === "phone_required" && post) return postRetry("post_phone", mid);
@@ -561,9 +566,24 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
   /** "Joylash": mehmon — bir marta kirib qaytadi (javoblar saqlanadi, kirgach o'zi joylanadi); kirgan — joylanadi va tekshiriladi */
   const publishPost = (answers: PostAnswers, loggedIn: boolean) => {
     if (pending) return;
-    if (!loggedIn) return guestToLogin(answers);
     markAnswered();
-    runPublish(answers);
+    // ega (2026-12-25): «kirmasdan joylay versin» — mehmon e'loni mehmon hisobi nomidan joylanadi (kirsa — o'z hisobiga o'tadi)
+    if (!loggedIn) track("post_guest", { entity: "chat", to: "guest" });
+    runPublish(answers, undefined, !loggedIn);
+  };
+
+  /** «Hisobingiz bormi? Kirib joylang» — avvalgidek: javoblar saqlanadi, kirgach e'lon o'zi joylanadi */
+  const loginPost = (answers: PostAnswers) => {
+    if (pending) return;
+    track("post_guest", { entity: "chat", to: "login" });
+    guestToLogin(answers);
+  };
+
+  /** «Telegram bot orqali joylash» — e'lon botga havola bilan o'tadi (xato bo'lsa — matni) */
+  const botPost = async (answers: PostAnswers): Promise<{ url: string } | { error: string }> => {
+    const res = await quickPostBotLink(answers).catch(() => null);
+    if (res?.ok && res.data) return res.data;
+    return { error: errorText(res && !res.ok ? res.error : "network") };
   };
 
   /**
@@ -822,6 +842,8 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
     setPostImage,
     markPostImageAuto,
     publishPost,
+    loginPost,
+    botPost,
     resumePost,
     /** yig'ilayotgan ishchi e'loni (kartadagi «Qo'shimcha» uchun) */
     postDraft: post,

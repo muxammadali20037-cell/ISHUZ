@@ -513,6 +513,12 @@ async function handle(req, res) {
     if (c?.role !== "service_role") return authError(res, 403, "not_admin", "User not allowed");
     const id = adminUser[1];
     if (req.method === "GET") return json(res, 200, authUser(id, emailOf(id)));
+    // admin.deleteUser (mehmon hisobi e'lonlari ko'chirilgach — guest-owner.ts): auth.users dan (profil va qolganlari kaskad)
+    if (req.method === "DELETE") {
+      execFileSync("psql", [process.env.E2E_DB_URL, "-Atq", "-v", "ON_ERROR_STOP=1", "-v", `id=${id}`], { input: "delete from auth.users where id = :'id'::uuid;" });
+      AUTH_USERS.delete(id);
+      return json(res, 200, {});
+    }
     if (req.method === "PUT") {
       const body = await readJson(req);
       const email = body.email ? String(body.email).toLowerCase() : emailOf(id);

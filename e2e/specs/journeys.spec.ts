@@ -39,9 +39,9 @@ for (const vp of [
     await page.locator("#about").fill("Buxgalteriya hisobi, soliq hisobotlari, 1C bilan 5 yil ishlaganman");
     await page.getByRole("radio", { name: "3 yildan ko'p" }).click();
 
-    // 2-qadam oxiri: mehmon — "Kirish va e'lonni joylash"; javoblar yo'qolmasligi aytiladi
-    await expect(page.getByText("Oxirgi qadam: hisobga kirish")).toBeVisible();
-    await page.getByRole("button", { name: "Kirish va e'lonni joylash" }).click();
+    // 2-qadam oxiri: mehmon — «E'lonni joylash» kirmasdan (guest-publish.spec); hisobi borlar — «Kirib joylang» (javoblar saqlanadi)
+    await expect(page.locator("[data-post-via-bot]")).toBeVisible();
+    await page.locator("[data-post-login-link]").click();
     // raqam e'londa yozilgan va rol tanlangan — kirish usuli o'tkazib, to'g'ridan-to'g'ri raqam ekraniga (8-ekran)
     await page.waitForURL(/\/auth\/telefon\?/);
     const back = new URL(page.url()).searchParams.get("next");
@@ -104,8 +104,8 @@ for (const vp of [
     await page.locator("#salary-to").fill("6000000");
     await next(page);
 
-    await expect(page.getByText("Oxirgi qadam: hisobga kirish")).toBeVisible();
-    await page.getByRole("button", { name: "Kirish va e'lonni joylash" }).click();
+    await expect(page.locator("[data-post-via-bot]")).toBeVisible();
+    await page.locator("[data-post-login-link]").click();
     // raqam e'londa yozilgan va rol tanlangan — kirish usuli o'tkazib, to'g'ridan-to'g'ri raqam ekraniga (8-ekran)
     await page.waitForURL(/\/auth\/telefon\?/);
     const back = new URL(page.url()).searchParams.get("next")!;

@@ -89,7 +89,10 @@ test("mehmon: 'kuryerlikdan ish qidirmoqchiman' → kasb variantlari → joy, ta
   await expect(main).toContainText("Chilonzor tumani");
   await expect(page.locator("#first-name")).toHaveValue("Aziz");
   await expect(page.locator("#about")).toHaveValue("Moto kuryer bo'lib ishlamoqchiman. Tajribam: 1–3 yil. Ish joyi: Toshkent shahri, Chilonzor tumani. Qulay grafik: Smenali.");
-  await expect(page.getByRole("button", { name: "Kirish va e'lonni joylash" })).toBeVisible();
+  // 2026-12-25: mehmon ham kirmasdan joylaydi; yonida «Telegram bot orqali joylash» va «Kirib joylang»
+  await expect(page.getByRole("button", { name: /^E'lonni joylash/ })).toBeVisible();
+  await expect(page.locator("[data-post-via-bot]")).toBeVisible();
+  await expect(page.locator("[data-post-login-link]")).toHaveText("Kirib joylang");
 });
 
 test("kirgan ish izlovchi: taqiqlangan matn — hisob darhol bloklanadi; ism va telefon profildan — so'ralmaydi; qaytadan boshlash", async ({ page, context }) => {

@@ -31,6 +31,7 @@ import { suggestServices } from "@/features/masters/suggest";
 import { understandMasterQuery } from "@/features/masters/understand";
 import { publishMasterAs, quickMasterSchema } from "@/features/masters/publish-core";
 import { withUserClient } from "./user-client";
+import { claimSitePost } from "@/features/post/bot-handoff";
 import type { BotCtx } from "./cv-bot";
 import {
   SALARY_PRESETS,
@@ -1405,23 +1406,7 @@ async function publish(ctx: BotCtx, s: Session) {
     revalidateTag(PUBLIC_FEED_TAG, "max");
     await clearSession(ctx);
     await settle();
-    const url = `${SITE()}/jobs/${res.data.slug}`;
-    const live = res.data.state === "active" || res.data.state === "listed";
-    // egasiga «✅ E'loningiz joylandi» xabarini kanal moduli ham yuboradi (autopost, dm:<tg>) — bot o'zi aytdi, ikkinchisi yo'q.
-    // after() javobdan keyin ishlaydi, belgi undan oldin yoziladi
-    if (live) {
-      await ctx.admin
-        .from("channel_posts")
-        .insert({ entity_type: "vacancy", entity_id: res.data.vacancyId, chat_id: `dm:${ctx.from.id}`, status: "posted", attempts: 1, posted_at: new Date().toISOString() })
-        .then(({ error }) => error && console.warn("[bot-post] owner dm mark", error.message));
-    }
-    await sendBotMessage(ctx.chatId, b(ctx, live ? "done_vacancy" : res.data.state === "rejected" ? "done_rejected" : "done_review", { title: escapeHtml(d.title ?? "") }), {
-      inline_keyboard: [
-        [{ text: ctx.t("bot.post.view"), web_app: { url: webAppUrl(`/jobs/${res.data.slug}`) } }],
-        ...(live ? [[{ text: ctx.t("bot.post.share"), url: shareUrl(url, ctx.t("vacancies.share.text", { title: d.title ?? "" })) }]] : []),
-        [{ text: ctx.t("bot.post.menu"), callback_data: "p:menu" }],
-      ],
-    });
+    await sendVacancyDone(ctx, res.data, d.title ?? "");
     return;
   }
 
@@ -1461,25 +1446,7 @@ async function publish(ctx: BotCtx, s: Session) {
     revalidateTag(PUBLIC_FEED_TAG, "max");
     await clearSession(ctx);
     await settle();
-    const live = res.data.state === "listed" || res.data.state === "active";
-    const path = `/listing/${res.data.workerId}`;
-    // egasiga «E'loningiz joylandi»ni kanal moduli ham yuboradi — bot o'zi aytdi (vakansiyadagi kabi)
-    if (live) {
-      await ctx.admin
-        .from("channel_posts")
-        .insert({ entity_type: "worker", entity_id: res.data.workerId, chat_id: `dm:${ctx.from.id}`, status: "posted", attempts: 1, posted_at: new Date().toISOString() })
-        .then(({ error }) => error && console.warn("[bot-post] owner dm mark", error.message));
-    }
-    const pay = res.data.state === "payment_required";
-    const key = live ? "done_worker" : pay ? "done_worker_pay" : res.data.state === "rejected" ? "done_rejected" : "done_review";
-    await sendBotMessage(ctx.chatId, b(ctx, key, { title: escapeHtml(d.title ?? "") }), {
-      inline_keyboard: [
-        [{ text: ctx.t(pay ? "bot.post.open_app" : "bot.post.view"), web_app: { url: webAppUrl(pay ? "/cabinet/elonlar" : path) } }],
-        ...(live ? [[{ text: ctx.t("bot.post.share"), url: shareUrl(`${SITE()}${path}`, ctx.t("common.share.text_worker", { title: d.title ?? "" })) }]] : []),
-        [{ text: ctx.t("bot.post.w_more"), callback_data: "p:go:worker" }],
-        [{ text: ctx.t("bot.post.menu"), callback_data: "p:menu" }],
-      ],
-    });
+    await sendWorkerDone(ctx, res.data, d.title ?? "");
     return;
   }
 
@@ -1518,6 +1485,97 @@ async function publish(ctx: BotCtx, s: Session) {
       [{ text: ctx.t("bot.post.menu"), callback_data: "p:menu" }],
     ],
   });
+}
+
+/** egasiga «✅ E'loningiz joylandi»ni kanal moduli ham yuboradi (autopost, dm:<tg>) — bot o'zi aytdi, ikkinchisi yo'q.
+ * after() javobdan keyin ishlaydi, belgi undan oldin yoziladi */
+async function markOwnerNotified(ctx: BotCtx, entity: "vacancy" | "worker", id: string) {
+  await ctx.admin
+    .from("channel_posts")
+    .insert({ entity_type: entity, entity_id: id, chat_id: `dm:${ctx.from.id}`, status: "posted", attempts: 1, posted_at: new Date().toISOString() })
+    .then(({ error }) => error && console.warn("[bot-post] owner dm mark", error.message));
+}
+
+/** kanal tugmasi (sozlangan bo'lsa) — «Telegram kanalimiz» */
+function channelRow(ctx: BotCtx): InlineButton[][] {
+  const href = getServerEnv().SOCIAL_TELEGRAM_URL;
+  return href?.startsWith("https://") ? [[{ text: ctx.t("bot.post.channel"), url: href }]] : [];
+}
+
+async function sendVacancyDone(ctx: BotCtx, data: { vacancyId: string; slug: string; state: string }, title: string) {
+  const url = `${SITE()}/jobs/${data.slug}`;
+  const live = data.state === "active" || data.state === "listed";
+  if (live) await markOwnerNotified(ctx, "vacancy", data.vacancyId);
+  await sendBotMessage(ctx.chatId, b(ctx, live ? "done_vacancy" : data.state === "rejected" ? "done_rejected" : "done_review", { title: escapeHtml(title) }), {
+    inline_keyboard: [
+      [{ text: ctx.t("bot.post.view"), web_app: { url: webAppUrl(`/jobs/${data.slug}`) } }],
+      ...(live ? [[{ text: ctx.t("bot.post.share"), url: shareUrl(url, ctx.t("vacancies.share.text", { title })) }]] : []),
+      ...channelRow(ctx),
+      [{ text: ctx.t("bot.post.menu"), callback_data: "p:menu" }],
+    ],
+  });
+}
+
+async function sendWorkerDone(ctx: BotCtx, data: { workerId: string; state: string }, title: string) {
+  const live = data.state === "listed" || data.state === "active";
+  const path = `/listing/${data.workerId}`;
+  if (live) await markOwnerNotified(ctx, "worker", data.workerId);
+  const pay = data.state === "payment_required";
+  const key = live ? "done_worker" : pay ? "done_worker_pay" : data.state === "rejected" ? "done_rejected" : "done_review";
+  await sendBotMessage(ctx.chatId, b(ctx, key, { title: escapeHtml(title) }), {
+    inline_keyboard: [
+      [{ text: ctx.t(pay ? "bot.post.open_app" : "bot.post.view"), web_app: { url: webAppUrl(pay ? "/cabinet/elonlar" : path) } }],
+      ...(live ? [[{ text: ctx.t("bot.post.share"), url: shareUrl(`${SITE()}${path}`, ctx.t("common.share.text_worker", { title })) }]] : []),
+      ...channelRow(ctx),
+      [{ text: ctx.t("bot.post.w_more"), callback_data: "p:go:worker" }],
+      [{ text: ctx.t("bot.post.menu"), callback_data: "p:menu" }],
+    ],
+  });
+}
+
+/**
+ * Saytdan «Telegram bot orqali joylash» (`/start gp_<kalit>`, ega 2026-12-25): saytda to'ldirilgan e'lon shu Telegram hisobi
+ * nomidan darhol joylanadi (Start bosilishi — tasdiq; saytda «Hammasi to'g'rimi?»dan o'tgan). Havola bir martalik, 1 kun.
+ */
+export async function publishSiteDraft(ctx: BotCtx, token: string): Promise<void> {
+  const payload = await claimSitePost(ctx.admin, token);
+  if (!payload) {
+    await sendBotMessage(ctx.chatId, b(ctx, "site_expired"));
+    await sendStartMenu(ctx);
+    return;
+  }
+  const fail = async (code: string) => {
+    console.error("[bot-post] site draft", payload.kind, code);
+    await sendBotMessage(ctx.chatId, b(ctx, code === "prohibited" ? "publish_prohibited" : code === "blocked" ? "publish_blocked" : "publish_failed"), {
+      inline_keyboard: [[{ text: ctx.t("bot.post.open_app"), web_app: { url: webAppUrl(payload.kind === "vacancy" ? "/post/vacancy" : "/post/worker?new=1") } }], [{ text: ctx.t("bot.post.menu"), callback_data: "p:menu" }]],
+    });
+  };
+  let profileId: string;
+  try {
+    profileId = await ensureTelegramProfile(ctx.admin, ctx.from, ctx.locale);
+  } catch (e) {
+    return fail(e instanceof Error ? e.message.slice(0, 60) : "error");
+  }
+  if (!(await allowRate(`publish:${profileId}`, 20, 3600))) {
+    await sendBotMessage(ctx.chatId, b(ctx, "rate_limited"));
+    return;
+  }
+  await sendBotMessage(ctx.chatId, `⏳ ${b(ctx, "publishing")}`);
+  try {
+    if (payload.kind === "vacancy") {
+      const res = await withUserClient(ctx.admin, profileId, ctx.from.id, (db) => publishVacancyAs(db, profileId, payload.input, "telegram_bot"));
+      if (!res.ok || !res.data) return fail(res.ok ? "error" : res.error);
+      revalidateTag(PUBLIC_FEED_TAG, "max");
+      await sendVacancyDone(ctx, res.data, payload.input.title);
+      return;
+    }
+    const res = await withUserClient(ctx.admin, profileId, ctx.from.id, (db) => publishWorkerAs(db, profileId, payload.input, { source: "telegram_bot" }));
+    if (!res.ok || !res.data) return fail(res.ok ? "error" : res.error);
+    revalidateTag(PUBLIC_FEED_TAG, "max");
+    await sendWorkerDone(ctx, res.data, payload.input.headline ?? payload.input.customProfession?.text ?? "");
+  } catch (e) {
+    return fail(e instanceof AccountBlockedError ? "blocked" : e instanceof Error ? e.message.slice(0, 60) : "error");
+  }
 }
 
 // ---------------------------------------------------------------------------

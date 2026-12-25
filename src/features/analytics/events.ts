@@ -74,6 +74,9 @@ export const CLIENT_EVENTS = [
   // haqiqiy telefonlardagi tezlik va brauzer xatolari (early-boot.ts, <head> skripti; 2026-12-15, ega: «qotmasin»)
   "perf",
   "js_error",
+  // kirmasdan joylash (2026-12-25): mehmon «Joylash» (to: guest) / «Telegram bot orqali joylash» (to: open) / «Kirib joylang»
+  "post_guest",
+  "post_bot",
 ] as const;
 
 export const SERVER_EVENTS = [

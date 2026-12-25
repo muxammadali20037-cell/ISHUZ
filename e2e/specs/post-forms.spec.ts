@@ -47,7 +47,8 @@ test("ishchi: ism va tajriba xatosi tuzatilgach yo'qoladi", async ({ page, conte
   await next(page);
   await expect(page.getByText("2/2 — O'zingiz haqingizda")).toBeVisible();
   await expect(page.locator("main p", { hasText: /^Kasb va joy:/ })).toContainText("Buxgalter · Toshkent shahri");
-  await page.getByRole("button", { name: "Kirish va e'lonni joylash" }).click();
+  // 2026-12-25: mehmon ham «E'lonni joylash» (kirmasdan) — to'ldirilmagan maydonlar baribir ko'rsatiladi
+  await page.getByRole("button", { name: /^E'lonni joylash/ }).click();
   await expect(page.getByText(/Ismingizni yozing/)).toBeVisible();
   await page.getByLabel("Ismingiz").fill("Botir");
   await expect(page.getByText(/Ismingizni yozing/)).toHaveCount(0);

@@ -25,6 +25,8 @@ import { BigCheckbox, MoneyInput, PhoneInput, bigInput } from "./inputs";
 import { PublishResult, type PublishedListing } from "./publish-result";
 import { ListingImageDraft } from "@/features/listing-image/components/listing-image-draft";
 import { ModerationOutcome } from "./moderation-outcome";
+import { GuestPublishExtras } from "./guest-publish-extras";
+import { botPostLink, guestPublishVacancy } from "../guest-actions";
 import { PhotoUpload } from "./photo-upload";
 import { AiReadyBanner } from "./ai-quick-fill";
 import { AiAvatar } from "@/components/shared/ai-avatar";
@@ -167,7 +169,7 @@ export function VacancyPost({
     [rawUpdate],
   );
   const [pending, start] = useTransition();
-  const [result, setResult] = useState<(ListingStateInfo & { vacancyId: string; slug: string; listing?: PublishedListing }) | null>(null);
+  const [result, setResult] = useState<(ListingStateInfo & { vacancyId: string; slug: string; listing?: PublishedListing; guest?: boolean }) | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
 
@@ -267,42 +269,12 @@ export function VacancyPost({
       scrollToError();
       return;
     }
-    if (!viewer.loggedIn) {
-      prepareAuthHandoff({ step: TOTAL });
-      const q = new URLSearchParams({ next: `${PATH}?step=${TOTAL}` });
-      if (phone) q.set("phone", phone);
-      router.push(`/auth?${q.toString()}`);
-      return;
-    }
+    // ega (2026-12-25): mehmon ham kirmasdan joylaydi — e'lon mehmon hisobi nomidan (kirsa — o'z hisobiga o'tadi)
+    const guest = !viewer.loggedIn;
+    if (guest) track("post_guest", { entity: "vacancy", to: "guest" });
     start(async () => {
-      const res = await callAction(() => publishVacancyListing({
-        vacancyId: draft.editId,
-        clientRef: draft.clientRef,
-        professionNodeId: draft.profession?.id ?? null,
-        customProfession: draft.profession ? null : (draft.custom ?? null),
-        title: draft.title.trim() || professionName,
-        regionId: draft.place.remote ? null : draft.place.regionId,
-        districtId: draft.place.remote ? null : draft.place.districtId,
-        remote: draft.place.remote,
-        employerType: draft.employerType!,
-        orgName: draft.orgName.trim(),
-        phone: phone!,
-        // kasbga xos javoblar — matnda bo'lmasa ✅ bilan qo'shiladi (savollar oynasida allaqachon qo'shilgan bo'ladi)
-        description: withExtraLines(draft.description.trim(), extraLines(draft.extras, extraKeys, t)),
-        negotiable: draft.negotiable,
-        salaryFrom: draft.negotiable ? null : parseMoney(draft.salaryFrom),
-        salaryTo: draft.negotiable ? null : parseMoney(draft.salaryTo),
-        schedule: draft.schedule || null,
-        salaryType: payChoice ? (draft.salaryType === "daily" ? "daily" : "monthly") : undefined,
-        experienceMonths: draft.experienceMonths,
-        showPhone: true,
-        photoPath: draft.photoPath ?? null,
-        source: draft.source ?? "manual",
-        // tekshirish sahifasida tanlangan AI rasm (ega, 2026-11-22: "ma'qul kelsa joylash")
-        imageDraft: imageEnabled ? (draft.image?.draft ?? null) : null,
-        // jinsi, yosh, ish vaqti (ega, 2026-11-24) — faqat so'ralgan bo'lsa; so'ralmagani (oddiy forma, tahrir) o'zgarmaydi
-        ...requirementsPayload(draft),
-      }));
+      const input = buildInput();
+      const res = await callAction(() => (guest ? guestPublishVacancy(input) : publishVacancyListing(input)));
       if (!res.ok || !res.data) {
         const key = `easy.errors.${res.ok ? "generic" : res.error}`;
         const msg = t(key);
@@ -318,10 +290,63 @@ export function VacancyPost({
       };
       // rad etilsa — yozilgan ma'lumot saqlanib qoladi (tuzatib qayta yuborish uchun; o'sha e'lon yangilanadi)
       if (res.data.state !== "rejected") clear();
-      setResult({ ...res.data, listing });
+      setResult({ ...res.data, listing, guest });
       if (res.data.state === "active") celebrate();
       router.refresh();
     });
+  };
+
+  const buildInput = () => ({
+    vacancyId: draft.editId,
+    clientRef: draft.clientRef,
+    professionNodeId: draft.profession?.id ?? null,
+    customProfession: draft.profession ? null : (draft.custom ?? null),
+    title: draft.title.trim() || professionName,
+    regionId: draft.place.remote ? null : draft.place.regionId,
+    districtId: draft.place.remote ? null : draft.place.districtId,
+    remote: draft.place.remote,
+    employerType: draft.employerType!,
+    orgName: draft.orgName.trim(),
+    phone: phone!,
+    // kasbga xos javoblar — matnda bo'lmasa ✅ bilan qo'shiladi (savollar oynasida allaqachon qo'shilgan bo'ladi)
+    description: withExtraLines(draft.description.trim(), extraLines(draft.extras, extraKeys, t)),
+    negotiable: draft.negotiable,
+    salaryFrom: draft.negotiable ? null : parseMoney(draft.salaryFrom),
+    salaryTo: draft.negotiable ? null : parseMoney(draft.salaryTo),
+    schedule: draft.schedule || null,
+    salaryType: payChoice ? (draft.salaryType === "daily" ? "daily" : "monthly") : undefined,
+    experienceMonths: draft.experienceMonths,
+    showPhone: true,
+    photoPath: draft.photoPath ?? null,
+    source: draft.source ?? "manual",
+    // tekshirish sahifasida tanlangan AI rasm (ega, 2026-11-22: "ma'qul kelsa joylash")
+    imageDraft: imageEnabled ? (draft.image?.draft ?? null) : null,
+    // jinsi, yosh, ish vaqti (ega, 2026-11-24) — faqat so'ralgan bo'lsa; so'ralmagani (oddiy forma, tahrir) o'zgarmaydi
+    ...requirementsPayload(draft),
+  });
+
+  /** «Hisobingiz bormi? Kirib joylang» — avvalgidek: javoblar saqlanadi, kirgach shu oynaga qaytadi */
+  const loginToPublishHref = (() => {
+    const q = new URLSearchParams({ next: `${PATH}?step=${TOTAL}` });
+    if (phone) q.set("phone", phone);
+    return `/auth?${q.toString()}`;
+  })();
+
+  /** «Telegram bot orqali joylash» — to'liq to'ldirilgan bo'lsa havola, aks holda xato maydoni ko'rsatiladi */
+  const botLink = async (): Promise<{ url: string } | { error: string }> => {
+    const e = validate(3);
+    const bad = stepOf(e);
+    if (bad) {
+      goTo(bad);
+      setErrors({ ...e, form: t("easy.fields.fix_above") });
+      scrollToError();
+      return { error: t("easy.fields.fix_above") };
+    }
+    const res = await callAction(() => botPostLink("vacancy", buildInput()));
+    if (res.ok && res.data) return res.data;
+    const key = `easy.errors.${res.ok ? "generic" : res.error}`;
+    const msg = t(key);
+    return { error: msg === key ? t("easy.errors.generic") : msg };
   };
 
   // moderator belgilagan maydonlar → qaysi qadam va qaysi maydonda xato ko'rsatiladi
@@ -375,6 +400,7 @@ export function VacancyPost({
             photo: t("easy.moderation.photo"),
           }}
           onEdit={() => editFlagged(result.fields)}
+          guest={result.guest}
         />
       );
     }
@@ -389,8 +415,10 @@ export function VacancyPost({
           actions={[
             { label: t("easy.vacancy.done_matches"), href: searchHref, primary: true, icon: <UsersRound className="size-5 shrink-0" aria-hidden /> },
             // ish beruvchining birinchi savoli: "ish izlovchilarga qanday ko'rinyapti?" — holat, qidiruvdagi o'rni, karta, to'liq ko'rinish
-            { label: t("easy.publish.view"), href: `/employer/vacancies/${result.vacancyId}#korinish`, icon: <Eye className="size-5 shrink-0" aria-hidden /> },
+            // mehmon: kabinet yo'q — e'lonning ochiq sahifasi
+            { label: t("easy.publish.view"), href: result.guest ? `/jobs/${result.slug}` : `/employer/vacancies/${result.vacancyId}#korinish`, icon: <Eye className="size-5 shrink-0" aria-hidden /> },
           ]}
+          guestNext={result.guest ? "/employer/vacancies" : null}
         />
       );
     }
@@ -401,10 +429,15 @@ export function VacancyPost({
           title={t("easy.vacancy.review_state_title")}
           description={t("easy.vacancy.review_state_desc")}
           listing={result.listing}
-          actions={[
-            { label: t("easy.vacancy.done_view"), href: `/employer/vacancies/${result.vacancyId}#korinish`, primary: true },
-            { label: t("easy.cabinet.title"), href: "/cabinet" },
-          ]}
+          actions={
+            result.guest
+              ? [{ label: t("easy.vacancy.done_matches"), href: searchHref, primary: true }]
+              : [
+                  { label: t("easy.vacancy.done_view"), href: `/employer/vacancies/${result.vacancyId}#korinish`, primary: true },
+                  { label: t("easy.cabinet.title"), href: "/cabinet" },
+                ]
+          }
+          guestNext={result.guest ? "/employer/vacancies" : null}
         />
       );
     }
@@ -440,6 +473,20 @@ export function VacancyPost({
           publish();
         }}
         onClassic={() => leaveGuide(draft.profession || draft.custom ? TOTAL : 1)}
+        guestExtras={
+          !viewer.loggedIn ? (
+            <GuestPublishExtras
+              getLink={() => {
+                // savollar majburiy maydonlarni to'ldiradi; baribir xato bo'lsa — oddiy formada o'sha maydon ko'rsatiladi
+                if (stepOf(validate(3))) leaveGuide(TOTAL);
+                return botLink();
+              }}
+              loginHref={loginToPublishHref}
+              onLogin={() => prepareAuthHandoff({ step: TOTAL })}
+              disabled={pending}
+            />
+          ) : null
+        }
       />
     );
   }
@@ -482,7 +529,7 @@ export function VacancyPost({
       onBack={step > 1 ? () => goTo(step - 1) : undefined}
       backHref={editId ? "/cabinet" : "/"}
       onNext={step < TOTAL ? next : publish}
-      nextLabel={step < TOTAL ? undefined : !viewer.loggedIn ? t("easy.wizard.login_to_publish") : editId ? t("easy.wizard.save_changes") : t("easy.wizard.publish")}
+      nextLabel={step < TOTAL ? undefined : !viewer.loggedIn ? t("easy.wizard.publish") : editId ? t("easy.wizard.save_changes") : t("easy.wizard.publish")}
       nextIcon={step < TOTAL}
       pending={pending}
     >
@@ -803,10 +850,7 @@ export function VacancyPost({
           {/* 2026-11-18 (ega): raqam majburiy va hammaga ko'rinadi — tanlov belgisi o'rnida ochiq ogohlantirish */}
           <PhonePublicNote kind="vacancy" />
           {!viewer.loggedIn ? (
-            <div className="rounded-2xl border-2 border-primary/40 bg-primary-soft/50 p-4">
-              <p className="text-lg font-bold">{t("easy.wizard.login_needed_title")}</p>
-              <p className="mt-1 text-base">{t("easy.wizard.login_needed_desc")}</p>
-            </div>
+            <GuestPublishExtras getLink={botLink} loginHref={loginToPublishHref} onLogin={() => prepareAuthHandoff({ step: TOTAL })} disabled={pending} />
           ) : null}
           <FieldError message={errors.form} />
         </section>

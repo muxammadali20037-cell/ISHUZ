@@ -6,6 +6,9 @@ import { ArrowDown, ArrowRight, BellRing, BriefcaseBusiness, Check, ChevronDown,
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { TelegramLinks } from "@/components/shared/telegram-links";
+import { GuestPublishExtras } from "@/features/post/components/guest-publish-extras";
+import { GuestManageHint } from "@/features/post/components/guest-manage-hint";
 import { AiPromptBox } from "@/features/find/components/ai-prompt-box";
 import { WORKER_NOTE_PRESETS } from "@/features/post/notes";
 import { VacancyDescription } from "@/features/jobs/components/vacancy-description";
@@ -1064,10 +1067,17 @@ function PostPreviewCard({ part, chat, open }: { part: Extract<AiPart, { kind: "
           <p className="px-1 text-sm leading-snug text-muted-foreground" data-post-consent>
             {t("easy.guided.post_consent")}
           </p>
+          {/* ega (2026-12-25): kirish shart emas — «Telegram bot orqali joylash» va «Hisobingiz bormi? Kirib joylang» */}
           {!p.loggedIn ? (
-            <p className="px-1 text-sm leading-snug text-muted-foreground" data-post-login-note>
-              {t("easy.guided.post_login_note")}
-            </p>
+            <GuestPublishExtras
+              getLink={() => chat.botPost({ ...p.answers, imageDraft: null })}
+              loginHref="/auth"
+              onLogin={(e) => {
+                e.preventDefault();
+                chat.loginPost({ ...p.answers, imageDraft: null });
+              }}
+              disabled={chat.pending}
+            />
           ) : null}
         </div>
       ) : null}
@@ -1080,10 +1090,17 @@ function PostDone({ part }: { part: Extract<AiPart, { kind: "post-done" }> }) {
   const { t } = useT();
   const o = part.outcome;
   const state = o.info.state;
+  // mehmon (kirmasdan joylagan): «Mening e'lonlarim» o'rniga — kirsa e'lon hisobiga o'tadi; hammaga — Telegram kanali va boti
   const mine = (
-    <Button asChild variant="outline" size="lg" fullWidth className="text-base">
-      <Link href="/cabinet/elonlar">{t("easy.guided.post_mine")}</Link>
-    </Button>
+    <>
+      {o.guest ? null : (
+        <Button asChild variant="outline" size="lg" fullWidth className="text-base">
+          <Link href="/cabinet/elonlar">{t("easy.guided.post_mine")}</Link>
+        </Button>
+      )}
+      <TelegramLinks />
+      {o.guest ? <GuestManageHint next="/cabinet/elonlar" /> : null}
+    </>
   );
   if (state === "listed") {
     return (
