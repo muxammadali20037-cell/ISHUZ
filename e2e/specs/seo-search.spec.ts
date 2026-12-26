@@ -63,7 +63,9 @@ test("sitemap.xml — to'g'ri XML: xom «&» yo'q, hreflang manzillari &amp; bil
   // stendda sitemap build paytida (e'lonsiz) keshlanadi — shuning uchun `?category=…&lang=ru` bo'lsa tekshiriladi
   const langHrefs = parsed.hrefs.filter((h) => /[?&]lang=/.test(h));
   expect(langHrefs.length).toBeGreaterThan(10);
-  for (const h of langHrefs) expect(h).toMatch(/^[^&]*\?(?:[\w-]+=[\w-]+&)?lang=(ru|en)$/);
+  // kirill (uz-Cyrl, ?lang=oz) ham — «кунлик иш» kabi qidiruvlar uchun (2026-12)
+  for (const h of langHrefs) expect(h).toMatch(/^[^&]*\?(?:[\w-]+=[\w-]+&)?lang=(oz|ru|en)$/);
+  expect(langHrefs.some((h) => h.endsWith("lang=oz"))).toBe(true);
 });
 
 test("soha sahifasi: bo'sh — noindex; e'lon bor — indekslanadi, tavsifda son va e'lon nomi", async ({ page }) => {
@@ -161,4 +163,32 @@ test("butun ro'yxat (/jobs): sarlavha va aniq sonli tavsif; e'lon bo'lmasa ham n
   const desc = await page.locator('meta[name="description"]').getAttribute("content");
   // stendda e'lon bo'lsa — "O'zbekiston: N ta faol vakansiya — …", bo'lmasa — umumiy tavsif
   expect(desc).toMatch(/^(O'zbekiston: \d+ ta faol vakansiya — .+\. Maosh, grafik va tuman bo'yicha tanlang\.|O'zbekiston bo'ylab faol vakansiyalar\..*)$/);
+});
+
+test("xizmat turi sahifasi (?k=…): qidiruvga mos sarlavha, tavsif, canonical va qisqa matn; filtrli variant — noindex; sitemap'da", async ({ page }) => {
+  // 2026-12-26: Search Console — xizmatlar Google'da deyarli yo'q edi (sarlavha «Santexnik · Xizmatlar», sitemap'da yo'q)
+  await page.goto("/ustalar/qidiruv?k=plumber");
+  await expect(page).toHaveTitle(/^Santexnik — usta toping yoki xizmatingizni joylang/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /^Santexnik: Toshkent va butun O'zbekiston/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/ustalar\/qidiruv\?k=plumber$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="uz-Cyrl"]')).toHaveAttribute("href", /k=plumber&lang=oz$/);
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+  await expect(page.locator("[data-masters-cat-intro]")).toContainText("Santexnik:");
+
+  await page.goto("/ustalar/qidiruv?k=plumber&lang=oz");
+  await expect(page).toHaveTitle(/^Сантехник — уста топинг/);
+  // ?lang=oz tilni cookie'ga yozadi — qolgan tekshiruvlar o'zbekcha (lotin) sahifada
+  await page.context().clearCookies();
+
+  await page.goto("/ustalar/qidiruv?k=plumber&region=tashkent_city");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.locator("[data-masters-cat-intro]")).toHaveCount(0);
+
+  await page.goto("/ustalar/bolim/home");
+  await expect(page).toHaveTitle(/: usta toping yoki xizmatingizni joylang/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /barcha xizmat turlari/);
+
+  const xml = await (await page.request.get("/sitemap.xml")).text();
+  expect(xml).toContain("/ustalar/qidiruv?k=plumber</loc>");
+  expect(xml).toMatch(/\/ustalar\/bolim\/home<\/loc>/);
 });

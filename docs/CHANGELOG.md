@@ -1,5 +1,23 @@
 # O'zgarishlar jurnali
 
+## 2026-12-26 — Google qidiruvi: xizmatlar sahifalari va kirill versiya
+
+Ega: «nima deb qidirsayam bizni sayt chiqsin». Search Console (28 kun): 98 klik, 898 ko'rsatish, o'rtacha o'rin 9,5;
+205 sahifa indekslangan. Ko'rsatishlarning asosiy qismi — «kunlik ish», «yarim kunlik ish», «toshkentda ish» va ularning
+kirill shakli («кунлик иш», «менга иш керак», «кунлик иш тошкентда»). Xizmatlar Google'da deyarli yo'q edi: sitemap'da
+faqat `/ustalar`, xizmat sahifasining sarlavhasi «Santexnik · Xizmatlar», tavsif yo'q.
+
+- **Sitemap**: 17 ta xizmat bo'limi (`/ustalar/bolim/…`) va 31 ta xizmat turi (`/ustalar/qidiruv?k=plumber` — santexnik,
+  elektrik, konditsioner ustasi, repetitor…) qo'shildi; har bir manzilda kirill versiya ham (`hreflang="uz-Cyrl"`, `?lang=oz`,
+  `sitemapLanguages` — src/lib/seo.ts).
+- **Xizmat turi sahifasi** (faqat tur tanlangan, filtrsiz): «Santexnik — usta toping yoki xizmatingizni joylang» sarlavhasi,
+  tavsif, canonical va til versiyalari, sarlavha ostida qisqa tushuntirish (`masters.seo.*`, 4 tilda). Hudud, narx va boshqa
+  filtrli variantlar avvalgidek noindex.
+- **Bo'lim sahifasi**: «Uy va maishiy xizmatlar: usta toping yoki xizmatingizni joylang» sarlavhasi va tavsif.
+- Aniq xizmat sahifalari (`?x=…`, 254 ta) hozircha noindex qoladi: ko'pida hali e'lon yo'q (31 turdan 11 tasida 30 ta faol
+  e'lon) — bo'sh sahifa Google oldida saytga zarar qiladi.
+- Test: `e2e/specs/seo-search.spec.ts` (xizmat turi sahifasi, sitemap'da `lang=oz`).
+
 ## 2026-12-26 — Davlat vakansiyalari: har kuni yangilash va telefon raqamlarni yuklash
 
 Ega: «Endi keyingi qism botga va telegram kanalga habar yuborish kerak»; yangilash — «Kompyuterim orqali» (ish.mehnat.uz

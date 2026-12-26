@@ -402,5 +402,12 @@
     "job_hint_button": "Post a “Looking for a job” ad",
     "job_link_q": "Looking for a job?",
     "job_link": "Post a “Looking for a job” ad"
+  },
+  "seo": {
+    "cat_title": "{name} — find a specialist or offer your service",
+    "cat_description": "{name}: specialists and service listings in Tashkent and across Uzbekistan. Describe the job in your own words and find the right specialist. If you offer this service, post it for free.",
+    "cat_intro": "{name}: listings from specialists and the specific services in this category. Describe the job in your own words and the app finds the right specialist. If you offer this service, post it for free.",
+    "group_description": "{group}: all service types and specialist listings in Tashkent and across Uzbekistan. Pick a service or describe the job in your own words.",
+    "group_title": "{group}: find a specialist or offer your service"
   }
 }

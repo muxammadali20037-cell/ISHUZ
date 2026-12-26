@@ -18,6 +18,15 @@ export function localeAlternates(path: string, locale: Locale): NonNullable<Meta
   };
 }
 
+/**
+ * Sitemap'dagi til versiyalari (hreflang): o'zbekcha (lotin) — asosiy URL, kirill — ?lang=oz, ruscha, inglizcha.
+ * Kirill versiya ham ko'rsatiladi: «кунлик иш», «менга иш керак» kabi qidiruvlar Search Console'da ko'p (2026-12).
+ */
+export function sitemapLanguages(url: string): Record<"uz" | "uz-Cyrl" | "ru" | "en", string> {
+  const sep = url.includes("?") ? "&" : "?";
+  return { uz: url, "uz-Cyrl": `${url}${sep}lang=oz`, ru: `${url}${sep}lang=ru`, en: `${url}${sep}lang=en` };
+}
+
 /** Standart ijtimoiy tarmoq rasmi (logo + shior, scripts/brand/build-brand.py): sahifa o'z rasmini bermasa — shu */
 export const DEFAULT_OG_IMAGE = { url: "/brand/og-default.png", width: 1200, height: 630, alt: "Ish topdim" } as const;
 
