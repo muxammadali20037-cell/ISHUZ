@@ -6,12 +6,13 @@
  *
  *   node scripts/gov-sync/fetcher.cjs            # env: SUPABASE_URL, SUPABASE_ANON_KEY, GOV_IMPORT_TOKEN
  *
- * Brauzerda: fayl matni bajariladi, keyin `await govSync({ supabaseUrl, anonKey, token })`.
+ * Brauzerda: `node scripts/gov-sync/browser-bundle.mjs` tayyor kodni chiqaradi (ish.mehnat.uz sahifasida bajariladi,
+ * holati `window.__gov` da) — har kungi yangilash shu bilan (docs: scripts/gov-sync/README.md).
  *
  * Nima qiladi (muloyim: ketma-ket so'rovlar, oraliq pauza):
  *   1) oxirgi `days` kundagi vakansiyalar ro'yxati (500 tadan, eng yangisidan) → gov_import_batch (bir xillari bazada birlashadi);
  *   2) gov_import_finish — oyna to'liq o'tilgan bo'lsa, ko'rinmay qolganlar yopiladi; kasb moslash;
- *   3) yangi guruhlarning batafsil matni (`details` tagacha) → gov_import_details.
+ *   3) batafsil matn va aloqa raqami kerak bo'lganlari (`details` tagacha, 1000 tadan o'tishlar) → gov_import_details.
  * Email, rahbar ismi, tashkilot reyestridagi raqam YUBORILMAYDI; vakansiyaga yozilgan aloqa raqami — ha (0117).
  */
 
@@ -82,7 +83,7 @@ function detailItem(id, d) {
   };
 }
 
-async function govSync({ supabaseUrl, anonKey, token, days = 90, perPage = 500, maxPages = 80, details = 300, dry = false, log = console.log } = {}) {
+async function govSync({ supabaseUrl, anonKey, token, days = 90, perPage = 500, maxPages = 80, details = 300, dry = false, log = console.log, onProgress = () => {} } = {}) {
   // dry: faqat ish.mehnat.uz'dan o'qiydi va sanaydi (bazaga hech narsa yuborilmaydi)
   if (!dry && (!supabaseUrl || !anonKey || !token)) throw new Error("supabaseUrl, anonKey, token kerak");
   const rpc = async (fn, body) => {
@@ -114,6 +115,7 @@ async function govSync({ supabaseUrl, anonKey, token, days = 90, perPage = 500, 
         const res = await rpc("gov_import_batch", { p_token: token, p_run: run, p_items: fresh.slice(i, i + 1000).map(listItem) });
         items += res.items || 0;
       }
+    onProgress({ phase: "list", page, items });
     const oldest = list.length ? list[list.length - 1].date_start || "" : "";
     if (!list.length || !j.data.next_page_url || (oldest && oldest < cutoff)) {
       complete = true;
@@ -125,11 +127,15 @@ async function govSync({ supabaseUrl, anonKey, token, days = 90, perPage = 500, 
   const fin = await rpc("gov_import_finish", { p_token: token, p_run: run, p_complete: complete });
   log(`ro'yxat: ${pages} sahifa, ${items} vakansiya, to'liq: ${complete}`, fin);
 
-  // batafsil matn — yangi guruhlar (eng yangilari birinchi)
+  // batafsil matn — yangi guruhlar (eng yangilari birinchi). PostgREST bir chaqiruvda 1000 qatordan ko'p qaytarmaydi —
+  // shuning uchun bir necha o'tish; o'tishda hech narsa saqlanmasa (manba javob bermayapti) — to'xtaydi.
   let detailed = 0;
-  if (details > 0) {
-    const need = await rpc("gov_import_need_details", { p_token: token, p_limit: details });
+  let failed = 0;
+  for (let pass = 1; detailed < details && pass <= 20; pass++) {
+    const need = await rpc("gov_import_need_details", { p_token: token, p_limit: Math.min(1000, details - detailed) });
     const ids = (need || []).map((x) => x.external_id).filter((x) => Number.isInteger(x));
+    if (!ids.length) break;
+    let saved = 0;
     let batch = [];
     for (let i = 0; i < ids.length; i += 3) {
       const part = await Promise.all(
@@ -142,17 +148,23 @@ async function govSync({ supabaseUrl, anonKey, token, days = 90, perPage = 500, 
           }
         }),
       );
-      batch.push(...part.filter(Boolean));
+      for (const x of part) {
+        if (x) batch.push(x);
+        else failed += 1;
+      }
       if (batch.length >= 100) {
-        detailed += await rpc("gov_import_details", { p_token: token, p_rows: batch });
+        saved += await rpc("gov_import_details", { p_token: token, p_rows: batch });
         batch = [];
       }
+      onProgress({ phase: "details", pass, done: Math.min(i + 3, ids.length), of: ids.length, saved: detailed + saved, failed });
       await sleep(250);
     }
-    if (batch.length) detailed += await rpc("gov_import_details", { p_token: token, p_rows: batch });
-    log(`batafsil: ${detailed} / ${ids.length}`);
+    if (batch.length) saved += await rpc("gov_import_details", { p_token: token, p_rows: batch });
+    detailed += saved;
+    log(`batafsil (${pass}): ${saved} / ${ids.length}`);
+    if (saved === 0) break;
   }
-  return { run, pages, items, complete, finish: fin, detailed };
+  return { run, pages, items, complete, finish: fin, detailed, failed };
 }
 
 if (typeof module !== "undefined" && typeof require !== "undefined" && require.main === module) {

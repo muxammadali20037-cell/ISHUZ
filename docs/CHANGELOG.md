@@ -18,6 +18,18 @@ faqat `/ustalar`, xizmat sahifasining sarlavhasi «Santexnik · Xizmatlar», tav
   e'lon) — bo'sh sahifa Google oldida saytga zarar qiladi.
 - Test: `e2e/specs/seo-search.spec.ts` (xizmat turi sahifasi, sitemap'da `lang=oz`).
 
+## 2026-12-26 — Davlat vakansiyalari: har kuni yangilash va telefon raqamlarni yuklash
+
+Ega: «Endi keyingi qism botga va telegram kanalga habar yuborish kerak»; yangilash — «Kompyuterim orqali» (ish.mehnat.uz
+chet el IP'larini bloklaydi, shuning uchun egasining kompyuteridagi Claude brauzeri orqali).
+
+- **Olib keluvchi** (`scripts/gov-sync/fetcher.cjs`): batafsil matn va aloqa raqami endi 1000 tadan o'tishlar bilan
+  hammasigacha olinadi (oldin bir chaqiruvda ko'pi bilan 1000 ta — PostgREST chegarasi); o'tishda hech narsa saqlanmasa
+  to'xtaydi; `onProgress` — holat.
+- **Brauzer kodi** (`scripts/gov-sync/browser-bundle.mjs`): `GOV_CFG` bilan ish.mehnat.uz sahifasida bajariladigan kodni
+  chiqaradi; sinxronlash fonda, holat `window.__gov`'da. Token faqat stdout'ga, repoga yozilmaydi. Qo'llanma —
+  `scripts/gov-sync/README.md`.
+
 ## 2026-12-25 — Davlat bazasidagi vakansiyalar (ish.mehnat.uz) saytda
 
 Ega: «ko'pchilik ish beruvchilar yo'qligi uchun chiqib ketyapti — qayerdan bo'lsa ham ish beruvchilarni topishimiz kerak»;
