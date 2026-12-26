@@ -6,17 +6,18 @@ import { ArrowRight, CalendarDays, ExternalLink, Landmark, Loader2, MapPin, Phon
 import { useT } from "@/lib/i18n/client";
 import { formatDayMonth, formatMoney, formatPhone, telHref } from "@/lib/format/core";
 import { cn } from "@/lib/utils";
-import { GOV_SOURCE_HOST, govSourceUrl } from "../format";
+import { GOV_SOURCE_HOSTS, govHost, govSourceUrl, type GovSource } from "../format";
 import { govPhones } from "../actions";
 import type { GovCardData } from "../queries";
 
 const cardCls =
   "group relative overflow-hidden rounded-2xl border border-border/70 bg-card px-4 py-3 shadow-card sm:p-5 transition-[translate,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-glow focus-within:border-primary/60";
-const stretched = "after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring";
+const stretched =
+  "after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring";
 
 /**
- * Davlat bazasidagi vakansiya kartasi: lavozim · maosh · tashkilot · joy · o'rinlar soni · sana; pastda manba (ish.mehnat.uz).
- * Telefon yo'q — ish.mehnat.uz'da ham faqat kirgan foydalanuvchiga ko'rinadi; bog'lanish vakansiya sahifasidagi tugma orqali.
+ * Davlat bazasidagi vakansiya kartasi: lavozim · maosh · tashkilot · joy · o'rinlar soni · sana; pastda manba (ish.mehnat.uz,
+ * osonish.uz yoki vacancy.gov.uz) va «Bog'lanish» (davlat xizmati tanlovida — «Ariza berish», portalga).
  */
 export function GovCard({ job }: { job: GovCardData }) {
   const { t, locale } = useT();
@@ -28,7 +29,11 @@ export function GovCard({ job }: { job: GovCardData }) {
         </Link>
       </h3>
       {job.salary ? (
-        <p className="mt-1 text-base font-extrabold text-success sm:mt-1.5">{t("easy.gov.salary", { amount: formatMoney(job.salary, locale, { withCurrency: false }) })}</p>
+        <p className="mt-1 text-base font-extrabold text-success sm:mt-1.5">
+          {t("easy.gov.salary", {
+            amount: formatMoney(job.salary, locale, { withCurrency: false }),
+          })}
+        </p>
       ) : (
         <p className="mt-1 text-sm font-semibold text-muted-foreground sm:mt-1.5">{t("easy.gov.salary_hidden")}</p>
       )}
@@ -55,13 +60,27 @@ export function GovCard({ job }: { job: GovCardData }) {
         ) : null}
       </ul>
       {/* bog'lanish (ega, 2026-12-25: «bog'lanish bossa telefon nomeri bilan saytga olib boradigan tugma chiqsin») */}
-      <GovContact id={job.id} externalId={job.externalId} />
+      <GovContact id={job.id} externalId={job.externalId} source={job.source} />
     </article>
   );
 }
 
 /** Kartalar ro'yxati + sarlavha (manba bilan) + «Hammasini ko'rish» */
-export function GovList({ items, total, href, title, className, columns = "2xl:grid-cols-2 3xl:grid-cols-3 4xl:grid-cols-4" }: { items: GovCardData[]; total: number; href: string; title?: string; className?: string; columns?: string }) {
+export function GovList({
+  items,
+  total,
+  href,
+  title,
+  className,
+  columns = "2xl:grid-cols-2 3xl:grid-cols-3 4xl:grid-cols-4",
+}: {
+  items: GovCardData[];
+  total: number;
+  href: string;
+  title?: string;
+  className?: string;
+  columns?: string;
+}) {
   const { t } = useT();
   if (!items.length) return null;
   return (
@@ -71,7 +90,7 @@ export function GovList({ items, total, href, title, className, columns = "2xl:g
           <Landmark className="size-5 shrink-0 text-primary-ink" aria-hidden />
           {title ?? t("easy.gov.section_title")}
         </h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">{t("easy.gov.section_sub", { host: GOV_SOURCE_HOST })}</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">{t("easy.gov.section_sub", { host: GOV_SOURCE_HOSTS })}</p>
       </div>
       <ul className={cn("grid grid-cols-1 gap-3", columns)}>
         {items.map((job) => (
@@ -81,7 +100,11 @@ export function GovList({ items, total, href, title, className, columns = "2xl:g
         ))}
       </ul>
       {total > items.length ? (
-        <Link href={href} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-base font-semibold text-primary-ink hover:bg-primary-soft" data-gov-all>
+        <Link
+          href={href}
+          className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-base font-semibold text-primary-ink hover:bg-primary-soft"
+          data-gov-all
+        >
           {t("easy.gov.see_all", { count: total })} <ArrowRight className="size-5 shrink-0" aria-hidden />
         </Link>
       ) : null}
@@ -108,7 +131,11 @@ export function GovChatList({ gov, intro }: { gov: { items: GovCardData[]; total
         ))}
       </ul>
       {gov.total > gov.items.length ? (
-        <Link href={gov.href} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-base font-semibold text-primary-ink hover:bg-primary-soft" data-guided-gov-all>
+        <Link
+          href={gov.href}
+          className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-base font-semibold text-primary-ink hover:bg-primary-soft"
+          data-guided-gov-all
+        >
           {t("easy.gov.see_all", { count: gov.total })} <ArrowRight className="size-5 shrink-0" aria-hidden />
         </Link>
       ) : null}
@@ -118,7 +145,7 @@ export function GovChatList({ gov, intro }: { gov: { items: GovCardData[]; total
 
 /**
  * Ko'k qator — o'z natijalarimiz tepasida (ega, 2026-12-25: «qayerda ko'rinadi u vakansiyalar, qani» — pastda qolib ketardi):
- * «Davlat bazasida (ish.mehnat.uz) yana N ta vakansiya · Ko'rish». `href` — sahifadagi bo'lim (#davlat) yoki ro'yxat sahifasi.
+ * «Davlat bazalarida yana N ta vakansiya · Ko'rish». `href` — sahifadagi bo'lim (#davlat) yoki ro'yxat sahifasi.
  */
 export function GovMoreBanner({ total, href }: { total: number; href: string }) {
   const { t } = useT();
@@ -131,7 +158,7 @@ export function GovMoreBanner({ total, href }: { total: number; href: string }) 
       data-gov-more
     >
       <Landmark className="size-5 shrink-0" aria-hidden />
-      <span className="min-w-0 flex-1">{t("easy.gov.more_banner", { count: total, host: GOV_SOURCE_HOST })}</span>
+      <span className="min-w-0 flex-1">{t("easy.gov.more_banner", { count: total, host: GOV_SOURCE_HOSTS })}</span>
       <span className="inline-flex shrink-0 items-center gap-1 font-bold">
         {t("easy.gov.more_see")} <ArrowRight className="size-4" aria-hidden />
       </span>
@@ -141,17 +168,44 @@ export function GovMoreBanner({ total, href }: { total: number; href: string }) 
 
 /**
  * «Bog'lanish»: bosilganda ish beruvchining raqami (0117, faqat shu vakansiya, faqat bosilganda) — «Qo'ng'iroq qilish» tugmasi va
- * ish.mehnat.uz'dagi sahifaga havola. Raqam bazada yo'q — qanday topish yo'li (ish.mehnat.uz'da OneID bilan kirish).
- * `page` — vakansiya sahifasida: katta tugmalar, qadamlar.
+ * manba saytidagi sahifaga havola. Raqam bazada yo'q — manba saytida ko'rish. Davlat xizmati tanlovi (vacancy.gov.uz) — raqam
+ * yo'q, ariza portalda: «Ariza berish». `page` — vakansiya sahifasida: katta tugmalar.
  */
-export function GovContact({ id, externalId, page = false }: { id: number; externalId: number; page?: boolean }) {
+export function GovContact({ id, externalId, source: src = "mehnat", page = false }: { id: number; externalId: number; source?: GovSource; page?: boolean }) {
   const { t } = useT();
   const [phones, setPhones] = useState<string[] | null>(null);
   const [pending, start] = useTransition();
   const open = () => start(async () => setPhones(await govPhones(id).catch(() => [])));
+  const host = govHost(src);
+  if (src === "davxizmat") {
+    const apply = (
+      <a
+        href={govSourceUrl(externalId, src)}
+        target="_blank"
+        rel="noopener nofollow"
+        className={cn(
+          "press relative z-10 inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary font-bold text-primary-foreground hover:bg-primary-hover",
+          page ? "min-h-14 w-full px-4 py-3 text-lg" : "min-h-10 px-3.5 text-sm",
+        )}
+        data-gov-apply
+      >
+        {page ? t("easy.gov.apply_site", { host }) : t("easy.gov.apply")} <ExternalLink className={page ? "size-5 shrink-0" : "size-4 shrink-0"} aria-hidden />
+      </a>
+    );
+    return page ? (
+      apply
+    ) : (
+      <div className="mt-2.5 flex items-center justify-between gap-3">
+        <p className="min-w-0 truncate text-xs font-semibold text-muted-foreground" data-gov-source>
+          {t("easy.gov.source_short", { host })}
+        </p>
+        {apply}
+      </div>
+    );
+  }
   const source = (
     <a
-      href={govSourceUrl(externalId)}
+      href={govSourceUrl(externalId, src)}
       target="_blank"
       rel="noopener nofollow"
       className={cn(
@@ -160,7 +214,7 @@ export function GovContact({ id, externalId, page = false }: { id: number; exter
       )}
       data-gov-open
     >
-      {t("easy.gov.open_site", { host: GOV_SOURCE_HOST })} <ExternalLink className="size-4 shrink-0" aria-hidden />
+      {t("easy.gov.open_site", { host })} <ExternalLink className="size-4 shrink-0" aria-hidden />
     </a>
   );
   if (phones === null) {
@@ -180,7 +234,7 @@ export function GovContact({ id, externalId, page = false }: { id: number; exter
     ) : (
       <div className="mt-2.5 flex items-center justify-between gap-3">
         <p className="min-w-0 truncate text-xs font-semibold text-muted-foreground" data-gov-source>
-          {t("easy.gov.source_short", { host: GOV_SOURCE_HOST })}
+          {t("easy.gov.source_short", { host })}
         </p>
         <button
           type="button"
@@ -209,11 +263,13 @@ export function GovContact({ id, externalId, page = false }: { id: number; exter
           <Phone className="size-5 shrink-0" aria-hidden /> {formatPhone(p)}
         </a>
       ))}
-      {!phones.length ? <p className="text-sm text-muted-foreground">{t("easy.gov.no_phone", { host: GOV_SOURCE_HOST })}</p> : null}
+      {!phones.length ? (
+        <p className="text-sm text-muted-foreground">{src === "mehnat" ? t("easy.gov.no_phone", { host }) : t("easy.gov.no_phone_generic", { host })}</p>
+      ) : null}
       {source}
       {!page ? (
         <p className="truncate text-xs font-semibold text-muted-foreground" data-gov-source>
-          {t("easy.gov.source_short", { host: GOV_SOURCE_HOST })}
+          {t("easy.gov.source_short", { host })}
         </p>
       ) : null}
     </div>

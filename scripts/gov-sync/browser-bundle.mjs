@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 /**
- * ish.mehnat.uz sahifasida (O'zbekiston IP, egasining Claude brauzeri) bajariladigan kodni chiqaradi.
+ * Manba saytining o'z sahifasida (O'zbekiston IP, egasining Claude brauzeri) bajariladigan kodni chiqaradi.
  *
- *   GOV_CFG='{"supabaseUrl":"https://…supabase.co","anonKey":"…","token":"…"}' node scripts/gov-sync/browser-bundle.mjs > /tmp/gov-inject.js
+ *   GOV_CFG='{"supabaseUrl":"https://…supabase.co","anonKey":"…","token":"…"}' GOV_SOURCE=osonish \
+ *     node scripts/gov-sync/browser-bundle.mjs > /tmp/gov-inject.js
+ *
+ * GOV_SOURCE: mehnat (standart; ish.mehnat.uz sahifasida), osonish (osonish.uz), davxizmat (vacancy.gov.uz).
  *
  * Kod darhol qaytadi ("started"), sinxronlash fonda ketadi; holat — `window.__gov`:
  *   { state: "running" | "done" | "error", progress, log, result, error, started, finished }

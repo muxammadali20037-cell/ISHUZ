@@ -7557,6 +7557,7 @@ export type Database = {
           slots: number;
           date_start: string | null;
           total: number;
+          source: string;
         }[];
       };
       telegram_web_login_create: { Args: { p_token_hash: string; p_browser_hash: string; p_user_agent: string | null; p_next_path?: string | null }; Returns: string };

@@ -1,4 +1,4 @@
--- 0116 · Davlat bazasidagi vakansiyalar (ish.mehnat.uz): import faqat token bilan; token va bo'laklar jadvali yopiq;
+-- 0116 · Davlat bazasidagi vakansiyalar (ish.mehnat.uz, 0119 dan — osonish.uz, vacancy.gov.uz): import faqat token bilan; token va bo'laklar jadvali yopiq;
 -- ommaga faqat faol qatorlar; yakka tartibdagi tadbirkorning ismi va JShShIR saqlanmaydi; bir xillari birlashadi;
 -- 0117: aloqa raqami faqat bitta faol vakansiya uchun, bosilganda.
 \set ON_ERROR_STOP on
@@ -76,5 +76,36 @@ select pg_temp.ok((select public.gov_vacancy_phones_public((select id from publi
 select pg_temp.fails($$select * from public.gov_vacancy_phones$$, 'raqamlar jadvali yopiq', '42501');
 select pg_temp.superuser();
 select pg_temp.ok((select public.gov_vacancy_phones_public(g.id) is null from public.gov_vacancies g where g.title_lat = 'Tikuvchi'), 'yopilgan vakansiya raqami berilmaydi');
+
+-- 0119: bir nechta manba — osonish.uz, vacancy.gov.uz
+select pg_temp.anon();
+select pg_temp.fails($$select public.gov_import_batch('sql-test-token-0123456789abcdefghij', 'run0000000003', '[]'::jsonb, 'boshqa')$$, 'noma''lum manba rad etiladi', '22023');
+select pg_temp.ok((select (r ->> 'duplicates')::int = 1 and (r ->> 'groups')::int = 2 from (select public.gov_import_batch('sql-test-token-0123456789abcdefghij', 'run0000000003', '[
+  {"id": 900, "t": "Ҳайдовчи", "c": "\"TEST AVTO\" MCHJ", "tin": "300000001", "s7": "1726262", "sal": "5000000", "d": "2026-12-26"},
+  {"id": 901, "t": "Sotuvchi", "c": "ALIYEV VALI", "tin": "412345678", "s7": "1726262", "sal": "3593", "d": "2026-12-26"},
+  {"id": 902, "t": "Kassir", "c": "\"SAVDO\" MCHJ", "tin": "300000003", "s7": "1726262", "sal": "4200000000", "d": "2026-12-26"}
+]'::jsonb, 'osonish') r) x), 'osonish: ish.mehnat.uz''da bori qo''shilmaydi, qolgan 2 tasi qo''shiladi');
+select pg_temp.ok((select public.gov_import_details('sql-test-token-0123456789abcdefghij', '[{"id": 902, "duties": "Kassada ishlash", "phones": ["+998901112233"]}]'::jsonb, 'osonish')) = 1, 'osonish: batafsil va raqam o''z manbasiga yoziladi');
+select pg_temp.ok((select count(*) from public.gov_import_need_details('sql-test-token-0123456789abcdefghij', 100, 'osonish')) = 1, 'batafsil navbati — faqat o''z manbasidan');
+select pg_temp.ok((select public.gov_import_details('sql-test-token-0123456789abcdefghij', '[{"id": 902, "duties": "x"}]'::jsonb)) = 0, 'standart manba (mehnat) boshqa manba qatoriga yozmaydi');
+select pg_temp.ok((select (public.gov_import_finish('sql-test-token-0123456789abcdefghij', 'run0000000003', true, 'osonish') ->> 'closed')::int) = 0, 'osonish yakunlash ish.mehnat.uz qatorlarini yopmaydi');
+select pg_temp.ok((select count(*) from public.search_gov_vacancies(null, 'haydovchi', null, null, 10, 0)) = 1, 'ikki manbada bo''lsa ham bitta ko''rinadi');
+select pg_temp.ok((select source = 'osonish' from public.search_gov_vacancies(null, 'kassir', null, null, 10, 0)), 'qidiruv natijasida manba');
+
+select pg_temp.ok((select (public.gov_import_batch('sql-test-token-0123456789abcdefghij', 'run0000000004', '[
+  {"id": 7001, "t": "Navbatchi hamshira", "c": "Toshkent shahar ko''p tarmoqli shifoxonasi", "tin": "311553968", "reg": "Toshkent shahri  , Chilonzor tumani", "sal": "3000000", "d": "2026-12-26"},
+  {"id": 7002, "t": "Navbatchi hamshira", "c": "Toshkent shahar ko''p tarmoqli shifoxonasi", "tin": "311553968", "reg": "Toshkent shahri  , Chilonzor tumani", "sal": "3000000", "d": "2026-12-26"},
+  {"id": 7003, "t": "Hokim yordamchisi", "c": "Chimboy tuman hokimligi", "tin": "201301759", "reg": "Qoraqalpog‘iston Respublikasi , Chimboy tumani", "d": "2026-12-20"}
+]'::jsonb, 'davxizmat') ->> 'groups')::int) = 2, 'vacancy.gov.uz: bir xil lavozimlar birlashadi');
+select pg_temp.ok((select public.gov_import_details('sql-test-token-0123456789abcdefghij', '[{"id": 7002, "date_stop": "2099-12-30"}, {"id": 7003, "date_stop": "2026-01-01"}]'::jsonb, 'davxizmat')) = 2, 'vacancy.gov.uz: ariza muddati yoziladi');
+select pg_temp.ok((select (public.gov_import_finish('sql-test-token-0123456789abcdefghij', 'run0000000004', true, 'davxizmat') ->> 'closed')::int) = 1, 'muddati o''tgan tanlov yopiladi');
+
+select pg_temp.superuser();
+select pg_temp.ok((select company_name = '' and company_lat = '' and company_tin is null and company_person from public.gov_vacancies where title_lat = 'Sotuvchi'), 'shaxsiy STIR (9 raqam): ismi va STIR saqlanmaydi');
+select pg_temp.ok((select salary is null from public.gov_vacancies where title_lat = 'Sotuvchi') and (select salary is null from public.gov_vacancies where title_lat = 'Kassir'), 'aqlga sig''maydigan maosh ko''rsatilmaydi');
+select pg_temp.ok((select slots = 2 and district_id = (select id from public.districts where soato = '1726294') and region_id = (select id from public.regions where soato = '1726')
+                   from public.gov_vacancies where source = 'davxizmat' and title_lat = 'Navbatchi hamshira'), 'hudud matni bo''yicha viloyat va tuman');
+select pg_temp.ok((select public.gov_vacancy_phones_public(g.id) = array['+998901112233'] from public.gov_vacancies g where g.title_lat = 'Kassir'), 'osonish raqami — bosilganda');
+select pg_temp.ok((select count(*) from public.gov_vacancies where active and source = 'mehnat') = 1, 'ish.mehnat.uz faol qatori joyida');
 
 rollback;

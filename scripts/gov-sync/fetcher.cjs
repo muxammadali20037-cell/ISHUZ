@@ -1,22 +1,30 @@
 /**
- * ish.mehnat.uz (Milliy vakansiyalar bazasi) → ISH TOPDIM bazasi (0116_gov_vacancies).
+ * Davlat bazalari → ISH TOPDIM bazasi (0116_gov_vacancies, 0119 — bir nechta manba):
+ *   * mehnat    — ish.mehnat.uz (Milliy vakansiyalar bazasi);
+ *   * osonish   — osonish.uz (Bandlik vazirligi platformasi; ro'yxatning o'zida matn va aloqa raqami bor);
+ *   * davxizmat — vacancy.gov.uz (Davlat fuqarolik xizmati vakant lavozimlari portali; tanlovlar, raqam yo'q).
  *
- * Nega alohida skript: ish.mehnat.uz chet el IP'larini bloklaydi (Vercel serveridan ulanib bo'lmaydi). Shu fayl O'zbekiston
- * ichida ishga tushiriladi — brauzerda (sahifa konsoli / Claude brauzeri) yoki Node 18+ da (UZ server):
+ * Nega alohida skript: bu saytlar chet el IP'larini bloklaydi (Vercel serveridan ulanib bo'lmaydi). Shu fayl O'zbekiston
+ * ichida ishga tushiriladi — brauzerda, manba saytining o'z sahifasida (Claude brauzeri) yoki Node 18+ da (UZ server):
  *
- *   node scripts/gov-sync/fetcher.cjs            # env: SUPABASE_URL, SUPABASE_ANON_KEY, GOV_IMPORT_TOKEN
+ *   node scripts/gov-sync/fetcher.cjs            # env: SUPABASE_URL, SUPABASE_ANON_KEY, GOV_IMPORT_TOKEN, GOV_SOURCE
  *
- * Brauzerda: `node scripts/gov-sync/browser-bundle.mjs` tayyor kodni chiqaradi (ish.mehnat.uz sahifasida bajariladi,
- * holati `window.__gov` da) — har kungi yangilash shu bilan (docs: scripts/gov-sync/README.md).
+ * Brauzerda: `node scripts/gov-sync/browser-bundle.mjs` tayyor kodni chiqaradi (holati `window.__gov` da) — har kungi
+ * yangilash shu bilan (docs: scripts/gov-sync/README.md).
  *
  * Nima qiladi (muloyim: ketma-ket so'rovlar, oraliq pauza):
- *   1) oxirgi `days` kundagi vakansiyalar ro'yxati (500 tadan, eng yangisidan) → gov_import_batch (bir xillari bazada birlashadi);
- *   2) gov_import_finish — oyna to'liq o'tilgan bo'lsa, ko'rinmay qolganlar yopiladi; kasb moslash;
- *   3) batafsil matn va aloqa raqami kerak bo'lganlari (`details` tagacha, 1000 tadan o'tishlar) → gov_import_details.
- * Email, rahbar ismi, tashkilot reyestridagi raqam YUBORILMAYDI; vakansiyaga yozilgan aloqa raqami — ha (0117).
+ *   1) vakansiyalar ro'yxati → gov_import_batch (bir xillari bazada birlashadi; boshqa manbada bori qo'shilmaydi);
+ *   2) gov_import_finish — ro'yxat to'liq o'tilgan bo'lsa, shu manbadan ko'rinmay qolganlar yopiladi; kasb moslash;
+ *   3) batafsil matn va aloqa raqami: ish.mehnat.uz — alohida so'rovlar (`details` tagacha); osonish.uz va vacancy.gov.uz —
+ *      ro'yxatning o'zidan.
+ * Email, rahbar va HR xodimi ismi, tashkilot reyestridagi raqam YUBORILMAYDI; vakansiyaga yozilgan aloqa raqami — ha (0117).
+ * Jismoniy shaxs (JShShIR yoki 4–7 bilan boshlanadigan 9 raqamli STIR) — ismi ham, STIR ham yuborilmaydi (`p: 1`).
  */
 
 const API = "https://ishapi.mehnat.uz/api/v1";
+const OSONISH_API = "https://osonish.uz/api/v1";
+const DAVXIZMAT_API = "https://vacancy.gov.uz/api/Vacancy/HRMVacancy/GetHRMVacancyList";
+const SOURCES = ["mehnat", "osonish", "davxizmat"];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -35,13 +43,35 @@ async function getJson(url, tries = 3) {
   throw last;
 }
 
+/** Jismoniy shaxs: 14 raqamli JShShIR yoki 4–7 bilan boshlanadigan 9 raqamli shaxsiy STIR (yuridik shaxslarniki 2 yoki 3 bilan) */
+function isPersonTin(tin) {
+  return /^(\d{14}|[4-7]\d{8})$/.test(String(tin || "").replace(/\D/g, ""));
+}
+
+/** HTML (osonish.uz tavsifi) → oddiy matn */
+function htmlText(html) {
+  return String(html || "")
+    .replace(/<\s*(br|\/p|\/li|\/div|\/h\d)\s*\/?>/gi, "\n")
+    .replace(/<li[^>]*>/gi, "• ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n+/g, "\n")
+    .trim();
+}
+
 /**
- * Ro'yxatdagi vakansiya → import qatori (faqat ruxsat etilgan maydonlar). Yakka tartibdagi tadbirkor (STIR o'rnida 14 raqamli
- * JShShIR) — shaxs: ismi ham, JShShIR ham yuborilmaydi (`p: 1`).
+ * ish.mehnat.uz ro'yxatidagi vakansiya → import qatori (faqat ruxsat etilgan maydonlar). Jismoniy shaxs — ismi ham, STIR ham
+ * yuborilmaydi (`p: 1`).
  */
 function listItem(v) {
   const tin = String(v.company_tin || "").replace(/\D/g, "");
-  const person = /^\d{14}$/.test(tin);
+  const person = isPersonTin(tin);
   return {
     id: v.id,
     t: v.position_name,
@@ -83,8 +113,94 @@ function detailItem(id, d) {
   };
 }
 
-async function govSync({ supabaseUrl, anonKey, token, days = 90, perPage = 500, maxPages = 80, details = 300, dry = false, log = console.log, onProgress = () => {} } = {}) {
-  // dry: faqat ish.mehnat.uz'dan o'qiydi va sanaydi (bazaga hech narsa yuborilmaydi)
+/**
+ * osonish.uz vakansiyasi → import qatori va batafsil qatori. Aloqa raqami — HR raqami va qo'shimcha raqam (saytning o'zida
+ * ochiq); HR xodimining ismi, yaratuvchi ma'lumotlari yuborilmaydi.
+ */
+function osonishItem(v) {
+  const c = v.company || {};
+  const tin = String(v.company_tin || c.tin || "").replace(/\D/g, "");
+  const person = isPersonTin(tin);
+  const sal = Number(v.min_salary) > 0 ? v.min_salary : Number(v.max_salary) > 0 ? v.max_salary : null;
+  const phones = [v.hr && v.hr.phone, v.additional_phone].filter((x) => typeof x === "string" && x.replace(/\D/g, "").length >= 9);
+  return {
+    item: {
+      id: v.id,
+      t: v.title,
+      tr: (v.mmk_position && v.mmk_position.position_name) || null,
+      c: person ? "" : c.name || "",
+      tin: person ? "" : tin,
+      p: person ? 1 : 0,
+      s7: v.soato_district || (v.filial && v.filial.soato_district) || "",
+      sal,
+      rate: null,
+      d: typeof v.created_at === "string" ? v.created_at.slice(0, 10) : null,
+    },
+    detail: {
+      id: v.id,
+      duties: htmlText(v.info).slice(0, 3000),
+      experience: Number.isInteger(v.work_experiance) ? String(v.work_experiance) : "",
+      date_stop: typeof v.to_date === "string" ? v.to_date.slice(0, 10) : "",
+      phones: phones.slice(0, 3),
+    },
+  };
+}
+
+/** vacancy.gov.uz (davlat xizmati tanlovi) → import qatori va batafsil qatori. Hudud — matn («Viloyat , Tuman»), bazada moslanadi. */
+function davxizmatItem(v) {
+  const tin = String(v.tin || "").replace(/\D/g, "");
+  const person = isPersonTin(tin);
+  return {
+    item: {
+      id: v.id,
+      t: v.position_name,
+      tr: null,
+      c: person ? "" : v.organization || "",
+      tin: person ? "" : tin,
+      p: person ? 1 : 0,
+      reg: v.region || "",
+      sal: Number(v.position_salary) > 0 ? v.position_salary : null,
+      rate: v.position_rate,
+      d: typeof v.date_start === "string" ? v.date_start.slice(0, 10) : null,
+    },
+    detail: {
+      id: v.id,
+      experience: Number.isInteger(v.experience) ? String(v.experience) : "",
+      date_stop: typeof v.date_stop === "string" ? v.date_stop.slice(0, 10) : "",
+    },
+  };
+}
+
+async function postJson(url, body, tries = 3) {
+  let last = null;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(url, { method: "POST", headers: { accept: "application/json", "content-type": "application/json" }, body: JSON.stringify(body) });
+      if (r.ok) return await r.json();
+      last = new Error(`${r.status} ${url}`);
+    } catch (e) {
+      last = e;
+    }
+    await sleep(1500 * (i + 1));
+  }
+  throw last;
+}
+
+/** Manba ro'yxatining bitta sahifasi: { list, last } (last — oxirgi sahifa raqami) */
+async function sourcePage(source, page) {
+  if (source === "osonish") {
+    const j = await getJson(`${OSONISH_API}/vacancies?per_page=200&page=${page}`);
+    const d = (j && j.data) || {};
+    return { list: Array.isArray(d.data) ? d.data : [], last: Number(d.last_page) || page };
+  }
+  const j = await postJson(DAVXIZMAT_API, { page, pageSize: 40 });
+  const count = Number(j && j.count) || 0;
+  return { list: Array.isArray(j && j.results) ? j.results : [], last: Math.max(1, Math.ceil(count / 40)) };
+}
+
+async function govSync({ source = "mehnat", supabaseUrl, anonKey, token, days = 90, perPage = 500, maxPages, details = 300, dry = false, log = console.log, onProgress = () => {} } = {}) {
+  // dry: faqat manbadan o'qiydi va sanaydi (bazaga hech narsa yuborilmaydi)
+  if (!SOURCES.includes(source)) throw new Error(`noma'lum manba: ${source}`);
   if (!dry && (!supabaseUrl || !anonKey || !token)) throw new Error("supabaseUrl, anonKey, token kerak");
   const rpc = async (fn, body) => {
     const r = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/${fn}`, {
@@ -98,12 +214,47 @@ async function govSync({ supabaseUrl, anonKey, token, days = 90, perPage = 500, 
   };
 
   const run = `r${new Date().toISOString().replace(/\D/g, "").slice(0, 12)}${Math.random().toString(36).slice(2, 6)}`;
+  // ish.mehnat.uz — p_source yuborilmaydi (bazadagi standart qiymat; 0119 gacha bo'lgan bazada ham ishlaydi)
+  const src = source === "mehnat" ? {} : { p_source: source };
+
+  if (source !== "mehnat") {
+    // osonish.uz / vacancy.gov.uz: ro'yxatning o'zida batafsil matn (va osonish'da aloqa raqami) — alohida so'rov yo'q
+    let complete = false;
+    let items = 0;
+    let pages = 0;
+    let detailed = 0;
+    const limit = maxPages || 400;
+    for (let page = 1; page <= limit; page++) {
+      const { list, last } = await sourcePage(source, page);
+      pages = page;
+      const rows = list.map(source === "osonish" ? osonishItem : davxizmatItem).filter((x) => x.item.id && x.item.t);
+      if (dry) items += rows.length;
+      else
+        for (let i = 0; i < rows.length; i += 500) {
+          const part = rows.slice(i, i + 500);
+          const res = await rpc("gov_import_batch", { p_token: token, p_run: run, p_items: part.map((x) => x.item), ...src });
+          items += res.items || 0;
+          detailed += await rpc("gov_import_details", { p_token: token, p_rows: part.map((x) => x.detail), ...src });
+        }
+      onProgress({ phase: "list", page, of: last, items });
+      if (!list.length || page >= last) {
+        complete = true;
+        break;
+      }
+      await sleep(400);
+    }
+    if (dry) return { source, run, pages, items, complete, dry: true };
+    const fin = await rpc("gov_import_finish", { p_token: token, p_run: run, p_complete: complete, ...src });
+    log(`${source}: ${pages} sahifa, ${items} vakansiya, to'liq: ${complete}`, fin);
+    return { source, run, pages, items, complete, finish: fin, detailed, failed: 0 };
+  }
+
   const cutoff = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
   let complete = false;
   let items = 0;
   let pages = 0;
 
-  for (let page = 1; page <= maxPages; page++) {
+  for (let page = 1; page <= (maxPages || 80); page++) {
     const q = `per_page=${perPage}&kodp_keys=[]&pagination_type=simplePaginate&sort_key=created_at&is_reserved=0&for_students=0&page=${page}`;
     const j = await getJson(`${API}/vacancies?${q}`);
     const list = (j && j.data && Array.isArray(j.data.data) && j.data.data) || [];
@@ -112,7 +263,7 @@ async function govSync({ supabaseUrl, anonKey, token, days = 90, perPage = 500, 
     if (dry) items += fresh.length;
     else
       for (let i = 0; i < fresh.length; i += 1000) {
-        const res = await rpc("gov_import_batch", { p_token: token, p_run: run, p_items: fresh.slice(i, i + 1000).map(listItem) });
+        const res = await rpc("gov_import_batch", { p_token: token, p_run: run, p_items: fresh.slice(i, i + 1000).map(listItem), ...src });
         items += res.items || 0;
       }
     onProgress({ phase: "list", page, items });
@@ -123,8 +274,8 @@ async function govSync({ supabaseUrl, anonKey, token, days = 90, perPage = 500, 
     }
     await sleep(400);
   }
-  if (dry) return { run, pages, items, complete, dry: true };
-  const fin = await rpc("gov_import_finish", { p_token: token, p_run: run, p_complete: complete });
+  if (dry) return { source, run, pages, items, complete, dry: true };
+  const fin = await rpc("gov_import_finish", { p_token: token, p_run: run, p_complete: complete, ...src });
   log(`ro'yxat: ${pages} sahifa, ${items} vakansiya, to'liq: ${complete}`, fin);
 
   // batafsil matn — yangi guruhlar (eng yangilari birinchi). PostgREST bir chaqiruvda 1000 qatordan ko'p qaytarmaydi —
@@ -132,7 +283,7 @@ async function govSync({ supabaseUrl, anonKey, token, days = 90, perPage = 500, 
   let detailed = 0;
   let failed = 0;
   for (let pass = 1; detailed < details && pass <= 20; pass++) {
-    const need = await rpc("gov_import_need_details", { p_token: token, p_limit: Math.min(1000, details - detailed) });
+    const need = await rpc("gov_import_need_details", { p_token: token, p_limit: Math.min(1000, details - detailed), ...src });
     const ids = (need || []).map((x) => x.external_id).filter((x) => Number.isInteger(x));
     if (!ids.length) break;
     let saved = 0;
@@ -153,22 +304,23 @@ async function govSync({ supabaseUrl, anonKey, token, days = 90, perPage = 500, 
         else failed += 1;
       }
       if (batch.length >= 100) {
-        saved += await rpc("gov_import_details", { p_token: token, p_rows: batch });
+        saved += await rpc("gov_import_details", { p_token: token, p_rows: batch, ...src });
         batch = [];
       }
       onProgress({ phase: "details", pass, done: Math.min(i + 3, ids.length), of: ids.length, saved: detailed + saved, failed });
       await sleep(250);
     }
-    if (batch.length) saved += await rpc("gov_import_details", { p_token: token, p_rows: batch });
+    if (batch.length) saved += await rpc("gov_import_details", { p_token: token, p_rows: batch, ...src });
     detailed += saved;
     log(`batafsil (${pass}): ${saved} / ${ids.length}`);
     if (saved === 0) break;
   }
-  return { run, pages, items, complete, finish: fin, detailed, failed };
+  return { source, run, pages, items, complete, finish: fin, detailed, failed };
 }
 
 if (typeof module !== "undefined" && typeof require !== "undefined" && require.main === module) {
   govSync({
+    source: process.env.GOV_SOURCE || "mehnat",
     supabaseUrl: process.env.SUPABASE_URL,
     anonKey: process.env.SUPABASE_ANON_KEY,
     token: process.env.GOV_IMPORT_TOKEN,
@@ -181,4 +333,4 @@ if (typeof module !== "undefined" && typeof require !== "undefined" && require.m
     });
 }
 
-if (typeof module !== "undefined") module.exports = { govSync, listItem, detailItem };
+if (typeof module !== "undefined") module.exports = { govSync, listItem, detailItem, osonishItem, davxizmatItem, isPersonTin, htmlText };

@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getNodeInfo } from "@/features/find/queries";
 import { GovCard } from "@/features/gov-vacancies/components/gov-card";
-import { GOV_SOURCE_HOST, govListHref, parseGovListParams } from "@/features/gov-vacancies/format";
+import { GOV_SOURCE_HOSTS, govListHref, parseGovListParams } from "@/features/gov-vacancies/format";
 import { searchGov } from "@/features/gov-vacancies/queries";
 import { getT } from "@/lib/i18n/server";
 import { getDistricts, getRegions } from "@/lib/reference";
@@ -51,7 +51,7 @@ export default async function GovVacanciesPage({ searchParams }: Props) {
           <Landmark className="size-7 shrink-0 text-primary-ink" aria-hidden />
           {t("easy.gov.list_title")}
         </h1>
-        <p className="text-base text-muted-foreground">{t("easy.gov.list_desc", { host: GOV_SOURCE_HOST })}</p>
+        <p className="text-base text-muted-foreground">{t("easy.gov.list_desc", { host: GOV_SOURCE_HOSTS })}</p>
         <p className="flex flex-wrap gap-1.5 pt-1" data-gov-summary>
           {[what, where].map((s) => (
             <span key={s} className="inline-flex min-h-8 items-center rounded-full bg-secondary px-3 text-sm font-semibold">

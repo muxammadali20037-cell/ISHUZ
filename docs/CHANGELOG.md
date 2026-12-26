@@ -1,5 +1,19 @@
 # O'zgarishlar jurnali
 
+## 2026-12-26 — Davlat vakansiyalari: osonish.uz va vacancy.gov.uz ham
+
+Ega: «shqa bir davlat vakansiyalardan saytlaridan bosh ish orinlarini tortsa boladimi — hammasini korib chiq», keyin «boshla tort
+hammasini». Ko'rib chiqildi: osonish.uz (~12 150 ta, ish.mehnat.uz bilan ~12% takror, raqam ochiq), vacancy.gov.uz (~4 980 ta
+tanlov, ~29% takror). pedagog.uzedu.uz — kirish talab qiladi; xorijda ish platformasi ochilmadi; gov.uz idora sahifalari tarqoq.
+
+- **Baza** (`0119_gov_multi_source`): `gov_vacancies.source` — mehnat / osonish / davxizmat; import RPC'lari `p_source` oladi
+  (standart — mehnat); yakunlash faqat o'z manbasini yopadi; ikki manbadagi bir xil vakansiya qo'shilmaydi; vacancy.gov.uz
+  hududi nom bo'yicha moslanadi; muddati o'tgan tanlov yopiladi; aqlga sig'maydigan maosh ko'rsatilmaydi.
+- **Maxfiylik:** 4–7 bilan boshlanadigan 9 raqamli shaxsiy STIR'li ish beruvchilar (ish.mehnat.uz'da 145 ta faol) — ismi
+  ko'rsatilardi; endi «Yakka tartibdagi tadbirkor», ismi va STIR'i bazadan o'chirildi.
+- **Olib keluvchi:** `GOV_SOURCE=osonish|davxizmat` — ro'yxatning o'zidan matn va raqam (osonish), muddat (vacancy.gov.uz).
+- **Sayt:** kartada o'z manbasi; vacancy.gov.uz — «Ariza berish» (portalga), sahifada ariza muddati va tanlov izohi;
+  sarlavhalar «Davlat bazalarida…»; bosh sahifa kartochkasi — «Davlat bazasidagi ishlar» (xususiy firmalar ham bor).
 ## 2026-12-26 — Google qidiruvi: xizmatlar sahifalari va kirill versiya
 
 Ega: «nima deb qidirsayam bizni sayt chiqsin». Search Console (28 kun): 98 klik, 898 ko'rsatish, o'rtacha o'rin 9,5;
