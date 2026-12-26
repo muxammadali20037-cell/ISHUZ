@@ -5,7 +5,7 @@
 Ega: «odamlar ishonishi, ko'plab yaxshiliklar qilish uchun o'z hissamizni qo'shishimiz uchun nima bo'lsa qil»; tanlovi —
 «Ishchilarga mos ish yuborish», «Firibgarlikdan himoya», «Ochiq raqamlar».
 
-- **Kunlik xabar ishchiga** (0120, `run_worker_job_digest`, pg_cron har kuni 09:20 Toshkent): ochiq ishchi e'loni egasiga kasbi
+- **Kunlik xabar ishchiga** (0121, `run_worker_job_digest`, pg_cron har kuni 09:20 Toshkent): ochiq ishchi e'loni egasiga kasbi
   (kasbi tanlanmagan bo'lsa — sohasi) va viloyati bo'yicha YANGI vakansiyalar — saytdagi va davlat bazasidagi (ish.mehnat.uz,
   faqat oxirgi 7 kunda e'lon qilingani). Kuniga ko'pi bilan bitta xabar, yangi e'lon bo'lmasa — xabar yo'q, to'xtatilgan yoki
   moderatsiyadan o'tmagan e'lonlarga — yo'q. Matnda «Ish topsangiz, e'loningizni to'xtatib qo'ying» (4 tilda). Bu 2026-11-22 da
@@ -20,6 +20,13 @@ Ega: «odamlar ishonishi, ko'plab yaxshiliklar qilish uchun o'z hissamizni qo'sh
   bazasidagi vakansiyalar, usta e'lonlari, arizalar, ishga olinganlar, tasdiqlangan ish beruvchilar, rad etilgan e'lonlar,
   shikoyatlar va haftalik o'sish diagrammasi. Bazadan to'g'ridan-to'g'ri, soatiga bir; o'qilmagan son ko'rsatilmaydi.
   «Biz haqimizda», footer va sitemap'dan havola.
+## 2026-12-26 — Davlat vakansiyalari: birinchi import va kunlik yangilash barqarorligi
+
+- Birinchi import (egasining brauzeri orqali): osonish.uz — 11 830 ta (raqam bilan 11 827), vacancy.gov.uz — 3 206 ta faol
+  tanlov; jami faol — 22 473 ta. Yakunlash anon vaqt chegarasidan o'tgani uchun o'rinlar soni, yopish va kasb moslash
+  server tomonda bajarildi.
+- `0120_gov_finish_map_limit`: yakunlashda kasb moslash bir chaqiruvda 2000 ta yangi nom (qolgani keyingi o'tishda).
+- Olib keluvchi: `GOV_SOURCE` endi kodga tushadi (`configFromEnv`); bo'laklar kichikroq (100 / 250); 57014 da 3 martagacha qayta.
 
 ## 2026-12-26 — Davlat vakansiyalari: osonish.uz va vacancy.gov.uz ham
 

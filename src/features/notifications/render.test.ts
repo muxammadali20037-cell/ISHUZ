@@ -23,7 +23,7 @@ describe("renderNotification", () => {
     expect(renderNotification("system", { kind: "still_looking", count: 2 }, ru, "ru").title).toBe("Вы всё ещё ищете работу?");
   });
 
-  it("job_digest (0120): kasb va viloyat bo'yicha yangi ishlar — har tilda katalog nomi, davlat bazasi ulushi, to'xtatish yo'li", () => {
+  it("job_digest (0121): kasb va viloyat bo'yicha yangi ishlar — har tilda katalog nomi, davlat bazasi ulushi, to'xtatish yo'li", () => {
     const p = { kind: "job_digest", count: 5, own: 2, gov: 3, label: "Payvandchi", label_ru: "Сварщик", label_en: "Welder", region: "Toshkent shahri", region_ru: "г. Ташкент", region_oz: "Тошкент шаҳри" };
     const r = renderNotification("system", p, uz, "uz");
     expect(r.title).toBe("«Payvandchi» bo'yicha yangi ishlar");

@@ -3,7 +3,7 @@ import { USERS, asGuest, loginAs, sql } from "../support";
 
 /**
  * Ega (2026-12-26): «odamlar ishonishi, ko'plab yaxshiliklar qilish uchun» — 1) ishchiga kuniga bitta xabar: kasbi va viloyati
- * bo'yicha yangi vakansiyalar (0120), 2) firibgarlikdan eslatma vakansiya sahifasida, 3) ochiq raqamlar (/raqamlar).
+ * bo'yicha yangi vakansiyalar (0121), 2) firibgarlikdan eslatma vakansiya sahifasida, 3) ochiq raqamlar (/raqamlar).
  */
 test.use({ serviceWorkers: "block" });
 

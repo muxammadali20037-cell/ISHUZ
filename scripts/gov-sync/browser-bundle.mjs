@@ -18,6 +18,16 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
+/** GOV_CFG (JSON) + GOV_SOURCE → sozlama; GOV_CFG yo'q — bo'sh (faqat --check) */
+export function configFromEnv(env) {
+  const raw = env.GOV_CFG;
+  const cfg = raw ? JSON.parse(raw) : { supabaseUrl: "", anonKey: "", token: "" };
+  if (raw && !(cfg.supabaseUrl && cfg.anonKey && cfg.token)) throw new Error("GOV_CFG: supabaseUrl, anonKey, token kerak");
+  if (env.GOV_SOURCE) cfg.source = env.GOV_SOURCE;
+  if (cfg.source && !["mehnat", "osonish", "davxizmat"].includes(cfg.source)) throw new Error("GOV_SOURCE: mehnat | osonish | davxizmat");
+  return cfg;
+}
+
 export function buildBrowserBundle(cfg) {
   const src = readFileSync(join(here, "fetcher.cjs"), "utf8");
   const cut = src.indexOf(
@@ -44,11 +54,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error("GOV_CFG kerak: {supabaseUrl, anonKey, token}");
     process.exit(1);
   }
-  const cfg = raw
-    ? JSON.parse(raw)
-    : { supabaseUrl: "", anonKey: "", token: "" };
-  if (raw && !(cfg.supabaseUrl && cfg.anonKey && cfg.token)) {
-    console.error("GOV_CFG: supabaseUrl, anonKey, token kerak");
+  let cfg;
+  try {
+    cfg = configFromEnv(process.env);
+  } catch (e) {
+    console.error(String(e.message || e));
     process.exit(1);
   }
   process.stdout.write(buildBrowserBundle(cfg) + "\n");
