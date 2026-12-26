@@ -3,6 +3,7 @@ import Link from "next/link";
 import { after } from "next/server";
 import { CheckCircle2, ChevronLeft, ChevronRight, CircleHelp, ShieldAlert, SlidersHorizontal, Sparkles } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
+import { localeAlternates } from "@/lib/seo";
 import { getDistricts, getRegions } from "@/lib/reference";
 import { formatMoneyShort } from "@/lib/format/core";
 import { getSessionUserId } from "@/features/auth/session";
@@ -22,11 +23,21 @@ import { cn } from "@/lib/utils";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
-  const [{ t, name }, p, categories] = await Promise.all([getT(), searchParams.then(parseMasterSearch), getMasterCategories()]);
+  const [{ t, name, locale }, p, categories] = await Promise.all([getT(), searchParams.then(parseMasterSearch), getMasterCategories()]);
   const c = p.category ? categories.find((x) => x.slug === p.category) : null;
+  const filtered = !!(p.q || p.service || p.region || p.exp || p.price || p.rating || p.page > 1);
+  // faqat tur tanlangan sahifa ("Santexnik", "Konditsioner ustasi") — qidiruvga mos sarlavha, tavsif va til versiyalari;
+  // sitemap'da ham shu manzil (masterSearchHref({ category })). Filtrli/sahifalangan variantlar — noindex.
+  if (c && !filtered) {
+    return {
+      title: t("masters.seo.cat_title", { name: name(c) }),
+      description: t("masters.seo.cat_description", { name: name(c) }),
+      alternates: localeAlternates(masterSearchHref({ category: c.slug }), locale),
+    };
+  }
   return {
     title: `${c ? name(c) : t("masters.results.title")} · ${t("masters.name")}`,
-    robots: p.q || p.service || p.region || p.exp || p.price || p.rating || p.page > 1 ? { index: false, follow: true } : undefined,
+    robots: filtered ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -173,6 +184,12 @@ export default async function MastersSearchPage({ searchParams }: { searchParams
             {service ? name(service) : current ? name(current) : t("masters.results.title")}
           </h1>
           {result && !lost ? <p className="mt-1 text-muted-foreground">{t("masters.results.found", { count: result.total })}</p> : null}
+          {/* faqat tur sahifasida (filtrsiz): qidiruvdan kelgan odamga qisqa tushuntirish — nima bor va nima qilsa bo'ladi */}
+          {current && !service && !resolution && !p.region && p.page === 1 ? (
+            <p className="mt-2 max-w-3xl text-sm text-muted-foreground sm:text-base" data-masters-cat-intro>
+              {t("masters.seo.cat_intro", { name: name(current) })}
+            </p>
+          ) : null}
         </div>
 
         {licensed ? (

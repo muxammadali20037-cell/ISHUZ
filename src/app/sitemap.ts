@@ -3,7 +3,8 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
 import { getServerEnv, publicEnv } from "@/lib/env";
 import { MASTERS_ENABLED } from "@/features/masters/flags";
-import { sitemapUrl } from "@/lib/seo";
+import { masterSearchHref } from "@/features/masters/schema";
+import { sitemapLanguages, sitemapUrl } from "@/lib/seo";
 import { listingSlugsWithJobs, professionPagesWithJobs } from "@/features/jobs/listing-seo";
 import { jobsHref } from "@/features/jobs/search-params";
 import { LANDINGS } from "@/features/seo-pages/landings";
@@ -12,11 +13,10 @@ import { ARTICLES, ARTICLES_PATH, articlePath } from "@/features/seo-pages/artic
 /** Soatiga bir marta yangilanadi */
 export const revalidate = 3600;
 
-/** Har bir sahifa uchun ruscha va inglizcha versiya (?lang=…) — hreflang */
+/** Har bir sahifa uchun kirill, ruscha va inglizcha versiya (?lang=…) — hreflang */
 function entry(base: string, path: string, e: Omit<MetadataRoute.Sitemap[number], "url">): MetadataRoute.Sitemap[number] {
-  const sep = path.includes("?") ? "&" : "?";
-  const url = `${base}${path}`;
-  return { url: sitemapUrl(url), ...e, alternates: { languages: { uz: sitemapUrl(url), ru: sitemapUrl(`${url}${sep}lang=ru`), en: sitemapUrl(`${url}${sep}lang=en`) } } };
+  const languages = Object.fromEntries(Object.entries(sitemapLanguages(`${base}${path}`)).map(([k, v]) => [k, sitemapUrl(v)]));
+  return { url: sitemapUrl(`${base}${path}`), ...e, alternates: { languages } };
 }
 
 /**
@@ -49,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   try {
     const supabase = createSupabaseClient<Database>(publicEnv.NEXT_PUBLIC_SUPABASE_URL, publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
-    const [vacancies, companies, categories, regions] = await Promise.all([
+    const [vacancies, companies, categories, regions, masterGroups, masterCategories] = await Promise.all([
       // muddati o'tgan (cron hali yopmagan) e'lonlar kiritilmaydi — sahifasi noindex
       supabase
         .from("vacancies")
@@ -61,6 +61,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       supabase.from("companies").select("id, slug, updated_at").eq("is_blocked", false).not("slug", "is", null).limit(10000),
       supabase.from("categories").select("id, slug").eq("is_active", true).order("sort_order"),
       supabase.from("regions").select("id, slug").eq("is_active", true).order("sort_order"),
+      // xizmatlar: 16 bo'lim va 31 tur ("santexnik", "konditsioner ustasi", "repetitor" kabi qidiruvlar uchun)
+      MASTERS_ENABLED ? supabase.from("master_groups").select("slug").eq("is_active", true).order("sort_order") : Promise.resolve({ data: [] }),
+      MASTERS_ENABLED ? supabase.from("master_categories").select("slug").eq("is_active", true).order("sort_order") : Promise.resolve({ data: [] }),
     ]);
     // "Toshkentda ish", "haydovchi ishi" kabi qidiruvlar uchun: hudud va soha sahifalari — faqat e'loni borlari
     // (bo'sh sahifa noindex, features/jobs/metadata.ts; sitemap'da noindex sahifa bo'lsa Search Console xato beradi)
@@ -77,9 +80,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...withListings.regions.map((slug) => `/jobs?region=${slug}`),
     ].map((path) => entry(base, path, { lastModified: now, changeFrequency: "daily", priority: 0.7 }));
     const withJobs = new Set((vacancies.data ?? []).map((v) => v.company_id).filter(Boolean));
+    // xizmat bo'limlari va turlari (tur sahifasi — /ustalar/qidiruv?k=…, faqat tur tanlanganda indekslanadi)
+    const services = [
+      ...(masterGroups.data ?? []).map((g) => `/ustalar/bolim/${g.slug}`),
+      ...(masterCategories.data ?? []).map((c) => masterSearchHref({ category: c.slug })),
+    ].map((path) => entry(base, path, { lastModified: now, changeFrequency: "daily", priority: 0.6 }));
     return [
       ...staticPages,
       ...listing,
+      ...services,
       ...(vacancies.data ?? []).map((v) => entry(base, `/jobs/${v.slug}`, { lastModified: new Date(v.updated_at), changeFrequency: "daily", priority: 0.8 })),
       ...(companies.data ?? [])
         // faqat faol vakansiyasi bor kompaniyalar: bo'sh va sinov kompaniyalar (prod 2026-11: "index", "motorix") indeksga

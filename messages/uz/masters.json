@@ -402,5 +402,12 @@
     "job_hint_button": "«Ish qidiryapman» e'lonini berish",
     "job_link_q": "Ish qidiryapsizmi?",
     "job_link": "«Ish qidiryapman» e'lonini bering"
+  },
+  "seo": {
+    "cat_title": "{name} — usta toping yoki xizmatingizni joylang",
+    "cat_description": "{name}: Toshkent va butun O'zbekiston bo'ylab ustalar va xizmat e'lonlari. Kerakli ishni o'z so'zingiz bilan yozing va mos ustani toping. Usta bo'lsangiz, xizmatingizni bepul joylang.",
+    "cat_intro": "{name}: quyida shu turdagi ustalar e'lonlari va aniq xizmatlar. Ishni o'z so'zingiz bilan yozing — ilova mos ustani topadi. Usta bo'lsangiz, xizmatingizni bepul joylang.",
+    "group_description": "{group}: barcha xizmat turlari va ustalar e'lonlari — Toshkent va butun O'zbekiston bo'ylab. Kerakli xizmatni tanlang yoki o'z so'zingiz bilan yozing.",
+    "group_title": "{group}: usta toping yoki xizmatingizni joylang"
   }
 }

@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const group = catalog.groups.find((g) => g.slug === slug);
   if (!group) return { title: t("masters.name") };
   return {
-    title: `${t("masters.catalog.group_meta", { group: name(group) })} · ${t("masters.name")}`,
+    title: t("masters.seo.group_title", { group: name(group) }),
+    description: t("masters.seo.group_description", { group: name(group) }),
     alternates: localeAlternates(`/ustalar/bolim/${group.slug}`, locale),
   };
 }

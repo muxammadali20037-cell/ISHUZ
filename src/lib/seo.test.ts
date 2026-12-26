@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localeAlternates, sitemapUrl, withLang } from "./seo";
+import { localeAlternates, sitemapLanguages, sitemapUrl, withLang } from "./seo";
 
 describe("seo", () => {
   it("withLang", () => {
@@ -23,3 +23,15 @@ describe("sitemapUrl (XML uchun xavfsiz manzil)", () => {
   });
 });
 
+
+describe("sitemapLanguages (hreflang, kirill versiya bilan)", () => {
+  it("lotin — asosiy, kirill ?lang=oz, ruscha va inglizcha", () => {
+    expect(sitemapLanguages("https://ishtopdim.uz/kunlik-ish")).toEqual({
+      uz: "https://ishtopdim.uz/kunlik-ish",
+      "uz-Cyrl": "https://ishtopdim.uz/kunlik-ish?lang=oz",
+      ru: "https://ishtopdim.uz/kunlik-ish?lang=ru",
+      en: "https://ishtopdim.uz/kunlik-ish?lang=en",
+    });
+    expect(sitemapLanguages("https://ishtopdim.uz/ustalar/qidiruv?k=plumber")["uz-Cyrl"]).toBe("https://ishtopdim.uz/ustalar/qidiruv?k=plumber&lang=oz");
+  });
+});
