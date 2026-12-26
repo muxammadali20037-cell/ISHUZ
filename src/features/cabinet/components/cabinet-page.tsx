@@ -2,7 +2,7 @@ import { getServerEnv } from "@/lib/env";
 import { socialLinks } from "@/lib/social";
 import { SocialLinks } from "@/components/shared/social-links";
 import Link from "next/link";
-import { BadgeCheck, Bell, BellRing, Bookmark, ChevronRight, Languages, LifeBuoy, LogIn, LogOut, MessageCircle, Pencil, PhoneOff, Send, Settings, ShieldCheck, Type, UserRound, Wallet, Wrench } from "lucide-react";
+import { BadgeCheck, Bell, BellRing, BookOpen, Bookmark, ChevronRight, Languages, LogIn, LogOut, MessageCircle, Pencil, PhoneOff, Send, Settings, ShieldCheck, Type, UserRound, Wallet, Wrench } from "lucide-react";
 import type { TFunction } from "@/lib/i18n/translate";
 import { getT } from "@/lib/i18n/server";
 import type { SessionContext } from "@/features/auth/session";
@@ -79,7 +79,7 @@ export async function CabinetPage({ session, mode }: { session: SessionContext |
     { href: "/notifications", label: t("easy.cabinet.links.notifications"), icon: Bell, show: true },
     { href: "/billing", label: t("easy.cabinet.links.billing"), icon: Wallet, show: !employer },
     { href: "/settings", label: t("easy.cabinet.links.settings"), icon: Settings, show: true },
-    { href: "/help", label: t("easy.side.help"), icon: LifeBuoy, show: true },
+    { href: "/help", label: t("easy.side.help"), icon: BookOpen, show: true },
   ];
 
   const roleTarget = mode === "employer" ? "worker" : "employer";

@@ -1053,7 +1053,7 @@
     "more": "Boshqa",
     "notifications": "Bildirishnomalar",
     "settings": "Sozlamalar",
-    "help": "Yordam",
+    "help": "Qo'llanma",
     "cta_worker_title": "Ish beruvchilar sizni topsin",
     "cta_worker_desc": "O'zingiz haqingizda e'lon bering — ish beruvchilar o'zi bog'lanadi.",
     "cta_employer_title": "Kerakli xodimni toping",
@@ -1078,7 +1078,7 @@
       "company": "Kompaniya ma'lumotlari",
       "masters": "Usta topish yoki xizmat berish",
       "settings": "Til va bildirishnomalar",
-      "help": "Savol-javob"
+      "help": "Ilovadan qanday foydalanish"
     },
     "switch": {
       "to_employer": "Ish beruvchiga o'tish",

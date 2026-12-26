@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Bookmark,
   BriefcaseBusiness,
   Building2,
@@ -8,7 +9,6 @@ import {
   FileCheck2,
   Inbox,
   LayoutDashboard,
-  LifeBuoy,
   MapPinned,
   MessageCircle,
   Plus,
@@ -103,7 +103,7 @@ export const DAILY_ITEM: MenuItem = {
 
 export const MORE_ITEMS: MenuItem[] = [
   { key: "settings", href: "/settings", labelKey: "easy.side.settings", hintKey: "easy.side.hint.settings", icon: Settings, match: (p) => p.startsWith("/settings") },
-  { key: "help", href: "/help", labelKey: "easy.side.help", hintKey: "easy.side.hint.help", icon: LifeBuoy, match: (p) => p.startsWith("/help") },
+  { key: "help", href: "/help", labelKey: "easy.side.help", hintKey: "easy.side.hint.help", icon: BookOpen, match: (p) => p.startsWith("/help") },
 ];
 
 export const HOME_ITEM = (mode: MenuMode): MenuItem => ({
