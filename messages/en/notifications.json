@@ -145,6 +145,14 @@
     "none_open": "You have no open listings right now. Open the app to post a new one.",
     "failed": "Couldn't save your answer. Please answer in the app, under «My listings»."
   },
+  "job_digest": {
+    "title": "New jobs: “{label}”",
+    "body": "{region}: {count} new vacancies.",
+    "body_noregion": "{count} new vacancies.",
+    "gov": "{gov} of them are from state job banks (ish.mehnat.uz and others).",
+    "gov_all": "All from state job banks (ish.mehnat.uz and others).",
+    "stop": "Found a job? Pause your listing and these messages stop."
+  },
   "match": {
     "worker_title": "We found a new job that matches you!",
     "worker_title_many": "We found {count} jobs that match you!",

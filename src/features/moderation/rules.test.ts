@@ -163,6 +163,37 @@ describe("qat'iy taqiq (ega, 2026-11-13): so'zning o'zi yetarli — e'lon joylan
   }
 });
 
+describe("firibgar e'lon: karta raqami, CVV yoki SMS kod so'rash (review; ega, 2026-12-26)", () => {
+  const hold = (text: string) => checkRules({ description: text }).hold?.rule ?? null;
+  const asks = [
+    "Ishga olish uchun karta raqamingizni yuboring",
+    "Kartangiz raqami va amal qilish muddatini yozib qoldiring",
+    "Plastik karta raqamini Telegramga tashlang, oylik o'tkazamiz",
+    "Kartaning orqasidagi CVV kodni ayting",
+    "Telefoningizga kelgan kodni yuboring",
+    "SMS kodni operatorga ayting",
+    "Smsdagi kodni bizga jo'nating",
+    "Tasdiqlash kodini yuboring, anketangiz faollashadi",
+    "Карта рақамингизни юборинг",
+    "Отправьте номер карты для зарплаты",
+    "Скиньте код из СМС",
+    "Назовите СМС-код",
+    "Send your card number and the verification code",
+  ];
+  for (const text of asks) it(`ushlanadi: ${text}`, () => expect(hold(text)).toBe("scam_card_code"));
+
+  const clean = [
+    "Oylik har oy plastik kartaga o'tkaziladi",
+    "Ish haqi bank kartasiga, rasmiy",
+    "Toza kod yozadigan dasturchi kerak",
+    "Kod yozish tajribasi 2 yil, React",
+    "Kassir: karta orqali to'lovlarni qabul qilish",
+    "Зарплата на карту каждые 2 недели",
+    "QR kod orqali buyurtma qabul qilish",
+  ];
+  for (const text of clean) it(`toza: ${text}`, () => expect(hold(text)).toBeNull());
+});
+
 describe("firibgar e'lon: nomzoddan pul so'rash va chet elga ish (review — admin ko'radi; ega, 2026-11-27)", () => {
   const hold = (text: string) => checkRules({ description: text }).hold?.rule ?? null;
   const fee = [

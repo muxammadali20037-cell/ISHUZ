@@ -13,8 +13,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * /about — "Biz haqimizda": platforma nima qiladi, ishonch qanday ta'minlanadi va nimani va'da qilmaydi. Raqam va
- * sharhlar yo'q (soxta ijtimoiy isbot yo'q). Aloqa — faqat sozlangan kanallar (SUPPORT_EMAIL, rasmiy bot, operator).
+ * /about — "Biz haqimizda": platforma nima qiladi, ishonch qanday ta'minlanadi va nimani va'da qilmaydi. Sharhlar yo'q
+ * (soxta ijtimoiy isbot yo'q); haqiqiy sonlar — /raqamlar sahifasida. Aloqa — faqat sozlangan kanallar (SUPPORT_EMAIL, rasmiy bot, operator).
  */
 export default async function AboutPage() {
   const { t } = await getT();
@@ -79,9 +79,13 @@ export default async function AboutPage() {
               </div>
             ) : null}
           </dl>
-          <p className="mt-3 text-base">
+          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-base">
             <Link href="/help" className="font-semibold text-primary-ink hover:underline">
               {t("welcome.about.contact_help")}
+            </Link>
+            {/* ochiq raqamlar (2026-12-26): platforma holati bazadan, soxta raqamsiz */}
+            <Link href="/raqamlar" className="font-semibold text-primary-ink hover:underline" data-about-numbers>
+              {t("welcome.numbers.title")}
             </Link>
           </p>
         </section>

@@ -96,6 +96,12 @@ test("ro'yxat va sahifa: manba havolasi; raqam — faqat «Bog'lanish» bosilgan
   await expect(page.locator("a[href^='tel:']")).toHaveCount(0);
   await page.locator("[data-gov-contact]").click();
   await expect(page.locator("[data-gov-tel]")).toHaveText(/\+998 71 200 00 01/);
+  // firibgarlikdan eslatma (2026-12-26): pul to'lamang, karta va SMS kod; maqola havolasi; shikoyat tugmasi yo'q (manba — davlat bazasi)
+  const safety = page.locator("[data-safety-note]");
+  await expect(safety).toContainText("oldindan pul to'lamang");
+  await expect(safety).toContainText("SMS kod");
+  await expect(safety.getByRole("link", { name: "Firibgar e'lonni qanday tanish mumkin" })).toHaveAttribute("href", "/maslahatlar/firibgar-elonlarni-ajratish");
+  await expect(safety.getByRole("button")).toHaveCount(0);
 
   // raqami yo'q vakansiya — «raqam bizda yo'q», ish.mehnat.uz havolasi
   const [sew] = await sql<{ id: number }>("select id from public.gov_vacancies where title_lat = 'Tikuvchi'");

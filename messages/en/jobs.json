@@ -370,5 +370,13 @@
     "home": "Home",
     "students": "For students",
     "related": "Useful pages"
+  },
+  "safety": {
+    "title": "Stay safe",
+    "no_prepay": "Never pay upfront to get a job — not for documents, a uniform, training or a visa.",
+    "no_card": "Never share your card number, CVV or SMS code. An honest employer won't ask for them.",
+    "report": "Report a suspicious listing — we'll check it and take it down.",
+    "meet": "Check the employer first: the address, the organisation's name and the employment contract.",
+    "article": "How to spot a scam listing"
   }
 }

@@ -9,6 +9,7 @@ import type { Enums, Json } from "@/types/database.types";
 import { isoToTashkent } from "@/features/applications/tashkent-time";
 import { formatDate } from "@/lib/format/date";
 import { matchLevel } from "@/features/matching/level";
+import { latinToCyrillic } from "@/lib/i18n/translit";
 
 export type NotificationType = Enums<"notification_type">;
 
@@ -214,6 +215,20 @@ export function renderNotification(type: NotificationType, payload: Json | Paylo
       }
       if (str(p, "kind") === "saved_search") {
         return { title: t("saved.searches.notification_title"), body: t("saved.searches.notification_body", { label: str(p, "label"), count: num(p, "count") ?? 0 }), icon: "match_vacancy" };
+      }
+      if (str(p, "kind") === "job_digest") {
+        // 0121: ishchi e'loni egasiga kuniga bitta xabar — kasbi va viloyati bo'yicha yangi vakansiyalar (sayt + davlat bazasi)
+        const byLocale = (key: string) =>
+          (locale === "ru" ? str(p, `${key}_ru`) : locale === "en" ? str(p, `${key}_en`) : locale === "oz" ? str(p, `${key}_oz`) || latinToCyrillic(str(p, key)) : "") || str(p, key);
+        const count = num(p, "count") ?? 0;
+        const gov = num(p, "gov") ?? 0;
+        const region = byLocale("region");
+        const body = [
+          region ? t("notifications.job_digest.body", { region, count }) : t("notifications.job_digest.body_noregion", { count }),
+          gov > 0 ? (gov === count ? t("notifications.job_digest.gov_all") : t("notifications.job_digest.gov", { gov })) : "",
+          t("notifications.job_digest.stop"),
+        ].filter(Boolean);
+        return { title: t("notifications.job_digest.title", { label: byLocale("label") || "—" }), body: body.join(" "), icon: "match_vacancy" };
       }
       if (str(p, "kind") === "still_looking") {
         // 0104: ishchi e'loni 14 kundan beri ochiq — "Hali ish qidiryapsizmi?" (Telegram'da javob tugmalari bilan)

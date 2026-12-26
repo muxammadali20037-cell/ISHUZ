@@ -133,7 +133,8 @@ test("vakansiya: telefon yo'q, kompaniya Telegram'i bor — 'Telegram'da yozish'
   const tg = page.getByRole("link", { name: "Telegram'da yozish" });
   await expect(tg).toHaveAttribute("href", "https://t.me/a31_hr");
   await expect(tg).toHaveAttribute("data-contact", "telegram");
-  const report = page.getByRole("link", { name: "Shikoyat qilish" });
+  // tepadagi tugma (2026-12-26 dan xavfsizlik eslatmasida ham bor)
+  const report = page.getByRole("link", { name: "Shikoyat qilish" }).first();
   await expect(report).toHaveAttribute("href", new RegExp(`^/auth\\?next=${encodeURIComponent(`/jobs/${v!.slug}`).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
 });
 

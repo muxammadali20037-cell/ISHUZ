@@ -61,6 +61,7 @@ export async function SiteFooter({ compact = false }: { compact?: boolean } = {}
       title: t("welcome.market.footer_company"),
       links: [
         { href: "/about", label: t("common.site.nav_about") },
+        { href: "/raqamlar", label: t("welcome.numbers.title") },
         ...(SUPPORT_EMAIL ? [{ href: `mailto:${SUPPORT_EMAIL}`, label: t("welcome.market.f_contact"), external: true }] : []),
         { href: "/help", label: t("common.footer.support") },
         { href: "/terms", label: t("common.footer.terms") },

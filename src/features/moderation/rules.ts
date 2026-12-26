@@ -81,6 +81,13 @@ const PAY_FIRST = `\\b(?:oldindan|avval|birinchi)\\s+(?:pul|to'lov|\\d[\\d\\s]*\
 const FEE_RU = `\\bpredoplat[a-z]*${NOT_ASKED}|\\bvstupitel[a-z]*\\s+vznos|\\boplat[a-z]*\\s+(?:za\\s+)?(?:oformlen|viz|dokument|obuchen|registrats|bilet|formu)[a-z]*|\\bza\\s+oformlenie\\b|\\bplatn[a-z]*\\s+obuchen|\\bobuchenie\\s+platn`;
 const FEE_EN = `\\b(?:registration|visa|processing|placement|training)\\s+fee|\\bpay\\s+(?:a\\s+)?(?:deposit|fee)\\b`;
 const DEPOSIT = `\\b(?:depozit|zalog|garov\\s+pul)[a-z']*${NOT_ASKED}`;
+/** karta ma'lumoti yoki SMS kod so'rash (ega, 2026-12-26: «firibgarlikdan himoya»). Halol ish beruvchi bularni hech qachon so'ramaydi:
+ *  karta raqami/muddati + so'rov fe'li, CVV/CVC, SMS dagi yoki telefonga kelgan kod. «Oylik kartaga o'tkaziladi», «toza kod yozish»
+ *  (dasturchi) — tushmaydi */
+const ASK = "(?:yubor|tashla|ber|ayt|jo'nat|kirit|qoldir|kerak|so'ra|otprav|skin|prishl|soobsh|nazov|ukazh|send|share|provide)";
+const CARD_ASK = `\\b(?:karta|kartangiz|kartangizni|kartangizning|plastik|bank\\s*karta)[a-z']*\\s+(?:raqam|nomer|nomeri|muddat|amal\\s+qilish\\s+muddat|ma'lumot)[a-z']*.{0,40}\\b${ASK}[a-z']*|\\b${ASK}[a-z']*\\b.{0,20}\\b(?:nomer|nomera|rekvizit[a-z]*)\\s+(?:vashey\\s+|svoey\\s+)?kart[a-z]*|\\b(?:card\\s+number|card\\s+details)\\b|\\b(?:cvv2?|cvc2?)\\b`;
+const SMS_CODE = `\\bsms(?:ka|ga|da|dagi|-?xabar[a-z']*)?[\\s-]*(?:dagi\\s+|da\\s+kelgan\\s+)?ko[dt][a-z']*|\\bko[dt][a-z']*\\s+iz\\s+sms|\\b(?:kelgan|tasdiqlash|tasdiq|bir\\s+martalik|podtverzhdeni[a-z]*|verification|confirmation|one-?time)\\s+(?:kod[a-z']*|code)\\b|\\bkod[a-z']*\\b.{0,30}\\btelefon[a-z']*ga\\s+kelgan|\\btelefon[a-z']*ga\\s+kelgan\\s+kod`;
+
 /** chet davlatlar (o'zbek lotin ko'rinishi; kirill matn normalizatsiyada lotinga o'tadi) */
 const COUNTRIES = "(?:rossiya|moskva|sankt-peterburg|peterburg|piter|koreya|janubiy\\s+koreya|turkiya|istanbul|dubay|dubai|amirliklar|yevropa|evropa|germaniya|polsha|chexiya|litva|latviya|estoniya|slovakiya|vengriya|ruminiya|bolgariya|serbiya|xorvatiya|italiya|ispaniya|portugaliya|finlyandiya|angliya|britaniya|aqsh|amerika|kanada|yaponiya|isroil|qozog'iston|saudiya|qatar|kuvayt|xitoy|malayziya)";
 /** ish ma'nosidagi so'zlar ("ishlab chiqarilgan" — emas) */
@@ -126,6 +133,8 @@ const RULES: Rule[] = [
   // ushlash"): platforma qoidasi — ish izlovchi ishga kirish uchun pul to'lamaydi. Rad emas, admin tekshiruvi (review):
   // "hujjatlar uchun pul olinmaydi" kabi inkor — tushmaydi
   { id: "scam_fee", category: "illegal_activity", severity: "review", re: new RegExp(`${FEE_FOR}|${PAY_FIRST}|${FEE_RU}|${FEE_EN}|${DEPOSIT}`) },
+  // karta raqami, CVV yoki SMS kod so'rash — hisobni o'g'irlashning eng ko'p usuli: admin ko'rmaguncha chiqmaydi
+  { id: "scam_card_code", category: "illegal_activity", severity: "review", re: new RegExp(`${CARD_ASK}|${SMS_CODE}`) },
   // chet elga ishga olib ketish / chet eldagi ish (vakansiya): litsenziya va ish beruvchini admin ko'radi
   { id: "abroad_job", category: "uncertain", severity: "review", re: new RegExp(`${ABROAD_TO}|${ABROAD_AT}|${ABROAD_RU}|${ABROAD_EN}|${WORK_VISA}`) },
 

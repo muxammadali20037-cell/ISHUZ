@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { govEducation, govHost, govListHref, isBoilerplate } from "@/features/gov-vacancies/format";
 import { GovContact } from "@/features/gov-vacancies/components/gov-card";
 import { getGov } from "@/features/gov-vacancies/queries";
+import { SafetyNote } from "@/features/safety/safety-note";
 import { getT } from "@/lib/i18n/server";
 import { formatDayMonth, formatMoney } from "@/lib/format/core";
 import { getLanguages, getRegions } from "@/lib/reference";
@@ -178,6 +179,9 @@ export default async function GovVacancyPage({ params }: Props) {
           </p>
         </div>
       </article>
+
+      {/* firibgarlikdan eslatma (ega, 2026-12-26): davlat bazasidagi e'lon ham — qo'ng'iroqdan keyin pul yoki karta so'rashsa */}
+      <SafetyNote />
 
       {/* ish beruvchi to'g'ridan-to'g'ri qo'ng'iroq qilishi uchun — o'zi haqida e'lon (kirmasdan ham joylanadi) */}
       <section className="space-y-3 rounded-2xl border border-primary/20 bg-primary-soft p-5">
