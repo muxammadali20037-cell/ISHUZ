@@ -1,4 +1,4 @@
--- 0119 ni bekor qilish: kunlik xabar to'xtaydi, yuborilgan bildirishnomalar o'chmaydi
+-- 0120 ni bekor qilish: kunlik xabar to'xtaydi, yuborilgan bildirishnomalar o'chmaydi
 do $$
 begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then

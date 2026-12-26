@@ -1,4 +1,4 @@
--- ISH TOPDIM · prod bazani yangilash: 0119…0119 migratsiyalari BITTA faylda (1 ta).
+-- ISH TOPDIM · prod bazani yangilash: 0120…0120 migratsiyalari BITTA faylda (1 ta).
 -- BU FAYL AVTOMATIK YARATILADI (scripts/gen-prod-pending.mjs) — qo'lda tahrirlamang.
 --
 -- Qanday qo'llanadi (ega):
@@ -12,8 +12,8 @@
 
 begin;
 
--- ═══════════════ 0119_worker_job_digest.sql ═══════════════
--- 0119 · Ishchi e'loni egasiga kuniga bir marta: kasbi va viloyatiga mos YANGI vakansiyalar (sayt + davlat bazasi)
+-- ═══════════════ 0120_worker_job_digest.sql ═══════════════
+-- 0120 · Ishchi e'loni egasiga kuniga bir marta: kasbi va viloyatiga mos YANGI vakansiyalar (sayt + davlat bazasi)
 --
 -- Ega (2026-12-26): «odamlar ishonishi, ko'plab yaxshiliklar qilish uchun» → «Ishchilarga mos ish yuborish». Saytda 317 ta faol
 -- ishchi e'loni, o'z vakansiyalarimiz 8 ta, davlat bazasida (ish.mehnat.uz, 0116) ~7 500 ta. Aniq kasb va viloyat bo'yicha
@@ -190,6 +190,7 @@ from (values
   ('0116', 'davlat bazasidagi vakansiyalar — ish.mehnat.uz (gov_vacancies, search_gov_vacancies)', to_regclass('public.gov_vacancies') is not null and to_regprocedure('public.search_gov_vacancies(uuid, text, uuid, uuid, int, int, bigint)') is not null),
   ('0117', 'davlat vakansiyalarida aloqa raqami (gov_vacancy_phones, gov_vacancy_phones_public)', to_regclass('public.gov_vacancy_phones') is not null and to_regprocedure('public.gov_vacancy_phones_public(bigint)') is not null),
   ('0118', 'davlat vakansiyalari qidiruvi tez (dinamik filtrlar)', exists (select 1 from pg_proc p join pg_language l on l.oid = p.prolang where p.oid = 'public.search_gov_vacancies(uuid, text, uuid, uuid, int, int, bigint)'::regprocedure and l.lanname = 'plpgsql')),
-  ('0119', 'ishchilarga kuniga bitta xabar: mos yangi vakansiyalar (worker_job_digests, run_worker_job_digest)', to_regclass('public.worker_job_digests') is not null and to_regprocedure('public.run_worker_job_digest(int)') is not null)
+  ('0119', 'davlat vakansiyalari: bir nechta manba (osonish.uz, vacancy.gov.uz)', to_regprocedure('public.gov_import_batch(text, text, jsonb, text)') is not null and to_regprocedure('public.gov_place_by_name(text)') is not null),
+  ('0120', 'ishchilarga kuniga bitta xabar: mos yangi vakansiyalar (worker_job_digests, run_worker_job_digest)', to_regclass('public.worker_job_digests') is not null and to_regprocedure('public.run_worker_job_digest(int)') is not null)
 ) as m(migration, tekshiruv, bor)
 order by m.migration;

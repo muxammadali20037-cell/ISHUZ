@@ -1,4 +1,4 @@
--- 0119 · Ishchi e'loni egasiga kuniga bitta xabar: kasbi va viloyatiga mos yangi vakansiyalar (sayt + davlat bazasi).
+-- 0120 · Ishchi e'loni egasiga kuniga bitta xabar: kasbi va viloyatiga mos yangi vakansiyalar (sayt + davlat bazasi).
 -- Aniq kasb (profession_node_id) bo'yicha; kasbi tanlanmagan bo'lsa — soha. To'xtatilgan e'lon, boshqa viloyat, eski e'lon,
 -- o'z vakansiyasi hisoblanmaydi; 20 soat ichida qayta yuborilmaydi; foydalanuvchi va anon chaqira olmaydi.
 \set ON_ERROR_STOP on

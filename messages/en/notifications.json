@@ -149,8 +149,8 @@
     "title": "New jobs: “{label}”",
     "body": "{region}: {count} new vacancies.",
     "body_noregion": "{count} new vacancies.",
-    "gov": "{gov} of them are from the state job bank (ish.mehnat.uz).",
-    "gov_all": "All from the state job bank (ish.mehnat.uz).",
+    "gov": "{gov} of them are from state job banks (ish.mehnat.uz and others).",
+    "gov_all": "All from state job banks (ish.mehnat.uz and others).",
     "stop": "Found a job? Pause your listing and these messages stop."
   },
   "match": {

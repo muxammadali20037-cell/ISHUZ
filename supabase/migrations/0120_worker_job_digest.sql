@@ -1,4 +1,4 @@
--- 0119 · Ishchi e'loni egasiga kuniga bir marta: kasbi va viloyatiga mos YANGI vakansiyalar (sayt + davlat bazasi)
+-- 0120 · Ishchi e'loni egasiga kuniga bir marta: kasbi va viloyatiga mos YANGI vakansiyalar (sayt + davlat bazasi)
 --
 -- Ega (2026-12-26): «odamlar ishonishi, ko'plab yaxshiliklar qilish uchun» → «Ishchilarga mos ish yuborish». Saytda 317 ta faol
 -- ishchi e'loni, o'z vakansiyalarimiz 8 ta, davlat bazasida (ish.mehnat.uz, 0116) ~7 500 ta. Aniq kasb va viloyat bo'yicha

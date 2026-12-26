@@ -149,8 +149,8 @@
     "title": "«{label}» bo'yicha yangi ishlar",
     "body": "{region}: {count} ta yangi vakansiya.",
     "body_noregion": "{count} ta yangi vakansiya.",
-    "gov": "Shundan {gov} tasi — davlat bazasidan (ish.mehnat.uz).",
-    "gov_all": "Hammasi davlat bazasidan (ish.mehnat.uz).",
+    "gov": "Shundan {gov} tasi — davlat bazalaridan (ish.mehnat.uz va boshqalar).",
+    "gov_all": "Hammasi davlat bazalaridan (ish.mehnat.uz va boshqalar).",
     "stop": "Ish topsangiz, e'loningizni to'xtatib qo'ying — bu xabarlar ham to'xtaydi."
   },
   "match": {

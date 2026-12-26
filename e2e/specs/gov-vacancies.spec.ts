@@ -153,7 +153,7 @@ test("«Barcha bo'sh ish o'rinlari»: tepada ko'k qator — davlat bazasidagilar
     await expect(page.getByText(TITLE)).toBeVisible();
     const more = page.locator("[data-gov-more]");
     await expect(more).toBeVisible();
-    await expect(more).toContainText("ish.mehnat.uz");
+    await expect(more).toContainText("Davlat bazalarida yana");
     await more.click();
     await expect(page).toHaveURL(/#davlat$/);
     await expect(page.locator("#davlat")).toBeInViewport();
@@ -162,13 +162,13 @@ test("«Barcha bo'sh ish o'rinlari»: tepada ko'k qator — davlat bazasidagilar
   }
 });
 
-test("bosh sahifa: kartochkalar qatorida «Davlat tashkilotlarida ish» paneli", async ({ page, context }) => {
+test("bosh sahifa: kartochkalar qatorida «Davlat bazasidagi ishlar» paneli", async ({ page, context }) => {
   await asGuest(context);
   await asMode(context, "worker");
   await page.goto("/");
   const tile = page.locator("[data-hero-gov]");
   await expect(tile).toBeVisible();
-  await expect(tile).toContainText("Davlat idoralarida ish");
+  await expect(tile).toContainText("Davlat bazasidagi ishlar");
   await expect(tile.locator("[data-hero-gov-count]")).toHaveText("4");
   await tile.click();
   await expect(page).toHaveURL(/\/davlat-vakansiyalar$/);
@@ -188,4 +188,48 @@ test("chat: uzun tashkilot nomi kartani ekrandan chiqarmaydi", async ({ page, co
   const box = (await card.boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(vw);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("boshqa manbalar: osonish.uz — raqam bosilganda; vacancy.gov.uz — «Ariza berish» portalga, muddat bilan", async ({ page }) => {
+  const [tash] = await sql<{ soato: string }>("select d.soato from public.districts d join public.regions r on r.id = d.region_id where r.soato = '1726' and d.soato is not null order by d.soato limit 1");
+  const today = new Date().toISOString().slice(0, 10);
+  const stop = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  try {
+    await sql("select public.gov_import_batch($1, $2, $3::jsonb, 'osonish')", [
+      TOKEN,
+      "e2eosonish0001",
+      JSON.stringify([{ id: 8200001, t: "Kassir", c: '"SAVDO MARKAZI" MCHJ', tin: "300000009", s7: tash!.soato, sal: "4500000", d: today }]),
+    ]);
+    await sql("select public.gov_import_details($1, $2::jsonb, 'osonish')", [TOKEN, JSON.stringify([{ id: 8200001, duties: "Kassada ishlash", phones: ["+998901112233"] }])]);
+    await sql("select public.gov_import_batch($1, $2, $3::jsonb, 'davxizmat')", [
+      TOKEN,
+      "e2edavxizmat01",
+      JSON.stringify([{ id: 8300001, t: "Navbatchi hamshira", c: "Toshkent shahar ko'p tarmoqli shifoxonasi", tin: "311553968", reg: "Toshkent shahri  , Chilonzor tumani", sal: "3000000", d: today }]),
+    ]);
+    await sql("select public.gov_import_details($1, $2::jsonb, 'davxizmat')", [TOKEN, JSON.stringify([{ id: 8300001, date_stop: stop }])]);
+    const [os] = await sql<{ id: number }>("select id from public.gov_vacancies where source = 'osonish' and external_id = 8200001");
+    const [dx] = await sql<{ id: number; district: boolean }>("select id, district_id is not null as district from public.gov_vacancies where source = 'davxizmat' and external_id = 8300001");
+    expect(dx!.district).toBe(true);
+
+    await page.goto("/davlat-vakansiyalar");
+    await expect(page.getByText("ish.mehnat.uz, osonish.uz, vacancy.gov.uz").first()).toBeVisible();
+    const osCard = page.locator(`[data-gov-card='${os!.id}']`);
+    await expect(osCard.locator("[data-gov-source]")).toContainText("osonish.uz");
+    await osCard.locator("[data-gov-contact]").click();
+    await expect(osCard.locator("a[href='tel:+998901112233']")).toBeVisible();
+    await expect(osCard.locator("[data-gov-open]")).toHaveAttribute("href", "https://osonish.uz/vacancies/8200001");
+
+    const dxCard = page.locator(`[data-gov-card='${dx!.id}']`);
+    await expect(dxCard.locator("[data-gov-source]")).toContainText("vacancy.gov.uz");
+    await expect(dxCard.locator("[data-gov-contact]")).toHaveCount(0);
+    await expect(dxCard.locator("[data-gov-apply]")).toHaveAttribute("href", "https://vacancy.gov.uz/hrm-vacancy-detail/8300001");
+
+    await page.goto(`/davlat-vakansiya/${dx!.id}`);
+    await expect(page.locator("[data-gov-deadline]")).toBeVisible();
+    await expect(page.locator("[data-gov-contest]")).toContainText("vacancy.gov.uz");
+    await expect(page.locator("[data-gov-apply]")).toContainText("vacancy.gov.uz");
+    await expect(page.locator("[data-gov-steps-box]")).toHaveCount(0);
+  } finally {
+    await sql("delete from public.gov_vacancies where source in ('osonish', 'davxizmat')");
+  }
 });

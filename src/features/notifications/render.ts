@@ -217,7 +217,7 @@ export function renderNotification(type: NotificationType, payload: Json | Paylo
         return { title: t("saved.searches.notification_title"), body: t("saved.searches.notification_body", { label: str(p, "label"), count: num(p, "count") ?? 0 }), icon: "match_vacancy" };
       }
       if (str(p, "kind") === "job_digest") {
-        // 0119: ishchi e'loni egasiga kuniga bitta xabar — kasbi va viloyati bo'yicha yangi vakansiyalar (sayt + davlat bazasi)
+        // 0120: ishchi e'loni egasiga kuniga bitta xabar — kasbi va viloyati bo'yicha yangi vakansiyalar (sayt + davlat bazasi)
         const byLocale = (key: string) =>
           (locale === "ru" ? str(p, `${key}_ru`) : locale === "en" ? str(p, `${key}_en`) : locale === "oz" ? str(p, `${key}_oz`) || latinToCyrillic(str(p, key)) : "") || str(p, key);
         const count = num(p, "count") ?? 0;

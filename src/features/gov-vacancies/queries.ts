@@ -5,12 +5,13 @@ import { getDistricts, getRegions } from "@/lib/reference";
 import { getT } from "@/lib/i18n/server";
 import { reportError } from "@/lib/monitoring";
 import type { Json } from "@/types/database.types";
-import { govText, govTitle, prettyOrg } from "./format";
+import { govSource, govText, govTitle, prettyOrg, type GovSource } from "./format";
 
-/** Davlat bazasidagi vakansiya kartasi (ish.mehnat.uz) — tayyor matnlar bilan */
+/** Davlat bazasidagi vakansiya kartasi (ish.mehnat.uz / osonish.uz / vacancy.gov.uz) — tayyor matnlar bilan */
 export interface GovCardData {
   id: number;
   externalId: number;
+  source: GovSource;
   title: string;
   company: string;
   place: string;
@@ -58,7 +59,8 @@ export async function searchGov(q: GovSearch): Promise<GovResult> {
   });
   if (error) {
     // jadval hali yo'q (migratsiya qo'llanmagan) — jim; boshqa xato — xabar
-    if (error.code !== "PGRST202" && error.code !== "42P01") void reportError(new Error(`${error.code ?? "?"} ${error.message ?? ""}`.trim()), { where: "gov-search" });
+    if (error.code !== "PGRST202" && error.code !== "42P01")
+      void reportError(new Error(`${error.code ?? "?"} ${error.message ?? ""}`.trim()), { where: "gov-search" });
     return { ok: false };
   }
   const { locale, t } = await getT();
@@ -72,6 +74,7 @@ export async function searchGov(q: GovSearch): Promise<GovResult> {
     items: rows.map((r) => ({
       id: r.id,
       externalId: r.external_id,
+      source: govSource(r.source),
       title: govTitle({ title: r.title, title_ru: r.title_ru, title_orig: r.title_orig }, locale),
       company: org(r.company),
       place: place(r.region_id, r.district_id),
@@ -94,6 +97,8 @@ export interface GovDetail extends GovCardData {
   experience: number | null;
   languages: string | null;
   hideSalary: boolean;
+  /** vacancy.gov.uz tanlovi: ariza qabulining oxirgi kuni (YYYY-MM-DD) */
+  deadline: string | null;
 }
 
 function str(j: Record<string, Json | undefined>, k: string): string | null {
@@ -107,7 +112,7 @@ export async function getGov(id: number): Promise<GovDetail | null> {
   const db = createPublicClient();
   const { data, error } = await db
     .from("gov_vacancies")
-    .select("id, external_id, title, title_lat, title_ru, company_lat, region_id, district_id, salary, slots, date_start, node_id, detail")
+    .select("id, external_id, source, title, title_lat, title_ru, company_lat, region_id, district_id, salary, slots, date_start, node_id, detail")
     .eq("id", id)
     .eq("active", true)
     .maybeSingle();
@@ -119,10 +124,20 @@ export async function getGov(id: number): Promise<GovDetail | null> {
     const v = str(d, k);
     return v ? govText(v, locale) : null;
   };
+  const source = govSource(data.source);
+  const stop = str(d, "date_stop");
   return {
     id: data.id,
     externalId: data.external_id,
-    title: govTitle({ title: data.title_lat, title_ru: data.title_ru, title_orig: data.title }, locale),
+    source,
+    title: govTitle(
+      {
+        title: data.title_lat,
+        title_ru: data.title_ru,
+        title_orig: data.title,
+      },
+      locale,
+    ),
     company: data.company_lat.trim() ? govText(prettyOrg(data.company_lat), locale) : t("easy.gov.yatt"),
     place: place(data.region_id, data.district_id),
     regionId: data.region_id,
@@ -139,6 +154,7 @@ export async function getGov(id: number): Promise<GovDetail | null> {
     experience: typeof d.experience === "number" ? d.experience : null,
     languages: str(d, "languages"),
     hideSalary: d.hide_salary === true,
+    deadline: source === "davxizmat" && stop && /^\d{4}-\d{2}-\d{2}$/.test(stop) ? stop : null,
   };
 }
 

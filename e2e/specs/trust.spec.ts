@@ -3,7 +3,7 @@ import { USERS, asGuest, loginAs, sql } from "../support";
 
 /**
  * Ega (2026-12-26): «odamlar ishonishi, ko'plab yaxshiliklar qilish uchun» — 1) ishchiga kuniga bitta xabar: kasbi va viloyati
- * bo'yicha yangi vakansiyalar (0119), 2) firibgarlikdan eslatma vakansiya sahifasida, 3) ochiq raqamlar (/raqamlar).
+ * bo'yicha yangi vakansiyalar (0120), 2) firibgarlikdan eslatma vakansiya sahifasida, 3) ochiq raqamlar (/raqamlar).
  */
 test.use({ serviceWorkers: "block" });
 
@@ -83,6 +83,6 @@ test("ishchiga kunlik xabar: bildirishnomalarda kasb, viloyat, son va to'xtatish
   await loginAs(context, USERS.workerA, "aal2");
   await page.goto("/notifications");
   await expect(page.getByText("«Haydovchi» bo'yicha yangi ishlar")).toBeVisible();
-  await expect(page.getByText(/Toshkent shahri: 3 ta yangi vakansiya\. Shundan 2 tasi — davlat bazasidan/)).toBeVisible();
+  await expect(page.getByText(/Toshkent shahri: 3 ta yangi vakansiya\. Shundan 2 tasi — davlat bazalaridan/)).toBeVisible();
   await expect(page.getByText(/e'loningizni to'xtatib qo'ying/).first()).toBeVisible();
 });
