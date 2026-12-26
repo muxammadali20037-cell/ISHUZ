@@ -48,7 +48,9 @@ from (values
   ('0118', 'davlat vakansiyalari qidiruvi tez (dinamik filtrlar)', exists (select 1 from pg_proc p join pg_language l on l.oid = p.prolang where p.oid = 'public.search_gov_vacancies(uuid, text, uuid, uuid, int, int, bigint)'::regprocedure and l.lanname = 'plpgsql')),
   ('0119', 'davlat vakansiyalari: bir nechta manba (osonish.uz, vacancy.gov.uz)', to_regprocedure('public.gov_import_batch(text, text, jsonb, text)') is not null and to_regprocedure('public.gov_place_by_name(text)') is not null),
   ('0120', 'davlat vakansiyalari: yakunlashda kasb moslash cheklangan (2000)', position('gov_map_nodes(2000)' in pg_get_functiondef('public.gov_import_finish(text, text, boolean, text)'::regprocedure)) > 0),
-  ('0121', 'ishchilarga kuniga bitta xabar: mos yangi vakansiyalar (worker_job_digests, run_worker_job_digest)', to_regclass('public.worker_job_digests') is not null and to_regprocedure('public.run_worker_job_digest(int)') is not null)
+  ('0121', 'ishchilarga kuniga bitta xabar: mos yangi vakansiyalar (worker_job_digests, run_worker_job_digest)', to_regclass('public.worker_job_digests') is not null and to_regprocedure('public.run_worker_job_digest(int)') is not null),
+  ('0122', 'davlat vakansiyalari: so''z bilan qidiruv tez (title va title_ru trigram indekslari)', to_regclass('public.idx_gov_vacancies_title_orig_trgm') is not null and to_regclass('public.idx_gov_vacancies_title_ru_trgm') is not null),
+  ('0123', 'davlat vakansiyalari qidiruvi SECURITY DEFINER (indekslar RLS ostida ishlaydi) va ro''yxat indeksi', (select prosecdef from pg_proc where oid = 'public.search_gov_vacancies(uuid, text, uuid, uuid, int, int, bigint)'::regprocedure) and to_regclass('public.idx_gov_vacancies_list') is not null)
 ) as m(migration, tekshiruv, bor)
 order by m.migration;
 

@@ -1,4 +1,4 @@
--- ISH TOPDIM · prod bazani yangilash: 0121…0121 migratsiyalari BITTA faylda (1 ta).
+-- ISH TOPDIM · prod bazani yangilash: 0121…0123 migratsiyalari BITTA faylda (3 ta).
 -- BU FAYL AVTOMATIK YARATILADI (scripts/gen-prod-pending.mjs) — qo'lda tahrirlamang.
 --
 -- Qanday qo'llanadi (ega):
@@ -142,6 +142,80 @@ begin
   end if;
 end $$;
 
+-- ═══════════════ 0122_gov_search_trgm.sql ═══════════════
+-- 0122: davlat vakansiyalari — so'z bilan qidiruv tezroq. search_gov_vacancies matnni uch ustunda qidiradi
+-- (lower(title_lat) / lower(title) / lower(coalesce(title_ru, ''))), indeks esa faqat title_lat'da edi — shuning uchun
+-- har qidiruvda butun jadval (22 ming qator, ~32 MB) ikki marta o'qilardi (jami va sahifa): ~160 ms x 2, yuklama paytida
+-- anon so'rov vaqt chegarasiga (57014) yetardi. Qolgan ikki ustunga ham trigram indeks — reja BitmapOr bo'ladi.
+-- Funksiya o'zgarmaydi; ifodalar funksiyadagi bilan aynan bir xil (aks holda indeks ishlatilmaydi).
+
+create index if not exists idx_gov_vacancies_title_orig_trgm
+  on public.gov_vacancies using gin (lower(title) extensions.gin_trgm_ops) where active;
+
+create index if not exists idx_gov_vacancies_title_ru_trgm
+  on public.gov_vacancies using gin (lower(coalesce(title_ru, '')) extensions.gin_trgm_ops) where active;
+
+analyze public.gov_vacancies;
+
+-- ═══════════════ 0123_gov_search_definer.sql ═══════════════
+-- 0123: davlat vakansiyalari qidiruvi — indekslar haqiqatan ishlashi uchun.
+-- 0122 dagi trigram indekslar (va 0116 dagi title_lat indeksi) anon/authenticated so'rovlarida ishlatilmas edi: gov_vacancies'da RLS bor
+-- (gov_vacancies_read_active: active), LIKE va lower() esa «leakproof» emas — Postgres bunday shartni RLS shartidan oldin indeksda
+-- tekshirmaydi, shuning uchun har qidiruv butun jadvalni o'qirdi (prod: ~160 ms x 2, yuklama paytida 3 s → 57014).
+-- Endi funksiya SECURITY DEFINER: faqat faol qatorlar (w := 'g.active' — funksiyaning o'zida), faqat ommaviy ustunlar (raqam, STIR, ism yo'q),
+-- matn faqat USING bilan (so'rovga qo'shilmaydi), search_path qat'iy. Tana 0119 dagi bilan bir xil.
+-- Ro'yxat (matnsiz) uchun saralash tartibidagi indeks — 22 ming qatorni saralash o'rniga indeksdan 10 tasi.
+
+create index if not exists idx_gov_vacancies_list
+  on public.gov_vacancies (date_start desc nulls last, slots desc, id desc) where active;
+
+create or replace function public.search_gov_vacancies(
+  p_node_id uuid default null,
+  p_text text default null,
+  p_region_id uuid default null,
+  p_district_id uuid default null,
+  p_limit int default 10,
+  p_offset int default 0,
+  p_salary_min bigint default null
+)
+returns table (
+  id bigint, external_id bigint, title text, title_ru text, title_orig text, company text,
+  region_id uuid, district_id uuid, salary bigint, slots int, date_start date, total bigint, source text
+)
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare
+  t text := nullif(public.normalize_search_text(public.uz_cyr_to_lat(coalesce(p_text, ''))), '');
+  raw text := nullif(public.normalize_search_text(coalesce(p_text, '')), '');
+  w text := 'g.active';
+  n bigint;
+begin
+  if p_region_id is not null then w := w || ' and g.region_id = $1'; end if;
+  if p_district_id is not null then w := w || ' and g.district_id = $2'; end if;
+  if p_salary_min is not null then w := w || ' and g.salary >= $3'; end if;
+  if p_node_id is not null then
+    w := w || ' and g.node_id in (select pn.id from public.profession_nodes pn where pn.path @> array[$4])';
+  end if;
+  if t is not null and length(t) >= 2 then
+    w := w || ' and (lower(g.title_lat) like ''%'' || $5 || ''%'' or lower(g.title) like ''%'' || $6 || ''%'''
+              || ' or lower(coalesce(g.title_ru, '''')) like ''%'' || $6 || ''%'')';
+  end if;
+
+  execute 'select count(*) from public.gov_vacancies g where ' || w
+    into n using p_region_id, p_district_id, p_salary_min, p_node_id, t, raw;
+  if n = 0 then return; end if;
+
+  return query execute
+    'select g.id, g.external_id, g.title_lat, g.title_ru, g.title, g.company_lat, g.region_id, g.district_id, g.salary, g.slots,'
+    || ' g.date_start, $7::bigint, g.source from public.gov_vacancies g where ' || w
+    || ' order by g.date_start desc nulls last, g.slots desc, g.id desc limit $8 offset $9'
+    using p_region_id, p_district_id, p_salary_min, p_node_id, t, raw, n,
+          greatest(1, least(coalesce(p_limit, 10), 50)), greatest(0, least(coalesce(p_offset, 0), 5000));
+end $$;
+revoke execute on function public.search_gov_vacancies(uuid, text, uuid, uuid, int, int, bigint) from public;
+grant execute on function public.search_gov_vacancies(uuid, text, uuid, uuid, int, int, bigint) to anon, authenticated, service_role;
+
+analyze public.gov_vacancies;
+
 commit;
 
 -- Natija: har migratsiya bo'yicha holat (hammasi "bor" bo'lishi kerak)
@@ -192,6 +266,8 @@ from (values
   ('0118', 'davlat vakansiyalari qidiruvi tez (dinamik filtrlar)', exists (select 1 from pg_proc p join pg_language l on l.oid = p.prolang where p.oid = 'public.search_gov_vacancies(uuid, text, uuid, uuid, int, int, bigint)'::regprocedure and l.lanname = 'plpgsql')),
   ('0119', 'davlat vakansiyalari: bir nechta manba (osonish.uz, vacancy.gov.uz)', to_regprocedure('public.gov_import_batch(text, text, jsonb, text)') is not null and to_regprocedure('public.gov_place_by_name(text)') is not null),
   ('0120', 'davlat vakansiyalari: yakunlashda kasb moslash cheklangan (2000)', position('gov_map_nodes(2000)' in pg_get_functiondef('public.gov_import_finish(text, text, boolean, text)'::regprocedure)) > 0),
-  ('0121', 'ishchilarga kuniga bitta xabar: mos yangi vakansiyalar (worker_job_digests, run_worker_job_digest)', to_regclass('public.worker_job_digests') is not null and to_regprocedure('public.run_worker_job_digest(int)') is not null)
+  ('0121', 'ishchilarga kuniga bitta xabar: mos yangi vakansiyalar (worker_job_digests, run_worker_job_digest)', to_regclass('public.worker_job_digests') is not null and to_regprocedure('public.run_worker_job_digest(int)') is not null),
+  ('0122', 'davlat vakansiyalari: so''z bilan qidiruv tez (title va title_ru trigram indekslari)', to_regclass('public.idx_gov_vacancies_title_orig_trgm') is not null and to_regclass('public.idx_gov_vacancies_title_ru_trgm') is not null),
+  ('0123', 'davlat vakansiyalari qidiruvi SECURITY DEFINER (indekslar RLS ostida ishlaydi) va ro''yxat indeksi', (select prosecdef from pg_proc where oid = 'public.search_gov_vacancies(uuid, text, uuid, uuid, int, int, bigint)'::regprocedure) and to_regclass('public.idx_gov_vacancies_list') is not null)
 ) as m(migration, tekshiruv, bor)
 order by m.migration;
