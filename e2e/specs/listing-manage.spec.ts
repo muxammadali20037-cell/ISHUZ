@@ -182,7 +182,7 @@ test("o'chirilgan ishchi e'loni havolasi (kanal posti, ulashilgan) — «Sahifa 
   await expect(page).toHaveURL(/\/search\?mode=workers/);
 });
 
-test("«Fikr» tugmasi surib qo'yilgan joyida turadi (qayta ochilganda ham); oddiy bosish — oyna ochadi", async ({ page, context }) => {
+test("dumaloq tugma surib qo'yilgan joyida turadi (qayta ochilganda ham); oddiy bosish — Telegram kanal", async ({ page, context }) => {
   await loginAs(context, USERS.workerA);
   await asMode(context, "worker");
   await page.goto("/cabinet");
@@ -207,6 +207,13 @@ test("«Fikr» tugmasi surib qo'yilgan joyida turadi (qayta ochilganda ham); odd
   await expect(fab).toBeVisible();
   await expect.poll(async () => Math.round((await fab.boundingBox())!.x)).toBe(Math.round(b1.x));
   expect(Math.abs((await fab.boundingBox())!.y - b1.y)).toBeLessThan(2);
+  // yangi oyna — t.me (stendda tashqi tarmoq yo'q: ochilgan manzil yoziladi)
+  await page.evaluate(() => {
+    const w = window as unknown as { __opened: string[] };
+    w.__opened = [];
+    window.open = (u?: string | URL) => (w.__opened.push(String(u)), null);
+  });
   await fab.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened)).toEqual(["https://t.me/ish_topdim_uz"]);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });

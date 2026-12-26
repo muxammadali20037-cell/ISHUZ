@@ -1,5 +1,12 @@
 # O'zgarishlar jurnali
 
+## 2026-12-26 — Pastki o'ngdagi dumaloq tugma — Telegram kanal
+
+Ega: «o'ng tomon pastdagi shikoyat-taklif tugmasi o'rniga telegram ikonkasi tursin, bossa telegram kanalga olib borsin».
+
+- `FeedbackFab`: tugma Telegram rangida, samolyotcha belgisi bilan; bosilsa — rasmiy kanal (SOCIAL_TELEGRAM_URL; Telegram ichida —
+  Telegram'ning o'zida). Joyi, surish, yashirinish — avvalgidek. Kanal havolasi sozlanmagan bo'lsa — avvalgidek taklif/shikoyat.
+- Taklif va shikoyat — «Yordam» menyusida (yuqoridagi doira belgisi) va xato xabaridagi «Xabar berish» orqali qoladi.
 ## 2026-12-26 — Ishonch: ishchilarga kunlik mos ishlar, firibgarlikdan himoya, ochiq raqamlar
 
 Ega: «odamlar ishonishi, ko'plab yaxshiliklar qilish uchun o'z hissamizni qo'shishimiz uchun nima bo'lsa qil»; tanlovi —

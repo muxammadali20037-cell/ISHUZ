@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { MessageSquareText } from "lucide-react";
+import { MessageSquareText, Send } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
+import { useTelegram } from "@/lib/telegram/provider";
+import { telegramLinksInfo } from "@/features/telegram-channel/prompt-actions";
 import { cn } from "@/lib/utils";
 import { noteError, registerFeedbackOpener } from "@/lib/feedback-bus";
 import { useFeedbackAllowed } from "./anchor";
@@ -12,6 +14,8 @@ import { bottomBarsHeight, interactiveTopUnder } from "./fab-position";
 import type { SheetPreset } from "./feedback-sheet";
 
 const loadSheet = () => import("./feedback-sheet");
+// rasmiy Telegram kanal havolasi (SOCIAL_TELEGRAM_URL) — sahifada bir marta so'raladi
+let channelLink: Promise<string | null> | null = null;
 // oyna (Radix, forma, server amali) — alohida bo'lak: sahifa ishga tushishini (hydration) kechiktirmaydi
 const FeedbackSheet = dynamic(loadSheet, { ssr: false });
 
@@ -60,9 +64,24 @@ const NO_FAB = [/^\/messages\/.+/, /^\/chat(\/|$)/, /^\/ai(\/|$)/, /^\/ustalar\/
  *  - barmoq bilan surib istalgan joyga qo'yiladi va o'sha joyda turadi (ega, 2026-12-14: «suzib yursin, qayerga surib
  *    qo'ysa o'sha joyda tursin») — joyi telefonda eslab qolinadi (localStorage, ekran o'lchamiga nisbatan).
  * 0100: xato xabaridagi «Xabar berish» shu oynani xato matni bilan ochadi; sahifadagi skript xatolari eslab qolinadi.
+ * Tugmaning o'zi — Telegram kanalga (ega, 2026-12-26: «o'ng tomon pastdagi shikoyat-taklif tugmasi o'rniga telegram ikonkasi
+ * tursin, bossa telegram kanalga olib borsin»). Taklif/shikoyat — «Yordam» oynasida va xato xabarida qoladi. Kanal havolasi
+ * sozlanmagan bo'lsa — avvalgidek taklif/shikoyat oynasi.
  */
 export function FeedbackFab() {
   const { t } = useT();
+  const { webApp } = useTelegram();
+  const [channel, setChannel] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    channelLink ??= telegramLinksInfo()
+      .then((v) => v.channel)
+      .catch(() => null);
+    void channelLink.then((c) => alive && setChannel(c));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const allowed = useFeedbackAllowed();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -241,11 +260,16 @@ export function FeedbackFab() {
         type="button"
         data-feedback-tab
         data-feedback-fab
-        aria-label={t("common.feedback.title")}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        title={t("common.feedback.title")}
-        onPointerEnter={() => void loadSheet().catch(() => {})}
+        data-fab-channel={channel ? "" : undefined}
+        data-track={channel ? "social_open" : undefined}
+        data-track-to={channel ? "fab_channel" : undefined}
+        aria-label={channel ? t("easy.publish.tg_channel") : t("common.feedback.title")}
+        aria-haspopup={channel ? undefined : "dialog"}
+        aria-expanded={channel ? undefined : open}
+        title={channel ? t("easy.publish.tg_channel") : t("common.feedback.title")}
+        onPointerEnter={() => {
+          if (!channel) void loadSheet().catch(() => {});
+        }}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           const r = e.currentTarget.getBoundingClientRect();
@@ -293,20 +317,32 @@ export function FeedbackFab() {
             suppressClick.current = false;
             return;
           }
+          if (channel) {
+            // Telegram ichida (Mini App) — Telegram'ning o'zida; aks holda yangi oynada
+            if (webApp?.openTelegramLink) webApp.openTelegramLink(channel);
+            else window.open(channel, "_blank", "noopener,noreferrer");
+            return;
+          }
           setMounted(true);
           setOpen(true);
         }}
         style={px ? { left: `${px.left}px`, top: `${px.top}px`, right: "auto", bottom: "auto" } : lift > 0 ? { bottom: `${lift + GAP}px` } : undefined}
         className={cn(
-          "fixed right-4 z-30 flex size-12 items-center justify-center rounded-full border border-border bg-card text-primary-ink shadow-lg print:hidden md:right-6",
+          "fixed right-4 z-30 flex size-12 items-center justify-center rounded-full border shadow-lg print:hidden md:right-6",
+          channel ? "border-transparent bg-(--telegram) text-white" : "border-border bg-card text-primary-ink",
           // surilayotganda — barmoqqa kechikishsiz ergashadi; sahifa varaqlanmaydi (touch-none)
-          dragging ? "scale-110 cursor-grabbing transition-none" : "transition-[translate,opacity,bottom,scale,background-color] duration-200 ease-out hover:bg-secondary active:scale-95 motion-reduce:transition-none",
+          dragging
+            ? "scale-110 cursor-grabbing transition-none"
+            : cn(
+                "transition-[translate,opacity,bottom,scale,background-color,filter] duration-200 ease-out active:scale-95 motion-reduce:transition-none",
+                channel ? "hover:brightness-110" : "hover:bg-secondary",
+              ),
           "touch-none select-none",
           px || lift > 0 ? null : "bottom-[calc(16px+var(--safe-bottom))] md:bottom-6",
           visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
         )}
       >
-        <MessageSquareText className="size-5" aria-hidden />
+        {channel ? <Send className="size-5 -translate-x-px translate-y-px" aria-hidden /> : <MessageSquareText className="size-5" aria-hidden />}
       </button>
       {sheet}
     </>
