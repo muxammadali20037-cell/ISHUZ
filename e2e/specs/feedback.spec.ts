@@ -3,6 +3,14 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { USERS, asGuest, asMode, loginAs, sql } from "../support";
 
+/** «Taklif va shikoyat» oynasi — «Yordam» menyusidan (pastki o'ngdagi dumaloq tugma endi Telegram kanalga olib boradi, 2026-12-26) */
+async function openFeedbackSheet(page: import("@playwright/test").Page) {
+  const bar = page.locator("[data-bar-help]");
+  if (await bar.isVisible()) await bar.click();
+  else await page.locator("[data-side-help]").first().click();
+  await page.locator("[data-help-feedback]").click();
+}
+
 /**
  * Taklif va shikoyat (ega, 2026-12-02: "har bitta oynada bo'lsin — odamlarning taklifi, shikoyati muhim"; joyi — C varianti:
  * o'ng chetda «Fikr» tilchasi). Mehmon ham yuboradi; admin panelda ro'yxat va adminga bildirishnoma (Telegram — fon ishi).
@@ -37,9 +45,11 @@ test("«Fikr» har sahifada: mehmon shikoyat yuboradi → bazada (sahifa bilan),
     await page.goto(path);
     await expect(page.locator("[data-feedback-tab]"), path).toBeVisible();
   }
+  // dumaloq tugma — Telegram kanal (ega, 2026-12-26)
+  await expect(page.locator("[data-feedback-fab][data-fab-channel]")).toHaveAttribute("aria-label", "Telegram kanalimiz");
 
   await page.goto("/jobs?q=oshpaz");
-  await page.locator("[data-feedback-tab]").click();
+  await openFeedbackSheet(page);
   const sheet = page.getByRole("dialog", { name: "Taklif va shikoyat" });
   await expect(sheet).toBeVisible();
   const send = sheet.locator("[data-feedback-send]");
@@ -82,7 +92,7 @@ test("kirgan foydalanuvchi taklifi uning profiliga bog'lanadi; soatiga 5 tadan o
   await loginAs(context, USERS.workerA);
   await page.goto("/jobs");
   for (let i = 1; i <= 6; i++) {
-    await page.locator("[data-feedback-tab]").click();
+    await openFeedbackSheet(page);
     const sheet = page.getByRole("dialog", { name: "Taklif va shikoyat" });
     await sheet.getByLabel("Xabaringiz").fill(`Maosh filtri kerak ${i} ${TAG}`);
     await sheet.locator("[data-feedback-send]").click();
@@ -111,7 +121,7 @@ test("0100 «Joyini ko'rsatish»: mehmon yoqmagan joyga bosadi → ekran rasmi v
   const filters = page.getByRole("button", { name: "Barcha filtrlar" });
   const box = (await filters.boundingBox())!;
 
-  await page.locator("[data-feedback-tab]").click();
+  await openFeedbackSheet(page);
   const sheet = page.getByRole("dialog", { name: "Taklif va shikoyat" });
   await sheet.getByRole("button", { name: "Joyini ko'rsatish" }).click();
   await expect(sheet).toBeHidden();

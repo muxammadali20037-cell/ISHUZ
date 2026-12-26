@@ -551,6 +551,12 @@ html.no-splash .splash { display: none; }
   .entry-live::after, .intro-slide, .entry-done { animation: none; }
 }
 
+/* pastki o'ngdagi dumaloq tugma — Telegram kanalga (FeedbackFab): Telegram o'z rangida, belgisi oq */
+.fab-telegram {
+  color: #ffffff;
+  background: var(--telegram);
+}
+
 /* "Telegram kanalimizga qo'shiling" oynasi: Telegram belgisi o'z rangida — alohida ajralib tursin (ChannelPrompt) */
 .channel-prompt-icon {
   color: #ffffff;

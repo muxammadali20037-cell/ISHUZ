@@ -16,13 +16,13 @@ import { RoleSwitchSplash } from "@/components/shared/role-switch-splash";
 import { ChannelPrompt } from "@/components/shared/channel-prompt";
 import { AppTourGate } from "@/components/shared/app-tour-gate";
 
-export function Providers({ locale, dictSrc, dictFullSrc, children }: { locale: Locale; dictSrc: string; dictFullSrc?: string; children: ReactNode }) {
+export function Providers({ locale, dictSrc, dictFullSrc, channelUrl, children }: { locale: Locale; dictSrc: string; dictFullSrc?: string; channelUrl?: string | null; children: ReactNode }) {
   return (
     <I18nRoot locale={locale} src={dictSrc} fullSrc={dictFullSrc}>
       <TelegramProvider>
         {children}
         <Toaster />
-        <FeedbackFab />
+        <FeedbackFab channelUrl={channelUrl} />
         <TelegramAutoLogin />
         <TelegramStartRoute />
         <ServiceWorkerRegistrar />
