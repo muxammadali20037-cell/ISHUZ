@@ -129,7 +129,7 @@ test("Profil — sodda (2026-11-21, master prompt): ism, telefon, arizalar, saql
   await expect(more.locator("[data-role-switch]")).toContainText("Ish beruvchiga o'tish");
   await expect(links.getByRole("link", { name: "Saqlanganlar" })).toHaveCount(0);
   await expect(links.getByRole("link", { name: "Sozlamalar" })).toBeVisible();
-  await expect(links.getByRole("link", { name: "Yordam", exact: true })).toHaveAttribute("href", "/help");
+  await expect(links.getByRole("link", { name: "Qo'llanma", exact: true })).toHaveAttribute("href", "/help");
   const main = page.locator("main");
   await expect(main).not.toContainText("Mening dunyom");
   await expect(main.locator("[data-ai-entry], [data-masters-entry]")).toHaveCount(0);

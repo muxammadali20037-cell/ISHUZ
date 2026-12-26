@@ -1,5 +1,13 @@
 # O'zgarishlar jurnali
 
+## 2026-12-26 — Yon menyuda ikkita «Yordam» o'rniga «Qo'llanma» va «Yordam»
+
+Kompyuterdagi yon menyuda bir xil nom va belgili ikkita «Yordam» bor edi: biri /help (ilovadan foydalanish qo'llanmasi),
+ikkinchisi — qo'llab-quvvatlash raqami, Telegram kanal va taklif/shikoyat oynasi (ega, 2026-12-24: «bossa mening nomerim chiqsin»).
+
+- /help havolasi endi «Qo'llanma» (kitob belgisi) — yon menyuda va Profil sahifasida; izohi «Ilovadan qanday foydalanish».
+- «Yordam» (raqam oynasi) — o'zgarmaydi.
+
 ## 2026-12-26 — Pastki o'ngdagi dumaloq tugma — Telegram kanal
 
 Ega: «o'ng tomon pastdagi shikoyat-taklif tugmasi o'rniga telegram ikonkasi tursin, bossa telegram kanalga olib borsin».

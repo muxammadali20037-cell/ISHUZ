@@ -1053,7 +1053,7 @@
     "more": "More",
     "notifications": "Notifications",
     "settings": "Settings",
-    "help": "Help",
+    "help": "Guide",
     "cta_worker_title": "Let employers find you",
     "cta_worker_desc": "Post a listing about yourself — employers will contact you.",
     "cta_employer_title": "Find the right employee",
@@ -1078,7 +1078,7 @@
       "company": "Company details",
       "masters": "Find a pro or offer a service",
       "settings": "Language and notifications",
-      "help": "Questions and answers"
+      "help": "How to use the app"
     },
     "switch": {
       "to_employer": "Switch to employer",
