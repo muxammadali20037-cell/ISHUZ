@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildBrowserBundle } from "../../../scripts/gov-sync/browser-bundle.mjs";
+import { buildBrowserBundle, configFromEnv } from "../../../scripts/gov-sync/browser-bundle.mjs";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fetcher = require("../../../scripts/gov-sync/fetcher.cjs") as {
@@ -269,5 +269,21 @@ describe("govSync: osonish.uz — sahifalar, manba nomi, batafsil ro'yxatdan", (
 
   it("noma'lum manba — xato", async () => {
     await expect(fetcher.govSync({ source: "boshqa", dry: true })).rejects.toThrow();
+  });
+});
+
+describe("browser-bundle: manba (GOV_SOURCE)", () => {
+  const GOV_CFG = JSON.stringify({ supabaseUrl: "https://x.supabase.co", anonKey: "a", token: "t" });
+  it("GOV_SOURCE sozlamaga va tayyor kodga tushadi", () => {
+    const cfg = configFromEnv({ GOV_CFG, GOV_SOURCE: "osonish" });
+    expect(cfg).toMatchObject({ source: "osonish", token: "t" });
+    expect(buildBrowserBundle(cfg)).toContain('"source":"osonish"');
+  });
+  it("GOV_SOURCE yo'q — ish.mehnat.uz (manba ko'rsatilmaydi)", () => {
+    expect(configFromEnv({ GOV_CFG }).source).toBeUndefined();
+  });
+  it("noto'g'ri manba yoki to'liq bo'lmagan sozlama — xato", () => {
+    expect(() => configFromEnv({ GOV_CFG, GOV_SOURCE: "boshqa" })).toThrow();
+    expect(() => configFromEnv({ GOV_CFG: JSON.stringify({ token: "t" }) })).toThrow();
   });
 });
