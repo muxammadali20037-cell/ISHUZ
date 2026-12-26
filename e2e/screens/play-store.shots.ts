@@ -5,7 +5,7 @@ import { asMode, loginAs, stack } from "../support";
 import { DEMO, cleanDemo, seedDemo } from "./demo-seed";
 
 /**
- * Google Play do'kon sahifasi uchun rasmlar (2.0 dizayn, faqat lokal stendda; namunaviy ma'lumot — demo-seed):
+ * Google Play do'kon sahifasi uchun rasmlar (2026-12 dizayn, faqat lokal stendda; namunaviy ma'lumot — demo-seed):
  *   npx playwright test -c e2e/screens/shots.config.ts e2e/screens/play-store.shots.ts
  * Natija: docs/play-store/screenshots-{uz,ru}/01…06.jpg (1080×1920) va feature-graphic-{uz,ru}.png (1024×500).
  * Hech qanday soxta son yo'q: ekranlarda stenddagi haqiqiy (namunaviy) e'lonlar ko'rinadi; kompaniya — «Namuna Savdo»,
@@ -15,8 +15,8 @@ const OUT = path.join(__dirname, "../../docs/play-store");
 const host = new URL(stack.app).hostname;
 
 const TEXT = {
-  uz: { headline: ["Ish va ishchini", "bir necha daqiqada toping"], pills: ["AI yordamchi", "Mos ishlar", "Telegram orqali kirish"], ask: "Chilonzorda sotuvchi", post: "Chilonzordagi do'konimizga sotuvchi kerak, oyligi 5 mln" },
-  ru: { headline: ["Работа и работники —", "за несколько минут"], pills: ["ИИ-помощник", "Подходящие вакансии", "Вход через Telegram"], ask: "продавец в Чиланзаре", post: "В наш магазин в Чиланзаре нужен продавец, зарплата 5 млн" },
+  uz: { headline: ["Ish, ishchi va ustani", "bir necha daqiqada toping"], pills: ["AI yordamchi", "Ish va ustalar", "Bepul e'lon"], ask: "Chilonzorda sotuvchi", post: "Chilonzordagi do'konimizga sotuvchi kerak, oyligi 5 mln" },
+  ru: { headline: ["Работа и мастера —", "за несколько минут"], pills: ["ИИ-помощник", "Работа и услуги", "Бесплатные объявления"], ask: "продавец в Чиланзаре", post: "В наш магазин в Чиланзаре нужен продавец, зарплата 5 млн" },
 } as const;
 
 /** Bir martalik oynalar (kanal taklifi, tugmalar bilan tanishuv, video-tushuntirish) — ko'rilgan: rasmda ekranning o'zi */
@@ -36,6 +36,8 @@ async function phone(browser: Browser, locale: "uz" | "ru", setup: (c: import("@
 
 async function shot(page: Page, file: string) {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  // «Fikr» tugmasi (suzuvchi) do'kon rasmida matn ustiga tushmasin
+  await page.addStyleTag({ content: "[data-feedback-fab],[data-feedback-tab]{display:none!important}" });
   await page.waitForLoadState("networkidle").catch(() => undefined);
   await page.waitForTimeout(600);
   await page.screenshot({ path: file, type: "jpeg", quality: 88 });
@@ -79,7 +81,8 @@ for (const locale of ["uz", "ru"] as const) {
     const show = page.locator("[data-quick-show]").last();
     if (await show.isVisible()) await show.click();
     await page.locator("[data-ai-you]").last().scrollIntoViewIfNeeded();
-    await page.evaluate(() => window.scrollBy(0, -60));
+    // topilgan e'lon kartochkasi tugmalari bilan to'liq ko'rinsin (pastdagi yozish maydoni ostida qolmasin)
+    await page.evaluate(() => window.scrollBy(0, 150));
     await shot(page, path.join(dir, "03.jpg"));
 
     // 04 — qidiruv natijalari
