@@ -1,18 +1,68 @@
 /**
- * Davlat bazasidagi (ish.mehnat.uz) vakansiyalar — ko'rsatish yordamchilari (toza funksiyalar; server va client).
- * Manba sharti: «Materiallardan foydalanganda ish.mehnat.uz saytiga havola berilishi shart» — har kartada va sahifada havola.
+ * Davlat bazalaridagi vakansiyalar — ko'rsatish yordamchilari (toza funksiyalar; server va client). Manbalar (0119):
+ * ish.mehnat.uz (Milliy vakansiyalar bazasi), osonish.uz (Bandlik vazirligi platformasi), vacancy.gov.uz (davlat xizmati
+ * tanlovlari). Manba sharti: «Materiallardan foydalanganda ish.mehnat.uz saytiga havola berilishi shart» — har kartada va
+ * sahifada o'z manbasiga havola.
  */
 import { latinToCyrillic } from "@/lib/i18n/translit";
 import type { Locale } from "@/lib/i18n/config";
 
-export const GOV_SOURCE_HOST = "ish.mehnat.uz";
+export type GovSource = "mehnat" | "osonish" | "davxizmat";
 
-export function govSourceUrl(externalId: number): string {
-  return `https://${GOV_SOURCE_HOST}/vacancies/${externalId}`;
+const SOURCES: Record<GovSource, { host: string; path: (id: number) => string }> = {
+  mehnat: { host: "ish.mehnat.uz", path: (id) => `/vacancies/${id}` },
+  osonish: { host: "osonish.uz", path: (id) => `/vacancies/${id}` },
+  davxizmat: {
+    host: "vacancy.gov.uz",
+    path: (id) => `/hrm-vacancy-detail/${id}`,
+  },
+};
+
+export const GOV_SOURCE_HOST = SOURCES.mehnat.host;
+/** Ro'yxat va bo'lim sarlavhalaridagi «Manbalar: …» */
+export const GOV_SOURCE_HOSTS = (Object.keys(SOURCES) as GovSource[]).map((s) => SOURCES[s].host).join(", ");
+
+/** Bazadagi qiymat → manba (noma'lumi — ish.mehnat.uz, eski qatorlar shu) */
+export function govSource(value: string | null | undefined): GovSource {
+  return value === "osonish" || value === "davxizmat" ? value : "mehnat";
+}
+
+export function govHost(source: GovSource = "mehnat"): string {
+  return SOURCES[source].host;
+}
+
+export function govSourceUrl(externalId: number, source: GovSource = "mehnat"): string {
+  return `https://${SOURCES[source].host}${SOURCES[source].path(externalId)}`;
 }
 
 /** Tashkilot turi qisqartmalari — katta harfda qoladi */
-const ABBR = new Set(["MCHJ", "AJ", "DUK", "DM", "DK", "XK", "QK", "OK", "MTM", "DMTT", "YATT", "UK", "ATB", "AT", "MChJ", "XAJ", "SIU", "IIB", "FVV", "UZ", "IT", "QFY", "MFY", "OTM", "TTJ"]);
+const ABBR = new Set([
+  "MCHJ",
+  "AJ",
+  "DUK",
+  "DM",
+  "DK",
+  "XK",
+  "QK",
+  "OK",
+  "MTM",
+  "DMTT",
+  "YATT",
+  "UK",
+  "ATB",
+  "AT",
+  "MChJ",
+  "XAJ",
+  "SIU",
+  "IIB",
+  "FVV",
+  "UZ",
+  "IT",
+  "QFY",
+  "MFY",
+  "OTM",
+  "TTJ",
+]);
 
 /**
  * Davlat reyestridagi nomlar ko'pincha butunlay KATTA harfda («"TOSHKENT SHAHAR VETERINARIYA ..." MCHJ») — o'qishga og'ir.
@@ -63,7 +113,11 @@ export function govText(text: string, locale: Locale): string {
 
 /** Bir xil boilerplate («O'rnatilgan lavozim yo'riqnomasi talablarini bajarish») — sahifada ko'rsatishga arzimaydi */
 export function isBoilerplate(text: string | null | undefined): boolean {
-  const t = (text ?? "").toLowerCase().replace(/[^\p{L}\s]/gu, "").replace(/\s+/g, " ").trim();
+  const t = (text ?? "")
+    .toLowerCase()
+    .replace(/[^\p{L}\s]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
   if (t.length < 3) return true;
   return /^ornatilgan lavozim yoriqnomasi talablarini bajarish$/.test(t) || t === "ahamiyatsiz" || t === "yoq";
 }

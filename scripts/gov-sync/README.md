@@ -1,8 +1,17 @@
-# ish.mehnat.uz → ISH TOPDIM (davlat vakansiyalari)
+# Davlat bazalari → ISH TOPDIM (davlat vakansiyalari)
 
-ish.mehnat.uz chet el IP'larini bloklaydi (Vercel `fra1` dan ulanib bo'lmaydi). Shuning uchun yangilash O'zbekistondagi
-brauzerda — egasining kompyuteridagi Claude ilovasi brauzerida — ish.mehnat.uz sahifasi ichida bajariladi va natijani
-Supabase RPC'lariga (`gov_import_*`, migratsiyalar 0116–0118) yuboradi.
+Manbalar (`gov_vacancies.source`, 0119):
+
+| source | Sayt | Sahifa (kod shu yerda bajariladi) | Raqam |
+|---|---|---|---|
+| `mehnat` | ish.mehnat.uz — Milliy vakansiyalar bazasi | `https://ish.mehnat.uz/` | batafsil so'rovdan |
+| `osonish` | osonish.uz — Bandlik vazirligi platformasi | `https://osonish.uz/` | ro'yxatdan (HR va qo'shimcha raqam) |
+| `davxizmat` | vacancy.gov.uz — davlat xizmati tanlovlari | `https://vacancy.gov.uz/hrm-vacancy-list` | yo'q (ariza portalda) |
+
+Bu saytlar chet el IP'larini bloklaydi (Vercel `fra1` dan ulanib bo'lmaydi). Shuning uchun yangilash O'zbekistondagi
+brauzerda — egasining kompyuteridagi Claude ilovasi brauzerida — manba saytining o'z sahifasi ichida bajariladi va natijani
+Supabase RPC'lariga (`gov_import_*`, migratsiyalar 0116–0119) yuboradi. Bir xil vakansiya (STIR + lavozim + tuman) ikki
+manbada bo'lsa, ikkinchisi qo'shilmaydi — tartib: mehnat, osonish, davxizmat.
 
 ## Har kungi yangilash
 
@@ -12,9 +21,9 @@ Supabase RPC'lariga (`gov_import_*`, migratsiyalar 0116–0118) yuboradi.
    yaratiladi, eskisining muddati `now()` qilinadi.
 2. **Kod:**
    ```sh
-   GOV_CFG='<localStorage dagi JSON>' node scripts/gov-sync/browser-bundle.mjs > /tmp/gov-inject.js
+   GOV_CFG='<localStorage dagi JSON>' GOV_SOURCE=mehnat node scripts/gov-sync/browser-bundle.mjs > /tmp/gov-inject.js
    ```
-3. **Bajarish.** Brauzerda `https://ish.mehnat.uz/` ochiladi, `/tmp/gov-inject.js` matni sahifa kontekstida bajariladi.
+3. **Bajarish.** Brauzerda manba sahifasi (jadvaldagi) ochiladi, `/tmp/gov-inject.js` matni sahifa kontekstida bajariladi.
    Kod darhol `"started"` qaytaradi. Holatni `window.__gov` dan kuzating: `state` `done` yoki `error` bo'lguncha. Tab old
    planda tursin, aks holda brauzer taymerlarni sekinlashtiradi.
 4. **Tekshirish** (faqat sonlar):
@@ -28,7 +37,8 @@ Supabase RPC'lariga (`gov_import_*`, migratsiyalar 0116–0118) yuboradi.
 ## Nima yuboriladi va nima yuborilmaydi
 
 - **Ro'yxat:** lavozim nomi, tashkilot, STIR, SOATO, maosh, stavka va sana.
-- **Yakka tartibdagi tadbirkor** (STIR o'rnida 14 raqamli JShShIR): ism ham, JShShIR ham yuborilmaydi (`p: 1`).
+- **Jismoniy shaxs** (14 raqamli JShShIR yoki 4–7 bilan boshlanadigan 9 raqamli STIR): ism ham, STIR ham yuborilmaydi (`p: 1`).
+- **osonish.uz:** HR xodimining ismi va yaratuvchi ma'lumotlari yuborilmaydi; aloqa raqami — ha.
 - **Batafsil:** vazifalar, talablar va shartlar, hamda ish beruvchi vakansiyaga yozgan aloqa raqami (`phones`, ko'pi bilan 3).
   Tashkilot reyestridagi raqam, email va rahbar ismi yuborilmaydi.
 - **Raqamlar** yopiq `gov_vacancy_phones` jadvalida turadi. Saytda faqat «Bog'lanish» bosilganda ko'rinadi
