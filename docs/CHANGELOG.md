@@ -8,6 +8,10 @@ o'qilardi (prod: ~160 ms x 2, yuklama paytida 3 s gacha).
 
 - `0122_gov_search_trgm.sql`: `lower(title)` va `lower(coalesce(title_ru, ''))` uchun trigram indekslar (faqat faol qatorlar).
   Reja — BitmapOr (lokal 22,5 ming qatorda 22 ms → 9 ms). Funksiya va natijalar o'zgarmaydi.
+- `0123_gov_search_definer.sql`: 0122 dan keyin ham prod'da 57014 chiqdi — indekslar anon so'rovlarida ishlatilmas ekan: jadvalda RLS
+  (`active`), LIKE va lower() esa leakproof emas, Postgres ularni RLS shartidan oldin indeksda tekshirmaydi (postgres sifatidagi EXPLAIN
+  buni ko'rsatmagan). `search_gov_vacancies` endi SECURITY DEFINER: faqat faol qatorlar va ommaviy ustunlar, matn faqat USING bilan.
+  Matnsiz ro'yxat uchun saralash indeksi (`idx_gov_vacancies_list`). Lokal, anon: qidiruv Seq Scan 26 ms → BitmapOr 10 ms; ro'yxat sahifasi 0,03 ms.
 ## 2026-12-26 — vacancy.gov.uz endi manba emas
 
 Ega vacancy.gov.uz foydalanish shartlarini yubordi («oldini ol, tuzat»): 9.7-band saytdan ma'lumotni dastur (skript, robot) bilan

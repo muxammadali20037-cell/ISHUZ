@@ -69,6 +69,8 @@ select pg_temp.ok((select count(*) from public.gov_vacancies) = 1, 'anon faqat f
 select pg_temp.ok((select count(*) from public.search_gov_vacancies(null, 'haydovchi', null, null, 10, 0)) = 1, 'qidiruv: lotin so''z');
 select pg_temp.ok((select count(*) from public.search_gov_vacancies(null, 'водитель', null, null, 10, 0)) = 1, 'qidiruv: ruscha so''z');
 select pg_temp.ok((select count(*) from public.search_gov_vacancies(null, 'oshpaz', null, null, 10, 0)) = 0, 'yopilgani qidiruvda yo''q');
+select pg_temp.ok((select count(*) from public.search_gov_vacancies(null, null, null, null, 50, 0)) = 1, 'qidiruv (SECURITY DEFINER, 0123): matnsiz ham faqat faol');
+select pg_temp.ok((select prosecdef from pg_proc where oid = 'public.search_gov_vacancies(uuid, text, uuid, uuid, int, int, bigint)'::regprocedure), 'qidiruv SECURITY DEFINER — indekslar RLS ostida ham ishlaydi');
 
 -- 0117: ish beruvchining aloqa raqami — faqat bosilganda (bitta faol vakansiya), jadval yopiq
 select pg_temp.ok((select public.gov_import_details('sql-test-token-0123456789abcdefghij', '[{"id": 5, "phones": ["+998 (71) 200-00-01", "712000001", "abc"]}]'::jsonb)) = 1, 'batafsil + raqam');
