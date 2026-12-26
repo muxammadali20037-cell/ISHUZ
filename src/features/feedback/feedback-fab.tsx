@@ -329,7 +329,7 @@ export function FeedbackFab() {
         style={px ? { left: `${px.left}px`, top: `${px.top}px`, right: "auto", bottom: "auto" } : lift > 0 ? { bottom: `${lift + GAP}px` } : undefined}
         className={cn(
           "fixed right-4 z-30 flex size-12 items-center justify-center rounded-full border shadow-lg print:hidden md:right-6",
-          channel ? "border-transparent bg-(--telegram) text-white" : "border-border bg-card text-primary-ink",
+          channel ? "fab-telegram border-transparent" : "border-border bg-card text-primary-ink",
           // surilayotganda — barmoqqa kechikishsiz ergashadi; sahifa varaqlanmaydi (touch-none)
           dragging
             ? "scale-110 cursor-grabbing transition-none"
