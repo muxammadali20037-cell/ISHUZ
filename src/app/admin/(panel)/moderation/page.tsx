@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const BASE = "/admin/moderation";
 /** qoidalar admin tekshiruviga qo'ygan sabablar (rules.ts, severity "review") — oddiy tilda */
-const HOLD_REASONS = new Set(["rule_scam_fee", "rule_abroad_job"]);
+const HOLD_REASONS = new Set(["rule_scam_fee", "rule_scam_card_code", "rule_abroad_job"]);
 
 /** Moderatsiya navbati: AI/qoidalar "ko'rib chiqish"ga qo'ygan, apellyatsiya, kutilayotgan, rad etilgan va xatoli e'lonlar */
 export default async function AdminModerationPage({ searchParams }: { searchParams: Promise<SearchParams> }) {

@@ -370,5 +370,13 @@
     "home": "Bosh sahifa",
     "students": "Talabalar uchun",
     "related": "Foydali sahifalar"
+  },
+  "safety": {
+    "title": "Xavfsizlik uchun eslatma",
+    "no_prepay": "Ishga kirish uchun hech qachon oldindan pul to'lamang — hujjat, forma, o'qish yoki viza uchun ham.",
+    "no_card": "Karta raqami, CVV va SMS kodni hech kimga aytmang. Halol ish beruvchi buni so'ramaydi.",
+    "report": "Shubhali e'lonni bizga xabar qiling — tekshirib, olib tashlaymiz.",
+    "meet": "Ish beruvchini oldindan tekshiring: manzil, tashkilot nomi va mehnat shartnomasi.",
+    "article": "Firibgar e'lonni qanday tanish mumkin"
   }
 }

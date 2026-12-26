@@ -23,6 +23,7 @@ import { formatWorkTime, formatRelative } from "@/lib/format/core";
 import type { SessionContext } from "@/features/auth/session";
 import { EmployerCallCard, telegramUsername } from "@/features/contacts/employer-call-card";
 import { ReportDialog } from "@/features/reports/report-dialog";
+import { SafetyNote } from "@/features/safety/safety-note";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -155,6 +156,9 @@ export async function VacancyDetail({
     { id: "manzil", label: t("jobs.detail.location") },
     { id: "kompaniya", label: t("jobs.detail.tab_company") },
   ];
+  const safetyNote = isManager
+    ? null
+    : (id: string) => <SafetyNote id={id} report={<ReportDialog targetType="vacancy" targetId={v.id} guest={viewer.kind === "guest"} variant="outline" />} />;
   const contactCard = showContact ? <EmployerCallCard phone={adPhone ?? null} companyTelegram={company?.telegram ?? null} ownerProfileId={contactProfileId} guestNext={guestNext} revealVacancyId={guestNext ? v.id : null} /> : null;
 
   const experienceText = v.experience_min_months === 0 ? t("easy.card.no_experience") : tEnum("experience_min_months", String(experienceKey));
@@ -311,6 +315,8 @@ export async function VacancyDetail({
               {contactCard}
             </div>
           ) : null}
+          {/* firibgarlikdan eslatma — qo'ng'iroq qilishdan oldin ko'rinadi (ega, 2026-12-26); egasi o'z e'lonida ko'rmaydi */}
+          {safetyNote ? <div className="lg:hidden">{safetyNote("xavfsizlik-m")}</div> : null}
 
           {/* Bo'limlar: Vazifalar · Talablar · Sharoitlar · Manzil · Kompaniya — bitta kartada, ajratgichlar bilan; yuqorida havolalar */}
           {/* yangi dizayn (2026-12-24, 2-bosqich): telefonda kartasiz — ekran chetidan chetigacha, faqat ajratgich chiziqlar */}
@@ -455,6 +461,7 @@ export async function VacancyDetail({
         {/* telefonda `contents`: o'xshash ishlar asosiy ustundan keyin keladi */}
         <aside className="contents lg:block lg:space-y-4 lg:self-start">
           {contactCard ? <div className="hidden lg:block">{contactCard}</div> : null}
+          {safetyNote ? <div className="hidden lg:block">{safetyNote("xavfsizlik")}</div> : null}
           <Suspense
             fallback={
               <div className="mt-2">

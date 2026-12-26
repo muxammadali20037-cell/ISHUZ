@@ -761,6 +761,7 @@
     "done_recheck": "Qayta tekshiruvga yuborildi",
     "hold": {
       "rule_scam_fee": "Nomzoddan pul so'ralayotganga o'xshaydi (hujjat, viza, o'qish, forma yoki depozit uchun). Ish izlovchi ishga kirish uchun pul to'lamaydi — rad eting yoki ish beruvchidan aniqlang.",
+      "rule_scam_card_code": "Karta raqami, CVV yoki SMS kod so'ralayotganga o'xshaydi. Halol ish beruvchi buni hech qachon so'ramaydi — bu hisobni o'g'irlash usuli. Rad eting.",
       "rule_abroad_job": "Chet elga ishga olib ketish. Ish beruvchini va xorijga ishga joylashtirish litsenziyasini tekshiring, keyin tasdiqlang."
     }
   },

@@ -1,8 +1,8 @@
 {
  "note": "node scripts/gen-client-i18n-keys.mjs — qo'lda o'zgartirilmaydi",
  "clientFiles": 729,
- "keys": 4161,
- "of": 6649,
+ "keys": 4167,
+ "of": 6701,
  "literals": [
   "ai.analyze",
   "ai.analyzing",
@@ -1403,6 +1403,10 @@
   "notifications.feedback.title_complaint",
   "notifications.feedback.title_suggestion",
   "notifications.feedback.with_shot",
+  "notifications.job_digest.body",
+  "notifications.job_digest.gov",
+  "notifications.job_digest.stop",
+  "notifications.job_digest.title",
   "notifications.listing.",
   "notifications.mark_all_read",
   "notifications.match.and",

@@ -761,6 +761,7 @@
     "done_recheck": "Sent for recheck",
     "hold": {
       "rule_scam_fee": "Looks like the candidate is asked to pay (for documents, a visa, training, a uniform or a deposit). Job seekers never pay to get a job — reject or check with the employer.",
+      "rule_scam_card_code": "Looks like it asks for a card number, CVV or SMS code. An honest employer never asks for these — it is a way to steal account access. Reject.",
       "rule_abroad_job": "Job abroad. Check the employer and its licence to place workers abroad, then approve."
     }
   },

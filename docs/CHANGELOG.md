@@ -1,5 +1,26 @@
 # O'zgarishlar jurnali
 
+## 2026-12-26 — Ishonch: ishchilarga kunlik mos ishlar, firibgarlikdan himoya, ochiq raqamlar
+
+Ega: «odamlar ishonishi, ko'plab yaxshiliklar qilish uchun o'z hissamizni qo'shishimiz uchun nima bo'lsa qil»; tanlovi —
+«Ishchilarga mos ish yuborish», «Firibgarlikdan himoya», «Ochiq raqamlar».
+
+- **Kunlik xabar ishchiga** (0119, `run_worker_job_digest`, pg_cron har kuni 09:20 Toshkent): ochiq ishchi e'loni egasiga kasbi
+  (kasbi tanlanmagan bo'lsa — sohasi) va viloyati bo'yicha YANGI vakansiyalar — saytdagi va davlat bazasidagi (ish.mehnat.uz,
+  faqat oxirgi 7 kunda e'lon qilingani). Kuniga ko'pi bilan bitta xabar, yangi e'lon bo'lmasa — xabar yo'q, to'xtatilgan yoki
+  moderatsiyadan o'tmagan e'lonlarga — yo'q. Matnda «Ish topsangiz, e'loningizni to'xtatib qo'ying» (4 tilda). Bu 2026-11-22 da
+  o'chirilgan foizli «moslik» xabarlari EMAS. Bugungi bazada 44 kishiga boradi (odatda 1–4 ta vakansiya).
+  **Ega prod'da `supabase/prod/pending.sql` ni qo'llashi kerak.**
+- **Firibgarlikdan eslatma** vakansiya sahifasida (aloqa kartasidan keyin) va davlat vakansiyasi sahifasida: oldindan pul
+  to'lamang; karta raqami, CVV va SMS kodni aytmang; shikoyat tugmasi va «Firibgar e'lonni qanday tanish mumkin» maqolasi.
+  Egasi o'z e'lonida ko'rmaydi.
+- **Moderatsiya qoidasi `scam_card_code`** (review — admin ko'rmaguncha chiqmaydi): karta raqami/muddatini, CVV'ni yoki SMS
+  kodni so'rash (o'zbek lotin/kirill, rus, ingliz). «Oylik kartaga o'tkaziladi», «toza kod yozish» — tushmaydi.
+- **Ochiq raqamlar** — `/raqamlar`: foydalanuvchilar (shu hafta qo'shilganlar), ochiq ishchi e'lonlari, saytdagi va davlat
+  bazasidagi vakansiyalar, usta e'lonlari, arizalar, ishga olinganlar, tasdiqlangan ish beruvchilar, rad etilgan e'lonlar,
+  shikoyatlar va haftalik o'sish diagrammasi. Bazadan to'g'ridan-to'g'ri, soatiga bir; o'qilmagan son ko'rsatilmaydi.
+  «Biz haqimizda», footer va sitemap'dan havola.
+
 ## 2026-12-26 — Google qidiruvi: xizmatlar sahifalari va kirill versiya
 
 Ega: «nima deb qidirsayam bizni sayt chiqsin». Search Console (28 kun): 98 klik, 898 ko'rsatish, o'rtacha o'rin 9,5;
