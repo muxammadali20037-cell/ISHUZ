@@ -100,8 +100,14 @@ select pg_temp.ok((select (public.gov_import_batch('sql-test-token-0123456789abc
 select pg_temp.ok((select public.gov_import_details('sql-test-token-0123456789abcdefghij', '[{"id": 7002, "date_stop": "2099-12-30"}, {"id": 7003, "date_stop": "2026-01-01"}]'::jsonb, 'davxizmat')) = 2, 'vacancy.gov.uz: ariza muddati yoziladi');
 select pg_temp.ok((select (public.gov_import_finish('sql-test-token-0123456789abcdefghij', 'run0000000004', true, 'davxizmat') ->> 'closed')::int) = 1, 'muddati o''tgan tanlov yopiladi');
 
+select pg_temp.ok((select (public.gov_import_batch('sql-test-token-0123456789abcdefghij', 'run0000000005', '[
+  {"id": 910, "t": "Tikuvchi", "c": "BIRINCHI SHAXS", "tin": "412345670", "s7": "1703202", "d": "2026-12-26"},
+  {"id": 911, "t": "Tikuvchi", "c": "IKKINCHI SHAXS", "tin": "512345670", "s7": "1703202", "d": "2026-12-26"}
+]'::jsonb, 'osonish') ->> 'groups')::int) = 2, 'jismoniy shaxslar vakansiyalari birlashtirilmaydi (har birining o''z raqami)');
+
 select pg_temp.superuser();
 select pg_temp.ok((select company_name = '' and company_lat = '' and company_tin is null and company_person from public.gov_vacancies where title_lat = 'Sotuvchi'), 'shaxsiy STIR (9 raqam): ismi va STIR saqlanmaydi');
+select pg_temp.ok(not exists (select 1 from public.gov_vacancies where group_key ~ '412345670|512345670|412345678'), 'shaxs STIR''i kalitda ham yo''q');
 select pg_temp.ok((select salary is null from public.gov_vacancies where title_lat = 'Sotuvchi') and (select salary is null from public.gov_vacancies where title_lat = 'Kassir'), 'aqlga sig''maydigan maosh ko''rsatilmaydi');
 select pg_temp.ok((select slots = 2 and district_id = (select id from public.districts where soato = '1726294') and region_id = (select id from public.regions where soato = '1726')
                    from public.gov_vacancies where source = 'davxizmat' and title_lat = 'Navbatchi hamshira'), 'hudud matni bo''yicha viloyat va tuman');

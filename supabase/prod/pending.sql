@@ -83,13 +83,13 @@ create index if not exists idx_gov_vacancies_source_active on public.gov_vacanci
 -- ---------------------------------------------------------------------------
 -- Mavjud yozuvlar: shaxsiy STIR'li ish beruvchilar — ismi va STIR'i olib tashlanadi
 -- ---------------------------------------------------------------------------
--- yangi kalit — 'p|lavozim|tuman'. Bir xil kalitga tushadiganlarning bittasi qoladi, qolganlari (va mavjud 'p|' yozuv bilan
--- to'qnashadiganlari) o'chirilmaydi — yashiriladi va alohida kalit oladi (keyingi importda qayta yoziladi)
+-- yangi kalit — 'p<vakansiya id>|lavozim|tuman': shaxslar vakansiyalari birlashtirilmaydi (har birining o'z aloqa raqami bor),
+-- STIR kalitda ham qolmaydi. To'qnashadigani (amalda bo'lmaydi) o'chirilmaydi — yashiriladi va alohida kalit oladi.
 with c as (
   select g.id, g.source, x.nk,
          row_number() over (partition by g.source, x.nk order by g.active desc, g.id desc) as rn
   from public.gov_vacancies g,
-       lateral (select 'p|' || split_part(g.group_key, '|', 2) || '|' || split_part(g.group_key, '|', 3) as nk) x
+       lateral (select 'p' || g.external_id::text || '|' || split_part(g.group_key, '|', 2) || '|' || split_part(g.group_key, '|', 3) as nk) x
   where public.gov_tin_is_person(g.company_tin)
 ),
 k as (
@@ -163,9 +163,10 @@ begin
   where x.person or x.c <> '';
   get diagnostics n_items = row_count;
 
-  -- `where true`: Supabase (pg_safeupdate) WHERE'siz UPDATE'ni rad etadi
+  -- `where true`: Supabase (pg_safeupdate) WHERE'siz UPDATE'ni rad etadi. Jismoniy shaxs — kalitda STIR o'rniga vakansiya
+  -- id'si: shaxslar vakansiyalari birlashtirilmaydi (har birining o'z aloqa raqami), STIR hech qayerda qolmaydi.
   update _gov_src set gk = left(
-    (case when person then 'p' else coalesce(tin, '') end) || '|' || public.gov_title_key(public.uz_cyr_to_lat(t)) || '|' || coalesce(s7, ''), 400)
+    (case when person then 'p' || id::text else coalesce(tin, '') end) || '|' || public.gov_title_key(public.uz_cyr_to_lat(t)) || '|' || coalesce(s7, ''), 400)
   where true;
 
   -- boshqa manbada allaqachon bor (faol) — qo'shilmaydi (bir vakansiya ikki marta chiqmasin)
