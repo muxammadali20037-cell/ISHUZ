@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { MessageSquareText, Send } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { useTelegram } from "@/lib/telegram/provider";
-import { telegramLinksInfo } from "@/features/telegram-channel/prompt-actions";
 import { cn } from "@/lib/utils";
 import { noteError, registerFeedbackOpener } from "@/lib/feedback-bus";
 import { useFeedbackAllowed } from "./anchor";
@@ -14,8 +13,6 @@ import { bottomBarsHeight, interactiveTopUnder } from "./fab-position";
 import type { SheetPreset } from "./feedback-sheet";
 
 const loadSheet = () => import("./feedback-sheet");
-// rasmiy Telegram kanal havolasi (SOCIAL_TELEGRAM_URL) — sahifada bir marta so'raladi
-let channelLink: Promise<string | null> | null = null;
 // oyna (Radix, forma, server amali) — alohida bo'lak: sahifa ishga tushishini (hydration) kechiktirmaydi
 const FeedbackSheet = dynamic(loadSheet, { ssr: false });
 
@@ -66,22 +63,12 @@ const NO_FAB = [/^\/messages\/.+/, /^\/chat(\/|$)/, /^\/ai(\/|$)/, /^\/ustalar\/
  * 0100: xato xabaridagi «Xabar berish» shu oynani xato matni bilan ochadi; sahifadagi skript xatolari eslab qolinadi.
  * Tugmaning o'zi — Telegram kanalga (ega, 2026-12-26: «o'ng tomon pastdagi shikoyat-taklif tugmasi o'rniga telegram ikonkasi
  * tursin, bossa telegram kanalga olib borsin»). Taklif/shikoyat — «Yordam» oynasida va xato xabarida qoladi. Kanal havolasi
- * sozlanmagan bo'lsa — avvalgidek taklif/shikoyat oynasi.
+ * (SOCIAL_TELEGRAM_URL) ildiz maketdan keladi — server amali chaqirilmaydi; sozlanmagan bo'lsa — avvalgidek taklif/shikoyat oynasi.
  */
-export function FeedbackFab() {
+export function FeedbackFab({ channelUrl = null }: { channelUrl?: string | null }) {
   const { t } = useT();
   const { webApp } = useTelegram();
-  const [channel, setChannel] = useState<string | null>(null);
-  useEffect(() => {
-    let alive = true;
-    channelLink ??= telegramLinksInfo()
-      .then((v) => v.channel)
-      .catch(() => null);
-    void channelLink.then((c) => alive && setChannel(c));
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const channel = channelUrl;
   const allowed = useFeedbackAllowed();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);

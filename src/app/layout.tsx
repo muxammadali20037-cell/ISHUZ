@@ -62,6 +62,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const panel = parseMode(cookieStore.get(MODE_COOKIE)?.value) === "employer" ? "employer" : undefined;
   // brauzer lug'ati — alohida keshlanadigan fayl (HTML ichida emas), sahifa bilan bir vaqtda yuklana boshlaydi
   const dictSrc = clientDictPath(locale);
+  // pastki o'ngdagi dumaloq tugma — rasmiy Telegram kanalga (FeedbackFab); havola sozlanmagan bo'lsa — taklif/shikoyat oynasi
+  const social = getServerEnv().SOCIAL_TELEGRAM_URL;
+  const channelUrl = social?.startsWith("https://") ? social : null;
   const adminLink = JSON.stringify(`${adminBaseUrl()}${ADMIN_LINK_PATH}`).replace(/</g, "\\u003c");
   return (
     // "oz" — ilova ichki kodi, BCP-47 da yo'q: ekran o'qigichi o'zbek kirill matnini taniy olishi uchun "uz-Cyrl"
@@ -91,7 +94,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="font-sans">
         <Splash />
-        <Providers locale={locale} dictSrc={dictSrc} dictFullSrc={clientDictPath(locale, true)}>
+        <Providers locale={locale} dictSrc={dictSrc} dictFullSrc={clientDictPath(locale, true)} channelUrl={channelUrl}>
           {children}
           <CelebrationListener />
         </Providers>
