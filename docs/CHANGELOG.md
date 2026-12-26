@@ -1,5 +1,15 @@
 # O'zgarishlar jurnali
 
+## 2026-12-26 — vacancy.gov.uz endi manba emas
+
+Ega vacancy.gov.uz foydalanish shartlarini yubordi («oldini ol, tuzat»): 9.7-band saytdan ma'lumotni dastur (skript, robot) bilan
+o'qish yoki yig'ishni taqiqlaydi — bizning kechki import aynan shunday edi.
+
+- Prod: `davxizmat` dan olingan 3 206 ta vakansiya yopildi (`active = false`, o'chirilmagan).
+- Kechki rejalashtirilgan vazifa — faqat ish.mehnat.uz va osonish.uz (vacancy.gov.uz'ni ochmaslik aniq yozilgan).
+- `fetcher.cjs`, `browser-bundle.mjs`: `davxizmat` bilan ishga tushmaydi (vacancy.gov.uz API kodi olib tashlandi); testlar.
+- Sarlavhalardagi manbalar ro'yxati (`GOV_SOURCE_HOSTS`) — «ish.mehnat.uz, osonish.uz». Eski qatorlarni ko'rsatish kodi qoladi.
+
 ## 2026-12-26 — Yon menyuda ikkita «Yordam» o'rniga «Qo'llanma» va «Yordam»
 
 Kompyuterdagi yon menyuda bir xil nom va belgili ikkita «Yordam» bor edi: biri /help (ilovadan foydalanish qo'llanmasi),

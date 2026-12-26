@@ -1,7 +1,7 @@
 /**
  * Davlat bazalaridagi vakansiyalar — ko'rsatish yordamchilari (toza funksiyalar; server va client). Manbalar (0119):
- * ish.mehnat.uz (Milliy vakansiyalar bazasi), osonish.uz (Bandlik vazirligi platformasi), vacancy.gov.uz (davlat xizmati
- * tanlovlari). Manba sharti: «Materiallardan foydalanganda ish.mehnat.uz saytiga havola berilishi shart» — har kartada va
+ * ish.mehnat.uz (Milliy vakansiyalar bazasi), osonish.uz (Bandlik vazirligi platformasi). vacancy.gov.uz (davlat xizmati
+ * tanlovlari) — 2026-12-26 dan olinmaydi (shartlari, 9.7: skript bilan yig'ish taqiqlangan); eski qatorlar yopilgan, ko'rsatish kodi qoladi. Manba sharti: «Materiallardan foydalanganda ish.mehnat.uz saytiga havola berilishi shart» — har kartada va
  * sahifada o'z manbasiga havola.
  */
 import { latinToCyrillic } from "@/lib/i18n/translit";
@@ -19,8 +19,10 @@ const SOURCES: Record<GovSource, { host: string; path: (id: number) => string }>
 };
 
 export const GOV_SOURCE_HOST = SOURCES.mehnat.host;
+/** Hozir yangilanadigan manbalar (vacancy.gov.uz — yo'q, yuqoriga qarang) */
+export const ACTIVE_GOV_SOURCES: readonly GovSource[] = ["mehnat", "osonish"];
 /** Ro'yxat va bo'lim sarlavhalaridagi «Manbalar: …» */
-export const GOV_SOURCE_HOSTS = (Object.keys(SOURCES) as GovSource[]).map((s) => SOURCES[s].host).join(", ");
+export const GOV_SOURCE_HOSTS = ACTIVE_GOV_SOURCES.map((s) => SOURCES[s].host).join(", ");
 
 /** Bazadagi qiymat → manba (noma'lumi — ish.mehnat.uz, eski qatorlar shu) */
 export function govSource(value: string | null | undefined): GovSource {
