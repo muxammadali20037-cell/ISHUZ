@@ -1,5 +1,13 @@
 # O'zgarishlar jurnali
 
+## 2026-12-26 — Davlat vakansiyalari: so'z bilan qidiruv tezroq (0122)
+
+Prod loglarida bugun `/davlat-vakansiyalar` qidiruvi 4 marta vaqt chegarasiga (57014) yetgan — import tashqarisida ham.
+Sabab: qidiruv uch ustunda (lotin / asl / rus nomi), indeks faqat lotinda — har so'rovda butun jadval (22 ming qator) ikki marta
+o'qilardi (prod: ~160 ms x 2, yuklama paytida 3 s gacha).
+
+- `0122_gov_search_trgm.sql`: `lower(title)` va `lower(coalesce(title_ru, ''))` uchun trigram indekslar (faqat faol qatorlar).
+  Reja — BitmapOr (lokal 22,5 ming qatorda 22 ms → 9 ms). Funksiya va natijalar o'zgarmaydi.
 ## 2026-12-26 — vacancy.gov.uz endi manba emas
 
 Ega vacancy.gov.uz foydalanish shartlarini yubordi («oldini ol, tuzat»): 9.7-band saytdan ma'lumotni dastur (skript, robot) bilan

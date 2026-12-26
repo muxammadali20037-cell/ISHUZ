@@ -1,4 +1,4 @@
--- ISH TOPDIM · prod bazani yangilash: 0121…0121 migratsiyalari BITTA faylda (1 ta).
+-- ISH TOPDIM · prod bazani yangilash: 0121…0122 migratsiyalari BITTA faylda (2 ta).
 -- BU FAYL AVTOMATIK YARATILADI (scripts/gen-prod-pending.mjs) — qo'lda tahrirlamang.
 --
 -- Qanday qo'llanadi (ega):
@@ -142,6 +142,21 @@ begin
   end if;
 end $$;
 
+-- ═══════════════ 0122_gov_search_trgm.sql ═══════════════
+-- 0122: davlat vakansiyalari — so'z bilan qidiruv tezroq. search_gov_vacancies matnni uch ustunda qidiradi
+-- (lower(title_lat) / lower(title) / lower(coalesce(title_ru, ''))), indeks esa faqat title_lat'da edi — shuning uchun
+-- har qidiruvda butun jadval (22 ming qator, ~32 MB) ikki marta o'qilardi (jami va sahifa): ~160 ms x 2, yuklama paytida
+-- anon so'rov vaqt chegarasiga (57014) yetardi. Qolgan ikki ustunga ham trigram indeks — reja BitmapOr bo'ladi.
+-- Funksiya o'zgarmaydi; ifodalar funksiyadagi bilan aynan bir xil (aks holda indeks ishlatilmaydi).
+
+create index if not exists idx_gov_vacancies_title_orig_trgm
+  on public.gov_vacancies using gin (lower(title) extensions.gin_trgm_ops) where active;
+
+create index if not exists idx_gov_vacancies_title_ru_trgm
+  on public.gov_vacancies using gin (lower(coalesce(title_ru, '')) extensions.gin_trgm_ops) where active;
+
+analyze public.gov_vacancies;
+
 commit;
 
 -- Natija: har migratsiya bo'yicha holat (hammasi "bor" bo'lishi kerak)
@@ -192,6 +207,7 @@ from (values
   ('0118', 'davlat vakansiyalari qidiruvi tez (dinamik filtrlar)', exists (select 1 from pg_proc p join pg_language l on l.oid = p.prolang where p.oid = 'public.search_gov_vacancies(uuid, text, uuid, uuid, int, int, bigint)'::regprocedure and l.lanname = 'plpgsql')),
   ('0119', 'davlat vakansiyalari: bir nechta manba (osonish.uz, vacancy.gov.uz)', to_regprocedure('public.gov_import_batch(text, text, jsonb, text)') is not null and to_regprocedure('public.gov_place_by_name(text)') is not null),
   ('0120', 'davlat vakansiyalari: yakunlashda kasb moslash cheklangan (2000)', position('gov_map_nodes(2000)' in pg_get_functiondef('public.gov_import_finish(text, text, boolean, text)'::regprocedure)) > 0),
-  ('0121', 'ishchilarga kuniga bitta xabar: mos yangi vakansiyalar (worker_job_digests, run_worker_job_digest)', to_regclass('public.worker_job_digests') is not null and to_regprocedure('public.run_worker_job_digest(int)') is not null)
+  ('0121', 'ishchilarga kuniga bitta xabar: mos yangi vakansiyalar (worker_job_digests, run_worker_job_digest)', to_regclass('public.worker_job_digests') is not null and to_regprocedure('public.run_worker_job_digest(int)') is not null),
+  ('0122', 'davlat vakansiyalari: so''z bilan qidiruv tez (title va title_ru trigram indekslari)', to_regclass('public.idx_gov_vacancies_title_orig_trgm') is not null and to_regclass('public.idx_gov_vacancies_title_ru_trgm') is not null)
 ) as m(migration, tekshiruv, bor)
 order by m.migration;
