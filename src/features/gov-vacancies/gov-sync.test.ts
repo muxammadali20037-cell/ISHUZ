@@ -8,10 +8,6 @@ const fetcher = require("../../../scripts/gov-sync/fetcher.cjs") as {
     item: Record<string, unknown>;
     detail: Record<string, unknown>;
   };
-  davxizmatItem: (v: Record<string, unknown>) => {
-    item: Record<string, unknown>;
-    detail: Record<string, unknown>;
-  };
   isPersonTin: (t: string) => boolean;
   listItem: (v: Record<string, unknown>) => Record<string, unknown>;
 };
@@ -174,36 +170,18 @@ describe("osonish.uz → import", () => {
   });
 });
 
-describe("vacancy.gov.uz → import", () => {
-  it("hudud matni, muddat; maosh 0 — yo'q", () => {
-    const { item, detail } = fetcher.davxizmatItem({
-      id: 165062,
-      extID: 173659,
-      region: "Toshkent shahri  , Bektemir tumani",
-      organization: "Toshkent shahar narkologiya shifoxonasi",
-      position_name: "Bosh xisobchi",
-      position_salary: 0,
-      position_rate: 1.0,
-      date_start: "2026-12-26T00:00:00",
-      date_stop: "2026-12-30T23:59:59.999999",
-      tin: "301741153",
-      experience: 3,
-    });
-    expect(item).toMatchObject({
-      id: 165062,
-      t: "Bosh xisobchi",
-      c: "Toshkent shahar narkologiya shifoxonasi",
-      tin: "301741153",
-      p: 0,
-      reg: "Toshkent shahri  , Bektemir tumani",
-      sal: null,
-      d: "2026-12-26",
-    });
-    expect(detail).toEqual({
-      id: 165062,
-      experience: "3",
-      date_stop: "2026-12-30",
-    });
+describe("vacancy.gov.uz — manba emas (shartlari 9.7: skript bilan yig'ish taqiqlangan, 2026-12-26)", () => {
+  it("govSync davxizmat'ni rad etadi, saytga so'rov yubormaydi", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    await expect(
+      fetcher.govSync({ source: "davxizmat", supabaseUrl: "https://x.supabase.co", anonKey: "a", token: "t".repeat(40), log: () => {} }),
+    ).rejects.toThrow(/vacancy\.gov\.uz/);
+    vi.unstubAllGlobals();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+  it("brauzer kodi GOV_SOURCE=davxizmat bilan tuzilmaydi", () => {
+    expect(() => configFromEnv({ GOV_CFG: JSON.stringify({ supabaseUrl: "https://x.supabase.co", anonKey: "a", token: "t".repeat(40) }), GOV_SOURCE: "davxizmat" })).toThrow(/davxizmat/);
   });
 });
 
@@ -297,7 +275,7 @@ describe("govSync: vaqt chegarasi (57014) — qayta urinadi", () => {
       "fetch",
       vi.fn(async (url: string, init?: { body?: string }) => {
         const body = init?.body ? (JSON.parse(init.body) as Record<string, unknown>) : null;
-        if (url.startsWith("https://vacancy.gov.uz/")) return json({ count: 1, results: [{ id: 5, position_name: "Hamshira", organization: "Shifoxona", tin: "300000001", region: "Toshkent shahri , Chilonzor tumani", date_start: "2026-12-26T00:00:00" }] });
+        if (url.startsWith("https://osonish.uz/")) return json({ data: { data: [{ id: 5, title: "Hamshira", company_tin: "300000001", company: { name: "Shifoxona" }, soato_district: "1726269", created_at: "2026-12-26T00:00:00" }], last_page: 1 } });
         if (url.endsWith("/gov_import_batch")) {
           if (!failed) {
             failed = true;
@@ -310,7 +288,7 @@ describe("govSync: vaqt chegarasi (57014) — qayta urinadi", () => {
         throw new Error("kutilmagan: " + url);
       }),
     );
-    const r = await fetcher.govSync({ source: "davxizmat", supabaseUrl: "https://x.supabase.co", anonKey: "a", token: "t".repeat(40), log: () => {} });
+    const r = await fetcher.govSync({ source: "osonish", supabaseUrl: "https://x.supabase.co", anonKey: "a", token: "t".repeat(40), log: () => {} });
     vi.unstubAllGlobals();
     vi.useRealTimers();
     expect(failed).toBe(true);

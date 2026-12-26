@@ -5,7 +5,7 @@
  *   GOV_CFG='{"supabaseUrl":"https://…supabase.co","anonKey":"…","token":"…"}' GOV_SOURCE=osonish \
  *     node scripts/gov-sync/browser-bundle.mjs > /tmp/gov-inject.js
  *
- * GOV_SOURCE: mehnat (standart; ish.mehnat.uz sahifasida), osonish (osonish.uz), davxizmat (vacancy.gov.uz).
+ * GOV_SOURCE: mehnat (standart; ish.mehnat.uz sahifasida), osonish (osonish.uz). vacancy.gov.uz — manba emas (shartlar, 9.7).
  *
  * Kod darhol qaytadi ("started"), sinxronlash fonda ketadi; holat — `window.__gov`:
  *   { state: "running" | "done" | "error", progress, log, result, error, started, finished }
@@ -24,7 +24,8 @@ export function configFromEnv(env) {
   const cfg = raw ? JSON.parse(raw) : { supabaseUrl: "", anonKey: "", token: "" };
   if (raw && !(cfg.supabaseUrl && cfg.anonKey && cfg.token)) throw new Error("GOV_CFG: supabaseUrl, anonKey, token kerak");
   if (env.GOV_SOURCE) cfg.source = env.GOV_SOURCE;
-  if (cfg.source && !["mehnat", "osonish", "davxizmat"].includes(cfg.source)) throw new Error("GOV_SOURCE: mehnat | osonish | davxizmat");
+  if (cfg.source === "davxizmat") throw new Error("GOV_SOURCE=davxizmat o'chirilgan: vacancy.gov.uz shartlari (9.7) skript bilan yig'ishni taqiqlaydi");
+  if (cfg.source && !["mehnat", "osonish"].includes(cfg.source)) throw new Error("GOV_SOURCE: mehnat | osonish");
   return cfg;
 }
 

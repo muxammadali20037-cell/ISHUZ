@@ -212,7 +212,9 @@ test("boshqa manbalar: osonish.uz — raqam bosilganda; vacancy.gov.uz — «Ari
     expect(dx!.district).toBe(true);
 
     await page.goto("/davlat-vakansiyalar");
-    await expect(page.getByText("ish.mehnat.uz, osonish.uz, vacancy.gov.uz").first()).toBeVisible();
+    // vacancy.gov.uz — 2026-12-26 dan manba emas (shartlari 9.7); sarlavhada faqat yangilanadigan manbalar, eski qator kartasi ko'rsatilaveradi
+    await expect(page.getByText("ish.mehnat.uz, osonish.uz").first()).toBeVisible();
+    await expect(page.getByText("ish.mehnat.uz, osonish.uz, vacancy.gov.uz")).toHaveCount(0);
     const osCard = page.locator(`[data-gov-card='${os!.id}']`);
     await expect(osCard.locator("[data-gov-source]")).toContainText("osonish.uz");
     await osCard.locator("[data-gov-contact]").click();

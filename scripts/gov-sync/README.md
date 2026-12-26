@@ -6,12 +6,16 @@ Manbalar (`gov_vacancies.source`, 0119):
 |---|---|---|---|
 | `mehnat` | ish.mehnat.uz — Milliy vakansiyalar bazasi | `https://ish.mehnat.uz/` | batafsil so'rovdan |
 | `osonish` | osonish.uz — Bandlik vazirligi platformasi | `https://osonish.uz/` | ro'yxatdan (HR va qo'shimcha raqam) |
-| `davxizmat` | vacancy.gov.uz — davlat xizmati tanlovlari | `https://vacancy.gov.uz/hrm-vacancy-list` | yo'q (ariza portalda) |
+
+**vacancy.gov.uz (`davxizmat`) — manba emas (2026-12-26).** Uning foydalanish shartlarining 9.7-bandi saytdan ma'lumotni
+dastur (skript, robot) bilan o'qish yoki yig'ishni taqiqlaydi; ega to'xtatishni so'radi. `fetcher.cjs` va `browser-bundle.mjs`
+`davxizmat` bilan ishga tushmaydi; bazadagi 3 206 ta qator yopilgan (`active = false`, o'chirilmagan). Ko'rsatish kodi
+(muddat, «Ariza berish») eski qatorlar uchun qoladi. Qaytarishdan oldin — portal bilan rasmiy kelishuv yoki ochiq API ruxsati.
 
 Bu saytlar chet el IP'larini bloklaydi (Vercel `fra1` dan ulanib bo'lmaydi). Shuning uchun yangilash O'zbekistondagi
 brauzerda — egasining kompyuteridagi Claude ilovasi brauzerida — manba saytining o'z sahifasi ichida bajariladi va natijani
 Supabase RPC'lariga (`gov_import_*`, migratsiyalar 0116–0119) yuboradi. Bir xil vakansiya (STIR + lavozim + tuman) ikki
-manbada bo'lsa, ikkinchisi qo'shilmaydi — tartib: mehnat, osonish, davxizmat.
+manbada bo'lsa, ikkinchisi qo'shilmaydi — tartib: mehnat, osonish.
 
 ## Har kungi yangilash
 
