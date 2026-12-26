@@ -202,15 +202,31 @@ async function govSync({ source = "mehnat", supabaseUrl, anonKey, token, days = 
   // dry: faqat manbadan o'qiydi va sanaydi (bazaga hech narsa yuborilmaydi)
   if (!SOURCES.includes(source)) throw new Error(`noma'lum manba: ${source}`);
   if (!dry && (!supabaseUrl || !anonKey || !token)) throw new Error("supabaseUrl, anonKey, token kerak");
-  const rpc = async (fn, body) => {
+  const rpc1 = async (fn, body) => {
     const r = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/${fn}`, {
       method: "POST",
       headers: { apikey: anonKey, authorization: `Bearer ${anonKey}`, "content-type": "application/json" },
       body: JSON.stringify(body),
     });
     const j = await r.json().catch(() => null);
-    if (!r.ok) throw new Error(`${fn} ${r.status} ${JSON.stringify(j)}`);
+    if (!r.ok) {
+      const e = new Error(`${fn} ${r.status} ${JSON.stringify(j)}`);
+      e.code = j && j.code;
+      throw e;
+    }
     return j;
+  };
+  // anon so'rov vaqt chegarasi (57014) — baza band bo'lsa; biroz kutib qayta (ko'pi bilan 3 marta)
+  const rpc = async (fn, body) => {
+    for (let i = 0; ; i++) {
+      try {
+        return await rpc1(fn, body);
+      } catch (e) {
+        if (e.code !== "57014" || i >= 3) throw e;
+        log(`${fn}: vaqt tugadi, qayta (${i + 1})`);
+        await sleep(3000 * (i + 1));
+      }
+    }
   };
 
   const run = `r${new Date().toISOString().replace(/\D/g, "").slice(0, 12)}${Math.random().toString(36).slice(2, 6)}`;
@@ -230,8 +246,9 @@ async function govSync({ source = "mehnat", supabaseUrl, anonKey, token, days = 
       const rows = list.map(source === "osonish" ? osonishItem : davxizmatItem).filter((x) => x.item.id && x.item.t);
       if (dry) items += rows.length;
       else
-        for (let i = 0; i < rows.length; i += 500) {
-          const part = rows.slice(i, i + 500);
+        // 100 tadan: bir chaqiruv anon so'rov vaqt chegarasiga (~3 s) sig'sin
+        for (let i = 0; i < rows.length; i += 100) {
+          const part = rows.slice(i, i + 100);
           const res = await rpc("gov_import_batch", { p_token: token, p_run: run, p_items: part.map((x) => x.item), ...src });
           items += res.items || 0;
           detailed += await rpc("gov_import_details", { p_token: token, p_rows: part.map((x) => x.detail), ...src });
@@ -262,8 +279,8 @@ async function govSync({ source = "mehnat", supabaseUrl, anonKey, token, days = 
     const fresh = list.filter((v) => typeof v.date_start === "string" && v.date_start >= cutoff);
     if (dry) items += fresh.length;
     else
-      for (let i = 0; i < fresh.length; i += 1000) {
-        const res = await rpc("gov_import_batch", { p_token: token, p_run: run, p_items: fresh.slice(i, i + 1000).map(listItem), ...src });
+      for (let i = 0; i < fresh.length; i += 250) {
+        const res = await rpc("gov_import_batch", { p_token: token, p_run: run, p_items: fresh.slice(i, i + 250).map(listItem), ...src });
         items += res.items || 0;
       }
     onProgress({ phase: "list", page, items });

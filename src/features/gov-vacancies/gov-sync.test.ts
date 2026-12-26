@@ -287,3 +287,33 @@ describe("browser-bundle: manba (GOV_SOURCE)", () => {
     expect(() => configFromEnv({ GOV_CFG: JSON.stringify({ token: "t" }) })).toThrow();
   });
 });
+
+describe("govSync: vaqt chegarasi (57014) — qayta urinadi", () => {
+  it("bitta 57014 dan keyin davom etadi", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 5000 });
+    let failed = false;
+    const json = (data: unknown, ok = true, status = 200) => ({ ok, status, json: async () => data });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: { body?: string }) => {
+        const body = init?.body ? (JSON.parse(init.body) as Record<string, unknown>) : null;
+        if (url.startsWith("https://vacancy.gov.uz/")) return json({ count: 1, results: [{ id: 5, position_name: "Hamshira", organization: "Shifoxona", tin: "300000001", region: "Toshkent shahri , Chilonzor tumani", date_start: "2026-12-26T00:00:00" }] });
+        if (url.endsWith("/gov_import_batch")) {
+          if (!failed) {
+            failed = true;
+            return json({ code: "57014", message: "canceling statement due to statement timeout" }, false, 500);
+          }
+          return json({ items: (body?.p_items as unknown[]).length });
+        }
+        if (url.endsWith("/gov_import_details")) return json(1);
+        if (url.endsWith("/gov_import_finish")) return json({ active: 1 });
+        throw new Error("kutilmagan: " + url);
+      }),
+    );
+    const r = await fetcher.govSync({ source: "davxizmat", supabaseUrl: "https://x.supabase.co", anonKey: "a", token: "t".repeat(40), log: () => {} });
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    expect(failed).toBe(true);
+    expect(r).toMatchObject({ items: 1, complete: true });
+  }, 30000);
+});

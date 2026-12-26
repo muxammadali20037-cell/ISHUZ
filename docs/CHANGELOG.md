@@ -1,5 +1,13 @@
 # O'zgarishlar jurnali
 
+## 2026-12-26 — Davlat vakansiyalari: birinchi import va kunlik yangilash barqarorligi
+
+- Birinchi import (egasining brauzeri orqali): osonish.uz — 11 830 ta (raqam bilan 11 827), vacancy.gov.uz — 3 206 ta faol
+  tanlov; jami faol — 22 473 ta. Yakunlash anon vaqt chegarasidan o'tgani uchun o'rinlar soni, yopish va kasb moslash
+  server tomonda bajarildi.
+- `0120_gov_finish_map_limit`: yakunlashda kasb moslash bir chaqiruvda 2000 ta yangi nom (qolgani keyingi o'tishda).
+- Olib keluvchi: `GOV_SOURCE` endi kodga tushadi (`configFromEnv`); bo'laklar kichikroq (100 / 250); 57014 da 3 martagacha qayta.
+
 ## 2026-12-26 — Davlat vakansiyalari: osonish.uz va vacancy.gov.uz ham
 
 Ega: «shqa bir davlat vakansiyalardan saytlaridan bosh ish orinlarini tortsa boladimi — hammasini korib chiq», keyin «boshla tort
