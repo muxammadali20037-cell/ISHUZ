@@ -20,7 +20,7 @@ import type { JobCardData } from "./components/result-cards";
 import { nameFit } from "./post-intent";
 import { detectIntent, professionCandidates, withoutPlaceOnly, type FindMode } from "./intent";
 import { bestTypoMatch, type TypoEntry } from "./typo";
-import { chooseManager, mentionsManager, onlyManagerWords, type ManagerChoice, type ManagerNode } from "./manager-family";
+import { POPULAR_ENGINEERS, chooseManager, isEngineerNode, mentionsEngineer, mentionsManager, onlyEngineerWords, onlyManagerWords, type ManagerChoice, type ManagerNode } from "./manager-family";
 import { EMPLOYER_KIND_TYPE, hasSectionFilter, type FindParams } from "./params";
 
 export const PAGE_SIZE = 20;
@@ -89,8 +89,13 @@ export async function resolveFindQuery(q: string): Promise<ResolvedQuery> {
   if (manager && (!best || manager.ids.has(best.id) || onlyManagerWords(best.from))) {
     best = manager.pick ? { id: manager.pick.id, score: 0, from: "" } : null;
   }
+  // "muhandis kerak", "injinerman" (ega, 2026-12-28) — menejer kabi: aytilgan muhandis yoki kasbsiz (e'lon berishda — "Qanday muhandis?")
+  const engineer = manager ? null : await engineerChoice(q, candidates);
+  if (engineer && (!best || engineer.ids.has(best.id) || onlyEngineerWords(best.from))) {
+    best = engineer.pick ? { id: engineer.pick.id, score: 0, from: "" } : null;
+  }
   // lug'atda yo'q — imlo xatosi bo'lishi mumkin ("oshpz", "kasir"): bitta-ikkita harf farqi bilan eng yaqin kasb
-  if (!best && !manager) {
+  if (!best && !manager && !engineer) {
     const id = await professionByTypo(q, candidates, { groups: true });
     if (id) best = { id, score: 0, from: "" };
   }
@@ -144,6 +149,40 @@ export async function managerChoice(text: string, candidates: string[]): Promise
   const nodes = await managerFamily();
   if (!nodes.length) return null;
   return { ...chooseManager(nodes, candidates.filter((c) => !c.includes(" "))), ids: new Set(nodes.map((n) => n.id)) };
+}
+
+/** "Muhandis" oilasi: nomida "muhandis(i)" yoki "инженер" bor barcha faol tanlanadigan kasblar (kuniga bir marta yangilanadi) */
+const engineerFamilyCached = unstable_cache(
+  async (): Promise<ManagerNode[]> => {
+    const { data, error } = await anon()
+      .from("profession_nodes")
+      .select("id, slug, name_uz, name_ru, name_en, aliases")
+      .eq("is_active", true)
+      .eq("selectable", true)
+      .or("name_uz.ilike.*muhandis*,name_ru.ilike.*инженер*")
+      .order("name_uz")
+      .limit(400);
+    if (error) throw new Error(`engineer_family:${error.code ?? ""}`);
+    return (data ?? []).filter((n) => isEngineerNode(n) && !isProhibitedProfession(n));
+  },
+  ["profession-engineer-family-v1"],
+  { revalidate: 86_400 },
+);
+export async function engineerFamily(): Promise<ManagerNode[]> {
+  try {
+    return await engineerFamilyCached();
+  } catch (error) {
+    console.warn("[find] engineer family", error instanceof Error ? error.message : error);
+    return [];
+  }
+}
+
+/** Gapda "muhandis" ("injener", "injiner", "enginer"…) bo'lsa — aniq aytilgan muhandis yoki variantlar; aks holda null */
+export async function engineerChoice(text: string, candidates: string[]): Promise<(ManagerChoice<ManagerNode> & { ids: Set<string> }) | null> {
+  if (!mentionsEngineer(text)) return null;
+  const nodes = await engineerFamily();
+  if (!nodes.length) return null;
+  return { ...chooseManager(nodes, candidates.filter((c) => !c.includes(" ")), POPULAR_ENGINEERS), ids: new Set(nodes.map((n) => n.id)) };
 }
 
 /**

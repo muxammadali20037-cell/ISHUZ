@@ -41,6 +41,61 @@ export function onlyManagerWords(fragment: string): boolean {
   return ws.length > 0 && ws.every(isManagerWord);
 }
 
+/** Kasb oilasi: bazada umumiy kasb yo'q, ko'p aniq kasb bor — «Aynan qanday …?» (easy.family.<oila>) */
+export type ProfessionFamily = "manager" | "engineer";
+
+/**
+ * "Muhandis" oilasi (ega, 2026-12-28: "injinerman dedim, enginerman dedim — tushunmadi; ko'p odam aniq yozilishini bilmaydi").
+ * Bazada bitta «Muhandis» yo'q — 70 dan ortiq aniq muhandis bor (qurilish, elektr, mexanik, QA…). Avval "muhandisman" deyilsa
+ * ulardan biri (QA muhandis) taxmin qilinib qo'yilardi, "injiner" va "enginer" esa umuman tushunilmasdi. Endi menejer kabi:
+ * muhandis, injener (ruscha «инженер» lotinda), xato shakllari (injiner, inzhener, ingener, enginer, engineer) — bitta so'z;
+ * qaysi muhandisligi aytilgan bo'lsa ("qurilish muhandisi") — o'sha; aytilmagan bo'lsa — «Aynan qanday muhandissiz?».
+ */
+const ENGINEER_WORD = /^(?:muhandis|in[jz]h?[ei]n[ei]{1,2}r|ingen[ei]{1,2}r|enjin[ei]{1,2}r|engin[ei]{1,2}r)/;
+
+export function isEngineerWord(word: string): boolean {
+  return ENGINEER_WORD.test(word);
+}
+
+/** "injinerman" → "muhandisman", "qurilish injeneri" → "qurilish muhandisi" (lotin so'zlari); boshqasi o'zgarmaydi */
+export function fixEngineerTypos(text: string): string {
+  return text.replace(/[a-z]+/gi, (w) => {
+    const n = w.toLowerCase();
+    return ENGINEER_WORD.test(n) && !n.startsWith("muhandis") ? n.replace(ENGINEER_WORD, "muhandis") : w;
+  });
+}
+
+export function mentionsEngineer(text: string): boolean {
+  return normalizeText(text).split(" ").some(isEngineerWord);
+}
+
+/** Bo'lak faqat "muhandis" so'zidan iborat — undan topilgan kasb taxmin, aniq emas */
+export function onlyEngineerWords(fragment: string): boolean {
+  const ws = normalizeText(fragment).split(" ").filter(Boolean);
+  return ws.length > 0 && ws.every(isEngineerWord);
+}
+
+/** Muhandis kasbimi: nomida "muhandis(i)" so'zi yoki ruscha "инженер" ("Muhandislik fanlari o'qituvchisi" — yo'q) */
+export function isEngineerNode(n: { name_uz: string; name_ru: string }): boolean {
+  return normalizeText(n.name_uz).split(" ").some((w) => /muhandis(i|lari)?$/.test(w)) || normalizeText(n.name_ru).includes("injener");
+}
+
+/** Ko'p so'raladigan muhandislar — shu tartibda birinchi */
+export const POPULAR_ENGINEERS = [
+  "construction-civil-engineer",
+  "engineering-electrical-engineer",
+  "engineering-mechanical-engineer",
+  "engineering-design-engineer",
+  "engineering-pto-engineer",
+  "construction-construction-supervision-engineer",
+  "engineering-energy-engineer",
+  "engineering-chief-engineer",
+  "engineering-automation-engineer",
+  "energy-gas-supply-engineer",
+  "it-network-engineer",
+  "engineering-quality-engineer",
+] as const;
+
 /** Ko'p so'raladiganlari — shu tartibda birinchi (slug: kasblar daraxtidagi doimiy kalit) */
 export const POPULAR_MANAGERS = [
   "sales-sales-manager",
@@ -79,7 +134,7 @@ function words(s: string): string[] {
     .replace(/[-/.$+]/g, " ")
     .split(" ")
     .map(bare)
-    .filter((w) => w && !FILLER.has(w) && !isManagerWord(w));
+    .filter((w) => w && !FILLER.has(w) && !isManagerWord(w) && !isEngineerWord(w));
 }
 
 /** Aytilgan so'z nomdagi so'zga mos: qisqa so'z (HR, SMM, PR) — aynan; uzunroq — o'zagi bilan ("restoranga" ~ "restoran") */
@@ -99,7 +154,7 @@ export interface ManagerChoice<T extends ManagerNode> {
  * `said` — gapdagi kasb so'zlari (hudud va maqsad so'zlarisiz, qo'shimchasiz shakllari bilan). Nomi (yoki sinonimi)
  * so'zlarining hammasi aytilgan bitta menejer bo'lsa — o'sha tanlanadi; bir nechta bo'lsa yoki qisman mos bo'lsa — variantlar.
  */
-export function chooseManager<T extends ManagerNode>(nodes: T[], said: string[]): ManagerChoice<T> {
+export function chooseManager<T extends ManagerNode>(nodes: T[], said: string[], popularSlugs: readonly string[] = POPULAR_MANAGERS): ManagerChoice<T> {
   const asked = [...new Set(said.flatMap(words))];
   const scored = nodes.map((n) => {
     let best = { covered: 0, extra: Infinity };
@@ -111,7 +166,7 @@ export function chooseManager<T extends ManagerNode>(nodes: T[], said: string[])
       const extra = ws.length - covered;
       if (extra < best.extra || (extra === best.extra && covered > best.covered)) best = { covered, extra };
     }
-    const popular = POPULAR_MANAGERS.indexOf(n.slug as (typeof POPULAR_MANAGERS)[number]);
+    const popular = popularSlugs.indexOf(n.slug);
     return { n, ...best, popular: popular < 0 ? Infinity : popular };
   });
   // nomining hamma so'zi aytilganlar; ulardan eng ko'p so'zi aytilgani ("ulgurji savdo menejeri" — "Savdo menejeri" emas)

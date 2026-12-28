@@ -7,8 +7,8 @@ import { getProfessionTrail } from "@/features/professions/queries";
 import type { PickedProfession } from "@/features/professions/types";
 import { normalizeText, type understandQuery } from "@/features/search/understand";
 import { professionCandidates, withoutPlaceOnly } from "@/features/find/intent";
-import { managerChoice, professionByTypo } from "@/features/find/queries";
-import { onlyManagerWords } from "@/features/find/manager-family";
+import { engineerChoice, managerChoice, professionByTypo } from "@/features/find/queries";
+import { onlyEngineerWords, onlyManagerWords, type ProfessionFamily } from "@/features/find/manager-family";
 import type { PlaceChoice } from "./types";
 
 /**
@@ -112,7 +112,7 @@ export async function professionBranches(rootId: string, max = 150): Promise<Pro
 export async function professionFrom(
   text: string,
   places: string[],
-): Promise<{ one: PickedProfession | null; options: ProfessionOption[]; family?: "manager" }> {
+): Promise<{ one: PickedProfession | null; options: ProfessionOption[]; family?: ProfessionFamily }> {
   const candidates = withoutPlaceOnly(professionCandidates(text), places).slice(
     0,
     12,
@@ -141,6 +141,20 @@ export async function professionFrom(
         if (one) return { one, options: [] };
       }
       return { one: null, options: manager.ordered.map(({ id, name_uz, name_ru, name_en }) => ({ id, name_uz, name_ru, name_en })), family: "manager" };
+    }
+  }
+  // "muhandis", "injinerman", "enginer" (ega, 2026-12-28) — menejer kabi: aytilgan muhandis yoki «Aynan qanday muhandissiz?»
+  const engineer = manager ? null : await engineerChoice(text, candidates);
+  if (engineer) {
+    const other = results.some(
+      ({ c, hits }) => !onlyEngineerWords(c) && hits.some((h) => h.selectable && h.score >= 3.5 && !engineer.ids.has(h.id) && !isProhibitedProfession(h)),
+    );
+    if (!other) {
+      if (engineer.pick) {
+        const one = await picked(engineer.pick.id);
+        if (one) return { one, options: [] };
+      }
+      return { one: null, options: engineer.ordered.map(({ id, name_uz, name_ru, name_en }) => ({ id, name_uz, name_ru, name_en })), family: "engineer" };
     }
   }
   // guruh: nomi yoki sinonimi aynan yozilgan (search_profession_nodes: to'liq moslik — 3 + o'xshashlik), lekin xuddi shu

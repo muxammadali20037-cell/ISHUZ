@@ -1,5 +1,6 @@
 "use client";
 
+import type { ProfessionFamily } from "@/features/find/manager-family";
 import { ListingImageDraft } from "@/features/listing-image/components/listing-image-draft";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
@@ -113,7 +114,7 @@ export function VacancyGuide({
   const [history, setHistory] = useState<GuideStep[]>([]);
   const [options, setOptions] = useState<ProfessionOption[]>([]);
   /** variantlar bitta so'z oilasidan ("menejer") — savol "Qanday menejer kerak?" */
-  const [family, setFamily] = useState<"manager" | null>(null);
+  const [family, setFamily] = useState<ProfessionFamily | null>(null);
   /** shu savolda matn kiritish ochiq ("Boshqa kasb", "Boshqa summa", tavsifni o'zgartirish) */
   const [typing, setTyping] = useState<GuideStep | null>(null);
   const [text, setText] = useState("");
