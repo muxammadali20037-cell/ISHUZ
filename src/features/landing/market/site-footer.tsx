@@ -1,4 +1,5 @@
 import { socialLinks } from "@/lib/social";
+import { PlayStoreButton } from "@/components/shared/play-store-button";
 import { SocialLinks } from "@/components/shared/social-links";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -94,6 +95,7 @@ export async function SiteFooter({ compact = false }: { compact?: boolean } = {}
             </a>
           ) : null}
           <SocialLinks links={social} tone="dark" title={t("welcome.market.f_social")} className="mt-4" />
+          <PlayStoreButton where="footer" tone="dark" className="mt-4 max-w-xs" />
         </div>
         {columns.map((c) => (
           <nav key={c.title} aria-label={c.title}>

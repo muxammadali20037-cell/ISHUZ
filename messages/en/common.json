@@ -3,7 +3,9 @@
     "name": "Ish topdim",
     "tagline": "Stop searching for jobs. Find the one that fits you.",
     "tagline_employer": "Stop sifting through resumes. Find the right hire.",
-    "description": "A platform connecting job seekers and employers in Uzbekistan"
+    "description": "A platform connecting job seekers and employers in Uzbekistan",
+    "install": "Get the app",
+    "store": "Google Play — for Android"
   },
   "nav": {
     "home": "Home",

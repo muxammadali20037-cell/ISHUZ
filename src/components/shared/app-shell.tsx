@@ -1,5 +1,6 @@
 "use client";
 
+import { PlayStoreButton } from "./play-store-button";
 import { SocialLinks } from "./social-links";
 import { HelpButton } from "./help-button";
 import { NewDot } from "./new-badge";
@@ -346,6 +347,8 @@ function SideNavView({ counts, mode = null, user, social = [], bot = null, find:
           <div className="mt-2">
             <HelpButton variant="side" channel={social.find((l) => l.key === "telegram")?.href ?? null} bot={bot} />
           </div>
+          {/* Google Play ilovasi (ega, 2026-12-28) — ilovaning o'zida va iPhone'da ko'rinmaydi */}
+          <PlayStoreButton where="side" className="mt-2" />
           {/* rasmiy Telegram kanal va Instagram — bosilsa yangi oynada */}
           <div className="mt-2">
             <SocialLinks links={social} tone="light" compact />

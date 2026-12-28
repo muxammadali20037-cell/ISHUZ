@@ -3,7 +3,9 @@
     "name": "Ish topdim",
     "tagline": "Ish qidirmang. O'zingizga mos ishni toping.",
     "tagline_employer": "Ko'p CV ko'rmang. Sizga mos xodimni toping.",
-    "description": "O'zbekistonda ish qidiruvchilar va ish beruvchilarni bog'laydigan platforma"
+    "description": "O'zbekistonda ish qidiruvchilar va ish beruvchilarni bog'laydigan platforma",
+    "install": "Ilovani yuklab olish",
+    "store": "Google Play — Android uchun"
   },
   "nav": {
     "home": "Bosh sahifa",
