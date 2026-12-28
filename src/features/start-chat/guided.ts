@@ -12,7 +12,7 @@ import type { PostAnswers, PostChoice, PostExperience, PostForm, PostPreview } f
 import { chooseMode } from "@/features/mode/actions";
 import type { AppMode } from "@/features/mode/mode";
 import { NO_FILTERS, type QuickForm, type QuickOption } from "@/features/find/quick-types";
-import { answerPlace, chatStepName, draftFromForm, isAnyProfession, nextAsk, withPlace, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, type AiPart, type Ask, type Draft, type Msg, type Role } from "./guided-logic";
+import { answerPlace, chatStepName, draftFromForm, openPostPart, postBackFor, postBackTarget, isAnyProfession, nextAsk, withPlace, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, type AiPart, type Ask, type Draft, type Msg, type Role } from "./guided-logic";
 import type { ChatProfession } from "./actions";
 import { isPostAsk, isSkipAnswer, matchRegion, nextPostAsk, parseExperience, parseName, parsePhone, parseSalaryAnswer, postAnswers, postDraftFromForm, postExtraKey, withProfession, type PostAsk, type PostDraft } from "./post-logic";
 import type { DraftImage } from "@/features/listing-image/components/listing-image-draft";
@@ -317,18 +317,20 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
   const postNext = (d: PostDraft, mid: number, extra: Partial<Extract<AiPart, { kind: "post-ask" }>> = {}) => {
     setPost(d);
     const a = nextPostAsk(d);
-    if (!a) return postPreview(d, mid);
+    // yangi e'lonning birinchi qadami (extra.back: undefined) — oldingi suhbatga qaytmaydi
+    const prev = "back" in extra ? null : openPostPart(msgs);
+    if (!a) return postPreview(d, mid, postBackFor(prev, "preview"));
     setAwaiting(a);
-    replace(mid, { kind: "post-ask", ask: a, ...(a === "post_region" ? { options: d.regions } : {}), ...extra });
+    replace(mid, { kind: "post-ask", ask: a, ...(a === "post_region" ? { options: d.regions } : {}), draft: d, back: postBackFor(prev, a), ...extra });
   };
 
   /** Shu savol qayta (javob tushunilmadi) */
   const postRetry = (a: PostAsk, mid: number, extra: Partial<Extract<AiPart, { kind: "post-ask" }>> = {}) => {
     setAwaiting(a);
-    replace(mid, { kind: "post-ask", ask: a, retry: true, ...(a === "post_region" ? { options: post?.regions ?? [] } : {}), ...extra });
+    replace(mid, { kind: "post-ask", ask: a, retry: true, ...(a === "post_region" ? { options: post?.regions ?? [] } : {}), ...(post ? { draft: post } : {}), back: postBackFor(openPostPart(msgs), a), ...extra });
   };
 
-  const postPreview = (d: PostDraft, mid: number) => {
+  const postPreview = (d: PostDraft, mid: number, back?: AiPart) => {
     const answers = postAnswers(d);
     setAwaiting(null);
     if (!answers) return replace(mid, { kind: "error", message: errorText("generic") });
@@ -337,7 +339,7 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
       (res) => {
         if (runRef.current !== run) return;
         if (!res.ok || !res.data) return replace(mid, { kind: "error", message: errorText(res.ok ? "generic" : res.error) });
-        replace(mid, { kind: "post-preview", preview: res.data });
+        replace(mid, { kind: "post-preview", preview: res.data, back });
       },
       () => runRef.current === run && replace(mid, { kind: "error", message: errorText("network") }),
     );
@@ -356,15 +358,15 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
         const base = await quickPostPrepare({ text: "" }).catch(() => null);
         if (runRef.current !== run) return;
         if (!base?.ok || base.data.kind === "reply") return fail();
-        return postNext(postDraftFromForm(base.data.form), mid, { intro: true, ...(topic ? { word: shownWord(topic, topic) } : {}) });
+        return postNext(postDraftFromForm(base.data.form), mid, { intro: true, back: undefined, ...(topic ? { word: shownWord(topic, topic) } : {}) });
       }
       const d = postDraftFromForm(u.form);
       if (u.kind === "options") {
         setPost(d);
         setAwaiting("post_which");
-        return replace(mid, { kind: "post-ask", ask: "post_which", intro: true, question: u.question, groups: u.groups });
+        return replace(mid, { kind: "post-ask", ask: "post_which", intro: true, question: u.question, groups: u.groups, draft: d });
       }
-      postNext(d, mid, { intro: true });
+      postNext(d, mid, { intro: true, back: undefined });
     }, fail);
   };
 
@@ -378,7 +380,7 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
     if (preset && !topic) {
       setDraft(null);
       runRef.current += 1;
-      return postNext(postDraftFromForm(preset), mid, { intro: true });
+      return postNext(postDraftFromForm(preset), mid, { intro: true, back: undefined });
     }
     startPost(topic, mid);
   };
@@ -394,7 +396,7 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
         if (u.kind === "options") {
           setPost(d);
           setAwaiting("post_which");
-          return replace(mid, { kind: "post-ask", ask: "post_which", question: u.question, groups: u.groups });
+          return replace(mid, { kind: "post-ask", ask: "post_which", question: u.question, groups: u.groups, draft: d, back: postBackFor(openPostPart(msgs), "post_which") });
         }
         if (u.kind === "reply" || !u.form.profession) return postRetry("post_profession", mid, { word: shownWord(q, q) });
         // gapda viloyat ham aytilgan bo'lsa ("Samarqandda oshpazman") — u ham olinadi; "mashinam bor" — kasb savoliga javob
@@ -502,7 +504,7 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
     push(label, mid);
     setNotePicks([]);
     setAwaiting(a);
-    replace(mid, { kind: "post-ask", ask: a });
+    replace(mid, { kind: "post-ask", ask: a, draft: post, back: postBackFor(openPostPart(msgs), a) });
   };
   /** e'lon rasmi — yig'ilayotgan e'lonning o'zida (kartalar orasida saqlanadi) */
   const setPostImage = (image: DraftImage | null) => setPost((p) => (p ? { ...p, image, imageTouched: true } : p));
@@ -518,6 +520,24 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
   const skipPostNotes = (label: string) => {
     setNotePicks([]);
     pickPost({ notes: [] }, label);
+  };
+
+  /** «Orqaga» (ega, 2026-12-28): oldingi savol o'sha paytdagi e'lon bilan qayta ochiladi (keyingi javoblar bekor) yoki karta */
+  const postBack = postBackTarget(msgs);
+  const backPost = (label: string) => {
+    if (pending || !postBack) return;
+    markAnswered();
+    setNotePicks([]);
+    const mid = id();
+    push(label, mid);
+    runRef.current += 1;
+    if (postBack.kind === "post-preview") {
+      if (post) postPreview(post, mid, postBack.back);
+      return;
+    }
+    setPost(postBack.draft!);
+    setAwaiting(postBack.ask);
+    replace(mid, { ...postBack, intro: false, retry: false, word: undefined });
   };
 
   /** mehmon kirishga ketyapti (javoblar saqlanmoqda) — ikkinchi bosish e'tiborga olinmaydi */
@@ -856,6 +876,8 @@ export function useGuidedChat(appMode: AppMode | null, owner: string) {
     pickPostSalary,
     skipPostAsk,
     askPostMore,
+    backPost,
+    canBackPost: !!postBack && !pending,
     setPostImage,
     markPostImageAuto,
     publishPost,

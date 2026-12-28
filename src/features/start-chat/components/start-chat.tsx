@@ -4,7 +4,7 @@ import { GovChatList, GovMoreBanner } from "@/features/gov-vacancies/components/
 import { GOV_SOURCE_HOSTS } from "@/features/gov-vacancies/format";
 import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, BellRing, BriefcaseBusiness, Check, ChevronDown, ClipboardList, List, Loader2, MapPin, Mic, PenLine, Phone, Plus, RotateCcw, UsersRound, Wrench } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, BellRing, BriefcaseBusiness, Check, ChevronDown, ClipboardList, List, Loader2, MapPin, Mic, PenLine, Phone, Plus, RotateCcw, UsersRound, Wrench } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -826,6 +826,25 @@ function knownProfession(d: Draft): boolean {
 const CHAT_SALARY_PRESETS = [2_000_000, 3_000_000, 4_000_000, 5_000_000, 7_000_000, 10_000_000] as const;
 
 /** jinsi, yoshi savolida «O'tkazib yuborish» (2026-12-25: so'raladi, lekin majburiy emas) */
+/** «Orqaga» (ega, 2026-12-28): oldingi savolga yoki kartaga — xato tanlangan javobni tuzatish uchun; birinchi savolda yo'q */
+function BackStep({ chat }: { chat: GuidedChat }) {
+  const { t } = useT();
+  if (!chat.canBackPost) return null;
+  const label = t("common.actions.back");
+  return (
+    <button
+      type="button"
+      disabled={chat.pending}
+      onClick={() => chat.backPost(label)}
+      className="press inline-flex min-h-11 items-center gap-1.5 px-2 text-base font-semibold text-muted-foreground hover:text-foreground"
+      data-post-back
+    >
+      <ArrowLeft className="size-4" aria-hidden />
+      {label}
+    </button>
+  );
+}
+
 function SkipAsk({ chat, ask }: { chat: GuidedChat; ask: "post_gender" | "post_age" }) {
   const { t } = useT();
   const label = t("easy.guided.post_skip");
@@ -868,6 +887,7 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
             })}
           />
         ) : null}
+        {open ? <BackStep chat={chat} /> : null}
       </Ai>
     );
   }
@@ -879,6 +899,7 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
           <Say>{part.word ? t("easy.guided.ask_post_prof_unknown", { word: part.word }) : t("easy.guided.ask_post_prof")}</Say>
           {/* tayyor kasblar ro'yxati yo'q (ega, 2026-12-19) — yozadi yoki aytadi */}
           {open ? <TypeOrSay /> : null}
+          {open ? <BackStep chat={chat} /> : null}
         </Ai>
       );
     case "post_which":
@@ -895,6 +916,7 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
               featured={(part.groups ?? []).flatMap((g) => (g.items[0] ? [{ key: g.items[0].id, label: g.items[0].name, onClick: () => chat.pickPostChoice(g.items[0]!) }] : []))}
             />
           ) : null}
+          {open ? <BackStep chat={chat} /> : null}
         </Ai>
       );
     case "post_region":
@@ -910,6 +932,7 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
               moreLabel={(n) => t("easy.guided.pick_all_places", { count: n })}
             />
           ) : null}
+          {open ? <BackStep chat={chat} /> : null}
         </Ai>
       );
     case "post_name":
@@ -917,6 +940,7 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
         <Ai kind={kind}>
           {intro}
           <Say>{part.retry ? t("easy.guided.ask_post_name_retry") : t("easy.guided.ask_post_name")}</Say>
+          {open ? <BackStep chat={chat} /> : null}
         </Ai>
       );
     case "post_gender":
@@ -934,6 +958,7 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
             />
           ) : null}
           {open ? <SkipAsk chat={chat} ask="post_gender" /> : null}
+          {open ? <BackStep chat={chat} /> : null}
         </Ai>
       );
     case "post_age":
@@ -942,6 +967,7 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
           {intro}
           <Say>{part.retry ? t("easy.guided.ask_post_age_retry") : t("easy.guided.ask_post_age")}</Say>
           {open ? <SkipAsk chat={chat} ask="post_age" /> : null}
+          {open ? <BackStep chat={chat} /> : null}
         </Ai>
       );
     case "post_salary":
@@ -962,6 +988,7 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
               ]}
             />
           ) : null}
+          {open ? <BackStep chat={chat} /> : null}
         </Ai>
       );
     case "post_experience":
@@ -978,6 +1005,7 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
               })}
             />
           ) : null}
+          {open ? <BackStep chat={chat} /> : null}
         </Ai>
       );
     case "post_note":
@@ -1018,6 +1046,7 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
               </div>
             </div>
           ) : null}
+          {open ? <BackStep chat={chat} /> : null}
         </Ai>
       );
     case "post_phone":
@@ -1025,6 +1054,7 @@ function PostAsk({ part, chat, open }: { part: Extract<AiPart, { kind: "post-ask
         <Ai kind={kind}>
           {intro}
           <Say>{part.retry ? t("easy.guided.ask_post_phone_retry") : t("easy.guided.ask_post_phone")}</Say>
+          {open ? <BackStep chat={chat} /> : null}
         </Ai>
       );
   }
@@ -1143,6 +1173,7 @@ function PostPreviewCard({ part, chat, open }: { part: Extract<AiPart, { kind: "
           ) : null}
         </div>
       ) : null}
+      {open ? <BackStep chat={chat} /> : null}
     </Ai>
   );
 }

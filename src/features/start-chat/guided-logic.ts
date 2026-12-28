@@ -3,7 +3,7 @@ import { NO_FILTERS, type QuickFilters, type QuickForm, type QuickMode, type Qui
 import type { FamilyCategory } from "@/features/find/families";
 import { normalizeText } from "@/features/search/understand";
 import type { PostChoiceGroup, PostOutcome, PostPreview } from "@/features/find/quick-post-types";
-import type { PostAsk } from "./post-logic";
+import type { PostAsk, PostDraft } from "./post-logic";
 
 /** Asosiy ekrandagi chat — sof qismlar (turlar va qaror qoidalari): mijoz komponenti va unit test uchun */
 
@@ -45,9 +45,13 @@ export type AiPart =
    * Chatda ishchi e'loni (3-bosqich): bittadan savol. `word` — tushunilmagan kasb; `retry` — javob tushunilmadi (qayta
    * so'ralmoqda); `question`/`groups` — "aynan qaysi biri?" variantlari; `options` — viloyat tugmalari
    */
-  | { kind: "post-ask"; ask: PostAsk; intro?: boolean; word?: string; retry?: boolean; question?: string; groups?: PostChoiceGroup[]; options?: QuickOption[] }
+  /**
+   * draft — savol berilgan paytdagi e'lon; back — «Orqaga» bosilsa qaytadigan qadam (oldingi savol yoki karta, o'z «back»i
+   * bilan — zanjir; ega, 2026-12-28)
+   */
+  | { kind: "post-ask"; ask: PostAsk; intro?: boolean; word?: string; retry?: boolean; question?: string; groups?: PostChoiceGroup[]; options?: QuickOption[]; draft?: PostDraft; back?: AiPart }
   /** "E'loningiz shunday ko'rinadi" — "Joylash" tugmasi va rozilik yozuvi bilan */
-  | { kind: "post-preview"; preview: PostPreview }
+  | { kind: "post-preview"; preview: PostPreview; back?: AiPart }
   /** joylash natijasi (haqiqiy holat) */
   | { kind: "post-done"; outcome: PostOutcome }
   /**
@@ -243,4 +247,35 @@ export function alertLoginHref(d: Pick<Draft, "profession" | "text" | "place" | 
   const q = new URLSearchParams({ q: what });
   if (d.place) q.set("region", d.place);
   return `/auth?next=${encodeURIComponent(`/chat?${q.toString()}`)}`;
+}
+
+/** «Orqaga» qayerga olib boradi: oldingi savol (o'sha paytdagi e'lon bilan) yoki tayyor karta */
+export type PostBackPart = Extract<AiPart, { kind: "post-ask" }> | Extract<AiPart, { kind: "post-preview" }>;
+
+/** Ochiq (javob berilmagan) savol yoki karta — suhbatdagi oxirgi yordamchi xabari bo'lsa */
+export function openPostPart(msgs: readonly { ai?: AiPart; answered?: boolean }[]): PostBackPart | null {
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    const m = msgs[i]!;
+    if (!m.ai) continue;
+    return (m.ai.kind === "post-ask" || m.ai.kind === "post-preview") && !m.answered ? m.ai : null;
+  }
+  return null;
+}
+
+/**
+ * Yangi qadam uchun «Orqaga» manzili (ega, 2026-12-28: "nimanidir xato belgilab qo'ysa orqaga qaytib tahrirlashi uchun"):
+ * javob berilayotgan savol — agar keyingi qadam boshqa savol yoki karta bo'lsa; shu savol qayta so'ralsa — uning o'z manzili.
+ * Qadamlar ketma-ketligi suhbat tarixidan emas, shu zanjirdan olinadi (orqaga qaytilgandan keyin ham to'g'ri).
+ */
+export function postBackFor(prev: PostBackPart | null, next: PostAsk | "preview"): AiPart | undefined {
+  if (!prev) return undefined;
+  if (prev.kind === "post-ask" && prev.ask === next) return prev.back;
+  return prev;
+}
+
+/** Ochiq qadamdagi «Orqaga» manzili; yo'q bo'lsa (birinchi savol, javob berilgan, e'lon tugagan) — null */
+export function postBackTarget(msgs: readonly { ai?: AiPart; answered?: boolean }[]): PostBackPart | null {
+  const back = openPostPart(msgs)?.back;
+  if (!back || (back.kind !== "post-ask" && back.kind !== "post-preview")) return null;
+  return back.kind === "post-ask" && !back.draft ? null : back;
 }

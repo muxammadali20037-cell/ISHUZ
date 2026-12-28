@@ -13,7 +13,8 @@ import { getPostViewer } from "@/features/post/queries";
 import { professionBranches, professionFrom } from "@/features/post/understand-listing";
 import { isProhibitedProfession } from "@/features/moderation/policy";
 import { resolveFindQuery } from "./queries";
-import { fixManagerTypos } from "./manager-family";
+import { aiParseSearch } from "./ai-search";
+import { fixEngineerTypos, fixManagerTypos } from "./manager-family";
 import { PLACE_COOKIE, parsePlace } from "./place";
 import { normalizeText } from "@/features/search/understand";
 import { hasJobIntent, offTopic, professionMentioned } from "./post-intent";
@@ -98,6 +99,35 @@ async function selectableNode(id: string): Promise<NodeFull | null> {
   return data && !isProhibitedProfession(data) ? data : null;
 }
 
+type NameFn = Awaited<ReturnType<typeof getT>>["name"];
+
+/**
+ * Lug'at va imlo tuzatish topmagan kasb (ega, 2026-12-28: "injinerman dedim, enginerman dedim — tushunmadi; aniq tushunadigan
+ * nimadir qilish kerak"): AI so'zni oddiy kasb nomiga keltiradi («muhandis»), u katalog bo'yicha qayta qidiriladi. O'zi
+ * tanlanmaydi — eng yaqinlari (6 tagacha) tugma bo'lib taklif qilinadi. AI ishlamasa, limit yoki byudjet tugasa — bo'sh
+ * (avvalgidek «boshqacha yozing»). Qidiruvdagi AI tahlili bilan umumiy (kesh, soatlik limit, kunlik byudjet — ai-search.ts).
+ */
+async function aiProfessionChoices(text: string, session: SessionContext | null, name: NameFn): Promise<PostChoice[]> {
+  const ai = await aiParseSearch(text, session?.userId ?? null).catch(() => null);
+  const prof = ai?.profession?.trim();
+  if (!prof) return [];
+  const queries = [...new Set([ai?.specialization ? `${ai.specialization} ${prof}` : null, prof].filter((q): q is string => !!q))];
+  const out: PostChoice[] = [];
+  const seen = new Set<string>();
+  for (const q of queries) {
+    const res = await professionFrom(q, []);
+    const one = res.one ? await selectableNode(res.one.id) : null;
+    const nodes = [...(one?.selectable ? [one] : []), ...res.options];
+    for (const n of nodes) {
+      if (seen.has(n.id) || out.length >= 6 || isProhibitedProfession(n)) continue;
+      seen.add(n.id);
+      out.push({ id: n.id, name: name(n) });
+    }
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+
 /** Yozilgan matn → boshqa mavzu (qisqa javob), variantlar yoki tayyor oyna */
 export async function preparePost(input: { text: string; session: SessionContext | null; answering?: boolean }): Promise<PostUnderstood> {
   const { t, name } = await getT();
@@ -120,7 +150,7 @@ export async function preparePost(input: { text: string; session: SessionContext
   // kasb nomi gapda haqiqatan bo'lishi kerak ("bugun havo zo'r" → "Havo … elektromontyori" emas)
   const hit = r.nodeId ? await selectableNode(r.nodeId) : null;
   // "savdo meneger" — "Savdo menejeri" nomi gapda bor deb hisoblanadi (imlo shakli tuzatilgan matn bilan solishtiriladi)
-  const spelled = fixManagerTypos(text);
+  const spelled = fixEngineerTypos(fixManagerTypos(text));
   const node = hit && professionMentioned(spelled, namesOf(hit), normalizeText) ? hit : null;
   if (node?.selectable) profession = { id: node.id, name: name(node) };
   else if (node) {
@@ -164,6 +194,14 @@ export async function preparePost(input: { text: string; session: SessionContext
     if (hit?.selectable) add({ id: hit.id, name: name(hit) });
     else if (hit) for (const g of await groupOptions(hit.id)) for (const c of g.items.slice(0, 4)) add(c);
     for (const o of near) add({ id: o.id, name: name(o) });
+    if (items.length) {
+      groups = [{ title: null, items }];
+      suggested = true;
+    }
+  }
+  // lug'at ham, imlo tuzatish ham topmadi — AI bilan (xato yozilgan yoki boshqa tildagi kasb nomi)
+  if (!profession && !groups.length && (input.answering || hasJobIntent(text))) {
+    const items = await aiProfessionChoices(text, input.session, name);
     if (items.length) {
       groups = [{ title: null, items }];
       suggested = true;

@@ -449,3 +449,71 @@ test("ish izlovchi: e'lonlarni ko'rdi — ostida kichik «+ E'lon joylash» → 
     await sql("delete from public.vacancies where title = 'PL1 Oshpaz — kafe'");
   }
 });
+
+test("«Orqaga» (ega, 2026-12-28): xato javobni tuzatish — oldingi savol qayta ochiladi, keyingi javoblar bekor; kartadan — oxirgi savolga", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await sql("delete from public.worker_profiles where profile_id = $1", [USERS.workerB]);
+  await loginAs(context, USERS.workerB);
+  await asMode(context, "worker");
+  await context.clearCookies({ name: "ib_place" });
+  await page.goto("/chat");
+  await send(page, "O'zim haqimda e'lon bermoqchiman");
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-profession");
+  // birinchi savolda «Orqaga» yo'q
+  await expect(lastAi(page).locator("[data-post-back]")).toHaveCount(0);
+
+  await send(page, "oshpaz");
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-region");
+  await expect(lastAi(page).locator("[data-post-back]")).toHaveText("Orqaga");
+  await lastAi(page).locator("[data-post-back]").click();
+  await settled(page);
+  // kasb savoli qayta (tushunilmadi degan yozuvsiz); oldingi savoldagi tugmalar yopiq
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-profession");
+  await expect(lastAi(page)).toContainText("Qanday ish qilasiz?");
+  await expect(page.locator("[data-post-region]")).toHaveCount(0);
+  // qaytilgan birinchi savolda javob tushunilmasa — «Orqaga» yo'q (keyingi viloyat savoliga «qaytib» ketmaydi)
+  await send(page, "Qwertyzx");
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-profession");
+  await expect(lastAi(page).locator("[data-post-back]")).toHaveCount(0);
+  // «injinerman» (ega, 2026-12-28: "injinerman dedim, enginerman dedim — tushunmadi") — «Aynan qanday muhandissiz?»
+  await send(page, "injinerman");
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-which");
+  await expect(lastAi(page)).toContainText("Aynan qanday muhandissiz?");
+  await expect(lastAi(page).locator("[data-post-choice]").first()).toHaveText("Qurilish muhandisi");
+  await lastAi(page).locator("[data-post-back]").click();
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-profession");
+
+  await send(page, "haydovchi");
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-region");
+  await page.locator("[data-post-region]", { hasText: "Toshkent shahri" }).click();
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-phone");
+  // viloyat xato tanlandi — orqaga, boshqasi
+  await lastAi(page).locator("[data-post-back]").click();
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-region");
+  await page.locator("[data-post-region]").first().waitFor();
+  const other = page.locator("[data-post-region]", { hasNotText: "Toshkent shahri" }).first();
+  const otherName = (await other.innerText()).trim();
+  await other.click();
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-phone");
+  await send(page, "90 123 45 67");
+  await settled(page);
+  await skipPostPersonal(page);
+
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-preview");
+  await expect(lastAi(page).locator("[data-post-card]")).toContainText("Haydovchi");
+  await expect(lastAi(page).locator("[data-post-card]")).toContainText(otherName);
+  await expect(lastAi(page).locator("[data-post-card]")).not.toContainText("Oshpaz");
+  // kartadan — oxirgi savolga (maosh), keyin yana karta
+  await lastAi(page).locator("[data-post-back]").click();
+  await settled(page);
+  await expect(lastAi(page)).toHaveAttribute("data-guided-ai", "post-salary");
+});

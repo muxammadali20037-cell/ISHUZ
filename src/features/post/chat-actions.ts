@@ -1,5 +1,6 @@
 "use server";
 
+import type { ProfessionFamily } from "@/features/find/manager-family";
 import { headers } from "next/headers";
 import { z } from "zod";
 import {
@@ -56,7 +57,7 @@ export interface ChatTurnResult {
   /** kasb aniq emas ("kuryer" — piyoda, moto, avto…): tanlash uchun variantlar */
   professionOptions?: ProfessionOption[];
   /** variantlar bitta so'z oilasidan ("menejer" → savdo, ofis, HR…): savol "Qanday menejer?", avval 12 tasi, "Hammasi" — qolgani */
-  professionFamily?: "manager";
+  professionFamily?: ProfessionFamily;
   place?: PlaceChoice;
   experience?: SimpleExperience;
   schedule?: ChatSchedule;

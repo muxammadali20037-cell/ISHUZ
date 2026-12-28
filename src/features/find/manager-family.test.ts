@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chooseManager, fixManagerTypo, fixManagerTypos, isManagerWord, mentionsManager, onlyManagerWords, POPULAR_MANAGERS, type ManagerNode } from "./manager-family";
+import { chooseManager, fixEngineerTypos, fixManagerTypo, fixManagerTypos, isEngineerNode, isEngineerWord, isManagerWord, mentionsEngineer, mentionsManager, onlyEngineerWords, onlyManagerWords, POPULAR_ENGINEERS, POPULAR_MANAGERS, type ManagerNode } from "./manager-family";
 import { professionCandidates } from "./intent";
 
 const node = (slug: string, name_uz: string, name_ru: string, name_en: string | null = null, aliases: string[] = []): ManagerNode => ({ id: slug, slug, name_uz, name_ru, name_en, aliases });
@@ -111,5 +111,57 @@ describe("qaysi menejer", () => {
   it("ko'p so'raladiganlar ro'yxati — 12 ta, takrorsiz", () => {
     expect(POPULAR_MANAGERS).toHaveLength(12);
     expect(new Set(POPULAR_MANAGERS).size).toBe(12);
+  });
+});
+
+// "Muhandis" oilasi (ega, 2026-12-28: "injinerman dedim, enginerman dedim — tushunmadi")
+const ENGINEERS: ManagerNode[] = [
+  node("it-qa-engineer", "QA muhandis", "QA-инженер", "QA engineer", ["tester", "тестировщик", "qa"]),
+  node("construction-civil-engineer", "Qurilish muhandisi", "Инженер-строитель", "Civil engineer"),
+  node("engineering-electrical-engineer", "Elektr muhandisi", "Инженер-электрик", "Electrical engineer"),
+  node("engineering-mechanical-engineer", "Mexanik muhandis", "Инженер-механик", "Mechanical engineer"),
+  node("engineering-chief-engineer", "Bosh muhandis", "Главный инженер", "Chief engineer"),
+];
+const chooseEngineer = (text: string) => chooseManager(ENGINEERS, said(text), POPULAR_ENGINEERS);
+
+describe("muhandis so'zi va imlo shakllari", () => {
+  it("muhandis, injener, ruscha «инженер» va xato shakllari — muhandis so'zi", () => {
+    for (const w of ["muhandis", "muhandisman", "muhandisi", "injener", "injenerman", "injiner", "injinerman", "inzhener", "ingener", "enginer", "enginerman", "engineer", "enjiner"]) {
+      expect(isEngineerWord(w), w).toBe(true);
+    }
+    expect(mentionsEngineer("Men инженерман")).toBe(true);
+  });
+  it("o'xshash, lekin boshqa so'zlar — yo'q", () => {
+    for (const w of ["energetik", "ingliz", "injir", "engil", "menejer", "oshpaz", "inson"]) expect(isEngineerWord(w), w).toBe(false);
+  });
+  it("xato shakli «muhandis»ga tuzatiladi, to'g'risi va boshqa so'zlar o'zgarmaydi", () => {
+    expect(fixEngineerTypos("injinerman")).toBe("muhandisman");
+    expect(fixEngineerTypos("qurilish injeneri kerak")).toBe("qurilish muhandisi kerak");
+    expect(fixEngineerTypos("Muhandis")).toBe("Muhandis");
+    expect(fixEngineerTypos("energetik")).toBe("energetik");
+  });
+  it("faqat muhandis so'zi — bo'lak aniq emas", () => {
+    expect(onlyEngineerWords("injinerman")).toBe(true);
+    expect(onlyEngineerWords("qurilish muhandisi")).toBe(false);
+  });
+  it("muhandis kasbimi: «Muhandislik fanlari o'qituvchisi» — yo'q", () => {
+    expect(isEngineerNode({ name_uz: "Qurilish muhandisi", name_ru: "Инженер-строитель" })).toBe(true);
+    expect(isEngineerNode({ name_uz: "Radiomuhandis", name_ru: "Радиоинженер" })).toBe(true);
+    expect(isEngineerNode({ name_uz: "Muhandislik fanlari o'qituvchisi (OTM)", name_ru: "Преподаватель технических дисциплин (вуз)" })).toBe(false);
+  });
+});
+
+describe("qaysi muhandis", () => {
+  it("faqat «muhandisman» / «injinerman» — taxmin yo'q (QA muhandis emas), ko'p so'raladiganlari birinchi", () => {
+    for (const text of ["muhandisman", "injinerman", "enginerman", "men injenerman ish kerak"]) {
+      const c = chooseEngineer(text);
+      expect(c.pick, text).toBeNull();
+      expect(c.ordered[0]!.slug, text).toBe("construction-civil-engineer");
+    }
+  });
+  it("aytilgan muhandis — o'sha", () => {
+    expect(chooseEngineer("qurilish muhandisiman")?.pick?.slug).toBe("construction-civil-engineer");
+    expect(chooseEngineer("qurilish injineriman")?.pick?.slug).toBe("construction-civil-engineer");
+    expect(chooseEngineer("QA engineer")?.pick?.slug).toBe("it-qa-engineer");
   });
 });

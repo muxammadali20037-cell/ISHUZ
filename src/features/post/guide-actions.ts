@@ -1,5 +1,6 @@
 "use server";
 
+import type { ProfessionFamily } from "@/features/find/manager-family";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { clientIp as requestIp, ipBucket, subjectHash } from "@/lib/security/request";
@@ -33,7 +34,7 @@ export interface GuideParse {
   /** kasb aniq emas ("kuryer" — piyoda, moto, avto…): tanlash uchun variantlar */
   professionOptions?: ProfessionOption[];
   /** variantlar bitta so'z oilasidan ("menejer" → savdo, ofis, HR…): savol "Qanday menejer?", avval 12 tasi, "Hammasi" — qolgani */
-  professionFamily?: "manager";
+  professionFamily?: ProfessionFamily;
   place?: PlaceChoice;
   salaryFrom?: number;
   salaryTo?: number;

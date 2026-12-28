@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NO_FILTERS, type QuickForm } from "@/features/find/quick-types";
-import { alertLoginHref, answerPlace, draftFromForm, isAnyProfession, nextAsk, placeChoices, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, withPlace } from "./guided-logic";
+import { alertLoginHref, answerPlace, draftFromForm, isAnyProfession, nextAsk, placeChoices, postBackFor, postBackTarget, readyStep, regionSlugOf, roleOfMode, shownWord, unknownWord, withPlace, type AiPart } from "./guided-logic";
+import type { PostAsk, PostDraft } from "./post-logic";
 
 const base = { nodeId: "n1", profession: "Haydovchi", placeKnown: true, askedProfession: false };
 
@@ -175,5 +176,47 @@ describe("bo'sh natija: mehmonga «Xabar olish» havolasi", () => {
   });
   it("havola faqat ichki yo'l (tashqi manzil emas)", () => {
     expect(next(alertLoginHref({ ...d, profession: "https://evil.example" }))).toMatch(/^\/chat\?q=https%3A%2F%2Fevil.example/);
+  });
+});
+
+describe("e'lon savollarida «Orqaga» (ega, 2026-12-28)", () => {
+  const d0 = { said: "a" } as unknown as PostDraft;
+  const d1 = { said: "b" } as unknown as PostDraft;
+  type AskPart = Extract<AiPart, { kind: "post-ask" }>;
+  const ask = (a: PostAsk, draft?: PostDraft, back?: AiPart, retry = false): AskPart => ({ kind: "post-ask", ask: a, ...(draft ? { draft } : {}), ...(back ? { back } : {}), ...(retry ? { retry } : {}) });
+  const card = (back?: AiPart): AiPart => ({ kind: "post-preview", preview: {} as never, ...(back ? { back } : {}) });
+
+  it("keyingi qadam boshqa savol yoki karta — javob berilayotgan savol; shu savol qayta — uning o'z manzili", () => {
+    const prof = ask("post_profession", d0);
+    expect(postBackFor(prof, "post_region")).toBe(prof);
+    const region = ask("post_region", d1, prof);
+    expect(postBackFor(region, "post_region")).toBe(prof);
+    expect(postBackFor(region, "preview")).toBe(region);
+    expect(postBackFor(null, "post_region")).toBeUndefined();
+  });
+  it("birinchi savolda — yo'q; viloyat savolidan — kasb savoliga, o'sha paytdagi e'lon bilan", () => {
+    const prof = ask("post_profession", d0);
+    expect(postBackTarget([{ ai: { kind: "reply", text: "x" } }, { ai: prof }])).toBeNull();
+    const r = postBackTarget([{ ai: prof, answered: true }, {}, { ai: ask("post_region", d1, prof) }]);
+    expect(r).toBe(prof);
+  });
+  it("orqaga qaytib, kasb qayta so'ralganda (tushunilmadi) — «Orqaga» yo'q: suhbatdagi keyingi viloyat savoliga qaytmaydi", () => {
+    const prof = ask("post_profession", d0);
+    const region = ask("post_region", d1, prof);
+    const again = { ...prof };
+    const retry = ask("post_profession", d0, postBackFor(again, "post_profession"), true);
+    expect(postBackTarget([{ ai: prof, answered: true }, {}, { ai: region, answered: true }, {}, { ai: again, answered: true }, {}, { ai: retry }])).toBeNull();
+  });
+  it("kartadan — oxirgi savolga; kartadagi «Qo'shimcha» savolidan — kartaga", () => {
+    const phone = ask("post_phone", d0);
+    const c = card(phone);
+    expect(postBackTarget([{ ai: phone, answered: true }, {}, { ai: c }])).toBe(phone);
+    expect(postBackTarget([{ ai: c, answered: true }, {}, { ai: ask("post_age", d1, c) }])).toBe(c);
+  });
+  it("javob berilgan, kutilmoqda yoki eski (draft'siz) savol — yo'q", () => {
+    const prof = ask("post_profession", d0);
+    expect(postBackTarget([{ ai: ask("post_region", d1, prof), answered: true }])).toBeNull();
+    expect(postBackTarget([{ ai: ask("post_region", d1, prof) }, { ai: { kind: "thinking" } }])).toBeNull();
+    expect(postBackTarget([{ ai: ask("post_region", d1, ask("post_profession")) }])).toBeNull();
   });
 });

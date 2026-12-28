@@ -1,5 +1,19 @@
 # O'zgarishlar jurnali
 
+## 2026-12-28 — E'lon joylashda «Orqaga» va xato yozilgan kasbni tushunish
+
+Ega: «e'lon joylayapti — orqaga qaytish bo'lsin, xato belgilab qo'ysa tahrirlashi uchun; injinerman dedim, enginerman dedim —
+tushunmadi; ko'p odam kasb aniq yozilishini bilmaydi».
+
+- **«Orqaga»** (chatdagi ishchi e'loni): har savolda va tayyor kartada — oldingi savol o'sha paytdagi e'lon bilan qayta ochiladi
+  (keyingi javoblar bekor), kartadagi «Qo'shimcha» savolidan — kartaga. Birinchi savolda yo'q. Qadamlar zanjiri har xabarda
+  (`back`), suhbat tarixidan taxmin qilinmaydi — orqaga qaytilgandan keyin ham to'g'ri (`postBackFor`, `postBackTarget`).
+- **«Muhandis» oilasi** (menejer kabi): muhandis, injener, «инженер», xato shakllari (injiner, inzhener, ingener, enginer,
+  engineer) — bitta so'z. Faqat «muhandisman» — «Aynan qanday muhandissiz?» (avval QA muhandis taxmin qilinardi), qaysi
+  muhandisligi aytilsa ("qurilish injineriman") — o'sha. Qidiruvda ham.
+- **AI zaxira**: lug'at va imlo tuzatish topmagan kasb — qidiruvdagi AI tahlili (kesh, soatlik limit, kunlik byudjet) so'zni
+  oddiy kasb nomiga keltiradi, eng yaqin 6 kasb tugma bo'lib taklif qilinadi (o'zi tanlanmaydi). AI ishlamasa — avvalgidek.
+
 ## 2026-12-28 — Saytda «Ilovani yuklab olish» (Google Play) tugmasi
 
 Ega: «ilovani yuklash tugmasini ham qo'shish kerak» — saytga. Ilova Play Market'da: «Ish topdim: vakansiya va usta» (`uz.ishtopdim.app`).

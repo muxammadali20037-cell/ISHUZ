@@ -2624,7 +2624,8 @@
     "guest_login": "hisobingizga kiring"
   },
   "family": {
-    "manager": "menejer"
+    "manager": "menejer",
+    "engineer": "muhandis"
   },
   "gone": {
     "title": "Bu e'lon endi faol emas",
