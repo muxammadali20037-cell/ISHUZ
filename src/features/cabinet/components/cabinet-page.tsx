@@ -1,5 +1,6 @@
 import { getServerEnv } from "@/lib/env";
 import { socialLinks } from "@/lib/social";
+import { PlayStoreButton } from "@/components/shared/play-store-button";
 import { SocialLinks } from "@/components/shared/social-links";
 import Link from "next/link";
 import { BadgeCheck, Bell, BellRing, BookOpen, Bookmark, ChevronRight, Languages, LogIn, LogOut, MessageCircle, Pencil, PhoneOff, Send, Settings, ShieldCheck, Type, UserRound, Wallet, Wrench } from "lucide-react";
@@ -171,6 +172,9 @@ export async function CabinetPage({ session, mode }: { session: SessionContext |
           </li>
         ) : null}
       </ul>
+
+      {/* Google Play ilovasi (ega, 2026-12-28) — telefonda ko'rinarli joyda; ilovaning o'zida va iPhone'da ko'rinmaydi */}
+      <PlayStoreButton where="cabinet" className="min-h-14 rounded-2xl border-border/70 px-4 py-3 shadow-sm" />
 
       <FontSizeCard t={t} />
 

@@ -48,6 +48,8 @@ export const CLIENT_EVENTS = [
   "masters_entry",
   "ai_entry",
   "social_open",
+  // «Ilovani yuklab olish — Google Play» tugmasi (to: side | cabinet | footer) — 2026-12-28
+  "app_install",
   // "Ish Topdim" hikoyalari (bosh sahifa tepasi): ochildi va reklama tugmasi bosildi
   "story_view",
   "story_cta",

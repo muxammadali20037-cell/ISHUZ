@@ -1,5 +1,14 @@
 # O'zgarishlar jurnali
 
+## 2026-12-28 — Saytda «Ilovani yuklab olish» (Google Play) tugmasi
+
+Ega: «ilovani yuklash tugmasini ham qo'shish kerak» — saytga. Ilova Play Market'da: «Ish topdim: vakansiya va usta» (`uz.ishtopdim.app`).
+
+- `PlayStoreButton`: kompyuterdagi yon menyuda (ijtimoiy tarmoqlar ustida), telefonda Profil sahifasida (asosiy menyudan keyin),
+  saytning pastki qismida (mehmonlar). Google Play ilovasining o'zida (cookie `ib_app=android`) va iPhone/iPad'da ko'rinmaydi.
+- Havola `referrer=utm_source=ishtopdim.uz&utm_medium=site_button` bilan (Play Console'da manba). Bosish — `app_install` hodisasi.
+- Google Play nishoni/logotipi chizilmagan — oddiy tugma, matnda «Google Play».
+
 ## 2026-12-26 — Davlat vakansiyalari: so'z bilan qidiruv tezroq (0122)
 
 Prod loglarida bugun `/davlat-vakansiyalar` qidiruvi 4 marta vaqt chegarasiga (57014) yetgan — import tashqarisida ham.
